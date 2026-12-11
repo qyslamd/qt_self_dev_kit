@@ -3,7 +3,6 @@
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"
 #include "pages/about_page.h"
-#include "pages/dashboard_page.h"
 #include "pages/settings_page.h"
 #include "style/style_sheet.h"
 #include "ui/tabs/tabbar_style.h"
@@ -115,36 +114,31 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     auto* stack = new QStackedWidget(central);
     stack->setObjectName(QStringLiteral("content-stack"));
 
-    constexpr int kBookingsIndex = 2;
+    // 只保留三页：首页、关于、设置（最后两页固定）
     stack->addWidget(MakePlaceholderPage(QStringLiteral("首页"), stack));
-    stack->addWidget(MakePlaceholderPage(QStringLiteral("费率方案"), stack));
-    stack->addWidget(new DashboardPage(stack));
-    stack->addWidget(MakePlaceholderPage(QStringLiteral("公寓"), stack));
-    stack->addWidget(MakePlaceholderPage(QStringLiteral("定价"), stack));
-    stack->addWidget(MakePlaceholderPage(QStringLiteral("支持"), stack));
     stack->addWidget(new AboutPage(stack));
     stack->addWidget(new SettingsPage(stack));
 
     const QStringList page_titles = {
-        QStringLiteral("首页"), QStringLiteral("费率方案"), QStringLiteral("预订"), QStringLiteral("公寓"),
-        QStringLiteral("定价"), QStringLiteral("支持"),     QStringLiteral("关于"), QStringLiteral("设置"),
+        QStringLiteral("首页"),
+        QStringLiteral("关于"),
+        QStringLiteral("设置"),
     };
     for (const QString& title : page_titles) {
         tabs->addTab(title);
     }
 
     connect(tabs, &QTabBar::currentChanged, stack, &QStackedWidget::setCurrentIndex);
-    tabs->setCurrentIndex(kBookingsIndex);
-    stack->setCurrentIndex(kBookingsIndex);
+    tabs->setCurrentIndex(0);
+    stack->setCurrentIndex(0);
 
     // 侧栏式竖标签带图标：未选白描边，选中染成主色
     if (tabs_at_left) {
         const AccentPalette accent = CurrentAccentPalette();
         const QStringList icon_paths = {
-            QStringLiteral(":/icons/home.svg"),     QStringLiteral(":/icons/rate.svg"),
-            QStringLiteral(":/icons/bookings.svg"), QStringLiteral(":/icons/apartments.svg"),
-            QStringLiteral(":/icons/pricing.svg"),  QStringLiteral(":/icons/support.svg"),
-            QStringLiteral(":/icons/info.svg"),     QStringLiteral(":/icons/settings.svg"),
+            QStringLiteral(":/icons/home.svg"),
+            QStringLiteral(":/icons/info.svg"),
+            QStringLiteral(":/icons/settings.svg"),
         };
         const auto update_icons = [tabs, icon_paths, accent](int current) {
             for (int i = 0; i < tabs->count(); ++i) {

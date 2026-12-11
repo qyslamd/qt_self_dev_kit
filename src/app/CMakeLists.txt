@@ -7,14 +7,10 @@ add_executable(${PROJECT_NAME}
     ../core/config/config_manager.h
     pages/about_page.cpp
     pages/about_page.h
-    pages/dashboard_page.cpp
-    pages/dashboard_page.h
     pages/settings_page.cpp
     pages/settings_page.h
     style/style_sheet.cpp
     style/style_sheet.h
-    ui/charts/bar_chart.cpp
-    ui/charts/bar_chart.h
     ui/tabs/tabbar_style.cpp
     ui/tabs/tabbar_style.h
     ui/windowframe/titlebar.cpp
