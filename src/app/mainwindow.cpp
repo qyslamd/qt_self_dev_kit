@@ -84,11 +84,11 @@ QPixmap TintPixmap(const QPixmap& source, const QColor& color) {
 void ConfigureTabBar(QTabBar* bar, bool at_left) {
     bar->setObjectName(QStringLiteral("main-tabs"));
     bar->setShape(at_left ? QTabBar::RoundedWest : QTabBar::RoundedNorth);
-    bar->setMovable(false);
+    bar->setMovable(true);
     bar->setTabsClosable(false);
     bar->setExpanding(false);
     bar->setStyle(CreateTabBarStyle(bar));
-    ApplyTabBarPalette(bar, !at_left);
+    ApplyTabBarPalette(bar);
 }
 
 }  // namespace
@@ -97,7 +97,21 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     setAttribute(Qt::WA_DontCreateNativeAncestors);
 
     InstallWindowAgent();
+    BuildUi();
 
+    // 标签位置即时生效：配置一变就重建中央区。延后一拍执行，
+    // 避免在设置页自己的信号栈里把它删掉
+    connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
+        if (key == QLatin1String(kConfigTabPosition)) {
+            QTimer::singleShot(0, this, &MainWindow::RebuildUi);
+        }
+    });
+
+    setWindowTitle(QStringLiteral("qwidget_new_ui"));
+    resize(1180, 760);
+}
+
+void MainWindow::BuildUi() {
     // 标签位置由配置决定，只存在一个标签条：顶部 Chrome 风格或左侧竖排
     const QString tab_position = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigTabPosition),
                                                                         QString::fromLatin1(kConfigTabPositionDefault));
@@ -129,26 +143,43 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     }
 
     connect(tabs, &QTabBar::currentChanged, stack, &QStackedWidget::setCurrentIndex);
-    tabs->setCurrentIndex(0);
-    stack->setCurrentIndex(0);
 
-    // 侧栏式竖标签带图标：未选白描边，选中染成主色
+    // 标签可拖动：顺序变了要把页面按新索引搬过去，并保持当前页不变
+    connect(tabs, &QTabBar::tabMoved, this, [tabs, stack](int from, int to) {
+        QWidget* page = stack->widget(from);
+        if (page == nullptr) {
+            return;
+        }
+        QWidget* current = stack->currentWidget();
+        stack->removeWidget(page);
+        stack->insertWidget(to, page);
+        if (current != nullptr) {
+            stack->setCurrentWidget(current);
+        }
+        stack->setCurrentIndex(tabs->currentIndex());
+    });
+
+    const int page = qBound(0, current_page_, stack->count() - 1);
+    tabs->setCurrentIndex(page);
+    stack->setCurrentIndex(page);
+
+    // 顶部/左侧都带图标：未选白描边，选中染成主色
+    const AccentPalette accent = CurrentAccentPalette();
+    const QStringList icon_paths = {
+        QStringLiteral(":/icons/home.svg"),
+        QStringLiteral(":/icons/info.svg"),
+        QStringLiteral(":/icons/settings.svg"),
+    };
+    const auto update_icons = [tabs, icon_paths, accent](int current) {
+        for (int i = 0; i < tabs->count(); ++i) {
+            const QColor color = (i == current) ? accent.accent : accent.text;
+            const QPixmap base = QIcon(icon_paths.at(i)).pixmap(16, 16);
+            tabs->setTabIcon(i, QIcon(TintPixmap(base, color)));
+        }
+    };
+    connect(tabs, &QTabBar::currentChanged, this, update_icons);
+    update_icons(tabs->currentIndex());
     if (tabs_at_left) {
-        const AccentPalette accent = CurrentAccentPalette();
-        const QStringList icon_paths = {
-            QStringLiteral(":/icons/home.svg"),
-            QStringLiteral(":/icons/info.svg"),
-            QStringLiteral(":/icons/settings.svg"),
-        };
-        const auto update_icons = [tabs, icon_paths, accent](int current) {
-            for (int i = 0; i < tabs->count(); ++i) {
-                const QColor color = (i == current) ? accent.accent : accent.text;
-                const QPixmap base = QIcon(icon_paths.at(i)).pixmap(16, 16);
-                tabs->setTabIcon(i, QIcon(TintPixmap(base, color)));
-            }
-        };
-        connect(tabs, &QTabBar::currentChanged, this, update_icons);
-        update_icons(tabs->currentIndex());
         tabs->setFixedWidth(190);
     }
 
@@ -174,11 +205,21 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         root->addWidget(tabs);
         root->addWidget(stack, 1);
     }
-    setCentralWidget(central);
-    BuildRestartBar(central);
 
-    setWindowTitle(QStringLiteral("qwidget_new_ui"));
-    resize(1180, 760);
+    // setCentralWidget 会删掉旧的中央区（连同旧的标签条/页面），
+    // 指针必须在删除之后再更新
+    setCentralWidget(central);
+    central_ = central;
+    tabs_ = tabs;
+    stack_ = stack;
+    BuildRestartBar(central);
+}
+
+void MainWindow::RebuildUi() {
+    if (tabs_ != nullptr) {
+        current_page_ = tabs_->currentIndex();
+    }
+    BuildUi();
 }
 
 void MainWindow::BuildRestartBar(QWidget* central) {

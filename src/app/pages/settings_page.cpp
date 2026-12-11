@@ -102,7 +102,6 @@ QWidget* SettingsPage::BuildAppearanceCard() {
 
     auto* position_row = new QHBoxLayout();
     position_row->addWidget(MakeRowLabel(QStringLiteral("标签位置"), card));
-    position_row->addWidget(MakeRestartBadge(card));
     position_row->addStretch(1);
     auto* position_combo = new QComboBox(card);
     position_combo->setObjectName(QStringLiteral("settings-tab-position"));
@@ -114,7 +113,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     position_row->addWidget(position_combo);
     layout->addLayout(position_row);
 
-    layout->addWidget(MakeNote(QStringLiteral("主题、强调色与标签位置重启后生效。"), card));
+    layout->addWidget(MakeNote(QStringLiteral("主题与强调色重启后生效；标签位置即时生效。"), card));
 
     connect(theme_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [theme_combo](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceTheme),

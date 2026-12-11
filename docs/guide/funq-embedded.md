@@ -74,6 +74,11 @@ ctest --test-dir build/msvc2019-ninja-x64-debug --output-on-failure
    `set_current_tab("设置")` 切页，再读页面栈的 `currentIndex` 断言。
 3. **端口被占用时服务端起不来，但程序照常运行。** 先 `--kill` 或换端口；
    `funq_app.py` 会先检查端口再启动。
+4. **funq 自带的拖拽模拟不会设置 `buttons()`。** `QTabBar` 的拖动重排靠
+   `event->buttons()` 判断左键是否按住，默认永远不触发。本仓的
+   `patches/funq/0010-drag-mouse-buttons.patch` 把按下/移动事件的 buttons
+   补成 `LeftButton` 后，探针才能用 `drag_n_drop` 覆盖标签重排。改标签移动
+   逻辑时记得连带跑这条用例（探针末尾会拖第一个标签到末位并检查页面跟随）。
 4. **`funq_embed::Start()` 必须在 `QApplication` 构造之后、GUI 线程调用。**
    服务端自己要跑 Qt 事件循环和 QTest。
 5. 内嵌模式不需要 Python 位数与被测程序一致——那是注入模式的要求；这里只是

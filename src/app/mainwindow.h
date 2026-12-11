@@ -5,6 +5,8 @@
 
 class QFrame;
 class QPushButton;
+class QStackedWidget;
+class QTabBar;
 class TitleBar;
 
 namespace QWK {
@@ -26,6 +28,8 @@ protected:
 
 private:
     void InstallWindowAgent();
+    void BuildUi();
+    void RebuildUi();
     void BuildRestartBar(QWidget* central);
     void LayoutRestartBar();
     void ShowRestartBar();
@@ -33,6 +37,10 @@ private:
 
     QWK::WidgetWindowAgent* window_agent_ = nullptr;
     TitleBar* title_bar_ = nullptr;
+    QWidget* central_ = nullptr;
+    QTabBar* tabs_ = nullptr;
+    QStackedWidget* stack_ = nullptr;
+    int current_page_ = 0;
     QFrame* restart_bar_ = nullptr;
     QPushButton* restart_now_button_ = nullptr;
     QPushButton* restart_later_button_ = nullptr;

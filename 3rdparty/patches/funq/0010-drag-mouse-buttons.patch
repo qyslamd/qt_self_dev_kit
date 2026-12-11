@@ -1,0 +1,28 @@
+Subject: [PATCH] fix drag mouse buttons state
+
+funq 的拖拽模拟把按下/移动事件的 buttons() 都传成 Qt::NoButton，
+只设置了 button()。QTabBar 之类的控件靠 buttons() 判断左键是否仍按着，
+于是拖动重排永远不触发。这里把按下与移动事件的 buttons 补成 LeftButton。
+
+diff --git a/server/libFunq/dragndropresponse.cpp b/server/libFunq/dragndropresponse.cpp
+--- a/server/libFunq/dragndropresponse.cpp
++++ b/server/libFunq/dragndropresponse.cpp
+@@ -124,7 +124,7 @@ void DragNDropResponse::execute(int call) {
+             qApp->postEvent(m_src,
+                             new QMouseEvent(QEvent::MouseButtonPress, m_srcPos,
+                                             m_srcPosGlobal, Qt::LeftButton,
+-                                            Qt::NoButton, Qt::NoModifier));
++                                            Qt::LeftButton, Qt::NoModifier));
+             break;
+         case 2: {  // 2: WaitForDragStart
+             setInterval(qApp->startDragTime() + 20);
+@@ -151,7 +151,7 @@ void DragNDropResponse::execute(int call) {
+                     qApp->postEvent(
+                         widgetUnderCursor,
+                         new QMouseEvent(QEvent::MouseMove,
+                                         widgetUnderCursor->mapFromGlobal(move),
+-                                        move, Qt::LeftButton, Qt::NoButton,
++                                        move, Qt::LeftButton, Qt::LeftButton,
+                                         Qt::NoModifier));
+                 }
+             }

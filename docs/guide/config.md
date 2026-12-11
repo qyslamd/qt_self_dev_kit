@@ -19,7 +19,7 @@
 | --- | --- | --- |
 | `appearance/theme` | `light` | `light` / `dark`，重启生效 |
 | `appearance/accent` | `#0F766E` | 强调色 hex，设置页只能选内置预设 |
-| `appearance/tab_position` | `top` | `top`（顶部 Chrome 风格）/ `left`（左侧竖排），重启生效 |
+| `appearance/tab_position` | `top` | `top`（顶部 Chrome 风格）/ `left`（左侧竖排），即时生效 |
 | `dev/funq_enabled` | `false` | 内嵌 funq 测试服务端开关，重启生效 |
 | `dev/funq_port` | `9001` | funq 端口，只监听 127.0.0.1 |
 
@@ -50,6 +50,9 @@ run_app.bat --config D:\tmp\my.ini
 
 重启生效的项在标题旁挂橙色「重启生效」徽章（与 eph205 同款）；改动写入
 配置并立即 `sync()` 落盘。
+
+标签位置是例外：改动后主窗口立即重建中央区（延后一拍执行，避免在设置页的
+信号栈里删除它），当前页保持不变，不需要重启。
 
 ## 重启提示（与 eph205 一致）
 

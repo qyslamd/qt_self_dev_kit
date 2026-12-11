@@ -272,30 +272,21 @@ QStyle* CreateTabBarStyle(QObject* parent) {
     return style;
 }
 
-void ApplyTabBarPalette(QTabBar* bar, bool as_strip) {
+void ApplyTabBarPalette(QTabBar* bar) {
     if (bar == nullptr) {
         return;
     }
     const bool dark = IsDarkTheme();
 
+    // 顶部与左侧共用一套主色配色：条底主色、未选白字、选中态用内容色胶囊
+    const AccentPalette accent = CurrentAccentPalette();
     QPalette palette = bar->palette();
-    if (as_strip) {
-        palette.setColor(QPalette::Window, dark ? QColor(0x26, 0x26, 0x29) : QColor(0xf0, 0xf1, 0xf3));
-        palette.setColor(QPalette::Base, dark ? QColor(0x1e, 0x1e, 0x1e) : QColor(0xff, 0xff, 0xff));
-        palette.setColor(QPalette::AlternateBase, dark ? QColor(0x2f, 0x2f, 0x33) : QColor(0xe8, 0xe8, 0xec));
-        palette.setColor(QPalette::Mid, dark ? QColor(0x3a, 0x3a, 0x3e) : QColor(0xd8, 0xdb, 0xe0));
-        palette.setColor(QPalette::Text, dark ? QColor(0xb8, 0xb8, 0xbd) : QColor(0x20, 0x21, 0x24));
-        palette.setColor(QPalette::HighlightedText, dark ? QColor(0xff, 0xff, 0xff) : QColor(0x20, 0x21, 0x24));
-    } else {
-        // 侧栏式竖标签：条底色用主色，未选白字，选中态靠 Base 胶囊
-        const AccentPalette accent = CurrentAccentPalette();
-        palette.setColor(QPalette::Window, accent.accent);
-        palette.setColor(QPalette::Base, dark ? QColor(0x1e, 0x1e, 0x1e) : QColor(0xff, 0xff, 0xff));
-        palette.setColor(QPalette::AlternateBase, accent.hover);
-        palette.setColor(QPalette::Mid, accent.pressed);
-        palette.setColor(QPalette::Text, accent.text);
-        palette.setColor(QPalette::HighlightedText, accent.accent);
-    }
+    palette.setColor(QPalette::Window, accent.accent);
+    palette.setColor(QPalette::Base, dark ? QColor(0x1e, 0x1e, 0x1e) : QColor(0xff, 0xff, 0xff));
+    palette.setColor(QPalette::AlternateBase, accent.hover);
+    palette.setColor(QPalette::Mid, accent.pressed);
+    palette.setColor(QPalette::Text, accent.text);
+    palette.setColor(QPalette::HighlightedText, accent.accent);
     bar->setPalette(palette);
     bar->setDrawBase(false);
     bar->setAutoFillBackground(true);

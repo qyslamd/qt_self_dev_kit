@@ -10,10 +10,9 @@ class QTabBar;
 // parent 传 tab bar 本身；QWidget::setStyle 不接管所有权，靠 parent 回收。
 QStyle* CreateTabBarStyle(QObject* parent = nullptr);
 
-// 给标签条套上主题 palette（窗口/选中/悬停/分隔/文字），并去掉基线。
+// 给标签条套上主色 palette（背景/选中/悬停/分隔/文字），并去掉基线。
 // 装了自定义样式后 QSS 管不到标签条，颜色只能走 palette。
-// as_strip=true 用于窗口顶部的标签条（整条有底色）；false 用于左侧导航式标签条
-// （底色跟内容区一致，靠选中/悬停的块区分）。
-void ApplyTabBarPalette(QTabBar* bar, bool as_strip = true);
+// 顶部与左侧两种位置共用同一套配色，切位置时只变形状不变底色。
+void ApplyTabBarPalette(QTabBar* bar);
 
 #endif  // QWIDGET_NEW_UI_TABBAR_STYLE_H_

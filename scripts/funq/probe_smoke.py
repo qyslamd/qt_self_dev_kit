@@ -5,6 +5,7 @@
 
 import os
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -40,6 +41,23 @@ paths_after = funq_common.flatten(client.widgets_list())
 for name in ("settings-theme", "settings-accent", "settings-tab-position", "settings-funq-enabled"):
     find_path(paths_after, name)
 
+# 标签位置即时生效：切换后中央区重建，左侧底板出现/消失
+position = client.widget(path=find_path(paths_after, "settings-tab-position"))
+original_pos = position.properties().get("currentIndex")
+position.set_property("currentIndex", 1 - original_pos)
+time.sleep(0.8)
+paths_pos = funq_common.flatten(client.widgets_list())
+switched_left = any(path.endswith("tab-side-panel") for path in paths_pos)
+if switched_left != ((1 - original_pos) == 1):
+    raise SystemExit("标签位置没有即时生效")
+print("标签位置即时生效：%s（无需重启）" % ("左侧" if switched_left else "顶部"))
+
+# 还原标签位置
+position = client.widget(path=next(p for p in paths_pos if p.endswith("settings-tab-position")))
+position.set_property("currentIndex", original_pos)
+time.sleep(0.8)
+paths_after = funq_common.flatten(client.widgets_list())
+
 # 改一个「重启生效」的项：底部提示条出现，「稍后」能收起来
 theme = client.widget(path=find_path(paths_after, "settings-theme"))
 original = theme.properties().get("currentIndex")
@@ -55,4 +73,29 @@ if bar.properties().get("visible"):
 # 还原配置，避免探测脚本改掉用户设置
 theme.set_property("currentIndex", original)
 client.widget(path=find_path(paths_after, "restartLaterButton")).click()
+
+# 标签可拖动：顺序变了，页面要跟着索引走
+paths_now = funq_common.flatten(client.widgets_list())
+tabs = client.widget(path=find_path(paths_now, "main-tabs"))
+texts = tabs.tab_texts()
+at_left = any(path.endswith("tab-side-panel") for path in paths_now)
+if at_left:
+    src, dst = (95, 22), (95, 110)
+else:
+    src, dst = (48, 18), (240, 18)
+client.drag_n_drop(tabs, src, tabs, dst)
+time.sleep(0.6)
+moved = tabs.tab_texts()
+if moved == texts:
+    raise SystemExit("拖动标签没有改变顺序")
+print("标签顺序已变化: %s -> %s" % (texts, moved))
+
+# 页面跟随新索引：选中「关于」，对应页面应当可见
+tabs.set_current_tab("关于")
+time.sleep(0.3)
+paths_dragged = funq_common.flatten(client.widgets_list())
+about = client.widget(path=find_path(paths_dragged, "about-page"))
+if not about.properties().get("visible"):
+    raise SystemExit("标签顺序变化后页面没有跟上")
+print("页面已跟随新索引")
 print("SMOKE OK")
