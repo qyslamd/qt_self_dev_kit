@@ -1,0 +1,17 @@
+* text=auto eol=lf
+
+# cmd 的 ^ 续行遇 LF 失效，脚本必须 CRLF
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+cmake/template/*.bat.in  text eol=crlf
+
+# 补丁按字节应用，禁止任何行尾转换
+3rdparty/patches/** -text
+
+*.exe     binary
+*.dll     binary
+*.lib     binary
+*.pdb     binary
+*.zip     binary
+*.7z      binary
+*.tar.gz  binary

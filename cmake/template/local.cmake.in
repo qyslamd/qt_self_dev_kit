@@ -1,0 +1,14 @@
+# Qt configuration
+set(Qt5_Install_Path_x64 "@PATH_FOR_QT_INSTALLATION_X64@")
+set(Qt5_Install_Path_x86 "@PATH_FOR_QT_INSTALLATION_X86@")
+
+if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+    set(Qt5_Install_Path "${Qt5_Install_Path_x64}")
+else()
+    set(Qt5_Install_Path "${Qt5_Install_Path_x86}")
+endif()
+
+# Qt5 的包配置位置。Qt5_DIR 供 find_package(Qt5)；
+# QT_DIR 供会做「版本无关查找」的第三方库（find_package(QT NAMES Qt6 Qt5)）。
+set(Qt5_DIR "${Qt5_Install_Path}/lib/cmake/Qt5")
+set(QT_DIR "${Qt5_Install_Path}/lib/cmake/Qt5")

@@ -1,0 +1,110 @@
+cmake_minimum_required(VERSION 3.21)
+
+message(STATUS "CMake ${CMAKE_VERSION} / generator ${CMAKE_GENERATOR}")
+
+#===============================================================================
+# 项目
+#===============================================================================
+
+project(qwidget_new_ui
+    VERSION 0.1.0
+    LANGUAGES C CXX)
+
+#===============================================================================
+# 全局构建设置 —— 必须在第一个 target 之前
+#===============================================================================
+
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# 单配置生成器必须显式给构建类型
+get_property(_multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+if(NOT _multi_config AND NOT CMAKE_BUILD_TYPE)
+    message(FATAL_ERROR "缺少 -DCMAKE_BUILD_TYPE；请用 build.bat <arch> <type>")
+endif()
+
+# 产物统一到 bin / lib
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+
+if(MSVC)
+    # /utf-8 只给 C/C++：MASM 不认它
+    add_compile_options("$<$<COMPILE_LANGUAGE:C,CXX>:/utf-8>")
+    add_compile_definitions(WIN32_LEAN_AND_MEAN NOMINMAX)
+    # 统一 /MD，与 Qt 官方二进制一致
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
+
+    # 非英文 VS：CMake 对 /showIncludes 前缀的自动探测会把中文按 ANSI 存成乱码，
+    # 与 cl 实际输出对不上——头文件依赖全丢，构建时还会把每个头文件当输出刷屏。
+    # 探测值不是 ASCII（说明被本地化了）时，钉成 UTF-8 原文；英文 VS 不受影响。
+    if(CMAKE_CL_SHOWINCLUDES_PREFIX MATCHES "[^ -~]")
+        set(CMAKE_CL_SHOWINCLUDES_PREFIX "注意: 包含文件: ")
+    endif()
+endif()
+
+#===============================================================================
+# clangd
+#===============================================================================
+
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+set(CLANGD_COMPILE_COMMANDS_DIR "${CMAKE_BINARY_DIR}")
+file(TO_CMAKE_PATH "${CLANGD_COMPILE_COMMANDS_DIR}" CLANGD_COMPILE_COMMANDS_DIR)
+configure_file(
+    "${CMAKE_SOURCE_DIR}/cmake/template/.clangd.in"
+    "${CMAKE_SOURCE_DIR}/.clangd"
+    @ONLY)
+
+#===============================================================================
+# 本机私有配置（可选，不入库）
+#===============================================================================
+
+# local.cmake 存本机路径（Qt 安装位置），不入库。缺失时按模板生成一份再报错：
+# 路径必须由人确认，不能让构建带着猜的路径继续跑。Linux 用系统 Qt，不读它。
+if(WIN32)
+    if(EXISTS "${CMAKE_SOURCE_DIR}/local.cmake")
+        include("${CMAKE_SOURCE_DIR}/local.cmake")
+        message(STATUS "Loaded variables from local.cmake")
+    else()
+        set(PATH_FOR_QT_INSTALLATION_X64 "D:/Qt22/5.15.2/msvc2019_64")
+        set(PATH_FOR_QT_INSTALLATION_X86 "D:/Qt22/5.15.2/msvc2019")
+        configure_file(
+            "${CMAKE_SOURCE_DIR}/cmake/template/local.cmake.in"
+            "${CMAKE_SOURCE_DIR}/local.cmake"
+            @ONLY)
+        message(FATAL_ERROR "已按模板生成 local.cmake；请确认 x64 / x86 的 Qt 路径后重新运行 CMake。")
+    endif()
+endif()
+
+find_package(Qt5 COMPONENTS Widgets CONFIG REQUIRED)
+set(CMAKE_AUTOMOC ON)
+
+
+#===============================================================================
+# 构建辅助模块
+#===============================================================================
+
+# configure_run_script()：生成 bin/run_app.bat，需在 add_subdirectory(src) 之前
+include("${CMAKE_SOURCE_DIR}/cmake/run_app.cmake")
+
+#===============================================================================
+# 第三方依赖：解压 → 打补丁 → add_subdirectory
+#===============================================================================
+
+include("${CMAKE_SOURCE_DIR}/cmake/extract_dependencies.cmake")
+include("${CMAKE_SOURCE_DIR}/cmake/patch_dependencies.cmake")
+
+# 按依赖顺序追加；源码入库的库也写在这里
+# add_subdirectory("${CMAKE_SOURCE_DIR}/3rdparty/<库名>" EXCLUDE_FROM_ALL)
+
+#===============================================================================
+# 本仓
+#===============================================================================
+
+# BUILD_TESTING 选项与 enable_testing()，测试目录由 src 决定挂不挂
+include(CTest)
+
+add_subdirectory(src)

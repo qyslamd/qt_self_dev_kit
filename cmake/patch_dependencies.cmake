@@ -1,0 +1,72 @@
+#===============================================================================
+# 给解压出来的第三方源码打补丁
+#
+# 补丁集中放 3rdparty/patches/<库>/*.patch，按文件名排序依次应用。
+# 库名与解压目录名不一定相同（zlib vs zlib-v1.2.11），所以映射写死在下面。
+#
+# 幂等：每个补丁应用成功后在目标目录留 .patch_applied_<文件名>，下次跳过。
+#===============================================================================
+
+set(PATCHES_DIR "${CMAKE_SOURCE_DIR}/3rdparty/patches")
+
+# 格式：<库>=<解压后的目录名>
+set(PATCH_TARGETS
+    # "zlib=zlib-v1.2.11"
+    # "openssl=openssl-1.1.1w"
+)
+
+if(NOT EXISTS "${PATCHES_DIR}")
+    return()
+endif()
+
+if(NOT PATCH_TARGETS)
+    return()
+endif()
+
+find_program(GIT_EXECUTABLE NAMES git)
+if(NOT GIT_EXECUTABLE)
+    message(FATAL_ERROR "打补丁需要 git，未在 PATH 中找到")
+endif()
+
+foreach(_item IN LISTS PATCH_TARGETS)
+    string(REPLACE "=" ";" _pair "${_item}")
+    list(GET _pair 0 _lib)
+    list(GET _pair 1 _dir)
+
+    set(_src "${CMAKE_SOURCE_DIR}/3rdparty/${_dir}")
+    if(NOT EXISTS "${_src}")
+        message(FATAL_ERROR "补丁目标不存在：${_src}")
+    endif()
+
+    file(GLOB _patches "${PATCHES_DIR}/${_lib}/*.patch")
+    list(SORT _patches)
+
+    foreach(_patch IN LISTS _patches)
+        get_filename_component(_stem "${_patch}" NAME_WE)
+        set(_marker "${_src}/.patch_applied_${_stem}")
+
+        if(EXISTS "${_marker}")
+            continue()
+        endif()
+
+        # GIT_CEILING_DIRECTORIES：不许 git 往上找到本仓的 .git
+        # core.autocrlf=false：不让 CRLF 转换改变补丁内容
+        execute_process(
+            COMMAND "${CMAKE_COMMAND}" -E env
+                    "GIT_CEILING_DIRECTORIES=${CMAKE_SOURCE_DIR}/3rdparty"
+                    "${GIT_EXECUTABLE}" -c core.autocrlf=false
+                    apply --ignore-whitespace -p1 "${_patch}"
+            WORKING_DIRECTORY "${_src}"
+            RESULT_VARIABLE _rc
+            OUTPUT_VARIABLE _out
+            ERROR_VARIABLE _err)
+
+        if(NOT _rc EQUAL 0)
+            message(FATAL_ERROR
+                "补丁应用失败：${_lib}/${_stem}\n${_out}${_err}")
+        endif()
+
+        file(TOUCH "${_marker}")
+        message(STATUS "已应用补丁：${_lib}/${_stem}")
+    endforeach()
+endforeach()

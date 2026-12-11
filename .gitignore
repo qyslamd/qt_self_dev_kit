@@ -1,0 +1,42 @@
+# ---- 构建产物 ----
+/build/
+/dist/
+/temp/
+
+# ---- 编译中间文件 ----
+*.obj
+*.o
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.dll
+*.exe
+
+# ---- CMake / IDE ----
+CMakeUserPresets.json
+/.vs/
+
+# ---- 每次都重写的生成物 ----
+/.clangd
+
+# ---- 生成器自身（被拷进本目录跑的时候）----
+/create_cpp_base_env.py
+
+# ---- 本机私有配置 ----
+/local.cmake
+
+# ---- 3rdparty：归档入库，解压产物不入库（放在最后，放行规则才生效）----
+/3rdparty/*
+!/3rdparty/*.tar.gz
+!/3rdparty/*.tar.bz2
+!/3rdparty/*.tar.xz
+!/3rdparty/*.zip
+!/3rdparty/*.7z
+!/3rdparty/7z.exe
+!/3rdparty/patches/
+
+# ---- 系统杂物 ----
+Thumbs.db
+Desktop.ini
+.DS_Store

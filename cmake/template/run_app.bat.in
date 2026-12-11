@@ -1,0 +1,7 @@
+@echo off
+setlocal
+@EXTRA_PATH_LINE@
+cd /d "@RUN_DIR@"
+
+".\@APP_EXE_NAME@.exe" %*
+exit /b %ERRORLEVEL%

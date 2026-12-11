@@ -1,0 +1,3 @@
+# 由 CMake 生成，不要手改。改 cmake/template/.clangd.in
+CompileFlags:
+  CompilationDatabase: "@CLANGD_COMPILE_COMMANDS_DIR@"
