@@ -28,6 +28,11 @@ configure 会按 `cmake/template/local.cmake.in` 生成一份并停下，确认�
 归档在 `3rdparty/`，configure 时自动解压并打补丁）。接入方式与踩坑见
 `docs/guide/qwindowkit.md`。
 
+主窗口分两层：`MainWindowBase` 管窗口框架（标题栏、标签条、侧栏、重启提示），
+`MainWindow` 只登记本应用的页面。做业务时派生基类、用 `AddPage` 换页面即可，
+见 `docs/guide/mainwindow-base.md`。exe 的图标、版本信息与清单由生成的
+`app.rc` 携带，见 `docs/guide/windows-rc-icon.md`。
+
 ## 测试
 
 ```bat

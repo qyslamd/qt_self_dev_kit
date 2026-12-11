@@ -2,6 +2,8 @@ add_executable(${PROJECT_NAME}
     main.cpp
     mainwindow.cpp
     mainwindow.h
+    mainwindow_base.cpp
+    mainwindow_base.h
     ../core/config/config_defs.h
     ../core/config/config_manager.cpp
     ../core/config/config_manager.h
@@ -40,12 +42,50 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
     COMMENT "复制样式表到底座层与项目层 qss/")
 
 if(WIN32)
-    # 版本信息；图标与 manifest 也在 app.rc.in 里加
+    # .rc 里带应用图标、清单与版本信息；exe 的图标、版本页都从这里来
+    set(APP_TARGET_NAME ${PROJECT_NAME})
+    set(APP_DISPLAY_NAME "QWidget New UI")
+    set(APP_COMPANY_NAME "qwidget_new_ui")
+    set(APP_COPYRIGHT "Copyright qwidget_new_ui")
+    set(APP_ICON_PATH "${CMAKE_CURRENT_SOURCE_DIR}/resources/icons/app_icon.ico")
+    set(APP_MANIFEST_PATH "${CMAKE_CURRENT_SOURCE_DIR}/resources/app.manifest")
+
+    # 版本页显示哪次构建：取短 hash，工作区有改动时加 -dirty
+    set(APP_GIT_HASH "")
+    find_package(Git QUIET)
+    if(Git_FOUND)
+        execute_process(
+            COMMAND "${GIT_EXECUTABLE}" rev-parse --short HEAD
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+            OUTPUT_VARIABLE _git_hash
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+            ERROR_QUIET
+            RESULT_VARIABLE _git_rc)
+        if(_git_rc EQUAL 0)
+            execute_process(
+                COMMAND "${GIT_EXECUTABLE}" status --porcelain
+                WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+                OUTPUT_VARIABLE _git_status
+                ERROR_QUIET)
+            if(_git_status)
+                set(APP_GIT_HASH "${_git_hash}-dirty")
+            else()
+                set(APP_GIT_HASH "${_git_hash}")
+            endif()
+        endif()
+    endif()
+
     configure_file(
         "${CMAKE_SOURCE_DIR}/cmake/template/app.rc.in"
         "${CMAKE_CURRENT_BINARY_DIR}/app.rc"
         @ONLY)
     target_sources(${PROJECT_NAME} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/app.rc")
+
+    # 清单已经在 app.rc 里以资源形式嵌入；链接器再生成一份会撞车
+    # （CVTRES CVT1100 资源重复：MANIFEST 类型 1 语言 0x0409）
+    if(MSVC)
+        target_link_options(${PROJECT_NAME} PRIVATE "/MANIFEST:NO")
+    endif()
 endif()
 
 # run_app.bat 里把 Qt 的 DLL 目录拼进 PATH，双击即可启动

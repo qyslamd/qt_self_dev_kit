@@ -2,6 +2,7 @@
 
 #include <QCoreApplication>
 #include <QFrame>
+#include <QIcon>
 #include <QLabel>
 #include <QVBoxLayout>
 
@@ -17,6 +18,11 @@ AboutPage::AboutPage(QWidget* parent) : QWidget(parent) {
     layout->setContentsMargins(24, 24, 24, 24);
     layout->setSpacing(10);
 
+    auto* icon = new QLabel(card);
+    icon->setObjectName(QStringLiteral("about-icon"));
+    icon->setFixedSize(48, 48);
+    icon->setPixmap(QIcon(QStringLiteral(":/icons/app_icon.svg")).pixmap(48, 48));
+
     auto* title = new QLabel(QStringLiteral("关于"), card);
     title->setObjectName(QStringLiteral("about-title"));
     auto* name = new QLabel(QStringLiteral("qwidget_new_ui"), card);
@@ -29,6 +35,7 @@ AboutPage::AboutPage(QWidget* parent) : QWidget(parent) {
     desc->setObjectName(QStringLiteral("about-text"));
     desc->setWordWrap(true);
 
+    layout->addWidget(icon);
     layout->addWidget(title);
     layout->addSpacing(6);
     layout->addWidget(name);

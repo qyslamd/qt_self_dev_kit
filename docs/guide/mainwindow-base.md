@@ -1,0 +1,95 @@
+# 主窗口基类与业务扩展
+
+## 结论
+
+原来的 `MainWindow` 拆成两层：
+
+- `MainWindowBase`（`src/app/mainwindow_base.h/.cpp`）：无边框窗口代理、
+  标题栏、标签条、左侧可收起抽屉、重启提示条。
+- `MainWindow`（`src/app/mainwindow.h/.cpp`）：本应用只做一件事——用
+  `AddPage` 登记首页、关于、设置三页。
+
+写实际业务时派生 `MainWindowBase`，把页面换成自己的即可，不用碰窗口框架。
+
+验证过的内容：
+
+- `funq_smoke` 通过：页面临时增加/切换、标签拖动重排、顶部/左侧位置切换、
+  重启提示条都正常
+- 切换标签位置后页面对象不重建：设置页里改位置，再改回来，设置页状态还在
+
+## 职责划分
+
+| 能力 | 放哪 | 说明 |
+| --- | --- | --- |
+| 无边框拖动/缩放、双击最大化 | 基类 | QWindowKit 的窗口代理 |
+| 系统按钮、应用图标、原生系统菜单 | 基类 | 图标左键弹 Windows 菜单 |
+| 标签条与页面栈 | 基类 | 位置（顶部/左侧）读配置，随时重建布局 |
+| 侧栏抽屉的收起/悬停展开 | 基类 | 顶部模式不出现 |
+| 重启提示条 | 基类 | 监听 `kConfigRestartRequiredKeys` |
+| 有哪些页面、页面内容 | 业务 | `AddPage` 登记 |
+
+## 公开接口
+
+```cpp
+void AddPage(const QString& title, QWidget* page, const QIcon& icon = QIcon());
+int PageCount() const;
+QWidget* PageAt(int index) const;
+int CurrentPage() const;
+void SetCurrentPage(int index);
+
+void AddTitleBarWidget(QWidget* widget);  // 扩展区，鼠标事件不会被标题栏拖动吞掉
+void SetTitleVisible(bool visible);
+
+QTabBar* TabBar() const;            // 确需深度定制时再用
+QStackedWidget* PageStack() const;
+```
+
+页面对象交给窗口管理：`AddPage` 会把它放进页面栈并建标签，标签顺序就是
+登记顺序。`RebuildUi()` 是 protected，只有确实要重建框架时才调用；切换标签
+位置已经自动触发。
+
+## 派生示例
+
+```cpp
+class TicketWindow : public MainWindowBase {
+    Q_OBJECT
+public:
+    explicit TicketWindow(QWidget* parent = nullptr) : MainWindowBase(parent) {
+        setWindowTitle(QStringLiteral("工单系统"));
+        resize(1280, 800);
+
+        AddPage(QStringLiteral("工单"), new TicketPage(this),
+                QIcon(QStringLiteral(":/icons/ticket.svg")));
+        AddPage(QStringLiteral("设置"), new SettingsPage(this),
+                QIcon(QStringLiteral(":/icons/settings.svg")));
+        SetCurrentPage(0);
+
+        // 标题栏里放业务控件（刷新按钮之类）
+        AddTitleBarWidget(new RefreshButton(this));
+    }
+};
+```
+
+## 为什么页面栈不跟着布局重建
+
+切换标签位置会重建中央区，旧做法连页面一起删掉再 new 一遍，页面里的状态
+（滚动位置、表单内容）全丢。现在页面栈在基类构造时创建一次，重建时先摘出来
+再挂到新布局上：
+
+```mermaid
+flowchart LR
+    A[配置变化 tab_position] --> B[记下当前页索引]
+    B --> C[页面栈脱离旧中央区]
+    C --> D[重建标签条与布局]
+    D --> E[页面栈挂到新布局]
+    E --> F[恢复到原索引]
+```
+
+## 坑
+
+1. **重建前必须先 `stack_->setParent(nullptr)`。** `setCentralWidget` 会删掉
+   旧的中央区，页面栈若还挂在里面会一起被删。
+2. **新控件默认隐藏。** 重建后 `tabs_`、侧栏面板要显式 `show()`，否则切到
+   垂直标签时标签条不见。
+3. **配置信号只连一次。** 重启提示条在每次重建时换新，监听
+   `configChanged` 的连接放在构造函数里；放在建提示条的地方会随重建越连越多。

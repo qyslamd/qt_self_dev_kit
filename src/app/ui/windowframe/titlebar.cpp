@@ -31,7 +31,7 @@ TitleBar::TitleBar(QWidget* host, QWidget* parent) : QFrame(parent), host_(host)
     icon_label_ = new QLabel(this);
     icon_label_->setObjectName(QStringLiteral("title-icon"));
     icon_label_->setFixedSize(16, 16);
-    icon_label_->setPixmap(QIcon(QStringLiteral(":/icons/app.svg")).pixmap(16, 16));
+    icon_label_->setPixmap(QIcon(QStringLiteral(":/icons/app_icon_small.svg")).pixmap(16, 16));
     icon_label_->setCursor(Qt::PointingHandCursor);
     icon_label_->installEventFilter(this);
     layout_->addWidget(icon_label_);

@@ -1,0 +1,88 @@
+#ifndef QWIDGET_NEW_UI_MAINWINDOW_BASE_H_
+#define QWIDGET_NEW_UI_MAINWINDOW_BASE_H_
+
+#include <QIcon>
+#include <QMainWindow>
+#include <QString>
+#include <QVector>
+
+class QFrame;
+class QPushButton;
+class QStackedWidget;
+class QTabBar;
+class QToolButton;
+class QVariantAnimation;
+class TitleBar;
+
+namespace QWK {
+class WidgetWindowAgent;
+}
+
+// 无边框主窗口基类：窗口代理、标题栏、标签页、侧栏抽屉与重启提示都由这里管，
+// 业务只负责用 AddPage 登记页面、需要时往标题栏塞控件
+class MainWindowBase : public QMainWindow {
+    Q_OBJECT
+public:
+    explicit MainWindowBase(QWidget* parent = nullptr);
+    ~MainWindowBase() override;
+
+    // 业务页面：按调用顺序进标签条；page 交给本窗口管理
+    void AddPage(const QString& title, QWidget* page, const QIcon& icon = QIcon());
+    int PageCount() const;
+    QWidget* PageAt(int index) const;
+    int CurrentPage() const;
+    void SetCurrentPage(int index);
+
+    // 标题栏：扩展区里的控件会放行鼠标事件，可以直接放业务按钮
+    void AddTitleBarWidget(QWidget* widget);
+    void SetTitleVisible(bool visible);
+
+    // 标签条与页面栈：确需自定义时再动，常规扩展走 AddPage 即可
+    QTabBar* TabBar() const;
+    QStackedWidget* PageStack() const;
+
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override;
+    void resizeEvent(QResizeEvent* event) override;
+    void showEvent(QShowEvent* event) override;
+
+    // 重建标签条与布局（标签位置切换时自动调用），页面本身不重建
+    void RebuildUi();
+
+private:
+    struct PageEntry {
+        QString title;
+        QIcon icon;
+        QWidget* widget = nullptr;
+    };
+
+    void InstallWindowAgent();
+    void BuildUi();
+    void BuildRestartBar(QWidget* central);
+    void LayoutRestartBar();
+    void ShowRestartBar();
+    void PerformRestart();
+    void LayoutSidePanel();
+    void AnimateSidePanel(int target_width);
+    void UpdateTabIcons();
+
+    QWK::WidgetWindowAgent* window_agent_ = nullptr;
+    TitleBar* title_bar_ = nullptr;
+    QWidget* central_ = nullptr;
+    QStackedWidget* stack_ = nullptr;
+    QTabBar* tabs_ = nullptr;
+    QVector<PageEntry> pages_;
+    int current_page_ = 0;
+    QWidget* side_panel_ = nullptr;
+    QWidget* side_spacer_ = nullptr;
+    QToolButton* side_toggle_ = nullptr;
+    QVariantAnimation* side_animation_ = nullptr;
+    bool side_pinned_ = true;
+    // 动画期间是否让布局占位跟着面板走：固定展开/收起时跟，悬停抽屉时不跟
+    bool side_reserving_ = false;
+    QFrame* restart_bar_ = nullptr;
+    QPushButton* restart_now_button_ = nullptr;
+    QPushButton* restart_later_button_ = nullptr;
+};
+
+#endif  // QWIDGET_NEW_UI_MAINWINDOW_BASE_H_

@@ -7,6 +7,7 @@
 #include <QApplication>
 #include <QCoreApplication>
 #include <QGuiApplication>
+#include <QIcon>
 #include <QStringList>
 
 #ifndef APP_VERSION
@@ -64,6 +65,8 @@ int main(int argc, char* argv[]) {
     QCoreApplication::setOrganizationName(QStringLiteral("qwidget_new_ui"));
     QCoreApplication::setApplicationName(QStringLiteral("qwidget_new_ui"));
     QCoreApplication::setApplicationVersion(QStringLiteral(APP_VERSION));
+    // 任务栏/Alt+Tab 用窗口图标；exe 自身图标在 app.rc 里
+    app.setWindowIcon(QIcon(QStringLiteral(":/icons/app_icon_small.svg")));
 
     // 配置必须在样式之前就绪：主题/强调色从这里读，--set 覆盖也在这时注入
     ConfigManager::instance(ConfigFileFromArguments());

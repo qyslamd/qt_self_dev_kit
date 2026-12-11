@@ -1,6 +1,7 @@
 <RCC>
     <qresource prefix="/">
-        <file>icons/app.svg</file>
+        <file>icons/app_icon.svg</file>
+        <file>icons/app_icon_small.svg</file>
         <file>resources/icons/svg/arrow_down.svg</file>
         <file>resources/icons/svg/arrow_down_on_dark.svg</file>
         <file>resources/icons/svg/arrow_up.svg</file>
