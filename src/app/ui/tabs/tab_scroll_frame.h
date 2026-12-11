@@ -1,0 +1,43 @@
+#ifndef QWIDGET_NEW_UI_TAB_SCROLL_FRAME_H_
+#define QWIDGET_NEW_UI_TAB_SCROLL_FRAME_H_
+
+#include <QFrame>
+
+class QTabBar;
+class QToolButton;
+
+// 给标签条套一层可滚动容器：两端按钮由本类提供，标签条自身不画滚动按钮。
+// QTabBar 内建滚动按钮会和标签绘制区域打架，外层容器还能顺带固定按钮样式。
+class TabScrollFrame : public QFrame {
+    Q_OBJECT
+public:
+    explicit TabScrollFrame(Qt::Orientation orientation, QWidget* parent = nullptr);
+
+    // 接管标签条：重设父控件并把可见区域交给容器滚动
+    void SetTabBar(QTabBar* bar);
+    QTabBar* TabBar() const;
+
+    // 标签增删后调用：重算内容尺寸、滚动范围与箭头状态
+    void Refresh();
+
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override;
+
+private:
+    void ApplyOffset();
+    void UpdateButtons();
+    void ScrollBy(int delta);
+    void EnsureTabVisible(int index);
+    int ViewLength() const;
+    int ContentLength() const;
+    int MaxOffset() const;
+
+    Qt::Orientation orientation_;
+    QWidget* view_ = nullptr;
+    QToolButton* prev_ = nullptr;
+    QToolButton* next_ = nullptr;
+    QTabBar* bar_ = nullptr;
+    int offset_ = 0;
+};
+
+#endif  // QWIDGET_NEW_UI_TAB_SCROLL_FRAME_H_

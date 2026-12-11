@@ -12,6 +12,7 @@ class QStackedWidget;
 class QTabBar;
 class QToolButton;
 class QVariantAnimation;
+class TabScrollFrame;
 class TitleBar;
 
 namespace QWK {
@@ -71,6 +72,7 @@ private:
     QWidget* central_ = nullptr;
     QStackedWidget* stack_ = nullptr;
     QTabBar* tabs_ = nullptr;
+    TabScrollFrame* tab_scroll_ = nullptr;
     QVector<PageEntry> pages_;
     int current_page_ = 0;
     QWidget* side_panel_ = nullptr;

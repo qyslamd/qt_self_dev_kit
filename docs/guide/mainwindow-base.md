@@ -24,6 +24,7 @@
 | 无边框拖动/缩放、双击最大化 | 基类 | QWindowKit 的窗口代理 |
 | 系统按钮、应用图标、原生系统菜单 | 基类 | 图标左键弹 Windows 菜单 |
 | 标签条与页面栈 | 基类 | 位置（顶部/左侧）读配置，随时重建布局 |
+| 标签溢出滚动 | 基类 | 外层 `TabScrollFrame` 提供两端箭头，见 [tabs-overflow.md](tabs-overflow.md) |
 | 侧栏抽屉的收起/悬停展开 | 基类 | 顶部模式不出现 |
 | 重启提示条 | 基类 | 监听 `kConfigRestartRequiredKeys` |
 | 有哪些页面、页面内容 | 业务 | `AddPage` 登记 |

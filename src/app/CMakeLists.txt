@@ -13,6 +13,8 @@ add_executable(${PROJECT_NAME}
     pages/settings_page.h
     style/style_sheet.cpp
     style/style_sheet.h
+    ui/tabs/tab_scroll_frame.cpp
+    ui/tabs/tab_scroll_frame.h
     ui/tabs/tabbar_style.cpp
     ui/tabs/tabbar_style.h
     ui/windowframe/titlebar.cpp

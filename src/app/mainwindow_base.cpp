@@ -3,6 +3,7 @@
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"
 #include "style/style_sheet.h"
+#include "ui/tabs/tab_scroll_frame.h"
 #include "ui/tabs/tabbar_style.h"
 #include "ui/windowframe/titlebar.h"
 #include "ui/windowframe/windowbutton.h"
@@ -45,6 +46,8 @@ namespace {
 constexpr int kSideRailWidth = 56;
 constexpr int kSideExpandedWidth = 190;
 constexpr int kSideAnimationMs = 180;
+// 顶部标签条的高度，与 TitleBar 的栏高一致
+constexpr int kTabStripHeight = 36;
 
 // 最大化按钮 clicked 触发窗口状态切换后，按钮会停在 hover 态直到鼠标移动；
 // 主动补一个 Leave 事件把它复位
@@ -87,6 +90,8 @@ void ConfigureTabBar(QTabBar* bar, bool at_left) {
     bar->setMovable(true);
     bar->setTabsClosable(false);
     bar->setExpanding(false);
+    bar->setUsesScrollButtons(false);
+    bar->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
     bar->setStyle(CreateTabBarStyle(bar));
     ApplyTabBarPalette(bar);
 }
@@ -138,6 +143,9 @@ void MainWindowBase::AddPage(const QString& title, QWidget* page, const QIcon& i
             tabs_->setCurrentIndex(0);
             stack_->setCurrentIndex(0);
         }
+    }
+    if (tab_scroll_ != nullptr) {
+        tab_scroll_->Refresh();
     }
 }
 
@@ -196,6 +204,12 @@ void MainWindowBase::BuildUi() {
         side_panel_->hide();
         side_panel_->deleteLater();
         side_panel_ = nullptr;
+    }
+    if (tab_scroll_ != nullptr) {
+        // 顶部模式下容器挂在标题栏里，不主动删会随着每次重建越积越多
+        tab_scroll_->setParent(nullptr);
+        tab_scroll_->deleteLater();
+        tab_scroll_ = nullptr;
     }
     side_toggle_ = nullptr;
     side_spacer_ = nullptr;
@@ -269,7 +283,6 @@ void MainWindowBase::BuildUi() {
         side_spacer_->setFixedWidth(side_pinned_ ? kSideExpandedWidth : kSideRailWidth);
 
         tabs->setMinimumWidth(0);
-        tabs->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
 
         // 面板挂在中央区里：从标题栏下方开始，不占用标题栏
         side_panel_ = new QWidget(central);
@@ -280,8 +293,9 @@ void MainWindowBase::BuildUi() {
         auto* side_layout = new QVBoxLayout(side_panel_);
         side_layout->setContentsMargins(0, 0, 0, 0);
         side_layout->setSpacing(0);
-        side_layout->addWidget(tabs);
-        side_layout->addStretch(1);
+        tab_scroll_ = new TabScrollFrame(Qt::Vertical, side_panel_);
+        tab_scroll_->SetTabBar(tabs);
+        side_layout->addWidget(tab_scroll_, 1);
 
         side_toggle_ = new QToolButton(side_panel_);
         side_toggle_->setObjectName(QStringLiteral("side-toggle"));
@@ -335,7 +349,12 @@ void MainWindowBase::BuildUi() {
         title_bar_->setProperty("fullAccent", true);
         title_bar_->style()->unpolish(title_bar_);
         title_bar_->style()->polish(title_bar_);
-        AddTitleBarWidget(tabs);
+        // 标签条套一层滚动容器：溢出时两端出现箭头，标签条本身不再画滚动按钮
+        tab_scroll_ = new TabScrollFrame(Qt::Horizontal, this);
+        tab_scroll_->SetTabBar(tabs);
+        tab_scroll_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        tab_scroll_->setFixedHeight(kTabStripHeight);
+        AddTitleBarWidget(tab_scroll_);
         root->addWidget(stack_, 1);
     }
 

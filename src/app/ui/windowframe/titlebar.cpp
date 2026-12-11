@@ -15,6 +15,8 @@ namespace {
 
 constexpr int kBarHeight = 36;
 constexpr int kButtonWidth = 46;
+// 标签条与系统按钮之间留出的空白：标签再多也要能按住标题栏拖窗口
+constexpr int kTabDragGap = 40;
 
 }  // namespace
 
@@ -45,11 +47,13 @@ TitleBar::TitleBar(QWidget* host, QWidget* parent) : QFrame(parent), host_(host)
 
     auto* extra = new QWidget(this);
     extra->setObjectName(QStringLiteral("title-extra"));
+    // 扩展区吃掉标题栏剩余宽度：标签条的滚动容器要能跟着窗口变宽
+    extra->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     extra_layout_ = new QHBoxLayout(extra);
     extra_layout_->setContentsMargins(8, 0, 8, 0);
     extra_layout_->setSpacing(6);
     layout_->addWidget(extra);
-    layout_->addStretch(1);
+    layout_->addSpacing(kTabDragGap);
 
     pin_button_ = CreateButton(QStringLiteral("pin-button"));
     pin_button_->setCheckable(true);

@@ -216,3 +216,25 @@ QStackedWidget#content-stack {
 #title-bar[fullAccent="true"] > QLabel#title-label {
     color: @accent-text;
 }
+
+/* 标签条外层滚动容器：溢出时两端箭头由它提供，标签条自己不画按钮 */
+#tab-scroll-view {
+    background-color: transparent;
+}
+
+#tab-scroll-prev,
+#tab-scroll-next {
+    background-color: transparent;
+    border: none;
+    padding: 0;
+}
+
+#tab-scroll-prev:hover,
+#tab-scroll-next:hover {
+    background-color: @accent-hover;
+}
+
+#tab-scroll-prev:disabled,
+#tab-scroll-next:disabled {
+    background-color: transparent;
+}
