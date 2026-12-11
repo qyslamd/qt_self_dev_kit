@@ -24,6 +24,10 @@ Qt 安装路径写在 `local.cmake`（不入库，按机器各写各的）。文
 configure 会按 `cmake/template/local.cmake.in` 生成一份并停下，确认路径后重跑。
 `.vscode/settings.json` 里的 `qtcmake.qtDir*` 与之保持一致。
 
+无边框主窗口由随仓库提供的 QWindowKit 1.5.0 实现（静态库，依赖 qmsetup；
+归档在 `3rdparty/`，configure 时自动解压并打补丁）。接入方式与踩坑见
+`docs/guide/qwindowkit.md`。
+
 ## 目录
 
 | 路径 | 用途 |

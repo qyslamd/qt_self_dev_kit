@@ -1,5 +1,16 @@
-add_executable(${PROJECT_NAME} main.cpp)
-target_link_libraries(${PROJECT_NAME} PRIVATE common Qt5::Widgets)
+add_executable(${PROJECT_NAME}
+    main.cpp
+    mainwindow.cpp
+    mainwindow.h
+    ui/windowframe/titlebar.cpp
+    ui/windowframe/titlebar.h
+    ui/windowframe/windowbutton.cpp
+    ui/windowframe/windowbutton.h
+    ui/windowframe/windowbutton_p.h
+    resources/app.qrc)
+
+target_include_directories(${PROJECT_NAME} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(${PROJECT_NAME} PRIVATE common Qt5::Widgets QWindowKit::Widgets)
 
 if(WIN32)
     # 版本信息；图标与 manifest 也在 app.rc.in 里加

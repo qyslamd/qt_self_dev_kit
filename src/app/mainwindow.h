@@ -1,0 +1,29 @@
+#ifndef QWIDGET_NEW_UI_MAINWINDOW_H_
+#define QWIDGET_NEW_UI_MAINWINDOW_H_
+
+#include <QMainWindow>
+
+class TitleBar;
+
+namespace QWK {
+class WidgetWindowAgent;
+}
+
+// 无边框主窗口：拖动/缩放/双击最大化由 QWindowKit 的原生窗口代理接管
+class MainWindow : public QMainWindow {
+    Q_OBJECT
+public:
+    explicit MainWindow(QWidget* parent = nullptr);
+    ~MainWindow() override;
+
+    // 把控件加进标题栏扩展区；内部同时放行鼠标事件，避免点击被标题栏拖动吞掉
+    void AddTitleBarWidget(QWidget* widget);
+
+private:
+    void InstallWindowAgent();
+
+    QWK::WidgetWindowAgent* window_agent_ = nullptr;
+    TitleBar* title_bar_ = nullptr;
+};
+
+#endif  // QWIDGET_NEW_UI_MAINWINDOW_H_

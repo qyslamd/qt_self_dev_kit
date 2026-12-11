@@ -11,8 +11,8 @@ set(PATCHES_DIR "${CMAKE_SOURCE_DIR}/3rdparty/patches")
 
 # 格式：<库>=<解压后的目录名>
 set(PATCH_TARGETS
-    # "zlib=zlib-v1.2.11"
-    # "openssl=openssl-1.1.1w"
+    # QWindowKit 的源码包不带 qmsetup 子模块，补丁把它指向 3rdparty 里解开的那份
+    "QWindowKit=qwindowkit-1.5.0"
 )
 
 if(NOT EXISTS "${PATCHES_DIR}")

@@ -1,0 +1,100 @@
+#include "titlebar.h"
+
+#include "windowbutton.h"
+
+#include <QEvent>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QSizePolicy>
+#include <QVariant>
+#include <QWidget>
+
+namespace {
+
+constexpr int kBarHeight = 36;
+constexpr int kButtonWidth = 46;
+
+}  // namespace
+
+TitleBar::TitleBar(QWidget* host, QWidget* parent) : QFrame(parent), host_(host) {
+    setObjectName(QStringLiteral("title-bar"));
+    setFixedHeight(kBarHeight);
+
+    layout_ = new QHBoxLayout(this);
+    layout_->setContentsMargins(0, 0, 0, 0);
+    layout_->setSpacing(0);
+
+    title_label_ = new QLabel(this);
+    title_label_->setObjectName(QStringLiteral("title-label"));
+    title_label_->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    title_label_->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
+    layout_->addWidget(title_label_);
+
+    auto* extra = new QWidget(this);
+    extra->setObjectName(QStringLiteral("title-extra"));
+    extra_layout_ = new QHBoxLayout(extra);
+    extra_layout_->setContentsMargins(8, 0, 8, 0);
+    extra_layout_->setSpacing(6);
+    layout_->addWidget(extra);
+    layout_->addStretch(1);
+
+    pin_button_ = CreateButton(QStringLiteral("pin-button"));
+    pin_button_->setCheckable(true);
+    min_button_ = CreateButton(QStringLiteral("min-button"));
+    max_button_ = CreateButton(QStringLiteral("max-button"));
+    max_button_->setCheckable(true);
+    close_button_ = CreateButton(QStringLiteral("close-button"));
+
+    layout_->addWidget(pin_button_);
+    layout_->addWidget(min_button_);
+    layout_->addWidget(max_button_);
+    layout_->addWidget(close_button_);
+
+    connect(pin_button_, &QAbstractButton::clicked, this, &TitleBar::PinRequested);
+    connect(min_button_, &QAbstractButton::clicked, this, &TitleBar::MinimizeRequested);
+    connect(max_button_, &QAbstractButton::clicked, this, &TitleBar::MaximizeRequested);
+    connect(close_button_, &QAbstractButton::clicked, this, &TitleBar::CloseRequested);
+
+    if (host_) {
+        title_label_->setText(host_->windowTitle());
+        host_->installEventFilter(this);
+    }
+}
+
+TitleBar::~TitleBar() {
+    if (host_) {
+        host_->removeEventFilter(this);
+    }
+}
+
+void TitleBar::AddExtraWidget(QWidget* widget) {
+    if (!widget) {
+        return;
+    }
+    extra_layout_->addWidget(widget);
+}
+
+QWK::WindowButton* TitleBar::CreateButton(const QString& object_name) {
+    auto* button = new QWK::WindowButton(this);
+    button->setObjectName(object_name);
+    button->setProperty("system-button", true);
+    button->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Preferred);
+    button->setFixedWidth(kButtonWidth);
+    return button;
+}
+
+bool TitleBar::eventFilter(QObject* obj, QEvent* event) {
+    if (obj == host_) {
+        switch (event->type()) {
+        case QEvent::WindowTitleChange:
+            title_label_->setText(host_->windowTitle());
+            break;
+        case QEvent::WindowStateChange:
+            max_button_->setChecked(host_->isMaximized());
+            break;
+        default:
+            break;
+        }
+    }
+    return QFrame::eventFilter(obj, event);
+}

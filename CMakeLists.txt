@@ -81,6 +81,7 @@ endif()
 
 find_package(Qt5 COMPONENTS Widgets CONFIG REQUIRED)
 set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
 
 
 #===============================================================================
@@ -97,8 +98,28 @@ include("${CMAKE_SOURCE_DIR}/cmake/run_app.cmake")
 include("${CMAKE_SOURCE_DIR}/cmake/extract_dependencies.cmake")
 include("${CMAKE_SOURCE_DIR}/cmake/patch_dependencies.cmake")
 
-# 按依赖顺序追加；源码入库的库也写在这里
-# add_subdirectory("${CMAKE_SOURCE_DIR}/3rdparty/<库名>" EXCLUDE_FROM_ALL)
+#===============================================================================
+# QWindowKit —— 无边框窗口（静态库，构建期依赖 qmsetup）
+#===============================================================================
+
+# 钉死 Qt5：qmsetup 的 qm_find_qt 只在 QT_VERSION_MAJOR 未定义时才做版本无关
+# 查找，那个查找认 QT_DIR，与 local.cmake 只给 Qt5_DIR 的写法对不上
+set(QT_VERSION_MAJOR 5)
+
+set(QWINDOWKIT_BUILD_STATIC ON CACHE BOOL "把 QWindowKit 编成静态库" FORCE)
+set(QWINDOWKIT_BUILD_WIDGETS ON CACHE BOOL "编 QWindowKit 的 widgets 模块" FORCE)
+set(QWINDOWKIT_BUILD_QUICK OFF CACHE BOOL "不编 quick 模块" FORCE)
+set(QWINDOWKIT_BUILD_EXAMPLES OFF CACHE BOOL "不编 QWindowKit 示例" FORCE)
+set(QWINDOWKIT_BUILD_DOCUMENTATIONS OFF CACHE BOOL "不生成文档" FORCE)
+set(QWINDOWKIT_INSTALL OFF CACHE BOOL "不安装 QWindowKit" FORCE)
+add_subdirectory(
+    "${CMAKE_SOURCE_DIR}/3rdparty/qwindowkit-1.5.0"
+    "${CMAKE_BINARY_DIR}/3rdparty/qwindowkit")
+
+if(NOT TARGET QWindowKit::Widgets)
+    message(FATAL_ERROR
+        "QWindowKit::Widgets 目标不存在；请检查 3rdparty 归档与补丁是否就位")
+endif()
 
 #===============================================================================
 # 本仓

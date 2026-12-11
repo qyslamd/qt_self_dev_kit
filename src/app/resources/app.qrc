@@ -1,0 +1,13 @@
+<RCC>
+    <qresource prefix="/">
+        <file>style.qss</file>
+        <file>window-bar/close.svg</file>
+        <file>window-bar/fullscreen.svg</file>
+        <file>window-bar/maximize.svg</file>
+        <file>window-bar/minimize.svg</file>
+        <file>window-bar/more-line.svg</file>
+        <file>window-bar/pin-fill.svg</file>
+        <file>window-bar/pin.svg</file>
+        <file>window-bar/restore.svg</file>
+    </qresource>
+</RCC>

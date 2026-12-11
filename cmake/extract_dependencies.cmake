@@ -9,8 +9,9 @@ set(THIRDPARTY_DIR "${CMAKE_SOURCE_DIR}/3rdparty")
 
 # 归档清单，按依赖顺序排列。文件名即目录名（去掉归档后缀）。
 set(DEPENDENCY_ARCHIVES
-    # "zlib-v1.2.11.tar.gz"
-    # "python-3.11.9-embed-amd64.zip"
+    # 无边框窗口：QWindowKit 及其构建期依赖 qmsetup
+    "qwindowkit-1.5.0.tar.gz"
+    "qmsetup-4a3ff82.tar.gz"
 )
 
 # 解压工具：优先仓库自带的 7z.exe，其次系统 7z；tar 类归档一律用 cmake -E tar
