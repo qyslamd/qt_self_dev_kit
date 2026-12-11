@@ -1,8 +1,17 @@
 <RCC>
     <qresource prefix="/">
-        <file>style.qss</file>
+        <file>tab/example.svg</file>
+        <file>tab/home.svg</file>
+        <file>tab/light/example.svg</file>
+        <file>tab/light/home.svg</file>
         <file>window-bar/close.svg</file>
         <file>window-bar/fullscreen.svg</file>
+        <file>window-bar/light/close.svg</file>
+        <file>window-bar/light/maximize.svg</file>
+        <file>window-bar/light/minimize.svg</file>
+        <file>window-bar/light/pin-fill.svg</file>
+        <file>window-bar/light/pin.svg</file>
+        <file>window-bar/light/restore.svg</file>
         <file>window-bar/maximize.svg</file>
         <file>window-bar/minimize.svg</file>
         <file>window-bar/more-line.svg</file>

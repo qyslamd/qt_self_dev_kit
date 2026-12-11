@@ -2,6 +2,10 @@ add_executable(${PROJECT_NAME}
     main.cpp
     mainwindow.cpp
     mainwindow.h
+    style/style_sheet.cpp
+    style/style_sheet.h
+    ui/tabs/tabbar_style.cpp
+    ui/tabs/tabbar_style.h
     ui/windowframe/titlebar.cpp
     ui/windowframe/titlebar.h
     ui/windowframe/windowbutton.cpp
@@ -11,6 +15,13 @@ add_executable(${PROJECT_NAME}
 
 target_include_directories(${PROJECT_NAME} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(${PROJECT_NAME} PRIVATE common Qt5::Widgets QWindowKit::Widgets)
+
+# 样式表放 exe 旁的 qss/app/ 下，改样式不用重编（不进 qrc）
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_CURRENT_SOURCE_DIR}/resources/styles"
+        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/qss/app"
+    COMMENT "复制样式表到 qss/app")
 
 if(WIN32)
     # 版本信息；图标与 manifest 也在 app.rc.in 里加

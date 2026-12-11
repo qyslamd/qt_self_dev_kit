@@ -1,0 +1,62 @@
+/* 浅色主题：暂时只覆盖标题栏，其余控件沿用系统默认 */
+
+#title-bar {
+    background-color: #f7f7f9;
+    border-bottom: 1px solid #e3e3e6;
+}
+
+#title-bar > QLabel#title-label {
+    color: #202124;
+    padding: 0 10px;
+    background-color: transparent;
+}
+
+#title-bar > QWidget#title-extra {
+    background-color: transparent;
+}
+
+#title-bar > QPushButton[system-button=true] {
+    qproperty-iconSize: 12px 12px;
+    border: none;
+    padding: 0;
+    background-color: transparent;
+}
+
+#title-bar > QPushButton#pin-button {
+    qproperty-iconNormal: url(":/window-bar/light/pin.svg");
+    qproperty-iconChecked: url(":/window-bar/light/pin-fill.svg");
+    qproperty-iconSize: 15px 15px;
+}
+
+#title-bar > QPushButton#pin-button:hover,
+#title-bar > QPushButton#pin-button:pressed {
+    background-color: @accent-soft;
+}
+
+#title-bar > QPushButton#min-button {
+    qproperty-iconNormal: url(":/window-bar/light/minimize.svg");
+}
+
+#title-bar > QPushButton#min-button:hover,
+#title-bar > QPushButton#min-button:pressed {
+    background-color: @accent-soft;
+}
+
+#title-bar > QPushButton#max-button {
+    qproperty-iconNormal: url(":/window-bar/light/maximize.svg");
+    qproperty-iconChecked: url(":/window-bar/light/restore.svg");
+}
+
+#title-bar > QPushButton#max-button:hover,
+#title-bar > QPushButton#max-button:pressed {
+    background-color: @accent-soft;
+}
+
+#title-bar > QPushButton#close-button {
+    qproperty-iconNormal: url(":/window-bar/light/close.svg");
+}
+
+#title-bar > QPushButton#close-button:hover,
+#title-bar > QPushButton#close-button:pressed {
+    background-color: #e81123;
+}

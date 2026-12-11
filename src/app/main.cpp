@@ -1,22 +1,9 @@
 #include "mainwindow.h"
+#include "style/style_sheet.h"
 
 #include <QApplication>
 #include <QCoreApplication>
-#include <QFile>
 #include <QGuiApplication>
-#include <QString>
-
-namespace {
-
-void LoadStyleSheet() {
-    QFile style(QStringLiteral(":/style.qss"));
-    if (!style.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        return;
-    }
-    qApp->setStyleSheet(QString::fromUtf8(style.readAll()));
-}
-
-}  // namespace
 
 int main(int argc, char* argv[]) {
 #if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
@@ -30,7 +17,7 @@ int main(int argc, char* argv[]) {
     QCoreApplication::setAttribute(Qt::AA_DontCreateNativeWidgetSiblings);
 
     QApplication app(argc, argv);
-    LoadStyleSheet();
+    ApplyStyleSheet(app, ResolveThemeId());
 
     MainWindow window;
     window.show();
