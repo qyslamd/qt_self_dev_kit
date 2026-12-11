@@ -1,3 +1,5 @@
+#include "core/config/config_defs.h"
+#include "core/config/config_manager.h"
 #include "mainwindow.h"
 #include "style/style_sheet.h"
 
@@ -8,6 +10,43 @@
 #include <QApplication>
 #include <QCoreApplication>
 #include <QGuiApplication>
+#include <QStringList>
+
+namespace {
+
+QString ConfigFileFromArguments() {
+    const QStringList args = QCoreApplication::arguments();
+    for (int i = 0; i + 1 < args.size(); ++i) {
+        if (args.at(i) == QLatin1String("--config")) {
+            return args.at(i + 1);
+        }
+    }
+    return QString();
+}
+
+// 注入 --set 覆盖：支持 "--set key=value" 与 "--set=key=value"。
+// 只影响本次进程，不写配置文件
+void ApplyCommandLineOverrides() {
+    const QStringList args = QCoreApplication::arguments();
+    for (int i = 0; i < args.size(); ++i) {
+        QString item;
+        if (args.at(i) == QLatin1String("--set") && i + 1 < args.size()) {
+            item = args.at(++i);
+        } else if (args.at(i).startsWith(QLatin1String("--set="))) {
+            item = args.at(i).mid(QStringLiteral("--set=").size());
+        }
+        if (item.isEmpty()) {
+            continue;
+        }
+        const int eq = item.indexOf(QLatin1Char('='));
+        if (eq <= 0) {
+            continue;
+        }
+        ConfigManager::instance().setOverride(item.left(eq), item.mid(eq + 1));
+    }
+}
+
+}  // namespace
 
 int main(int argc, char* argv[]) {
 #if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
@@ -21,13 +60,29 @@ int main(int argc, char* argv[]) {
     QCoreApplication::setAttribute(Qt::AA_DontCreateNativeWidgetSiblings);
 
     QApplication app(argc, argv);
+    QCoreApplication::setOrganizationName(QStringLiteral("qwidget_new_ui"));
+    QCoreApplication::setApplicationName(QStringLiteral("qwidget_new_ui"));
+
+    // 配置必须在样式之前就绪：主题/强调色从这里读，--set 覆盖也在这时注入
+    ConfigManager::instance(ConfigFileFromArguments());
+    ApplyCommandLineOverrides();
+
     ApplyStyleSheet(app, ResolveThemeId(), QString(), ResolveAccentHex());
 
 #if defined(APP_FUNQ_EMBED)
-    // UI 测试入口：只监听回环，默认关闭；测试脚本用 QWIDGET_FUNQ_PORT 指定端口
-    if (qEnvironmentVariable("QWIDGET_FUNQ") == QLatin1String("1")) {
-        const int funq_port = qEnvironmentVariableIntValue("QWIDGET_FUNQ_PORT");
-        funq_embed::Start(funq_port > 0 ? funq_port : 9001);
+    // UI 测试入口：环境变量优先，其次配置；只监听回环，默认关闭
+    const QString funq_env = qEnvironmentVariable("QWIDGET_FUNQ").trimmed();
+    const bool funq_enabled =
+        funq_env.isEmpty()
+            ? ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigFunqEnabled), kConfigFunqDefaultEnabled)
+            : funq_env == QLatin1String("1");
+    if (funq_enabled) {
+        int funq_port = qEnvironmentVariableIntValue("QWIDGET_FUNQ_PORT");
+        if (funq_port <= 0) {
+            funq_port =
+                ConfigManager::instance().get<int>(QString::fromLatin1(kConfigFunqPort), kConfigFunqDefaultPort);
+        }
+        funq_embed::Start(funq_port);
     }
 #endif
 

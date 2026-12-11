@@ -63,71 +63,6 @@
     background-color: #e81123;
 }
 
-/* ---------- 侧边栏 ---------- */
-
-#sidebar {
-    background-color: @accent;
-}
-
-#sidebar-brand {
-    color: @accent-text;
-    font-size: 18px;
-    font-weight: 600;
-}
-
-#sidebar-logo {
-    background-color: @accent-text;
-    border-radius: 14px;
-}
-
-#sidebar QPushButton[nav="true"] {
-    color: @accent-text;
-    background-color: transparent;
-    border: none;
-    border-radius: 8px;
-    padding: 9px 12px;
-    text-align: left;
-    font-size: 13px;
-}
-
-#sidebar QPushButton[nav="true"]:hover {
-    background-color: @accent-hover;
-}
-
-#sidebar QPushButton[nav="true"]:checked {
-    background-color: @accent-text;
-    color: @accent;
-}
-
-#sidebar-promo {
-    background-color: @accent-pressed;
-    border-radius: 12px;
-}
-
-#sidebar-promo-title {
-    color: @accent-text;
-    font-size: 14px;
-    font-weight: 600;
-}
-
-#sidebar-promo-text {
-    color: @accent-text;
-    font-size: 12px;
-}
-
-#sidebar-promo-button {
-    background-color: @accent;
-    color: @accent-text;
-    border: none;
-    border-radius: 6px;
-    padding: 6px 12px;
-    font-size: 12px;
-}
-
-#sidebar-promo-button:hover {
-    background-color: @accent-hover;
-}
-
 /* ---------- 内容区 ---------- */
 
 #dashboard {
@@ -304,4 +239,75 @@
 
 #low-occupancy-button:hover {
     background-color: @accent-hover;
+}
+
+/* ---------- 标签页容器 ---------- */
+QStackedWidget#content-stack {
+    background-color: #1e1e1e;
+}
+
+/* ---------- 设置页 ---------- */
+#settings-page {
+    background-color: #1e1e1e;
+}
+
+#settings-card {
+    background-color: #252526;
+    border: 1px solid #34363a;
+    border-radius: 12px;
+}
+
+#settings-title {
+    color: #e6edf3;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+#settings-label {
+    color: #e6edf3;
+    font-size: 13px;
+}
+
+#settings-note {
+    color: #9aa4ae;
+    font-size: 11px;
+}
+
+#saved-label {
+    color: @accent;
+    font-size: 12px;
+}
+
+#config-path-label,
+#override-label {
+    color: #9aa4ae;
+    font-size: 12px;
+}
+
+/* ---------- 关于页 ---------- */
+#about-page {
+    background-color: #1e1e1e;
+}
+
+#about-card {
+    background-color: #252526;
+    border: 1px solid #34363a;
+    border-radius: 12px;
+}
+
+#about-title {
+    color: #e6edf3;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+#about-name {
+    color: @accent;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+#about-text {
+    color: #9aa4ae;
+    font-size: 12px;
 }

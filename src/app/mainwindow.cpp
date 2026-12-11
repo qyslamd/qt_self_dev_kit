@@ -1,7 +1,11 @@
 #include "mainwindow.h"
 
+#include "core/config/config_defs.h"
+#include "core/config/config_manager.h"
+#include "pages/about_page.h"
 #include "pages/dashboard_page.h"
-#include "ui/sidebar/sidebar.h"
+#include "pages/settings_page.h"
+#include "ui/tabs/tabbar_style.h"
 #include "ui/windowframe/titlebar.h"
 #include "ui/windowframe/windowbutton.h"
 
@@ -15,6 +19,8 @@
 #include <QRect>
 #include <QScreen>
 #include <QStackedWidget>
+#include <QStringList>
+#include <QTabBar>
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QWKWidgets/widgetwindowagent.h>
@@ -55,6 +61,17 @@ QWidget* MakePlaceholderPage(const QString& title, QWidget* parent) {
     return page;
 }
 
+// 标签条：固定标签、不带关闭按钮；位置（顶部 / 左侧）由配置决定
+void ConfigureTabBar(QTabBar* bar, bool at_left) {
+    bar->setObjectName(QStringLiteral("main-tabs"));
+    bar->setShape(at_left ? QTabBar::RoundedWest : QTabBar::RoundedNorth);
+    bar->setMovable(false);
+    bar->setTabsClosable(false);
+    bar->setExpanding(false);
+    bar->setStyle(CreateTabBarStyle(bar));
+    ApplyTabBarPalette(bar, !at_left);
+}
+
 }  // namespace
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
@@ -62,13 +79,21 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 
     InstallWindowAgent();
 
-    auto* central = new QWidget(this);
-    auto* layout = new QHBoxLayout(central);
-    layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(0);
+    // 标签位置由配置决定，只存在一个标签条：顶部 Chrome 风格或左侧竖排
+    const QString tab_position = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigTabPosition),
+                                                                        QString::fromLatin1(kConfigTabPositionDefault));
+    const bool tabs_at_left = tab_position == QLatin1String(kAppearanceTabPositionLeft);
 
-    auto* sidebar = new SideBar(central);
+    auto* central = new QWidget(this);
+    auto* root = new QVBoxLayout(central);
+    root->setContentsMargins(0, 0, 0, 0);
+    root->setSpacing(0);
+
+    auto* tabs = new QTabBar(central);
+    ConfigureTabBar(tabs, tabs_at_left);
+
     auto* stack = new QStackedWidget(central);
+    stack->setObjectName(QStringLiteral("content-stack"));
 
     constexpr int kBookingsIndex = 2;
     stack->addWidget(MakePlaceholderPage(QStringLiteral("首页"), stack));
@@ -77,23 +102,33 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     stack->addWidget(MakePlaceholderPage(QStringLiteral("公寓"), stack));
     stack->addWidget(MakePlaceholderPage(QStringLiteral("定价"), stack));
     stack->addWidget(MakePlaceholderPage(QStringLiteral("支持"), stack));
-    stack->addWidget(MakePlaceholderPage(QStringLiteral("退出登录"), stack));
+    stack->addWidget(new AboutPage(stack));
+    stack->addWidget(new SettingsPage(stack));
 
-    sidebar->AddNavItem(QStringLiteral(":/icons/home.svg"), QStringLiteral("首页"), QStringLiteral("nav-home"));
-    sidebar->AddNavItem(QStringLiteral(":/icons/rate.svg"), QStringLiteral("费率方案"), QStringLiteral("nav-rate"));
-    sidebar->AddNavItem(QStringLiteral(":/icons/bookings.svg"), QStringLiteral("预订"), QStringLiteral("nav-bookings"));
-    sidebar->AddNavItem(QStringLiteral(":/icons/apartments.svg"), QStringLiteral("公寓"),
-                        QStringLiteral("nav-apartments"));
-    sidebar->AddNavItem(QStringLiteral(":/icons/pricing.svg"), QStringLiteral("定价"), QStringLiteral("nav-pricing"));
-    sidebar->AddNavItem(QStringLiteral(":/icons/support.svg"), QStringLiteral("支持"), QStringLiteral("nav-support"));
-    sidebar->AddNavItem(QStringLiteral(":/icons/logout.svg"), QStringLiteral("退出登录"), QStringLiteral("nav-logout"));
+    const QStringList page_titles = {
+        QStringLiteral("首页"), QStringLiteral("费率方案"), QStringLiteral("预订"), QStringLiteral("公寓"),
+        QStringLiteral("定价"), QStringLiteral("支持"),     QStringLiteral("关于"), QStringLiteral("设置"),
+    };
+    for (const QString& title : page_titles) {
+        tabs->addTab(title);
+    }
 
-    connect(sidebar, &SideBar::NavigationChanged, stack, &QStackedWidget::setCurrentIndex);
-    sidebar->SetCurrentIndex(kBookingsIndex);
+    connect(tabs, &QTabBar::currentChanged, stack, &QStackedWidget::setCurrentIndex);
+    tabs->setCurrentIndex(kBookingsIndex);
     stack->setCurrentIndex(kBookingsIndex);
 
-    layout->addWidget(sidebar);
-    layout->addWidget(stack, 1);
+    if (tabs_at_left) {
+        auto* content = new QWidget(central);
+        auto* content_layout = new QHBoxLayout(content);
+        content_layout->setContentsMargins(0, 0, 0, 0);
+        content_layout->setSpacing(0);
+        content_layout->addWidget(tabs);
+        content_layout->addWidget(stack, 1);
+        root->addWidget(content, 1);
+    } else {
+        root->addWidget(tabs);
+        root->addWidget(stack, 1);
+    }
     setCentralWidget(central);
 
     setWindowTitle(QStringLiteral("qwidget_new_ui"));

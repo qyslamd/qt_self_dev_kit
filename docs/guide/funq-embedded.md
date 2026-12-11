@@ -50,7 +50,12 @@ python scripts/funq/funq_app.py --port 9002 --kill
 import funq_common
 
 client = funq_common.connect()
-client.widget(path="MainWindow::QWidget::sidebar::nav-pricing").click()
+paths = funq_common.flatten(client.widgets_list())
+# 标签条按 objectName 找（顶部/左侧位置不同，树里的路径也不同，用后缀匹配）
+path = next(p for p in paths if p.endswith("main-tabs"))
+tabs = client.widget(path=path)
+tabs.set_current_tab("设置")          # 按文字切页
+print(tabs.tab_texts())                # 所有标签文字
 ```
 
 单元测试：
@@ -63,10 +68,10 @@ ctest --test-dir build/msvc2019-ninja-x64-debug --output-on-failure
 
 1. **`widgets_list()` 会把隐藏页也列出来。** 判断"切页成功"不能看某个控件在不在
    树里，要读属性：`QStackedWidget.currentIndex`、按钮的 `checked` / `visible`。
-2. **控件的 objectName 必须唯一。** funq 的控件路径按 objectName 定位；多个
-   导航按钮最初共用 `sidebar-nav-button`，路径区分不开。现在按钮名是
-   `nav-home` / `nav-pricing` 等，QSS 改用属性选择器
-   `#sidebar QPushButton[nav="true"]`，样式不受影响。
+2. **标签条按 objectName 定位，tab 按文字操作。** 只有一个 `QTabBar`（名字
+   `main-tabs`），位置由配置 `appearance/tab_position` 决定（顶部 / 左侧），
+   形状不同但对象名不变。用 funq 的 `TabBar` 模型：`tab_texts()` 列标签、
+   `set_current_tab("设置")` 切页，再读页面栈的 `currentIndex` 断言。
 3. **端口被占用时服务端起不来，但程序照常运行。** 先 `--kill` 或换端口；
    `funq_app.py` 会先检查端口再启动。
 4. **`funq_embed::Start()` 必须在 `QApplication` 构造之后、GUI 线程调用。**

@@ -1,4 +1,4 @@
-"""冒烟探针：连上内嵌 funq 服务端，确认窗口控件可见，并切一次导航页。
+"""冒烟探针：连上内嵌 funq 服务端，检查标签条（位置由配置决定），切到「设置」页。
 
 走 funq 的 QTest 模拟，不动真实鼠标/前台窗口，可以和人同时用电脑。
 """
@@ -10,27 +10,33 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import funq_common  # noqa: E402
 
+
+def find_path(paths, name):
+    for path in paths:
+        if path.endswith(name):
+            return path
+    raise SystemExit("缺少控件: %s" % name)
+
+
 client = funq_common.connect()
 paths = funq_common.flatten(client.widgets_list())
 print("控件路径 %d 个：" % len(paths))
-for path in paths:
-    print("  " + path)
 
-required = ["nav-pricing", "search-box", "page-title"]
-for name in required:
-    if not any(path.endswith(name) for path in paths):
-        raise SystemExit("缺少控件: %s" % name)
+tabs = client.widget(path=find_path(paths, "main-tabs"))
+texts = tabs.tab_texts()
+print("标签: %s" % texts)
+if texts[-2:] != ["关于", "设置"]:
+    raise SystemExit("最后两页必须是 关于/设置，实际: %s" % texts)
 
-target = next(path for path in paths if path.endswith("nav-pricing"))
-client.widget(path=target).click()
-print("已点击导航: %s" % target)
+stack = client.widget(path=find_path(paths, "content-stack"))
 
-# funq 的控件树会把隐藏页也列出来，所以按属性判断是否真的切页
-if not client.widget(path=target).properties().get("checked"):
-    raise SystemExit("点击后导航按钮未选中")
-stack = client.widget(path="MainWindow::QWidget::QStackedWidget")
-index = stack.properties().get("currentIndex")
-if index == 2:
-    raise SystemExit("点击后仍停在预订页（currentIndex=2）")
-print("已切到第 %s 页" % index)
+tabs.set_current_tab("设置")
+settings_index = len(texts) - 1
+if stack.properties().get("currentIndex") != settings_index:
+    raise SystemExit("切到设置失败")
+print("已切到设置页（currentIndex=%s）" % settings_index)
+
+paths_after = funq_common.flatten(client.widgets_list())
+for name in ("settings-theme", "settings-accent", "settings-tab-position", "settings-funq-enabled"):
+    find_path(paths_after, name)
 print("SMOKE OK")

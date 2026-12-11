@@ -1,5 +1,7 @@
 #include "tabbar_style.h"
 
+#include "style/style_sheet.h"
+
 #include <QBrush>
 #include <QColor>
 #include <QFontMetrics>
@@ -257,4 +259,28 @@ QStyle* CreateTabBarStyle(QObject* parent) {
         style->setParent(parent);
     }
     return style;
+}
+
+void ApplyTabBarPalette(QTabBar* bar, bool as_strip) {
+    if (bar == nullptr) {
+        return;
+    }
+    const bool dark = IsDarkTheme();
+
+    QPalette palette = bar->palette();
+    if (as_strip) {
+        palette.setColor(QPalette::Window, dark ? QColor(0x26, 0x26, 0x29) : QColor(0xf0, 0xf1, 0xf3));
+        palette.setColor(QPalette::Base, dark ? QColor(0x1e, 0x1e, 0x1e) : QColor(0xff, 0xff, 0xff));
+        palette.setColor(QPalette::AlternateBase, dark ? QColor(0x2f, 0x2f, 0x33) : QColor(0xe8, 0xe8, 0xec));
+    } else {
+        palette.setColor(QPalette::Window, dark ? QColor(0x1e, 0x1e, 0x1e) : QColor(0xf4, 0xf7, 0xf8));
+        palette.setColor(QPalette::Base, dark ? QColor(0x2f, 0x2f, 0x33) : QColor(0xff, 0xff, 0xff));
+        palette.setColor(QPalette::AlternateBase, dark ? QColor(0x26, 0x26, 0x29) : QColor(0xec, 0xee, 0xf1));
+    }
+    palette.setColor(QPalette::Mid, dark ? QColor(0x3a, 0x3a, 0x3e) : QColor(0xd8, 0xdb, 0xe0));
+    palette.setColor(QPalette::Text, dark ? QColor(0xb8, 0xb8, 0xbd) : QColor(0x20, 0x21, 0x24));
+    palette.setColor(QPalette::HighlightedText, dark ? QColor(0xff, 0xff, 0xff) : QColor(0x20, 0x21, 0x24));
+    bar->setPalette(palette);
+    bar->setDrawBase(false);
+    bar->setAutoFillBackground(true);
 }

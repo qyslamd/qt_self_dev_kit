@@ -1,5 +1,8 @@
 #include "style_sheet.h"
 
+#include "core/config/config_defs.h"
+#include "core/config/config_manager.h"
+
 #include <QApplication>
 #include <QCoreApplication>
 #include <QDebug>
@@ -150,6 +153,14 @@ QString ResolveThemeId() {
     if (IsKnownTheme(theme)) {
         return theme;
     }
+    const QString configured = ConfigManager::instance()
+                                   .get<QString>(QString::fromLatin1(kConfigAppearanceTheme),
+                                                 QString::fromLatin1(kConfigAppearanceThemeDefault))
+                                   .trimmed()
+                                   .toLower();
+    if (IsKnownTheme(configured)) {
+        return configured;
+    }
     // 系统主题在构造时同步查询一次；高对比度 / 未知一律按浅色处理
     QWK::StyleAgent style_agent;
     return style_agent.systemTheme() == QWK::StyleAgent::Dark ? QString::fromLatin1(kThemeDark)
@@ -157,8 +168,13 @@ QString ResolveThemeId() {
 }
 
 QString ResolveAccentHex() {
-    const QString accent = qEnvironmentVariable("QWIDGET_ACCENT").trimmed();
-    return QColor(accent).isValid() ? accent : DefaultAccentHex();
+    const QString from_env = qEnvironmentVariable("QWIDGET_ACCENT").trimmed();
+    if (QColor(from_env).isValid()) {
+        return from_env;
+    }
+    const QString configured = ConfigManager::instance().get<QString>(
+        QString::fromLatin1(kConfigAppearanceAccent), QString::fromLatin1(kConfigAppearanceAccentDefault));
+    return QColor(configured).isValid() ? configured : DefaultAccentHex();
 }
 
 bool IsDarkTheme() {

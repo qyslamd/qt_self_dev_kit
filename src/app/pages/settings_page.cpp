@@ -1,0 +1,218 @@
+#include "settings_page.h"
+
+#include "core/config/config_defs.h"
+#include "core/config/config_manager.h"
+#include "style/style_sheet.h"
+
+#include <QCheckBox>
+#include <QComboBox>
+#include <QFrame>
+#include <QHBoxLayout>
+#include <QIcon>
+#include <QLabel>
+#include <QPixmap>
+#include <QSpinBox>
+#include <QTimer>
+#include <QVBoxLayout>
+
+namespace {
+
+QLabel* MakeNote(const QString& text, QWidget* parent) {
+    auto* label = new QLabel(text, parent);
+    label->setObjectName(QStringLiteral("settings-note"));
+    label->setWordWrap(true);
+    return label;
+}
+
+QLabel* MakeRowLabel(const QString& text, QWidget* parent) {
+    auto* label = new QLabel(text, parent);
+    label->setObjectName(QStringLiteral("settings-label"));
+    return label;
+}
+
+QLabel* MakeCardTitle(const QString& text, QWidget* parent) {
+    auto* label = new QLabel(text, parent);
+    label->setObjectName(QStringLiteral("settings-title"));
+    return label;
+}
+
+}  // namespace
+
+SettingsPage::SettingsPage(QWidget* parent) : QWidget(parent) {
+    setObjectName(QStringLiteral("settings-page"));
+
+    auto* root = new QVBoxLayout(this);
+    root->setContentsMargins(24, 24, 24, 24);
+    root->setSpacing(16);
+
+    root->addWidget(BuildAppearanceCard());
+    root->addWidget(BuildDebugCard());
+    root->addWidget(BuildConfigCard());
+
+    saved_label_ = new QLabel(this);
+    saved_label_->setObjectName(QStringLiteral("saved-label"));
+    saved_label_->hide();
+    root->addWidget(saved_label_);
+    root->addStretch(1);
+}
+
+QWidget* SettingsPage::BuildAppearanceCard() {
+    auto* card = new QFrame(this);
+    card->setObjectName(QStringLiteral("settings-card"));
+    auto* layout = new QVBoxLayout(card);
+    layout->setContentsMargins(18, 14, 18, 14);
+    layout->setSpacing(10);
+
+    auto* title = MakeCardTitle(QStringLiteral("外观"), card);
+    layout->addWidget(title);
+
+    auto* theme_row = new QHBoxLayout();
+    theme_row->addWidget(MakeRowLabel(QStringLiteral("主题"), card));
+    theme_row->addStretch(1);
+    auto* theme_combo = new QComboBox(card);
+    theme_combo->setObjectName(QStringLiteral("settings-theme"));
+    theme_combo->addItem(QStringLiteral("浅色"), QString::fromLatin1(kAppearanceThemeLight));
+    theme_combo->addItem(QStringLiteral("深色"), QString::fromLatin1(kAppearanceThemeDark));
+    const QString theme = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigAppearanceTheme),
+                                                                 QString::fromLatin1(kConfigAppearanceThemeDefault));
+    theme_combo->setCurrentIndex(qMax(0, theme_combo->findData(theme)));
+    theme_row->addWidget(theme_combo);
+    layout->addLayout(theme_row);
+
+    auto* accent_row = new QHBoxLayout();
+    accent_row->addWidget(MakeRowLabel(QStringLiteral("强调色"), card));
+    accent_row->addStretch(1);
+    auto* accent_combo = new QComboBox(card);
+    accent_combo->setObjectName(QStringLiteral("settings-accent"));
+    for (const AccentPreset& preset : AccentPresets()) {
+        QPixmap swatch(14, 14);
+        swatch.fill(QColor(preset.hex));
+        accent_combo->addItem(QIcon(swatch), preset.name, preset.hex);
+    }
+    const QString accent = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigAppearanceAccent),
+                                                                  QString::fromLatin1(kConfigAppearanceAccentDefault));
+    accent_combo->setCurrentIndex(qMax(0, accent_combo->findData(accent)));
+    accent_row->addWidget(accent_combo);
+    layout->addLayout(accent_row);
+
+    auto* position_row = new QHBoxLayout();
+    position_row->addWidget(MakeRowLabel(QStringLiteral("标签位置"), card));
+    position_row->addStretch(1);
+    auto* position_combo = new QComboBox(card);
+    position_combo->setObjectName(QStringLiteral("settings-tab-position"));
+    position_combo->addItem(QStringLiteral("顶部"), QString::fromLatin1(kAppearanceTabPositionTop));
+    position_combo->addItem(QStringLiteral("左侧"), QString::fromLatin1(kAppearanceTabPositionLeft));
+    const QString position = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigTabPosition),
+                                                                    QString::fromLatin1(kConfigTabPositionDefault));
+    position_combo->setCurrentIndex(qMax(0, position_combo->findData(position)));
+    position_row->addWidget(position_combo);
+    layout->addLayout(position_row);
+
+    layout->addWidget(MakeNote(QStringLiteral("主题、强调色与标签位置重启后生效。"), card));
+
+    connect(theme_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this, theme_combo](int index) {
+        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceTheme),
+                                               theme_combo->itemData(index).toString());
+        ConfigManager::instance().sync();
+        ShowSaved();
+    });
+    connect(accent_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this, accent_combo](int index) {
+        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceAccent),
+                                               accent_combo->itemData(index).toString());
+        ConfigManager::instance().sync();
+        ShowSaved();
+    });
+    connect(position_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+            [this, position_combo](int index) {
+                ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigTabPosition),
+                                                       position_combo->itemData(index).toString());
+                ConfigManager::instance().sync();
+                ShowSaved();
+            });
+    return card;
+}
+
+QWidget* SettingsPage::BuildDebugCard() {
+    auto* card = new QFrame(this);
+    card->setObjectName(QStringLiteral("settings-card"));
+    auto* layout = new QVBoxLayout(card);
+    layout->setContentsMargins(18, 14, 18, 14);
+    layout->setSpacing(10);
+
+    layout->addWidget(MakeCardTitle(QStringLiteral("调试服务"), card));
+
+    auto* enable = new QCheckBox(QStringLiteral("启用内嵌 funq 测试服务端"), card);
+    enable->setObjectName(QStringLiteral("settings-funq-enabled"));
+    enable->setChecked(
+        ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigFunqEnabled), kConfigFunqDefaultEnabled));
+    layout->addWidget(enable);
+
+    auto* port_row = new QHBoxLayout();
+    port_row->addWidget(MakeRowLabel(QStringLiteral("端口"), card));
+    port_row->addStretch(1);
+    funq_port_ = new QSpinBox(card);
+    funq_port_->setObjectName(QStringLiteral("settings-funq-port"));
+    funq_port_->setRange(1024, 65535);
+    funq_port_->setValue(
+        ConfigManager::instance().get<int>(QString::fromLatin1(kConfigFunqPort), kConfigFunqDefaultPort));
+    funq_port_->setEnabled(enable->isChecked());
+    port_row->addWidget(funq_port_);
+    layout->addLayout(port_row);
+
+    layout->addWidget(MakeNote(QStringLiteral("只监听 127.0.0.1；开关与端口重启后生效。"), card));
+
+    connect(enable, &QCheckBox::toggled, this, [this](bool checked) {
+        ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigFunqEnabled), checked);
+        ConfigManager::instance().sync();
+        funq_port_->setEnabled(checked);
+        ShowSaved();
+    });
+    connect(funq_port_, QOverload<int>::of(&QSpinBox::valueChanged), this, [this](int value) {
+        ConfigManager::instance().set<int>(QString::fromLatin1(kConfigFunqPort), value);
+        ConfigManager::instance().sync();
+        ShowSaved();
+    });
+    return card;
+}
+
+QWidget* SettingsPage::BuildConfigCard() {
+    auto* card = new QFrame(this);
+    card->setObjectName(QStringLiteral("settings-card"));
+    auto* layout = new QVBoxLayout(card);
+    layout->setContentsMargins(18, 14, 18, 14);
+    layout->setSpacing(8);
+
+    layout->addWidget(MakeCardTitle(QStringLiteral("配置来源"), card));
+
+    auto* path = new QLabel(QStringLiteral("配置文件：%1").arg(ConfigManager::instance().filePath()), card);
+    path->setObjectName(QStringLiteral("config-path-label"));
+    path->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    path->setWordWrap(true);
+    layout->addWidget(path);
+
+    QStringList items;
+    const QHash<QString, QVariant>& overrides = ConfigManager::instance().overrides();
+    for (auto it = overrides.constBegin(); it != overrides.constEnd(); ++it) {
+        items << QStringLiteral("%1 = %2").arg(it.key(), it.value().toString());
+    }
+    auto* override_label =
+        new QLabel(QStringLiteral("命令行覆盖（--set）：%1")
+                       .arg(items.isEmpty() ? QStringLiteral("无") : items.join(QStringLiteral("，"))),
+                   card);
+    override_label->setObjectName(QStringLiteral("override-label"));
+    override_label->setWordWrap(true);
+    layout->addWidget(override_label);
+
+    layout->addWidget(
+        MakeNote(QStringLiteral("运行时可用 --set key=value 或 --set=key=value 临时覆盖，不写入配置文件。"), card));
+    return card;
+}
+
+void SettingsPage::ShowSaved() {
+    if (saved_label_ == nullptr) {
+        return;
+    }
+    saved_label_->setText(QStringLiteral("已保存（重启后生效）"));
+    saved_label_->show();
+    QTimer::singleShot(2500, saved_label_, &QLabel::hide);
+}
