@@ -2,6 +2,7 @@
 #define QWIDGET_NEW_UI_TITLEBAR_H_
 
 #include <QFrame>
+#include <QPoint>
 
 class QHBoxLayout;
 class QLabel;
@@ -22,6 +23,8 @@ public:
     void AddExtraWidget(QWidget* widget);
     // 标题文字显隐（水平标签模式下由标签条取代标题文字）
     void SetTitleVisible(bool visible);
+    // 左上角应用图标：宿主需要把它登记成可点击区域
+    QWidget* icon_widget() const;
 
     QWK::WindowButton* pin_button() const { return pin_button_; }
     QWK::WindowButton* min_button() const { return min_button_; }
@@ -29,6 +32,8 @@ public:
     QWK::WindowButton* close_button() const { return close_button_; }
 
 Q_SIGNALS:
+    // 点击左上角应用图标：宿主用窗口代理弹原生系统菜单
+    void SystemMenuRequested(const QPoint& global_pos);
     void PinRequested(bool pin);
     void MinimizeRequested();
     void MaximizeRequested(bool max);

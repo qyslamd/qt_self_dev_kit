@@ -6,6 +6,7 @@
 #include <QHBoxLayout>
 #include <QIcon>
 #include <QLabel>
+#include <QMouseEvent>
 #include <QSizePolicy>
 #include <QVariant>
 #include <QWidget>
@@ -31,6 +32,8 @@ TitleBar::TitleBar(QWidget* host, QWidget* parent) : QFrame(parent), host_(host)
     icon_label_->setObjectName(QStringLiteral("title-icon"));
     icon_label_->setFixedSize(16, 16);
     icon_label_->setPixmap(QIcon(QStringLiteral(":/icons/app.svg")).pixmap(16, 16));
+    icon_label_->setCursor(Qt::PointingHandCursor);
+    icon_label_->installEventFilter(this);
     layout_->addWidget(icon_label_);
     layout_->addSpacing(6);
 
@@ -84,6 +87,10 @@ void TitleBar::AddExtraWidget(QWidget* widget) {
     extra_layout_->addWidget(widget);
 }
 
+QWidget* TitleBar::icon_widget() const {
+    return icon_label_;
+}
+
 void TitleBar::SetTitleVisible(bool visible) {
     title_label_->setVisible(visible);
 }
@@ -98,6 +105,11 @@ QWK::WindowButton* TitleBar::CreateButton(const QString& object_name) {
 }
 
 bool TitleBar::eventFilter(QObject* obj, QEvent* event) {
+    if (obj == icon_label_ && event->type() == QEvent::MouseButtonRelease &&
+        static_cast<QMouseEvent*>(event)->button() == Qt::LeftButton) {
+        Q_EMIT SystemMenuRequested(icon_label_->mapToGlobal(icon_label_->rect().bottomLeft()));
+        return true;
+    }
     if (obj == host_) {
         switch (event->type()) {
         case QEvent::WindowTitleChange:

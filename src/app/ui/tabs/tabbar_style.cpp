@@ -246,15 +246,23 @@ private:
         painter->setRenderHint(QPainter::Antialiasing, true);
         if (selected || hovered) {
             // 左端凸圆角；右端贴内容区处是两个向外扩的凹弧，白色向上下漫出，
-            // 形成「从内容区伸出来的标签」的形状
-            const QRectF rect = QRectF(tab->rect).adjusted(4, 3, 0, -3);
+            // 形成「从内容区伸出来的标签」的形状。第一项上方没有空间，改为顶满：
+            // 上沿直接做到右边缘，不画顶部外扩弧
+            const bool first =
+                tab->position == QStyleOptionTab::Beginning || tab->position == QStyleOptionTab::OnlyOneTab;
+            const QRectF rect = QRectF(tab->rect).adjusted(4, first ? 0 : 3, 0, -3);
             const qreal radius = kCornerRadius;
             const qreal fillet = 12.0;
             const qreal k = 0.45 * fillet;
             QPainterPath path;
             path.moveTo(rect.left() + radius, rect.top());
-            path.lineTo(rect.right() - fillet, rect.top());
-            path.cubicTo(rect.right() - k, rect.top(), rect.right(), rect.top() - k, rect.right(), rect.top() - fillet);
+            if (first) {
+                path.lineTo(rect.right(), rect.top());
+            } else {
+                path.lineTo(rect.right() - fillet, rect.top());
+                path.cubicTo(rect.right() - k, rect.top(), rect.right(), rect.top() - k, rect.right(),
+                             rect.top() - fillet);
+            }
             path.lineTo(rect.right(), rect.bottom() + fillet);
             path.cubicTo(rect.right(), rect.bottom() + k, rect.right() - k, rect.bottom(), rect.right() - fillet,
                          rect.bottom());

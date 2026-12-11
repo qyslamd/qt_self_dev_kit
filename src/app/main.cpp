@@ -1,11 +1,8 @@
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"
+#include "funq_embed/funq_embed.h"
 #include "mainwindow.h"
 #include "style/style_sheet.h"
-
-#if defined(APP_FUNQ_EMBED)
-#include "funq_embed/funq_embed.h"
-#endif
 
 #include <QApplication>
 #include <QCoreApplication>
@@ -74,7 +71,6 @@ int main(int argc, char* argv[]) {
 
     ApplyStyleSheet(app, ResolveThemeId(), QString(), ResolveAccentHex());
 
-#if defined(APP_FUNQ_EMBED)
     // UI 测试入口：环境变量优先，其次配置；只监听回环，默认关闭
     const QString funq_env = qEnvironmentVariable("QWIDGET_FUNQ").trimmed();
     const bool funq_enabled =
@@ -89,7 +85,6 @@ int main(int argc, char* argv[]) {
         }
         funq_embed::Start(funq_port);
     }
-#endif
 
     MainWindow window;
     window.show();

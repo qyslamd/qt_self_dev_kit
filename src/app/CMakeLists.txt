@@ -29,11 +29,8 @@ target_link_libraries(${PROJECT_NAME} PRIVATE Qt5::Widgets QWindowKit::Widgets)
 # 应用版本号：关于页与 QCoreApplication::applicationVersion 用
 target_compile_definitions(${PROJECT_NAME} PRIVATE APP_VERSION="${PROJECT_VERSION}")
 
-# 内嵌 funq 服务端：编进程序，运行时 QWIDGET_FUNQ=1 打开（默认关闭）
-if(TARGET funq_embed)
-    target_link_libraries(${PROJECT_NAME} PRIVATE funq_embed)
-    target_compile_definitions(${PROJECT_NAME} PRIVATE APP_FUNQ_EMBED)
-endif()
+# 内嵌 funq 服务端：始终编进程序，运行时 QWIDGET_FUNQ=1 打开（默认关闭）
+target_link_libraries(${PROJECT_NAME} PRIVATE funq_embed)
 
 # 样式表放 exe 旁的 qss/app/ 下，改样式不用重编（不进 qrc）
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD

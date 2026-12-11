@@ -37,6 +37,10 @@
 #include <QVariantAnimation>
 #include <QWKWidgets/widgetwindowagent.h>
 
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
+
 namespace {
 
 // 左侧竖标签的收起/展开尺寸；布局里只留窄活动栏的占位，面板浮在内容之上
@@ -313,6 +317,21 @@ void MainWindow::resizeEvent(QResizeEvent* event) {
     LayoutSidePanel();
 }
 
+void MainWindow::showEvent(QShowEvent* event) {
+    QMainWindow::showEvent(event);
+#ifdef Q_OS_WIN
+    // QWindowKit 会剥掉 WS_SYSMENU（避免 mica 下露出系统按钮），
+    // 但原生系统菜单依赖它；这里在窗口显示后补回，showSystemMenu 才有菜单可弹
+    static bool sysmenu_added = false;
+    if (!sysmenu_added) {
+        const HWND hwnd = reinterpret_cast<HWND>(winId());
+        const LONG_PTR style = GetWindowLongPtrW(hwnd, GWL_STYLE);
+        SetWindowLongPtrW(hwnd, GWL_STYLE, style | WS_SYSMENU);
+        sysmenu_added = true;
+    }
+#endif
+}
+
 void MainWindow::RebuildUi() {
     if (tabs_ != nullptr) {
         current_page_ = tabs_->currentIndex();
@@ -438,7 +457,11 @@ void MainWindow::InstallWindowAgent() {
 
     title_bar_ = new TitleBar(this, this);
     window_agent_->setTitleBar(title_bar_);
+    window_agent_->setHitTestVisible(title_bar_->icon_widget(), true);
     window_agent_->setHitTestVisible(title_bar_->pin_button(), true);
+    // 应用图标左键：交给 QWindowKit 弹 Windows 原生系统菜单
+    connect(title_bar_, &TitleBar::SystemMenuRequested, this,
+            [this](const QPoint& global_pos) { window_agent_->showSystemMenu(global_pos); });
     window_agent_->setSystemButton(QWK::WindowAgentBase::Minimize, title_bar_->min_button());
     window_agent_->setSystemButton(QWK::WindowAgentBase::Maximize, title_bar_->max_button());
     window_agent_->setSystemButton(QWK::WindowAgentBase::Close, title_bar_->close_button());

@@ -132,8 +132,7 @@ def main():
     run_script = find_run_script(args.build)
     start_app(run_script, args.port)
     if not wait_port(args.port, args.timeout):
-        raise SystemExit("等了 %.0f 秒端口仍未就绪：看程序是否崩了，"
-                         "或确认构建里带 BUILD_FUNQ_EMBED" % args.timeout)
+        raise SystemExit("等了 %.0f 秒端口仍未就绪：看程序是否崩了" % args.timeout)
 
     client = connect_and_report(args.port)
 
