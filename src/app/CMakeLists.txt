@@ -2,8 +2,14 @@ add_executable(${PROJECT_NAME}
     main.cpp
     mainwindow.cpp
     mainwindow.h
+    pages/dashboard_page.cpp
+    pages/dashboard_page.h
     style/style_sheet.cpp
     style/style_sheet.h
+    ui/charts/bar_chart.cpp
+    ui/charts/bar_chart.h
+    ui/sidebar/sidebar.cpp
+    ui/sidebar/sidebar.h
     ui/tabs/tabbar_style.cpp
     ui/tabs/tabbar_style.h
     ui/windowframe/titlebar.cpp
@@ -15,6 +21,14 @@ add_executable(${PROJECT_NAME}
 
 target_include_directories(${PROJECT_NAME} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(${PROJECT_NAME} PRIVATE common Qt5::Widgets QWindowKit::Widgets)
+
+# 内嵌 funq 服务端：编进程序，运行时 QWIDGET_FUNQ=1 打开（默认关闭）
+if(TARGET funq_embed)
+    target_link_libraries(${PROJECT_NAME} PRIVATE funq_embed)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE APP_FUNQ_EMBED)
+    # 为了 #include "funq_embed/funq_embed.h"
+    target_include_directories(${PROJECT_NAME} PRIVATE "${CMAKE_SOURCE_DIR}/src")
+endif()
 
 # 样式表放 exe 旁的 qss/app/ 下，改样式不用重编（不进 qrc）
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD

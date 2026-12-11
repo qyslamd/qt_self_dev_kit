@@ -37,8 +37,16 @@ QString ApplyStyleTokens(const QString& qss, const AccentPalette& palette);
 // 解析顺序：环境变量 QWIDGET_THEME > 系统主题（QWK StyleAgent）> light。
 QString ResolveThemeId();
 
+// 强调色 hex：环境变量 QWIDGET_ACCENT > 默认值（蓝 #0078D4）
+QString ResolveAccentHex();
+
 // 当前应用主题是否为深色（读 app 上的 appearanceTheme 属性）
 bool IsDarkTheme();
+
+// 当前强调色 hex（读 app 上的 accentColor 属性）与展开后的调色板；
+// 自绘控件（如图表）用它取颜色，保证和 QSS 里的 @accent-* 一致
+QString CurrentAccentHex();
+AccentPalette CurrentAccentPalette();
 
 // 按主题装载 <style_root>/app/<theme>.qss，替换 @accent-* 占位符，
 // 并把应用 palette 切到对应主题；style_root 缺省为 exe 旁的 qss/。

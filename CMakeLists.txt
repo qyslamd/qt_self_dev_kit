@@ -79,7 +79,7 @@ if(WIN32)
     endif()
 endif()
 
-find_package(Qt5 COMPONENTS Widgets CONFIG REQUIRED)
+find_package(Qt5 COMPONENTS Widgets Network Test CONFIG REQUIRED)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
@@ -119,6 +119,21 @@ add_subdirectory(
 if(NOT TARGET QWindowKit::Widgets)
     message(FATAL_ERROR
         "QWindowKit::Widgets 目标不存在；请检查 3rdparty 归档与补丁是否就位")
+endif()
+
+#===============================================================================
+# 单元测试库与内嵌 UI 测试服务端
+#===============================================================================
+
+add_subdirectory("${CMAKE_SOURCE_DIR}/3rdparty/googletest-1.17.0")
+
+# 内嵌版 funq：服务端编进主程序，测试直接连 127.0.0.1:<端口>，不注入、不抢鼠标。
+# 运行时用 QWIDGET_FUNQ=1 / QWIDGET_FUNQ_PORT 打开，默认关闭。
+option(BUILD_FUNQ_EMBED "把 funq 测试服务端编进主程序（运行时开关）" ON)
+if(BUILD_FUNQ_EMBED)
+    add_subdirectory("${CMAKE_SOURCE_DIR}/src/funq_embed")
+else()
+    message(STATUS "BUILD_FUNQ_EMBED=OFF，跳过 funq 内嵌服务端")
 endif()
 
 #===============================================================================

@@ -90,7 +90,7 @@ QPalette MakeLightPalette(const AccentPalette& accent) {
 
 const QVector<AccentPreset>& AccentPresets() {
     static const QVector<AccentPreset> presets = {
-        {QStringLiteral("蓝"), QStringLiteral("#0078D4")},     {QStringLiteral("青"), QStringLiteral("#0F766E")},
+        {QStringLiteral("青"), QStringLiteral("#0F766E")},     {QStringLiteral("蓝"), QStringLiteral("#0078D4")},
         {QStringLiteral("绿"), QStringLiteral("#15803D")},     {QStringLiteral("柠檬绿"), QStringLiteral("#4D7C0F")},
         {QStringLiteral("琥珀黄"), QStringLiteral("#A16207")}, {QStringLiteral("橙"), QStringLiteral("#C2410C")},
         {QStringLiteral("红"), QStringLiteral("#B91C1C")},     {QStringLiteral("紫"), QStringLiteral("#6D28D9")},
@@ -156,8 +156,27 @@ QString ResolveThemeId() {
                                                               : QString::fromLatin1(kThemeLight);
 }
 
+QString ResolveAccentHex() {
+    const QString accent = qEnvironmentVariable("QWIDGET_ACCENT").trimmed();
+    return QColor(accent).isValid() ? accent : DefaultAccentHex();
+}
+
 bool IsDarkTheme() {
     return qApp != nullptr && qApp->property("appearanceTheme").toString() == QLatin1String(kThemeDark);
+}
+
+QString CurrentAccentHex() {
+    if (qApp != nullptr) {
+        const QString accent = qApp->property("accentColor").toString();
+        if (QColor(accent).isValid()) {
+            return accent;
+        }
+    }
+    return DefaultAccentHex();
+}
+
+AccentPalette CurrentAccentPalette() {
+    return MakeAccentPalette(CurrentAccentHex(), IsDarkTheme());
 }
 
 void ApplyStyleSheet(QApplication& app, const QString& theme_id, const QString& style_root, const QString& accent_hex) {
@@ -165,7 +184,10 @@ void ApplyStyleSheet(QApplication& app, const QString& theme_id, const QString& 
     app.setProperty("appearanceTheme", theme);
 
     const bool dark = theme == QLatin1String(kThemeDark);
-    const AccentPalette accent = MakeAccentPalette(accent_hex.isEmpty() ? DefaultAccentHex() : accent_hex, dark);
+    const QString accent_value = accent_hex.isEmpty() ? DefaultAccentHex() : accent_hex;
+    app.setProperty("accentColor", accent_value);
+
+    const AccentPalette accent = MakeAccentPalette(accent_value, dark);
     app.setPalette(dark ? MakeDarkPalette(accent) : MakeLightPalette(accent));
 
     // 全局字体走应用默认字体，不在 QSS 里用 `*` 铺 font-family

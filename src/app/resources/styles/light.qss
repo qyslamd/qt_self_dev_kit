@@ -1,4 +1,6 @@
-/* 浅色主题：暂时只覆盖标题栏，其余控件沿用系统默认 */
+/* 浅色主题：标题栏、侧边栏、仪表盘内容。主色一律走 @accent-* 占位符 */
+
+/* ---------- 标题栏 ---------- */
 
 #title-bar {
     background-color: #f7f7f9;
@@ -59,4 +61,247 @@
 #title-bar > QPushButton#close-button:hover,
 #title-bar > QPushButton#close-button:pressed {
     background-color: #e81123;
+}
+
+/* ---------- 侧边栏 ---------- */
+
+#sidebar {
+    background-color: @accent;
+}
+
+#sidebar-brand {
+    color: @accent-text;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+#sidebar-logo {
+    background-color: @accent-text;
+    border-radius: 14px;
+}
+
+#sidebar QPushButton[nav="true"] {
+    color: @accent-text;
+    background-color: transparent;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 12px;
+    text-align: left;
+    font-size: 13px;
+}
+
+#sidebar QPushButton[nav="true"]:hover {
+    background-color: @accent-hover;
+}
+
+#sidebar QPushButton[nav="true"]:checked {
+    background-color: @accent-text;
+    color: @accent;
+}
+
+#sidebar-promo {
+    background-color: @accent-pressed;
+    border-radius: 12px;
+}
+
+#sidebar-promo-title {
+    color: @accent-text;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#sidebar-promo-text {
+    color: @accent-text;
+    font-size: 12px;
+}
+
+#sidebar-promo-button {
+    background-color: @accent;
+    color: @accent-text;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+#sidebar-promo-button:hover {
+    background-color: @accent-hover;
+}
+
+/* ---------- 内容区 ---------- */
+
+#dashboard {
+    background-color: #f4f7f8;
+}
+
+#page-placeholder {
+    color: #6b7280;
+    font-size: 18px;
+}
+
+#search-box {
+    background-color: #ffffff;
+    color: #1f2933;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 7px 14px;
+    font-size: 13px;
+}
+
+#user-name {
+    color: #1f2933;
+    font-size: 13px;
+}
+
+#avatar {
+    background-color: @accent-soft;
+    color: @accent;
+    border-radius: 16px;
+    font-weight: 600;
+}
+
+#icon-button {
+    background-color: transparent;
+    border: none;
+    border-radius: 8px;
+    padding: 4px;
+}
+
+#icon-button:hover {
+    background-color: #eef1f3;
+}
+
+#page-title {
+    color: #1f2933;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+#primary-button {
+    background-color: @accent;
+    color: @accent-text;
+    border: none;
+    border-radius: 16px;
+    padding: 8px 16px;
+    font-size: 13px;
+}
+
+#primary-button:hover {
+    background-color: @accent-hover;
+}
+
+#period-button {
+    background-color: #ffffff;
+    color: #1f2933;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+#period-button:hover {
+    background-color: #eef1f3;
+}
+
+#legend-label {
+    color: #6b7280;
+    font-size: 12px;
+}
+
+#card {
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+#section-title {
+    color: #1f2933;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+#show-all-button {
+    background-color: transparent;
+    border: none;
+    color: @accent;
+    font-size: 12px;
+}
+
+#arrival-row {
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+}
+
+#arrival-name {
+    color: #1f2933;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+#arrival-meta {
+    color: #6b7280;
+    font-size: 11px;
+}
+
+#arrival-avatar {
+    background-color: @accent-soft;
+    color: @accent;
+    border-radius: 16px;
+    font-weight: 600;
+}
+
+#price-label {
+    color: #1f2933;
+    font-size: 12px;
+}
+
+#date-label {
+    color: #6b7280;
+    font-size: 11px;
+}
+
+#chip {
+    border-radius: 9px;
+    padding: 2px 10px;
+    font-size: 11px;
+}
+
+#chip[status="approved"] {
+    background-color: @accent-soft;
+    color: @accent;
+}
+
+#chip[status="pending"] {
+    background-color: #fdf0c8;
+    color: #9a6700;
+}
+
+#low-occupancy-card {
+    background-color: @accent-soft;
+    border-radius: 12px;
+}
+
+#low-occupancy-title {
+    color: @accent;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+#low-occupancy-text {
+    color: #1f2933;
+    font-size: 12px;
+}
+
+#low-occupancy-button {
+    background-color: @accent;
+    color: @accent-text;
+    border: none;
+    border-radius: 14px;
+    padding: 6px 14px;
+    font-size: 12px;
+}
+
+#low-occupancy-button:hover {
+    background-color: @accent-hover;
 }

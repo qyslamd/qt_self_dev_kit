@@ -13,6 +13,8 @@ set(PATCHES_DIR "${CMAKE_SOURCE_DIR}/3rdparty/patches")
 set(PATCH_TARGETS
     # QWindowKit 的源码包不带 qmsetup 子模块，补丁把它指向 3rdparty 里解开的那份
     "QWindowKit=qwindowkit-1.5.0"
+    # funq：作为子工程构建、锁 Qt5、去 nose/QtQuick、修别名字符集等
+    "funq=funq-master"
 )
 
 if(NOT EXISTS "${PATCHES_DIR}")

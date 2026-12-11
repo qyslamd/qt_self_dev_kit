@@ -1,25 +1,22 @@
 #include "mainwindow.h"
 
-#include "common/common.h"
-#include "style/style_sheet.h"
-#include "ui/tabs/tabbar_style.h"
+#include "pages/dashboard_page.h"
+#include "ui/sidebar/sidebar.h"
 #include "ui/windowframe/titlebar.h"
 #include "ui/windowframe/windowbutton.h"
 
-#include <QColor>
 #include <QCursor>
 #include <QEvent>
 #include <QGuiApplication>
+#include <QHBoxLayout>
 #include <QHoverEvent>
-#include <QIcon>
 #include <QLabel>
-#include <QPalette>
 #include <QPoint>
 #include <QRect>
 #include <QScreen>
-#include <QTabBar>
-#include <QTabWidget>
+#include <QStackedWidget>
 #include <QTimer>
+#include <QVBoxLayout>
 #include <QWKWidgets/widgetwindowagent.h>
 
 namespace {
@@ -47,6 +44,17 @@ void EmulateLeaveEvent(QWidget* widget) {
     });
 }
 
+QWidget* MakePlaceholderPage(const QString& title, QWidget* parent) {
+    auto* page = new QWidget(parent);
+    auto* layout = new QVBoxLayout(page);
+    layout->setContentsMargins(24, 24, 24, 24);
+    auto* label = new QLabel(title, page);
+    label->setObjectName(QStringLiteral("page-placeholder"));
+    label->setAlignment(Qt::AlignCenter);
+    layout->addWidget(label);
+    return page;
+}
+
 }  // namespace
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
@@ -54,45 +62,42 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 
     InstallWindowAgent();
 
-    auto* tabs = new QTabWidget(this);
-    tabs->setObjectName(QStringLiteral("main-tabs"));
-    tabs->setDocumentMode(true);
-    tabs->setTabPosition(QTabWidget::North);
+    auto* central = new QWidget(this);
+    auto* layout = new QHBoxLayout(central);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(0);
 
-    const bool dark = IsDarkTheme();
+    auto* sidebar = new SideBar(central);
+    auto* stack = new QStackedWidget(central);
 
-    // 标签条用 qlitemd 移植过来的样式；样式自己画形状/文字，颜色从 palette 取
-    auto* tab_bar = tabs->tabBar();
-    tab_bar->setDrawBase(false);
-    // 标签条背景用 palette 的 Window 色，不靠 QSS（自定义样式会绕开样式表）
-    tab_bar->setAutoFillBackground(true);
-    tab_bar->setStyle(CreateTabBarStyle(tab_bar));
-    QPalette strip = tab_bar->palette();
-    strip.setColor(QPalette::Window, dark ? QColor(0x26, 0x26, 0x29) : QColor(0xf7, 0xf7, 0xf9));
-    strip.setColor(QPalette::Base, dark ? QColor(0x1e, 0x1e, 0x1e) : QColor(0xff, 0xff, 0xff));
-    strip.setColor(QPalette::AlternateBase, dark ? QColor(0x2f, 0x2f, 0x33) : QColor(0xe8, 0xe8, 0xec));
-    strip.setColor(QPalette::Mid, dark ? QColor(0x3a, 0x3a, 0x3e) : QColor(0xd0, 0xd0, 0xd4));
-    strip.setColor(QPalette::Text, dark ? QColor(0xb8, 0xb8, 0xbd) : QColor(0x20, 0x21, 0x24));
-    strip.setColor(QPalette::HighlightedText, dark ? QColor(0xff, 0xff, 0xff) : QColor(0x20, 0x21, 0x24));
-    tab_bar->setPalette(strip);
+    constexpr int kBookingsIndex = 2;
+    stack->addWidget(MakePlaceholderPage(QStringLiteral("首页"), stack));
+    stack->addWidget(MakePlaceholderPage(QStringLiteral("费率方案"), stack));
+    stack->addWidget(new DashboardPage(stack));
+    stack->addWidget(MakePlaceholderPage(QStringLiteral("公寓"), stack));
+    stack->addWidget(MakePlaceholderPage(QStringLiteral("定价"), stack));
+    stack->addWidget(MakePlaceholderPage(QStringLiteral("支持"), stack));
+    stack->addWidget(MakePlaceholderPage(QStringLiteral("退出登录"), stack));
 
-    // 深色主题配白色图标，浅色主题配深色图标
-    const QString icon_dir = dark ? QStringLiteral(":/tab") : QStringLiteral(":/tab/light");
+    sidebar->AddNavItem(QStringLiteral(":/icons/home.svg"), QStringLiteral("首页"), QStringLiteral("nav-home"));
+    sidebar->AddNavItem(QStringLiteral(":/icons/rate.svg"), QStringLiteral("费率方案"), QStringLiteral("nav-rate"));
+    sidebar->AddNavItem(QStringLiteral(":/icons/bookings.svg"), QStringLiteral("预订"), QStringLiteral("nav-bookings"));
+    sidebar->AddNavItem(QStringLiteral(":/icons/apartments.svg"), QStringLiteral("公寓"),
+                        QStringLiteral("nav-apartments"));
+    sidebar->AddNavItem(QStringLiteral(":/icons/pricing.svg"), QStringLiteral("定价"), QStringLiteral("nav-pricing"));
+    sidebar->AddNavItem(QStringLiteral(":/icons/support.svg"), QStringLiteral("支持"), QStringLiteral("nav-support"));
+    sidebar->AddNavItem(QStringLiteral(":/icons/logout.svg"), QStringLiteral("退出登录"), QStringLiteral("nav-logout"));
 
-    auto* home = new QLabel(tabs);
-    home->setObjectName(QStringLiteral("content-label"));
-    home->setAlignment(Qt::AlignCenter);
-    home->setText(QString::fromStdString("hello from skeleton, version " + common::version_string()));
-    tabs->addTab(home, QIcon(icon_dir + QStringLiteral("/home.svg")), QStringLiteral("主页"));
+    connect(sidebar, &SideBar::NavigationChanged, stack, &QStackedWidget::setCurrentIndex);
+    sidebar->SetCurrentIndex(kBookingsIndex);
+    stack->setCurrentIndex(kBookingsIndex);
 
-    auto* example = new QWidget(tabs);
-    example->setObjectName(QStringLiteral("example-page"));
-    tabs->addTab(example, QIcon(icon_dir + QStringLiteral("/example.svg")), QStringLiteral("示例"));
-
-    setCentralWidget(tabs);
+    layout->addWidget(sidebar);
+    layout->addWidget(stack, 1);
+    setCentralWidget(central);
 
     setWindowTitle(QStringLiteral("qwidget_new_ui"));
-    resize(900, 600);
+    resize(1180, 760);
 }
 
 MainWindow::~MainWindow() = default;

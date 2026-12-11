@@ -28,6 +28,18 @@ configure 会按 `cmake/template/local.cmake.in` 生成一份并停下，确认�
 归档在 `3rdparty/`，configure 时自动解压并打补丁）。接入方式与踩坑见
 `docs/guide/qwindowkit.md`。
 
+## 测试
+
+```bat
+:: 单元测试（gtest + 冒烟）
+ctest --test-dir build/msvc2019-ninja-x64-debug --output-on-failure
+
+:: UI 测试：funq 服务端内嵌在程序里，QTest 模拟点击，不抢真实鼠标
+python scripts/funq/funq_app.py --probe scripts/funq/probe_smoke.py
+```
+
+funq 的接入与踩坑见 `docs/guide/funq-embedded.md`。
+
 ## 目录
 
 | 路径 | 用途 |

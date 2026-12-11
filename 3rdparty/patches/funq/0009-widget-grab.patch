@@ -1,0 +1,14 @@
+diff --git a/server/libFunq/player.cpp b/server/libFunq/player.cpp
+--- a/server/libFunq/player.cpp
++++ b/server/libFunq/player.cpp
+@@ -845,10 +845,6 @@ QtJson::JsonObject Player::grab(const QtJson::JsonObject & command) {
+         if (ctx.hasError()) {
+             return ctx.lastError;
+         }
+-#if QT_VERSION_MAJOR >= 6
+         pixmap = ctx.widget->grab();
+-#else
+-        pixmap = QPixmap::grabWidget(ctx.widget);
+-#endif
+     } else {
+         // grab the whole screen

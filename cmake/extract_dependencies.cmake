@@ -12,6 +12,9 @@ set(DEPENDENCY_ARCHIVES
     # 无边框窗口：QWindowKit 及其构建期依赖 qmsetup
     "qwindowkit-1.5.0.tar.gz"
     "qmsetup-4a3ff82.tar.gz"
+    # 单元测试与内嵌 UI 测试服务端
+    "googletest-1.17.0.tar.gz"
+    "funq-master.tar.gz"
 )
 
 # 解压工具：优先仓库自带的 7z.exe，其次系统 7z；tar 类归档一律用 cmake -E tar
