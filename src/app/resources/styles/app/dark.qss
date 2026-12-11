@@ -227,6 +227,13 @@ QStackedWidget#content-stack {
     background-color: transparent;
     border: none;
     padding: 0;
+    border-radius: 8px;
+}
+
+/* 竖排时按钮是居中胶囊，给一层很轻的底色，别让它像纯文字 */
+#tab-scroll-prev[vertical="true"],
+#tab-scroll-next[vertical="true"] {
+    background-color: rgba(255, 255, 255, 26);
 }
 
 #tab-scroll-prev:hover,
@@ -237,4 +244,9 @@ QStackedWidget#content-stack {
 #tab-scroll-prev:disabled,
 #tab-scroll-next:disabled {
     background-color: transparent;
+}
+
+#tab-scroll-prev[vertical="true"]:disabled,
+#tab-scroll-next[vertical="true"]:disabled {
+    background-color: rgba(255, 255, 255, 14);
 }

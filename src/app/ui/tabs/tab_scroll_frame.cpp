@@ -3,6 +3,8 @@
 #include <QEvent>
 #include <QHBoxLayout>
 #include <QIcon>
+#include <QPainter>
+#include <QPixmap>
 #include <QResizeEvent>
 #include <QTabBar>
 #include <QToolButton>
@@ -12,13 +14,28 @@
 namespace {
 
 constexpr int kScrollButtonSize = 22;
+constexpr int kVerticalButtonWidth = 32;
 // 点一次滚过三四个标签，太少会点得很累
 constexpr int kScrollStep = 240;
+
+// 箭头图标：禁用态用同形状的低透明度位图，避免"看起来还能点"
+QIcon MakeChevronIcon(const QString& path) {
+    QIcon icon;
+    icon.addFile(path, QSize(12, 12), QIcon::Normal);
+    const QPixmap source = icon.pixmap(12, 12);
+    QPixmap dimmed(source.size());
+    dimmed.fill(Qt::transparent);
+    QPainter painter(&dimmed);
+    painter.setOpacity(0.35);
+    painter.drawPixmap(0, 0, source);
+    icon.addPixmap(dimmed, QIcon::Disabled);
+    return icon;
+}
 
 QToolButton* MakeScrollButton(const QString& name, const QString& icon_path, QWidget* parent) {
     auto* button = new QToolButton(parent);
     button->setObjectName(name);
-    button->setIcon(QIcon(icon_path));
+    button->setIcon(MakeChevronIcon(icon_path));
     button->setIconSize(QSize(12, 12));
     button->setCursor(Qt::PointingHandCursor);
     button->setFocusPolicy(Qt::NoFocus);
@@ -52,14 +69,17 @@ TabScrollFrame::TabScrollFrame(Qt::Orientation orientation, QWidget* parent)
                                  QStringLiteral(":/resources/icons/svg/chevron_up.svg"), this);
         next_ = MakeScrollButton(QStringLiteral("tab-scroll-next"),
                                  QStringLiteral(":/resources/icons/svg/chevron_down.svg"), this);
-        prev_->setFixedHeight(kScrollButtonSize);
-        next_->setFixedHeight(kScrollButtonSize);
+        // 竖排时按钮收成居中的小胶囊；整条宽度的大按钮箭头贴边，很难看
+        for (QToolButton* button : {prev_, next_}) {
+            button->setFixedSize(kVerticalButtonWidth, kScrollButtonSize);
+            button->setProperty("vertical", true);
+        }
         auto* layout = new QVBoxLayout(this);
-        layout->setContentsMargins(0, 0, 0, 0);
-        layout->setSpacing(0);
-        layout->addWidget(prev_);
+        layout->setContentsMargins(0, 3, 0, 3);
+        layout->setSpacing(3);
+        layout->addWidget(prev_, 0, Qt::AlignHCenter);
         layout->addWidget(view_, 1);
-        layout->addWidget(next_);
+        layout->addWidget(next_, 0, Qt::AlignHCenter);
     }
 
     connect(prev_, &QToolButton::clicked, this, [this]() { ScrollBy(-kScrollStep); });
