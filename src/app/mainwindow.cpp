@@ -5,18 +5,23 @@
 #include "pages/about_page.h"
 #include "pages/dashboard_page.h"
 #include "pages/settings_page.h"
+#include "style/style_sheet.h"
 #include "ui/tabs/tabbar_style.h"
 #include "ui/windowframe/titlebar.h"
 #include "ui/windowframe/windowbutton.h"
 
+#include <QColor>
 #include <QCursor>
 #include <QEvent>
 #include <QFrame>
 #include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QHoverEvent>
+#include <QIcon>
 #include <QLabel>
 #include <QMessageBox>
+#include <QPainter>
+#include <QPixmap>
 #include <QPoint>
 #include <QProcess>
 #include <QPushButton>
@@ -63,6 +68,17 @@ QWidget* MakePlaceholderPage(const QString& title, QWidget* parent) {
     label->setAlignment(Qt::AlignCenter);
     layout->addWidget(label);
     return page;
+}
+
+// 把白色描边图标染成指定颜色（选中/未选中用不同色）
+QPixmap TintPixmap(const QPixmap& source, const QColor& color) {
+    QPixmap result(source.size());
+    result.fill(Qt::transparent);
+    QPainter painter(&result);
+    painter.drawPixmap(0, 0, source);
+    painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
+    painter.fillRect(result.rect(), color);
+    return result;
 }
 
 // 标签条：固定标签、不带关闭按钮；位置（顶部 / 左侧）由配置决定
@@ -121,12 +137,43 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     tabs->setCurrentIndex(kBookingsIndex);
     stack->setCurrentIndex(kBookingsIndex);
 
+    // 侧栏式竖标签带图标：未选白描边，选中染成主色
     if (tabs_at_left) {
+        const AccentPalette accent = CurrentAccentPalette();
+        const QStringList icon_paths = {
+            QStringLiteral(":/icons/home.svg"),     QStringLiteral(":/icons/rate.svg"),
+            QStringLiteral(":/icons/bookings.svg"), QStringLiteral(":/icons/apartments.svg"),
+            QStringLiteral(":/icons/pricing.svg"),  QStringLiteral(":/icons/support.svg"),
+            QStringLiteral(":/icons/info.svg"),     QStringLiteral(":/icons/settings.svg"),
+        };
+        const auto update_icons = [tabs, icon_paths, accent](int current) {
+            for (int i = 0; i < tabs->count(); ++i) {
+                const QColor color = (i == current) ? accent.accent : accent.text;
+                const QPixmap base = QIcon(icon_paths.at(i)).pixmap(16, 16);
+                tabs->setTabIcon(i, QIcon(TintPixmap(base, color)));
+            }
+        };
+        connect(tabs, &QTabBar::currentChanged, this, update_icons);
+        update_icons(tabs->currentIndex());
+        tabs->setFixedWidth(190);
+    }
+
+    if (tabs_at_left) {
+        // 竖标签条只占自己需要的高度，套一层主色底板让它铺满整列
+        auto* side = new QWidget(central);
+        side->setObjectName(QStringLiteral("tab-side-panel"));
+        side->setFixedWidth(190);
+        auto* side_layout = new QVBoxLayout(side);
+        side_layout->setContentsMargins(0, 0, 0, 0);
+        side_layout->setSpacing(0);
+        side_layout->addWidget(tabs);
+        side_layout->addStretch(1);
+
         auto* content = new QWidget(central);
         auto* content_layout = new QHBoxLayout(content);
         content_layout->setContentsMargins(0, 0, 0, 0);
         content_layout->setSpacing(0);
-        content_layout->addWidget(tabs);
+        content_layout->addWidget(side);
         content_layout->addWidget(stack, 1);
         root->addWidget(content, 1);
     } else {

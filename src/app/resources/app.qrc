@@ -7,6 +7,7 @@
         <file>icons/dark/download.svg</file>
         <file>icons/dark/search.svg</file>
         <file>icons/home.svg</file>
+        <file>icons/info.svg</file>
         <file>icons/light/bell.svg</file>
         <file>icons/light/calendar.svg</file>
         <file>icons/light/download.svg</file>
@@ -14,6 +15,7 @@
         <file>icons/logout.svg</file>
         <file>icons/pricing.svg</file>
         <file>icons/rate.svg</file>
+        <file>icons/settings.svg</file>
         <file>icons/support.svg</file>
         <file>tab/example.svg</file>
         <file>tab/home.svg</file>

@@ -21,10 +21,10 @@ namespace {
 
 // 标签文字两侧留白
 constexpr int kLabelPadding = 12;
-// 竖向标签的圆角半径
-constexpr qreal kCornerRadius = 6.0;
+// 竖向标签的圆角半径（选中项是贴到内容区的胶囊）
+constexpr qreal kCornerRadius = 14.0;
 // 竖向标签的最小尺寸：默认尺寸由文字决定，短标题会挤成一条
-constexpr int kMinTabWidth = 120;
+constexpr int kMinTabWidth = 190;
 constexpr int kMinTabHeight = 44;
 // 横向（North/South）标签的最小尺寸：比默认的贴文字尺寸更接近浏览器标签
 constexpr int kMinHorizontalTabWidth = 96;
@@ -231,17 +231,28 @@ private:
         const bool selected = (tab->state & QStyle::State_Selected) != 0;
         const bool hovered = (tab->state & QStyle::State_MouseOver) != 0;
         const QPalette palette = tab->palette;
-        const QRectF rect = QRectF(tab->rect).adjusted(2, 2, -2, -2);
         painter->save();
         painter->setRenderHint(QPainter::Antialiasing, true);
-        if (selected) {
+        if (selected || hovered) {
+            // 左端凸圆角；右端贴内容区处是两个向外扩的凹弧，白色向上下漫出，
+            // 形成「从内容区伸出来的标签」的形状
+            const QRectF rect = QRectF(tab->rect).adjusted(4, 3, 0, -3);
+            const qreal radius = kCornerRadius;
+            const qreal fillet = 12.0;
+            const qreal k = 0.45 * fillet;
             QPainterPath path;
-            path.addRoundedRect(rect, kCornerRadius, kCornerRadius);
-            painter->fillPath(path, palette.color(QPalette::Base));
-        } else if (hovered) {
-            QPainterPath path;
-            path.addRoundedRect(rect, kCornerRadius, kCornerRadius);
-            painter->fillPath(path, palette.color(QPalette::AlternateBase));
+            path.moveTo(rect.left() + radius, rect.top());
+            path.lineTo(rect.right() - fillet, rect.top());
+            path.cubicTo(rect.right() - k, rect.top(), rect.right(), rect.top() - k, rect.right(), rect.top() - fillet);
+            path.lineTo(rect.right(), rect.bottom() + fillet);
+            path.cubicTo(rect.right(), rect.bottom() + k, rect.right() - k, rect.bottom(), rect.right() - fillet,
+                         rect.bottom());
+            path.lineTo(rect.left() + radius, rect.bottom());
+            path.quadTo(rect.left(), rect.bottom(), rect.left(), rect.bottom() - radius);
+            path.lineTo(rect.left(), rect.top() + radius);
+            path.quadTo(rect.left(), rect.top(), rect.left() + radius, rect.top());
+            path.closeSubpath();
+            painter->fillPath(path, palette.color(selected ? QPalette::Base : QPalette::AlternateBase));
         } else if (tab->selectedPosition != QStyleOptionTab::NextIsSelected) {
             painter->setPen(QPen(palette.color(QPalette::Mid), 0.5));
             painter->drawLine(QLineF(tab->rect.left() + kLabelPadding, tab->rect.bottom(),
@@ -272,14 +283,19 @@ void ApplyTabBarPalette(QTabBar* bar, bool as_strip) {
         palette.setColor(QPalette::Window, dark ? QColor(0x26, 0x26, 0x29) : QColor(0xf0, 0xf1, 0xf3));
         palette.setColor(QPalette::Base, dark ? QColor(0x1e, 0x1e, 0x1e) : QColor(0xff, 0xff, 0xff));
         palette.setColor(QPalette::AlternateBase, dark ? QColor(0x2f, 0x2f, 0x33) : QColor(0xe8, 0xe8, 0xec));
+        palette.setColor(QPalette::Mid, dark ? QColor(0x3a, 0x3a, 0x3e) : QColor(0xd8, 0xdb, 0xe0));
+        palette.setColor(QPalette::Text, dark ? QColor(0xb8, 0xb8, 0xbd) : QColor(0x20, 0x21, 0x24));
+        palette.setColor(QPalette::HighlightedText, dark ? QColor(0xff, 0xff, 0xff) : QColor(0x20, 0x21, 0x24));
     } else {
-        palette.setColor(QPalette::Window, dark ? QColor(0x1e, 0x1e, 0x1e) : QColor(0xf4, 0xf7, 0xf8));
-        palette.setColor(QPalette::Base, dark ? QColor(0x2f, 0x2f, 0x33) : QColor(0xff, 0xff, 0xff));
-        palette.setColor(QPalette::AlternateBase, dark ? QColor(0x26, 0x26, 0x29) : QColor(0xec, 0xee, 0xf1));
+        // 侧栏式竖标签：条底色用主色，未选白字，选中态靠 Base 胶囊
+        const AccentPalette accent = CurrentAccentPalette();
+        palette.setColor(QPalette::Window, accent.accent);
+        palette.setColor(QPalette::Base, dark ? QColor(0x1e, 0x1e, 0x1e) : QColor(0xff, 0xff, 0xff));
+        palette.setColor(QPalette::AlternateBase, accent.hover);
+        palette.setColor(QPalette::Mid, accent.pressed);
+        palette.setColor(QPalette::Text, accent.text);
+        palette.setColor(QPalette::HighlightedText, accent.accent);
     }
-    palette.setColor(QPalette::Mid, dark ? QColor(0x3a, 0x3a, 0x3e) : QColor(0xd8, 0xdb, 0xe0));
-    palette.setColor(QPalette::Text, dark ? QColor(0xb8, 0xb8, 0xbd) : QColor(0x20, 0x21, 0x24));
-    palette.setColor(QPalette::HighlightedText, dark ? QColor(0xff, 0xff, 0xff) : QColor(0x20, 0x21, 0x24));
     bar->setPalette(palette);
     bar->setDrawBase(false);
     bar->setAutoFillBackground(true);

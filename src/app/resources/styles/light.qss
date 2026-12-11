@@ -361,3 +361,8 @@ QStackedWidget#content-stack {
 #restartLaterButton:hover {
     background-color: #fff2cc;
 }
+
+/* 左侧竖标签条的主色底板：标签条本身只占内容高度，底板铺满整列 */
+#tab-side-panel {
+    background-color: @accent;
+}
