@@ -1,0 +1,24 @@
+--- a/server/libFunq/dragndropresponse.cpp
++++ b/server/libFunq/dragndropresponse.cpp
+@@ -133,8 +133,20 @@
+             QList<QPoint> moves;
+             calculate_drag_n_drop_moves(moves, m_srcPosGlobal, m_destPosGlobal,
+                                         4);
++            // 同一窗口内的拖动优先在源控件所在窗口里找目标：qApp->widgetAt
++            // 按窗口堆叠顺序找，被测窗口不在最前时会命中别的程序的窗口，
++            // 移动事件全丢，拖动就永远不生效。
++            QWidget * srcWindow = m_src->window();
+             foreach (const QPoint & move, moves) {
+-                QWidget * widgetUnderCursor = qApp->widgetAt(move);
++                QWidget * widgetUnderCursor = nullptr;
++                if (srcWindow &&
++                    srcWindow->rect().contains(
++                        srcWindow->mapFromGlobal(move))) {
++                    widgetUnderCursor =
++                        srcWindow->childAt(srcWindow->mapFromGlobal(move));
++                } else {
++                    widgetUnderCursor = qApp->widgetAt(move);
++                }
+                 if (widgetUnderCursor) {
+                     qApp->postEvent(
+                         widgetUnderCursor,

@@ -16,12 +16,20 @@ funq 的服务端直接编进 `qwidget_new_ui.exe`，测试通过 TCP 连上后�
 | 文件 | 用途 |
 | --- | --- |
 | `3rdparty/funq-master.tar.gz` | funq 源码（client 是纯 Python，server 是 C++） |
-| `3rdparty/patches/funq/*.patch` | 9 个补丁：作为子工程构建、锁 Qt5、MSVC 告警、去 nose/QtQuick 等 |
+| `3rdparty/python-3.8.8-embed-amd64.zip` | 随仓库带的 64 位 embed Python，跑客户端用，免装系统 Python |
+| `3rdparty/python-3.8.8-embed-win32.zip` | 同上，32 位。32 位 Windows 只能跑 32 位程序，所以两种都带 |
+| `3rdparty/patches/funq/*.patch` | 11 个补丁：作为子工程构建、锁 Qt5、MSVC 告警、去 nose/QtQuick、修拖拽等 |
 | `3rdparty/googletest-1.17.0.tar.gz` | 单元测试库 |
 
 接法：
 
-1. `cmake/extract_dependencies.cmake` 登记两个归档；
+0. 解释器优先用 3rdparty 自带的 embed Python，按目标架构选：x64 构建配
+   `python-3.8.8-embed-amd64`，x86 构建配 `python-3.8.8-embed-win32`
+   （`src/tests/CMakeLists.txt` 里按 `CMAKE_SIZEOF_VOID_P` 判断），
+   都没有才退回系统 Python（交给 `find_package(Python3)` 找）。
+   TCP 客户端本身不挑位数，选同位数是为了兼容 32 位 Windows：Qt5.15.2 仍支持
+   Win7，而 32 位 Win7 跑不了 64 位解释器。
+1. `cmake/extract_dependencies.cmake` 登记归档；
    `cmake/patch_dependencies.cmake` 登记 `"funq=funq-master"`。
 2. `src/funq_embed/CMakeLists.txt` 把 `server/libFunq` 的核心源码编成静态库
    `funq_embed`，链 Qt Core/Gui/Widgets/Network/Test。
@@ -33,15 +41,19 @@ funq 的服务端直接编进 `qwidget_new_ui.exe`，测试通过 TCP 连上后�
 ## 怎么用
 
 ```bat
-:: 起程序并跑冒烟探针（不抢鼠标）
-python scripts/funq/funq_app.py --probe scripts/funq/probe_smoke.py
+:: ctest 里已注册（找到 Python 时）：smoke_test + funq_smoke
+ctest --test-dir build/msvc2019-ninja-x64-debug --output-on-failure
+ctest --test-dir build/msvc2019-ninja-x64-debug -R funq_smoke --output-on-failure
 
-:: 只起程序、确认端口通，程序留在后台
-python scripts/funq/funq_app.py
+:: 手动起程序并跑冒烟探针（不抢鼠标；程序留在后台）
+python scripts/funq/funq_app.py --probe scripts/funq/probe_smoke.py
 
 :: 换端口 / 先杀掉旧实例
 python scripts/funq/funq_app.py --port 9002 --kill
 ```
+
+ctest 用例用 `--skip-if-running --stop-after-probe`：已有实例在跑时以 77 退出记为
+SKIP；测试结束会停掉自己拉起的实例，不会留下后台进程。
 
 写自己的探针：
 
@@ -78,7 +90,19 @@ ctest --test-dir build/msvc2019-ninja-x64-debug --output-on-failure
    `patches/funq/0010-drag-mouse-buttons.patch` 把按下/移动事件的 buttons
    补成 `LeftButton` 后，探针才能用 `drag_n_drop` 覆盖标签重排。改标签移动
    逻辑时记得连带跑这条用例（探针末尾会拖第一个标签到末位并检查页面跟随）。
-4. **`funq_embed::Start()` 必须在 `QApplication` 构造之后、GUI 线程调用。**
+5. **拖拽的中间移动事件按窗口堆叠找控件，窗口被挡就全丢。** funq 用
+   `qApp->widgetAt(全局坐标)` 决定移动事件发给谁。被测窗口不在最前时
+   （比如测试机前台开着别的窗口），返回的是别的程序的控件，`QTabBar` 收不到
+   移动事件，顺序永远不变，而切页、点按钮这些直接投递给控件的操作都正常。
+   症状很迷惑：同一条用例时过时不过。
+   对策：`patches/funq/0011-drag-widget-at.patch` 让同一窗口内的拖动改走
+   `源控件所在窗口->childAt()`，不再依赖窗口堆叠；跨窗口拖动仍走 `widgetAt`。
+   验证方法：`start notepad` 让记事本盖住被测窗口，再手动跑 `probe_smoke.py`，
+   打补丁前卡在「拖动标签没有改变顺序」，打补丁后输出 `SMOKE OK`。
+6. **探针失败也要收尾。** `funq_app.py` 的 `--stop-after-probe` 放在
+   `try/finally` 里执行；否则探针抛异常会留下后台实例，后续运行全卡在
+   「端口已被占用」，看起来像另一个 bug。
+7. **`funq_embed::Start()` 必须在 `QApplication` 构造之后、GUI 线程调用。**
    服务端自己要跑 Qt 事件循环和 QTest。
-5. 内嵌模式不需要 Python 位数与被测程序一致——那是注入模式的要求；这里只是
+8. 内嵌模式不需要 Python 位数与被测程序一致——那是注入模式的要求；这里只是
    TCP + JSON。

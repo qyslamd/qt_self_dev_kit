@@ -58,6 +58,13 @@ def running_instances():
     return pids
 
 
+def kill_pids(pids):
+    if not pids:
+        return
+    subprocess.call(["taskkill", "/F"] + sum([["/PID", str(p)] for p in pids], []),
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
 def kill_instances():
     pids = running_instances()
     if not pids:
@@ -113,6 +120,10 @@ def main():
     parser.add_argument("--build", help="构建目录（默认为 build/msvc2019-ninja-*）")
     parser.add_argument("--kill", action="store_true", help="先杀掉在跑的实例")
     parser.add_argument("--probe", help="连接确认后要执行的探针文件")
+    parser.add_argument("--skip-if-running", action="store_true",
+                        help="已有实例在跑时以 77 退出（ctest 视为 SKIP）")
+    parser.add_argument("--stop-after-probe", action="store_true",
+                        help="探针结束后停掉本次拉起的实例")
     parser.add_argument("--timeout", type=float, default=30.0,
                         help="等待端口就绪的秒数")
     args = parser.parse_args()
@@ -125,10 +136,14 @@ def main():
 
     pids = running_instances()
     if pids:
+        if args.skip_if_running and not args.kill:
+            print("已有实例在运行（PID %s），跳过" % pids)
+            sys.exit(77)
         if not args.kill:
             raise SystemExit("已有实例在运行（PID %s）。先关掉它，或加 --kill" % pids)
         kill_instances()
 
+    before_pids = set(running_instances())
     run_script = find_run_script(args.build)
     start_app(run_script, args.port)
     if not wait_port(args.port, args.timeout):
@@ -136,17 +151,25 @@ def main():
 
     client = connect_and_report(args.port)
 
-    if args.probe:
-        # 探针自己会连一次，先放开这条连接；端口经环境变量告诉探针
-        client.close()
-        os.environ["QWIDGET_FUNQ_PORT"] = str(args.port)
-        probe = os.path.abspath(args.probe)
-        if not os.path.isfile(probe):
-            raise SystemExit("探针不存在: %s" % probe)
-        print("执行探针: %s" % probe)
-        with open(probe, "rb") as fh:
-            code = compile(fh.read(), probe, "exec")
-        exec(code, {"__name__": "__main__", "__file__": probe})
+    try:
+        if args.probe:
+            # 探针自己会连一次，先放开这条连接；端口经环境变量告诉探针
+            client.close()
+            os.environ["QWIDGET_FUNQ_PORT"] = str(args.port)
+            probe = os.path.abspath(args.probe)
+            if not os.path.isfile(probe):
+                raise SystemExit("探针不存在: %s" % probe)
+            print("执行探针: %s" % probe)
+            with open(probe, "rb") as fh:
+                code = compile(fh.read(), probe, "exec")
+            exec(code, {"__name__": "__main__", "__file__": probe})
+    finally:
+        # 探针失败也要收尾，否则残留实例会让后续运行卡在端口占用上
+        if args.stop_after_probe:
+            started = sorted(set(running_instances()) - before_pids)
+            if started:
+                print("停止本次拉起的实例: %s" % started)
+                kill_pids(started)
 
 
 if __name__ == "__main__":

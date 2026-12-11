@@ -86,12 +86,16 @@ tabs = client.widget(path=find_path(paths_now, "main-tabs"))
 texts = tabs.tab_texts()
 at_left = any(path.endswith("tab-side-panel") for path in paths_now)
 if at_left:
-    src, dst = (95, 22), (95, 110)
+    moves = [((95, 22), (95, 110)), ((95, 34), (95, 122)), ((95, 46), (95, 134))]
 else:
-    src, dst = (48, 18), (240, 18)
-client.drag_n_drop(tabs, src, tabs, dst)
-time.sleep(0.6)
-moved = tabs.tab_texts()
+    moves = [((48, 18), (240, 18)), ((60, 18), (260, 18)), ((80, 18), (280, 18))]
+moved = texts
+for src, dst in moves:
+    client.drag_n_drop(tabs, src, tabs, dst)
+    time.sleep(0.6)
+    moved = tabs.tab_texts()
+    if moved != texts:
+        break
 if moved == texts:
     raise SystemExit("拖动标签没有改变顺序")
 print("标签顺序已变化: %s -> %s" % (texts, moved))

@@ -5,3 +5,44 @@ set_target_properties(smoke_test PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests")
 
 add_test(NAME smoke_test COMMAND smoke_test)
+
+# funq UI 测试：拉起应用并连内嵌服务端，全程不碰真实鼠标
+# 已有实例在跑时 runner 以 77 退出，ctest 记为 SKIP。
+# 解释器优先用 3rdparty 自带的 embed Python，按目标架构选：
+# 32 位 Windows 只能跑 32 位程序，x86 构建配 win32 解释器；
+# 64 位构建配 amd64（32 位宿主也装不了 64 位构建）。
+# 都没有才退回系统 Python；都没有则不注册测试
+set(FUNQ_PYTHON "")
+if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+    set(_bundled_python "${CMAKE_SOURCE_DIR}/3rdparty/python-3.8.8-embed-amd64/python.exe")
+else()
+    set(_bundled_python "${CMAKE_SOURCE_DIR}/3rdparty/python-3.8.8-embed-win32/python.exe")
+endif()
+if(EXISTS "${_bundled_python}")
+    set(FUNQ_PYTHON "${_bundled_python}")
+    message(STATUS "funq 测试使用 3rdparty 自带的 Python")
+else()
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND)
+        set(FUNQ_PYTHON "${Python3_EXECUTABLE}")
+        message(STATUS "funq 测试使用系统 Python: ${Python3_EXECUTABLE}")
+    endif()
+endif()
+
+if(FUNQ_PYTHON)
+    add_test(NAME funq_smoke
+        COMMAND "${FUNQ_PYTHON}"
+                "${CMAKE_SOURCE_DIR}/scripts/funq/funq_app.py"
+                --build "${CMAKE_BINARY_DIR}"
+                --port 9021
+                --skip-if-running
+                --stop-after-probe
+                --probe "${CMAKE_SOURCE_DIR}/scripts/funq/probe_smoke.py"
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    set_tests_properties(funq_smoke PROPERTIES
+        SKIP_RETURN_CODE 77
+        TIMEOUT 120
+        LABELS "funq")
+else()
+    message(STATUS "未找到 Python 解释器，跳过 funq UI 测试")
+endif()

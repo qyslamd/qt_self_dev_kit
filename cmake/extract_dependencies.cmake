@@ -15,6 +15,9 @@ set(DEPENDENCY_ARCHIVES
     # 单元测试与内嵌 UI 测试服务端
     "googletest-1.17.0.tar.gz"
     "funq-master.tar.gz"
+    # funq 的客户端是 Python；自带 64/32 位 embed 运行时，按目标架构选一份，拿去就能跑测试
+    "python-3.8.8-embed-amd64.zip"
+    "python-3.8.8-embed-win32.zip"
 )
 
 # 解压工具：优先仓库自带的 7z.exe，其次系统 7z；tar 类归档一律用 cmake -E tar

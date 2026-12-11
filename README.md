@@ -31,12 +31,20 @@ configure 会按 `cmake/template/local.cmake.in` 生成一份并停下，确认�
 ## 测试
 
 ```bat
-:: 单元测试（gtest + 冒烟）
+:: smoke_test + 内嵌 funq 的 UI 冒烟（funq_smoke）
 ctest --test-dir build/msvc2019-ninja-x64-debug --output-on-failure
 
-:: UI 测试：funq 服务端内嵌在程序里，QTest 模拟点击，不抢真实鼠标
+:: 只跑 UI 冒烟
+ctest --test-dir build/msvc2019-ninja-x64-debug -R funq_smoke --output-on-failure
+
+:: 手动起程序 + 跑探针（调试用）
 python scripts/funq/funq_app.py --probe scripts/funq/probe_smoke.py
 ```
+
+funq 服务端固定编进程序，ctest 用例通过 TCP 连接、用 QTest 模拟操作，
+不碰真实鼠标；已有实例在跑时该用例记为 SKIP。客户端解释器优先用 3rdparty 自带的
+embed Python（x64 用 `python-3.8.8-embed-amd64`，x86 用
+`python-3.8.8-embed-win32`），不用另装 Python。
 
 funq 的接入与踩坑见 `docs/guide/funq-embedded.md`。
 
