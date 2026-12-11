@@ -4,6 +4,7 @@
 
 #include <QEvent>
 #include <QHBoxLayout>
+#include <QIcon>
 #include <QLabel>
 #include <QSizePolicy>
 #include <QVariant>
@@ -23,6 +24,15 @@ TitleBar::TitleBar(QWidget* host, QWidget* parent) : QFrame(parent), host_(host)
     layout_ = new QHBoxLayout(this);
     layout_->setContentsMargins(0, 0, 0, 0);
     layout_->setSpacing(0);
+
+    // 左上角应用图标：两种标签位置都保留
+    layout_->addSpacing(10);
+    icon_label_ = new QLabel(this);
+    icon_label_->setObjectName(QStringLiteral("title-icon"));
+    icon_label_->setFixedSize(16, 16);
+    icon_label_->setPixmap(QIcon(QStringLiteral(":/icons/app.svg")).pixmap(16, 16));
+    layout_->addWidget(icon_label_);
+    layout_->addSpacing(6);
 
     title_label_ = new QLabel(this);
     title_label_->setObjectName(QStringLiteral("title-label"));
@@ -76,12 +86,6 @@ void TitleBar::AddExtraWidget(QWidget* widget) {
 
 void TitleBar::SetTitleVisible(bool visible) {
     title_label_->setVisible(visible);
-}
-
-void TitleBar::SetLeadingInset(int inset) {
-    QMargins margins = layout_->contentsMargins();
-    margins.setLeft(inset);
-    layout_->setContentsMargins(margins);
 }
 
 QWK::WindowButton* TitleBar::CreateButton(const QString& object_name) {

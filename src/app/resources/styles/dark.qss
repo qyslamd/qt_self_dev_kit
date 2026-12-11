@@ -206,3 +206,13 @@ QStackedWidget#content-stack {
 #side-toggle:hover {
     background-color: @accent-hover;
 }
+
+/* 顶部模式：整条标题栏铺主色（标签条与系统按钮同一条） */
+#title-bar[fullAccent="true"] {
+    background-color: @accent;
+    border-bottom: none;
+}
+
+#title-bar[fullAccent="true"] > QLabel#title-label {
+    color: @accent-text;
+}

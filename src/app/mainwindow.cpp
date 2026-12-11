@@ -29,6 +29,7 @@
 #include <QScreen>
 #include <QStackedWidget>
 #include <QStringList>
+#include <QStyle>
 #include <QTabBar>
 #include <QTimer>
 #include <QToolButton>
@@ -212,7 +213,10 @@ void MainWindow::BuildUi() {
         // 竖标签做成可收起的抽屉：布局里只占一条窄活动栏，面板从窗口顶边
         // 悬在标题栏和内容之上，展开时只动它自己的宽度
         title_bar_->SetTitleVisible(true);
-        title_bar_->SetLeadingInset(side_pinned_ ? kSideExpandedWidth : kSideRailWidth);
+        // 竖标签模式：标题栏也与左侧主色列同色，顶部连成一条
+        title_bar_->setProperty("fullAccent", true);
+        title_bar_->style()->unpolish(title_bar_);
+        title_bar_->style()->polish(title_bar_);
 
         side_spacer_ = new QWidget(central);
         side_spacer_->setFixedWidth(side_pinned_ ? kSideExpandedWidth : kSideRailWidth);
@@ -220,7 +224,8 @@ void MainWindow::BuildUi() {
         tabs->setMinimumWidth(0);
         tabs->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
 
-        side_panel_ = new QWidget(this);
+        // 面板挂在中央区里：从标题栏下方开始，不占用标题栏
+        side_panel_ = new QWidget(central);
         side_panel_->setObjectName(QStringLiteral("tab-side-panel"));
         side_panel_->setFixedWidth(side_pinned_ ? kSideExpandedWidth : kSideRailWidth);
         side_panel_->installEventFilter(this);
@@ -247,23 +252,13 @@ void MainWindow::BuildUi() {
             }
             side_panel_->setFixedWidth(value.toInt());
             // 固定展开/收起时布局让位，内容跟着平移；悬停抽屉只动面板
-            if (side_reserving_) {
-                if (side_spacer_ != nullptr) {
-                    side_spacer_->setFixedWidth(value.toInt());
-                }
-                if (title_bar_ != nullptr) {
-                    title_bar_->SetLeadingInset(value.toInt());
-                }
+            if (side_reserving_ && side_spacer_ != nullptr) {
+                side_spacer_->setFixedWidth(value.toInt());
             }
         });
         connect(side_animation_, &QVariantAnimation::finished, this, [this] {
-            if (side_reserving_ && side_panel_ != nullptr) {
-                if (side_spacer_ != nullptr) {
-                    side_spacer_->setFixedWidth(side_panel_->width());
-                }
-                if (title_bar_ != nullptr) {
-                    title_bar_->SetLeadingInset(side_panel_->width());
-                }
+            if (side_reserving_ && side_panel_ != nullptr && side_spacer_ != nullptr) {
+                side_spacer_->setFixedWidth(side_panel_->width());
             }
         });
         connect(side_toggle_, &QToolButton::clicked, this, [this]() {
@@ -276,15 +271,8 @@ void MainWindow::BuildUi() {
             if (side_spacer_ != nullptr && side_panel_ != nullptr) {
                 side_spacer_->setFixedWidth(side_panel_->width());
             }
-            if (title_bar_ != nullptr && side_panel_ != nullptr) {
-                title_bar_->SetLeadingInset(side_panel_->width());
-            }
             AnimateSidePanel(side_pinned_ ? kSideExpandedWidth : kSideRailWidth);
         });
-
-        // 抽屉悬在标题栏上：标签与收起按钮必须放行鼠标事件
-        window_agent_->setHitTestVisible(tabs, true);
-        window_agent_->setHitTestVisible(side_toggle_, true);
 
         auto* content = new QWidget(central);
         auto* content_layout = new QHBoxLayout(content);
@@ -296,7 +284,10 @@ void MainWindow::BuildUi() {
     } else {
         // 水平标签直接进标题栏：隐藏标题文字，标签占标题栏左侧
         title_bar_->SetTitleVisible(false);
-        title_bar_->SetLeadingInset(0);
+        // 顶部模式：整条标题栏跟标签条同色，标签与系统按钮无缝连成一条
+        title_bar_->setProperty("fullAccent", true);
+        title_bar_->style()->unpolish(title_bar_);
+        title_bar_->style()->polish(title_bar_);
         AddTitleBarWidget(tabs);
         root->addWidget(stack, 1);
     }
@@ -330,10 +321,10 @@ void MainWindow::RebuildUi() {
 }
 
 void MainWindow::LayoutSidePanel() {
-    if (side_panel_ == nullptr) {
+    if (side_panel_ == nullptr || central_ == nullptr) {
         return;
     }
-    side_panel_->setGeometry(0, 0, side_panel_->width(), height());
+    side_panel_->setGeometry(0, 0, side_panel_->width(), central_->height());
 }
 
 void MainWindow::AnimateSidePanel(int target_width) {
