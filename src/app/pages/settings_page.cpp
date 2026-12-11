@@ -12,7 +12,6 @@
 #include <QLabel>
 #include <QPixmap>
 #include <QSpinBox>
-#include <QTimer>
 #include <QVBoxLayout>
 
 namespace {
@@ -36,6 +35,15 @@ QLabel* MakeCardTitle(const QString& text, QWidget* parent) {
     return label;
 }
 
+// 与 eph205 同一套徽章：重启生效的项在标题旁挂橙色徽章
+QLabel* MakeRestartBadge(QWidget* parent) {
+    auto* badge = new QLabel(QStringLiteral("重启生效"), parent);
+    badge->setObjectName(QStringLiteral("settingsRowBadge"));
+    badge->setProperty("badgeKind", QStringLiteral("restart"));
+    badge->setAlignment(Qt::AlignCenter);
+    return badge;
+}
+
 }  // namespace
 
 SettingsPage::SettingsPage(QWidget* parent) : QWidget(parent) {
@@ -48,11 +56,6 @@ SettingsPage::SettingsPage(QWidget* parent) : QWidget(parent) {
     root->addWidget(BuildAppearanceCard());
     root->addWidget(BuildDebugCard());
     root->addWidget(BuildConfigCard());
-
-    saved_label_ = new QLabel(this);
-    saved_label_->setObjectName(QStringLiteral("saved-label"));
-    saved_label_->hide();
-    root->addWidget(saved_label_);
     root->addStretch(1);
 }
 
@@ -68,6 +71,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
 
     auto* theme_row = new QHBoxLayout();
     theme_row->addWidget(MakeRowLabel(QStringLiteral("主题"), card));
+    theme_row->addWidget(MakeRestartBadge(card));
     theme_row->addStretch(1);
     auto* theme_combo = new QComboBox(card);
     theme_combo->setObjectName(QStringLiteral("settings-theme"));
@@ -81,6 +85,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
 
     auto* accent_row = new QHBoxLayout();
     accent_row->addWidget(MakeRowLabel(QStringLiteral("强调色"), card));
+    accent_row->addWidget(MakeRestartBadge(card));
     accent_row->addStretch(1);
     auto* accent_combo = new QComboBox(card);
     accent_combo->setObjectName(QStringLiteral("settings-accent"));
@@ -97,6 +102,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
 
     auto* position_row = new QHBoxLayout();
     position_row->addWidget(MakeRowLabel(QStringLiteral("标签位置"), card));
+    position_row->addWidget(MakeRestartBadge(card));
     position_row->addStretch(1);
     auto* position_combo = new QComboBox(card);
     position_combo->setObjectName(QStringLiteral("settings-tab-position"));
@@ -110,25 +116,21 @@ QWidget* SettingsPage::BuildAppearanceCard() {
 
     layout->addWidget(MakeNote(QStringLiteral("主题、强调色与标签位置重启后生效。"), card));
 
-    connect(theme_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this, theme_combo](int index) {
+    connect(theme_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [theme_combo](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceTheme),
                                                theme_combo->itemData(index).toString());
         ConfigManager::instance().sync();
-        ShowSaved();
     });
-    connect(accent_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this, accent_combo](int index) {
+    connect(accent_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [accent_combo](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceAccent),
                                                accent_combo->itemData(index).toString());
         ConfigManager::instance().sync();
-        ShowSaved();
     });
-    connect(position_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
-            [this, position_combo](int index) {
-                ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigTabPosition),
-                                                       position_combo->itemData(index).toString());
-                ConfigManager::instance().sync();
-                ShowSaved();
-            });
+    connect(position_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [position_combo](int index) {
+        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigTabPosition),
+                                               position_combo->itemData(index).toString());
+        ConfigManager::instance().sync();
+    });
     return card;
 }
 
@@ -141,14 +143,19 @@ QWidget* SettingsPage::BuildDebugCard() {
 
     layout->addWidget(MakeCardTitle(QStringLiteral("调试服务"), card));
 
+    auto* enable_row = new QHBoxLayout();
     auto* enable = new QCheckBox(QStringLiteral("启用内嵌 funq 测试服务端"), card);
     enable->setObjectName(QStringLiteral("settings-funq-enabled"));
     enable->setChecked(
         ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigFunqEnabled), kConfigFunqDefaultEnabled));
-    layout->addWidget(enable);
+    enable_row->addWidget(enable);
+    enable_row->addWidget(MakeRestartBadge(card));
+    enable_row->addStretch(1);
+    layout->addLayout(enable_row);
 
     auto* port_row = new QHBoxLayout();
     port_row->addWidget(MakeRowLabel(QStringLiteral("端口"), card));
+    port_row->addWidget(MakeRestartBadge(card));
     port_row->addStretch(1);
     funq_port_ = new QSpinBox(card);
     funq_port_->setObjectName(QStringLiteral("settings-funq-port"));
@@ -165,12 +172,10 @@ QWidget* SettingsPage::BuildDebugCard() {
         ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigFunqEnabled), checked);
         ConfigManager::instance().sync();
         funq_port_->setEnabled(checked);
-        ShowSaved();
     });
-    connect(funq_port_, QOverload<int>::of(&QSpinBox::valueChanged), this, [this](int value) {
+    connect(funq_port_, QOverload<int>::of(&QSpinBox::valueChanged), this, [](int value) {
         ConfigManager::instance().set<int>(QString::fromLatin1(kConfigFunqPort), value);
         ConfigManager::instance().sync();
-        ShowSaved();
     });
     return card;
 }
@@ -206,13 +211,4 @@ QWidget* SettingsPage::BuildConfigCard() {
     layout->addWidget(
         MakeNote(QStringLiteral("运行时可用 --set key=value 或 --set=key=value 临时覆盖，不写入配置文件。"), card));
     return card;
-}
-
-void SettingsPage::ShowSaved() {
-    if (saved_label_ == nullptr) {
-        return;
-    }
-    saved_label_->setText(QStringLiteral("已保存（重启后生效）"));
-    saved_label_->show();
-    QTimer::singleShot(2500, saved_label_, &QLabel::hide);
 }

@@ -11,11 +11,15 @@
 
 #include <QCursor>
 #include <QEvent>
+#include <QFrame>
 #include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QHoverEvent>
 #include <QLabel>
+#include <QMessageBox>
 #include <QPoint>
+#include <QProcess>
+#include <QPushButton>
 #include <QRect>
 #include <QScreen>
 #include <QStackedWidget>
@@ -130,9 +134,83 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         root->addWidget(stack, 1);
     }
     setCentralWidget(central);
+    BuildRestartBar(central);
 
     setWindowTitle(QStringLiteral("qwidget_new_ui"));
     resize(1180, 760);
+}
+
+void MainWindow::BuildRestartBar(QWidget* central) {
+    // 浮在中央区底部，不塞进布局：多包一层容器会改变标签页/页面栈的父链
+    restart_bar_ = new QFrame(central);
+    restart_bar_->setObjectName(QStringLiteral("restartHintBar"));
+    auto* layout = new QHBoxLayout(restart_bar_);
+    layout->setContentsMargins(16, 8, 16, 8);
+    layout->setSpacing(10);
+
+    auto* text = new QLabel(QStringLiteral("有设置需要重启才能生效"), restart_bar_);
+    text->setObjectName(QStringLiteral("restartHintText"));
+    layout->addWidget(text);
+    layout->addStretch();
+
+    restart_now_button_ = new QPushButton(QStringLiteral("立即重启"), restart_bar_);
+    restart_now_button_->setObjectName(QStringLiteral("restartNowButton"));
+    restart_now_button_->setCursor(Qt::PointingHandCursor);
+    restart_later_button_ = new QPushButton(QStringLiteral("稍后"), restart_bar_);
+    restart_later_button_->setObjectName(QStringLiteral("restartLaterButton"));
+    restart_later_button_->setCursor(Qt::PointingHandCursor);
+    layout->addWidget(restart_now_button_);
+    layout->addWidget(restart_later_button_);
+
+    restart_bar_->hide();
+    central->installEventFilter(this);
+
+    connect(restart_later_button_, &QPushButton::clicked, restart_bar_, &QWidget::hide);
+    connect(restart_now_button_, &QPushButton::clicked, this, &MainWindow::PerformRestart);
+    connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
+        for (const char* item : kConfigRestartRequiredKeys) {
+            if (key == QLatin1String(item)) {
+                ShowRestartBar();
+                return;
+            }
+        }
+    });
+}
+
+void MainWindow::LayoutRestartBar() {
+    if (restart_bar_ == nullptr) {
+        return;
+    }
+    QWidget* central = restart_bar_->parentWidget();
+    if (central == nullptr) {
+        return;
+    }
+    const int height = restart_bar_->sizeHint().height();
+    restart_bar_->setGeometry(0, central->height() - height, central->width(), height);
+    restart_bar_->raise();
+}
+
+void MainWindow::ShowRestartBar() {
+    LayoutRestartBar();
+    restart_bar_->show();
+    restart_bar_->raise();
+}
+
+void MainWindow::PerformRestart() {
+    // ConfigManager::set 只写 QSettings 缓冲，新进程会赶在前面读 INI，先落盘
+    ConfigManager::instance().sync();
+    if (!QProcess::startDetached(QCoreApplication::applicationFilePath(), QCoreApplication::arguments().mid(1))) {
+        QMessageBox::warning(this, QStringLiteral("重启失败"), QStringLiteral("未能启动新的进程，程序继续运行。"));
+        return;
+    }
+    close();
+}
+
+bool MainWindow::eventFilter(QObject* watched, QEvent* event) {
+    if (restart_bar_ != nullptr && watched == restart_bar_->parentWidget() && event->type() == QEvent::Resize) {
+        LayoutRestartBar();
+    }
+    return QMainWindow::eventFilter(watched, event);
 }
 
 MainWindow::~MainWindow() = default;

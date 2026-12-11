@@ -39,4 +39,20 @@ print("已切到设置页（currentIndex=%s）" % settings_index)
 paths_after = funq_common.flatten(client.widgets_list())
 for name in ("settings-theme", "settings-accent", "settings-tab-position", "settings-funq-enabled"):
     find_path(paths_after, name)
+
+# 改一个「重启生效」的项：底部提示条出现，「稍后」能收起来
+theme = client.widget(path=find_path(paths_after, "settings-theme"))
+original = theme.properties().get("currentIndex")
+theme.set_property("currentIndex", 1 - original)
+bar = client.widget(path=find_path(paths_after, "restartHintBar"))
+if not bar.properties().get("visible"):
+    raise SystemExit("改重启项后没有出现重启提示条")
+print("重启提示条已出现")
+client.widget(path=find_path(paths_after, "restartLaterButton")).click()
+if bar.properties().get("visible"):
+    raise SystemExit("点「稍后」后提示条没有隐藏")
+
+# 还原配置，避免探测脚本改掉用户设置
+theme.set_property("currentIndex", original)
+client.widget(path=find_path(paths_after, "restartLaterButton")).click()
 print("SMOKE OK")

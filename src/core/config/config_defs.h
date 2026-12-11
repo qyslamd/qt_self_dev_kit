@@ -28,4 +28,9 @@ constexpr bool kConfigFunqDefaultEnabled = false;
 constexpr const char* kConfigFunqPort = "dev/funq_port";
 constexpr int kConfigFunqDefaultPort = 9001;
 
+// 改动后需要重启才生效的键：主窗口据此弹底部的重启提示条
+constexpr const char* kConfigRestartRequiredKeys[] = {
+    kConfigAppearanceTheme, kConfigAppearanceAccent, kConfigTabPosition, kConfigFunqEnabled, kConfigFunqPort,
+};
+
 #endif  // QWIDGET_NEW_UI_CORE_CONFIG_CONFIG_DEFS_H_

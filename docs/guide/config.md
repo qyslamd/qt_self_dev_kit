@@ -48,5 +48,17 @@ run_app.bat --config D:\tmp\my.ini
 - 调试服务：启用内嵌 funq、端口
 - 配置来源：INI 路径、当前命令行覆盖、`--set` 用法提示
 
-主题、强调色、标签位置、funq 开关与端口都是重启后生效——样式与标签布局在
-启动时一次性决定，服务端也只在启动阶段拉起。设置页改动后立即 `sync()` 写盘。
+重启生效的项在标题旁挂橙色「重启生效」徽章（与 eph205 同款）；改动写入
+配置并立即 `sync()` 落盘。
+
+## 重启提示（与 eph205 一致）
+
+改动 `kConfigRestartRequiredKeys` 里的任一键后，主窗口底部浮出提示条：
+
+- 文案「有设置需要重启才能生效」
+- 「立即重启」：先 `sync()`，再 `QProcess::startDetached` 拉起新进程并退出本进程
+- 「稍后」：收起提示条，本次不再打扰
+
+提示条浮在中央区底部，不进布局，避免改变页面栈/标签页的父链。徽章与提示条的
+配色、objectName（`settingsRowBadge` / `restartHintBar` / `restartNowButton` /
+`restartLaterButton`）都与 eph205 保持一致。

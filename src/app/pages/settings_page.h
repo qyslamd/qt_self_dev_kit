@@ -3,11 +3,11 @@
 
 #include <QWidget>
 
-class QLabel;
 class QSpinBox;
 
-// 设置页：外观（主题 / 强调色）、内嵌 funq 调试服务、配置来源。
-// 所有项直接写 ConfigManager；主题、强调色与 funq 开关重启后生效。
+// 设置页：外观（主题 / 强调色 / 标签位置）、内嵌 funq 调试服务、配置来源。
+// 所有项直接写 ConfigManager；重启生效的项挂「重启生效」徽章，
+// 改动后由主窗口弹底部的重启提示条。
 class SettingsPage : public QWidget {
     Q_OBJECT
 public:
@@ -17,9 +17,7 @@ private:
     QWidget* BuildAppearanceCard();
     QWidget* BuildDebugCard();
     QWidget* BuildConfigCard();
-    void ShowSaved();
 
-    QLabel* saved_label_ = nullptr;
     QSpinBox* funq_port_ = nullptr;
 };
 

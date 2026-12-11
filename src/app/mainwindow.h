@@ -3,6 +3,8 @@
 
 #include <QMainWindow>
 
+class QFrame;
+class QPushButton;
 class TitleBar;
 
 namespace QWK {
@@ -19,11 +21,21 @@ public:
     // 把控件加进标题栏扩展区；内部同时放行鼠标事件，避免点击被标题栏拖动吞掉
     void AddTitleBarWidget(QWidget* widget);
 
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override;
+
 private:
     void InstallWindowAgent();
+    void BuildRestartBar(QWidget* central);
+    void LayoutRestartBar();
+    void ShowRestartBar();
+    void PerformRestart();
 
     QWK::WidgetWindowAgent* window_agent_ = nullptr;
     TitleBar* title_bar_ = nullptr;
+    QFrame* restart_bar_ = nullptr;
+    QPushButton* restart_now_button_ = nullptr;
+    QPushButton* restart_later_button_ = nullptr;
 };
 
 #endif  // QWIDGET_NEW_UI_MAINWINDOW_H_

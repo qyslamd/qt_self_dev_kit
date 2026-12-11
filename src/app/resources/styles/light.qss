@@ -311,3 +311,53 @@ QStackedWidget#content-stack {
     color: #6b7280;
     font-size: 12px;
 }
+
+/* 标题后的语义徽章：重启生效 */
+#settingsRowBadge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 8px;
+}
+#settingsRowBadge[badgeKind="restart"] {
+    color: #b54708;
+    background: #fffaeb;
+    border: 1px solid #fedf89;
+}
+
+/* 主窗口底部重启提示条（与 eph205 同款配色） */
+#restartHintBar {
+    background: #fdf6e3;
+    border-top: 1px solid #eee3c4;
+}
+
+#restartHintText {
+    color: #8a6d3b;
+    font-size: 12px;
+}
+
+#restartNowButton {
+    background-color: #8a6d3b;
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    padding: 4px 14px;
+    font-size: 12px;
+}
+
+#restartNowButton:hover {
+    background-color: #a17c43;
+}
+
+#restartLaterButton {
+    background-color: transparent;
+    color: #8a6d3b;
+    border: 1px solid #e0d3b0;
+    border-radius: 12px;
+    padding: 4px 14px;
+    font-size: 12px;
+}
+
+#restartLaterButton:hover {
+    background-color: #fff2cc;
+}
