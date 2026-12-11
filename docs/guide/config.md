@@ -19,7 +19,7 @@
 | --- | --- | --- |
 | `appearance/theme` | `light` | `light` / `dark`，重启生效 |
 | `appearance/accent` | `#0F766E` | 强调色 hex，设置页只能选内置预设 |
-| `appearance/tab_position` | `top` | `top`（顶部 Chrome 风格）/ `left`（左侧竖排），即时生效 |
+| `appearance/tab_position` | `top` | `top`（标签进标题栏，Chrome 风格）/ `left`（左侧可收起抽屉，悬停展开），即时生效 |
 | `dev/funq_enabled` | `false` | 内嵌 funq 测试服务端开关，重启生效 |
 | `dev/funq_port` | `9001` | funq 端口，只监听 127.0.0.1 |
 

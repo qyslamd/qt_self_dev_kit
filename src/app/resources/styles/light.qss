@@ -193,3 +193,16 @@ QStackedWidget#content-stack {
 #tab-side-panel {
     background-color: @accent;
 }
+
+/* 侧栏收起/展开按钮 */
+#side-toggle {
+    color: @accent-text;
+    background-color: transparent;
+    border: none;
+    padding: 4px 0;
+    font-size: 16px;
+}
+
+#side-toggle:hover {
+    background-color: @accent-hover;
+}

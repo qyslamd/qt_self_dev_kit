@@ -141,7 +141,13 @@ public:
         const auto* tab = qstyleoption_cast<const QStyleOptionTab*>(option);
         if (type == CT_TabBarTab && tab != nullptr) {
             if (IsVertical(tab)) {
-                result.setWidth(qMax(result.width(), kMinTabWidth));
+                // 收起成窄栏时标签宽度跟条宽走，展开后回到偏好宽度
+                const int bar_width = widget != nullptr ? widget->width() : 0;
+                if (bar_width > 0 && bar_width < kMinTabWidth) {
+                    result.setWidth(bar_width);
+                } else {
+                    result.setWidth(qMax(result.width(), kMinTabWidth));
+                }
                 result.setHeight(qMax(result.height(), kMinTabHeight));
             } else {
                 result.setWidth(qMax(result.width(), kMinHorizontalTabWidth));
@@ -174,16 +180,21 @@ private:
         if (bar != nullptr && index >= 0) {
             icon = bar->tabIcon(index);
         }
-        if (!icon.isNull() && tab->rect.width() > 80) {
+        // 收起成窄栏时只画图标，并居中；展开后图标在左、文字在右
+        const bool compact = tab->rect.width() < 90;
+        if (!icon.isNull()) {
             const QPixmap pixmap = icon.pixmap(QSize(16, 16));
-            const QRectF icon_rect(left, tab->rect.center().y() - pixmap.height() / 2.0, pixmap.width(),
-                                   pixmap.height());
-            painter->drawPixmap(icon_rect.topLeft(), pixmap);
-            left += pixmap.width() + 6;
+            QPointF top_left;
+            if (compact) {
+                top_left = QPointF(tab->rect.center().x() - pixmap.width() / 2.0,
+                                   tab->rect.center().y() - pixmap.height() / 2.0);
+            } else {
+                top_left = QPointF(left, tab->rect.center().y() - pixmap.height() / 2.0);
+                left += pixmap.width() + 6;
+            }
+            painter->drawPixmap(top_left, pixmap);
         }
-
-        // 窄标签只留图标，文字已经放不下
-        if (tab->rect.width() <= 60) {
+        if (compact) {
             painter->restore();
             return;
         }

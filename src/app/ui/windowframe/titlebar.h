@@ -20,6 +20,9 @@ public:
     ~TitleBar() override;
 
     void AddExtraWidget(QWidget* widget);
+    // 标题文字显隐与左侧留白（竖标签模式下给悬在标题栏上的侧栏让位）
+    void SetTitleVisible(bool visible);
+    void SetLeadingInset(int inset);
 
     QWK::WindowButton* pin_button() const { return pin_button_; }
     QWK::WindowButton* min_button() const { return min_button_; }

@@ -74,6 +74,16 @@ void TitleBar::AddExtraWidget(QWidget* widget) {
     extra_layout_->addWidget(widget);
 }
 
+void TitleBar::SetTitleVisible(bool visible) {
+    title_label_->setVisible(visible);
+}
+
+void TitleBar::SetLeadingInset(int inset) {
+    QMargins margins = layout_->contentsMargins();
+    margins.setLeft(inset);
+    layout_->setContentsMargins(margins);
+}
+
 QWK::WindowButton* TitleBar::CreateButton(const QString& object_name) {
     auto* button = new QWK::WindowButton(this);
     button->setObjectName(object_name);

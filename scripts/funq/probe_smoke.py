@@ -50,6 +50,9 @@ paths_pos = funq_common.flatten(client.widgets_list())
 switched_left = any(path.endswith("tab-side-panel") for path in paths_pos)
 if switched_left != ((1 - original_pos) == 1):
     raise SystemExit("标签位置没有即时生效")
+tabs_now = client.widget(path=find_path(paths_pos, "main-tabs"))
+if not tabs_now.properties().get("visible"):
+    raise SystemExit("切换位置后标签条不可见")
 print("标签位置即时生效：%s（无需重启）" % ("左侧" if switched_left else "顶部"))
 
 # 还原标签位置
@@ -57,6 +60,9 @@ position = client.widget(path=next(p for p in paths_pos if p.endswith("settings-
 position.set_property("currentIndex", original_pos)
 time.sleep(0.8)
 paths_after = funq_common.flatten(client.widgets_list())
+tabs_back = client.widget(path=find_path(paths_after, "main-tabs"))
+if not tabs_back.properties().get("visible"):
+    raise SystemExit("切回原位置后标签条不可见")
 
 # 改一个「重启生效」的项：底部提示条出现，「稍后」能收起来
 theme = client.widget(path=find_path(paths_after, "settings-theme"))

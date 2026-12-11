@@ -11,6 +11,7 @@
 
 #include <QColor>
 #include <QCursor>
+#include <QEasingCurve>
 #include <QEvent>
 #include <QFrame>
 #include <QGuiApplication>
@@ -30,10 +31,17 @@
 #include <QStringList>
 #include <QTabBar>
 #include <QTimer>
+#include <QToolButton>
 #include <QVBoxLayout>
+#include <QVariantAnimation>
 #include <QWKWidgets/widgetwindowagent.h>
 
 namespace {
+
+// 左侧竖标签的收起/展开尺寸；布局里只留窄活动栏的占位，面板浮在内容之上
+constexpr int kSideRailWidth = 56;
+constexpr int kSideExpandedWidth = 190;
+constexpr int kSideAnimationMs = 180;
 
 // 最大化按钮 clicked 触发窗口状态切换后，按钮会停在 hover 态直到鼠标移动；
 // 主动补一个 Leave 事件把它复位
@@ -112,6 +120,26 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 }
 
 void MainWindow::BuildUi() {
+    // 旧标签条可能挂在标题栏或旧抽屉里，先摘下来再删；抽屉本身也要回收
+    if (tabs_ != nullptr) {
+        tabs_->setParent(nullptr);
+        tabs_->deleteLater();
+        tabs_ = nullptr;
+    }
+    if (side_panel_ != nullptr) {
+        side_panel_->hide();
+        side_panel_->deleteLater();
+        side_panel_ = nullptr;
+    }
+    side_toggle_ = nullptr;
+    side_spacer_ = nullptr;
+    side_reserving_ = false;
+    if (side_animation_ != nullptr) {
+        side_animation_->stop();
+        delete side_animation_;
+        side_animation_ = nullptr;
+    }
+
     // 标签位置由配置决定，只存在一个标签条：顶部 Chrome 风格或左侧竖排
     const QString tab_position = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigTabPosition),
                                                                         QString::fromLatin1(kConfigTabPositionDefault));
@@ -122,10 +150,10 @@ void MainWindow::BuildUi() {
     root->setContentsMargins(0, 0, 0, 0);
     root->setSpacing(0);
 
-    auto* tabs = new QTabBar(central);
+    auto* tabs = new QTabBar();
     ConfigureTabBar(tabs, tabs_at_left);
 
-    auto* stack = new QStackedWidget(central);
+    auto* stack = new QStackedWidget();
     stack->setObjectName(QStringLiteral("content-stack"));
 
     // 只保留三页：首页、关于、设置（最后两页固定）
@@ -179,40 +207,119 @@ void MainWindow::BuildUi() {
     };
     connect(tabs, &QTabBar::currentChanged, this, update_icons);
     update_icons(tabs->currentIndex());
-    if (tabs_at_left) {
-        tabs->setFixedWidth(190);
-    }
 
     if (tabs_at_left) {
-        // 竖标签条只占自己需要的高度，套一层主色底板让它铺满整列
-        auto* side = new QWidget(central);
-        side->setObjectName(QStringLiteral("tab-side-panel"));
-        side->setFixedWidth(190);
-        auto* side_layout = new QVBoxLayout(side);
+        // 竖标签做成可收起的抽屉：布局里只占一条窄活动栏，面板从窗口顶边
+        // 悬在标题栏和内容之上，展开时只动它自己的宽度
+        title_bar_->SetTitleVisible(true);
+        title_bar_->SetLeadingInset(side_pinned_ ? kSideExpandedWidth : kSideRailWidth);
+
+        side_spacer_ = new QWidget(central);
+        side_spacer_->setFixedWidth(side_pinned_ ? kSideExpandedWidth : kSideRailWidth);
+
+        tabs->setMinimumWidth(0);
+        tabs->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+
+        side_panel_ = new QWidget(this);
+        side_panel_->setObjectName(QStringLiteral("tab-side-panel"));
+        side_panel_->setFixedWidth(side_pinned_ ? kSideExpandedWidth : kSideRailWidth);
+        side_panel_->installEventFilter(this);
+
+        auto* side_layout = new QVBoxLayout(side_panel_);
         side_layout->setContentsMargins(0, 0, 0, 0);
         side_layout->setSpacing(0);
         side_layout->addWidget(tabs);
         side_layout->addStretch(1);
 
+        side_toggle_ = new QToolButton(side_panel_);
+        side_toggle_->setObjectName(QStringLiteral("side-toggle"));
+        side_toggle_->setText(side_pinned_ ? QStringLiteral("«") : QStringLiteral("»"));
+        side_toggle_->setToolTip(QStringLiteral("收起/展开侧栏"));
+        side_toggle_->setCursor(Qt::PointingHandCursor);
+        side_layout->addWidget(side_toggle_);
+
+        side_animation_ = new QVariantAnimation(this);
+        side_animation_->setDuration(kSideAnimationMs);
+        side_animation_->setEasingCurve(QEasingCurve::OutCubic);
+        connect(side_animation_, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) {
+            if (side_panel_ == nullptr) {
+                return;
+            }
+            side_panel_->setFixedWidth(value.toInt());
+            // 固定展开/收起时布局让位，内容跟着平移；悬停抽屉只动面板
+            if (side_reserving_) {
+                if (side_spacer_ != nullptr) {
+                    side_spacer_->setFixedWidth(value.toInt());
+                }
+                if (title_bar_ != nullptr) {
+                    title_bar_->SetLeadingInset(value.toInt());
+                }
+            }
+        });
+        connect(side_animation_, &QVariantAnimation::finished, this, [this] {
+            if (side_reserving_ && side_panel_ != nullptr) {
+                if (side_spacer_ != nullptr) {
+                    side_spacer_->setFixedWidth(side_panel_->width());
+                }
+                if (title_bar_ != nullptr) {
+                    title_bar_->SetLeadingInset(side_panel_->width());
+                }
+            }
+        });
+        connect(side_toggle_, &QToolButton::clicked, this, [this]() {
+            side_pinned_ = !side_pinned_;
+            side_reserving_ = true;
+            if (side_toggle_ != nullptr) {
+                side_toggle_->setText(side_pinned_ ? QStringLiteral("«") : QStringLiteral("»"));
+            }
+            // 先按当前面板宽度占位，避免从悬停抽屉切到固定时内容跳一下
+            if (side_spacer_ != nullptr && side_panel_ != nullptr) {
+                side_spacer_->setFixedWidth(side_panel_->width());
+            }
+            if (title_bar_ != nullptr && side_panel_ != nullptr) {
+                title_bar_->SetLeadingInset(side_panel_->width());
+            }
+            AnimateSidePanel(side_pinned_ ? kSideExpandedWidth : kSideRailWidth);
+        });
+
+        // 抽屉悬在标题栏上：标签与收起按钮必须放行鼠标事件
+        window_agent_->setHitTestVisible(tabs, true);
+        window_agent_->setHitTestVisible(side_toggle_, true);
+
         auto* content = new QWidget(central);
         auto* content_layout = new QHBoxLayout(content);
         content_layout->setContentsMargins(0, 0, 0, 0);
         content_layout->setSpacing(0);
-        content_layout->addWidget(side);
+        content_layout->addWidget(side_spacer_);
         content_layout->addWidget(stack, 1);
         root->addWidget(content, 1);
     } else {
-        root->addWidget(tabs);
+        // 水平标签直接进标题栏：隐藏标题文字，标签占标题栏左侧
+        title_bar_->SetTitleVisible(false);
+        title_bar_->SetLeadingInset(0);
+        AddTitleBarWidget(tabs);
         root->addWidget(stack, 1);
     }
 
-    // setCentralWidget 会删掉旧的中央区（连同旧的标签条/页面），
-    // 指针必须在删除之后再更新
+    // setCentralWidget 会删掉旧的中央区（标签条已先摘走，不受影响）
     setCentralWidget(central);
     central_ = central;
     tabs_ = tabs;
     stack_ = stack;
+    if (side_panel_ != nullptr) {
+        LayoutSidePanel();
+        // 动态重建时新控件默认是隐藏的，setCentralWidget 只显示中央区
+        side_panel_->show();
+        side_panel_->raise();
+    }
+    // 水平模式下标签挂在标题栏扩展区里，同样需要显式显示
+    tabs->show();
     BuildRestartBar(central);
+}
+
+void MainWindow::resizeEvent(QResizeEvent* event) {
+    QMainWindow::resizeEvent(event);
+    LayoutSidePanel();
 }
 
 void MainWindow::RebuildUi() {
@@ -220,6 +327,23 @@ void MainWindow::RebuildUi() {
         current_page_ = tabs_->currentIndex();
     }
     BuildUi();
+}
+
+void MainWindow::LayoutSidePanel() {
+    if (side_panel_ == nullptr) {
+        return;
+    }
+    side_panel_->setGeometry(0, 0, side_panel_->width(), height());
+}
+
+void MainWindow::AnimateSidePanel(int target_width) {
+    if (side_panel_ == nullptr || side_animation_ == nullptr) {
+        return;
+    }
+    side_animation_->stop();
+    side_animation_->setStartValue(side_panel_->width());
+    side_animation_->setEndValue(target_width);
+    side_animation_->start();
 }
 
 void MainWindow::BuildRestartBar(QWidget* central) {
@@ -289,8 +413,20 @@ void MainWindow::PerformRestart() {
 }
 
 bool MainWindow::eventFilter(QObject* watched, QEvent* event) {
-    if (restart_bar_ != nullptr && watched == restart_bar_->parentWidget() && event->type() == QEvent::Resize) {
+    if (watched == central_ && event->type() == QEvent::Resize) {
         LayoutRestartBar();
+        LayoutSidePanel();
+        return QMainWindow::eventFilter(watched, event);
+    }
+    if (watched == side_panel_) {
+        // 收起状态下鼠标移入：抽屉展开；移出且没固定时缩回
+        if (event->type() == QEvent::Enter && !side_pinned_ && side_panel_->width() < kSideExpandedWidth) {
+            side_reserving_ = false;
+            AnimateSidePanel(kSideExpandedWidth);
+        } else if (event->type() == QEvent::Leave && !side_pinned_) {
+            side_reserving_ = false;
+            AnimateSidePanel(kSideRailWidth);
+        }
     }
     return QMainWindow::eventFilter(watched, event);
 }
