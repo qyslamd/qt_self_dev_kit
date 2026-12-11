@@ -36,8 +36,8 @@ target_link_libraries(${PROJECT_NAME} PRIVATE funq_embed)
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${CMAKE_CURRENT_SOURCE_DIR}/resources/styles"
-        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/qss/app"
-    COMMENT "复制样式表到 qss/app")
+        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/qss"
+    COMMENT "复制样式表到底座层与项目层 qss/")
 
 if(WIN32)
     # 版本信息；图标与 manifest 也在 app.rc.in 里加

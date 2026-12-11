@@ -1,6 +1,14 @@
 <RCC>
     <qresource prefix="/">
         <file>icons/app.svg</file>
+        <file>resources/icons/svg/arrow_down.svg</file>
+        <file>resources/icons/svg/arrow_down_on_dark.svg</file>
+        <file>resources/icons/svg/arrow_up.svg</file>
+        <file>resources/icons/svg/arrow_up_on_dark.svg</file>
+        <file>resources/icons/svg/check.svg</file>
+        <file>resources/icons/svg/radio_dot.svg</file>
+        <file>resources/icons/svg/window_close_on_dark.svg</file>
+
         <file>icons/apartments.svg</file>
         <file>icons/bookings.svg</file>
         <file>icons/dark/bell.svg</file>

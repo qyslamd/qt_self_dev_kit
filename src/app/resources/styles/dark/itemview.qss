@@ -1,0 +1,83 @@
+/* 底座层 04 / 10 · 列表、表格、树
+ *
+ * 注意：SARibbon 的功能区画廊（SARibbonGalleryGroup）是 QListView 的子类，
+ * 这层的 QListView / QAbstractItemView 规则会作用到它——改这里要看一眼功能区。
+ */
+
+QAbstractItemView {
+  background-color: #1e1e1e;
+  color: #c9d1d9;
+  border: none;
+  outline: none;
+  selection-background-color: @accent-selected;
+  selection-color: @accent-text;
+  alternate-background-color: #1e1e1e;
+}
+QAbstractItemView:disabled {
+  color: #6e7681;
+}
+
+QTreeView {
+  border: none;
+}
+
+QListView {
+  background-color: #1e1e1e;
+  border: none;
+}
+
+/* QTableWidget 是 QTableView 的子类；显式列出，保证两类表共用同一套
+   背景、边框、圆角与网格线，不再靠继承关系推断 */
+QTableView,
+QTableWidget {
+  background-color: #1e1e1e;
+  alternate-background-color: #252526;
+  border: 1px solid #3a3a3a;
+  border-radius: 6px;
+  gridline-color: transparent;
+  qproperty-alternatingRowColors: true;
+}
+
+/* QListWidget / QTreeWidget 都是上面几类的子类，无需重复声明 */
+
+/* 行 */
+QAbstractItemView::item {
+  padding: 5px 8px;
+  border: none;
+  border-radius: 6px;
+}
+QAbstractItemView::item:hover {
+  background-color: #2d2d30;
+}
+QAbstractItemView::item:selected {
+  background-color: rgba(0, 103, 192, 0.10);
+}
+
+/* 表头 */
+QHeaderView {
+  background-color: transparent;
+  border: none;
+}
+QHeaderView::section {
+  background-color: #252526;
+  color: #9aa4b2;
+  padding: 6px 10px;
+  border: none;
+  border-bottom: 2px solid #3a3a3a;
+  font-size: 12px;
+  font-weight: 600;
+}
+QHeaderView::section:hover {
+  background-color: #EAECF5;
+}
+QHeaderView::section:vertical {
+  border-bottom: none;
+  border-right: 2px solid #3a3a3a;
+}
+
+/* 表格左上角那个按钮（行列表头交叉处） */
+QTableCornerButton::section {
+  background-color: #252526;
+  border: none;
+  border-bottom: 2px solid #3a3a3a;
+}

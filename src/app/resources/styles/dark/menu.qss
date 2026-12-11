@@ -1,0 +1,80 @@
+/* 底座层 08 / 10 · 菜单与栏
+ *
+ * QMenuBar 这条是给功能区/菜单栏共用的菜单部件用的。
+ * SARibbonBar 是 QMenuBar 的子类，QMenuBar::item
+ * 之类的规则会波及功能区——好在功能区主题对冲突属性优先（widget 级样式表），
+ * 但新增规则时仍要看一眼功能区。
+ */
+
+QMenuBar {
+  background-color: #252526;
+  color: #c9d1d9;
+  border-bottom: 1px solid #3a3a3a;
+}
+QMenuBar::item {
+  background: transparent;
+  padding: 5px 10px;
+}
+QMenuBar::item:selected {
+  background-color: @accent-soft;
+  border-radius: 3px;
+}
+QMenuBar::item:pressed {
+  background-color: @accent-selected;
+  color: @accent-text;
+}
+
+QMenu {
+  background-color: #1e1e1e;
+  border: 1px solid #3a3a3a;
+  border-radius: 6px;
+  padding: 4px;
+  color: #c9d1d9;
+}
+QMenu::item {
+  padding: 6px 24px 6px 12px;
+  border-radius: 4px;
+}
+QMenu::item:selected {
+  background-color: @accent-soft;
+}
+QMenu::item:disabled {
+  color: #6e7681;
+}
+QMenu::separator {
+  height: 1px;
+  background-color: #3a3a3a;
+  margin: 4px 8px;
+}
+QMenu::icon {
+  padding-left: 6px;
+}
+
+QStatusBar {
+  background-color: #252526;
+  color: #9aa4b2;
+  border-top: 1px solid #3a3a3a;
+}
+QStatusBar::item {
+  border: none;
+}
+
+QToolBar {
+  background-color: #252526;
+  border: none;
+  spacing: 4px;
+  padding: 2px;
+}
+QToolBar::separator {
+  width: 1px;
+  background-color: #3a3a3a;
+  margin: 4px 6px;
+}
+
+QToolTip {
+  background-color: #1e1e1e;
+  color: #c9d1d9;
+  border: 1px solid #454545;
+  border-radius: 4px;
+  padding: 4px 8px;
+}

@@ -65,3 +65,14 @@ run_app.bat --config D:\tmp\my.ini
 提示条浮在中央区底部，不进布局，避免改变页面栈/标签页的父链。徽章与提示条的
 配色、objectName（`settingsRowBadge` / `restartHintBar` / `restartNowButton` /
 `restartLaterButton`）都与 eph205 保持一致。
+
+## 样式表分层
+
+- 底座层：`qss/<theme>/*.qss`，拷自 eph205 的
+  `src/style/resources/styles/`，按 widget → button → input → itemview →
+  scrollbar → container → menu → progress → label 的顺序拼接。
+  **不含 tab.qss**：标签条是自绘 `QProxyStyle`，底座那套会盖掉它
+- 项目层：`qss/app/<theme>.qss`，本仓标题栏、侧栏、设置页等规则，最后加载，
+  objectName 选择器覆盖底座
+- 两层都走 `@accent-*` 占位符替换；源文件在 `src/app/resources/styles/`，
+  POST_BUILD 整体拷到 exe 旁的 `qss/` 下，改样式不用重编（重启生效）

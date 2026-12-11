@@ -18,6 +18,21 @@ namespace {
 constexpr const char* kThemeLight = "light";
 constexpr const char* kThemeDark = "dark";
 
+// 底座层顺序固定：从宽到窄，后写优先（与 eph205 一致）
+// 不含 tab.qss：标签条是自绘 QProxyStyle，底座那套会盖掉它
+const char* const kBaseSheets[] = {
+    "widget.qss",    "button.qss", "input.qss",    "itemview.qss", "scrollbar.qss",
+    "container.qss", "menu.qss",   "progress.qss", "label.qss",
+};
+
+QString ReadSheet(const QString& path) {
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        return QString();
+    }
+    return QString::fromUtf8(file.readAll());
+}
+
 bool IsKnownTheme(const QString& theme) {
     return theme == QLatin1String(kThemeLight) || theme == QLatin1String(kThemeDark);
 }
@@ -214,11 +229,31 @@ void ApplyStyleSheet(QApplication& app, const QString& theme_id, const QString& 
     const QString root = style_root.isEmpty()
                              ? QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("qss"))
                              : style_root;
-    const QString path = QDir(root).filePath(QStringLiteral("app/%1.qss").arg(theme));
-    QFile file(path);
-    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        qWarning("样式表读取失败，将无样式：%s", qPrintable(path));
-        return;
+    // 底座层：qss/<theme>/*.qss，顺序表见上；项目层：qss/app/<theme>.qss，
+    // 放最后，objectName 规则覆盖底座
+    QString sheet;
+    const QDir base_dir(QDir(root).filePath(theme));
+    for (const char* name : kBaseSheets) {
+        const QString base_sheet = ReadSheet(base_dir.filePath(QString::fromLatin1(name)));
+        if (base_sheet.isEmpty()) {
+            continue;
+        }
+        if (!sheet.isEmpty()) {
+            sheet += QLatin1Char('\n');
+        }
+        sheet += base_sheet;
     }
-    app.setStyleSheet(ApplyStyleTokens(QString::fromUtf8(file.readAll()), accent));
+
+    const QString app_path = QDir(root).filePath(QStringLiteral("app/%1.qss").arg(theme));
+    const QString app_sheet = ReadSheet(app_path);
+    if (app_sheet.isEmpty()) {
+        qWarning("项目层样式表读取失败，将无自定义样式：%s", qPrintable(app_path));
+    } else {
+        if (!sheet.isEmpty()) {
+            sheet += QLatin1Char('\n');
+        }
+        sheet += app_sheet;
+    }
+
+    app.setStyleSheet(ApplyStyleTokens(sheet, accent));
 }
