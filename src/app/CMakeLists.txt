@@ -24,7 +24,10 @@ add_executable(${PROJECT_NAME}
 target_include_directories(${PROJECT_NAME} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     "${CMAKE_SOURCE_DIR}/src")
-target_link_libraries(${PROJECT_NAME} PRIVATE common Qt5::Widgets QWindowKit::Widgets)
+target_link_libraries(${PROJECT_NAME} PRIVATE Qt5::Widgets QWindowKit::Widgets)
+
+# 应用版本号：关于页与 QCoreApplication::applicationVersion 用
+target_compile_definitions(${PROJECT_NAME} PRIVATE APP_VERSION="${PROJECT_VERSION}")
 
 # 内嵌 funq 服务端：编进程序，运行时 QWIDGET_FUNQ=1 打开（默认关闭）
 if(TARGET funq_embed)

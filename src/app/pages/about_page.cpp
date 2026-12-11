@@ -1,7 +1,6 @@
 #include "about_page.h"
 
-#include "common/common.h"
-
+#include <QCoreApplication>
 #include <QFrame>
 #include <QLabel>
 #include <QVBoxLayout>
@@ -22,10 +21,9 @@ AboutPage::AboutPage(QWidget* parent) : QWidget(parent) {
     title->setObjectName(QStringLiteral("about-title"));
     auto* name = new QLabel(QStringLiteral("qwidget_new_ui"), card);
     name->setObjectName(QStringLiteral("about-name"));
-    auto* meta =
-        new QLabel(QStringLiteral("版本 %1 · Qt %2")
-                       .arg(QString::fromStdString(common::version_string()), QString::fromLatin1(QT_VERSION_STR)),
-                   card);
+    auto* meta = new QLabel(QStringLiteral("版本 %1 · Qt %2")
+                                .arg(QCoreApplication::applicationVersion(), QString::fromLatin1(QT_VERSION_STR)),
+                            card);
     meta->setObjectName(QStringLiteral("about-text"));
     auto* desc = new QLabel(QStringLiteral("无边框窗口 + 主题化标签页骨架；UI 测试走内嵌 funq，不抢真实鼠标。"), card);
     desc->setObjectName(QStringLiteral("about-text"));

@@ -7,10 +7,9 @@ funq 的服务端直接编进 `qwidget_new_ui.exe`，测试通过 TCP 连上后�
 
 验证过的内容：
 
-- x64 Debug 编译通过；`ctest` 两条用例均通过（smoke_test、common_test）
+- x64 Debug 编译通过；`ctest` 的 smoke_test 通过
 - `python scripts/funq/funq_app.py --probe scripts/funq/probe_smoke.py`
-  能列出全部控件、点击 `nav-pricing`、读到 `QStackedWidget.currentIndex`
-  从 2 变到 4
+  能连上、切标签页、拖动标签重排并校验页面跟随，全程不碰真实鼠标
 
 ## 依赖与接入
 

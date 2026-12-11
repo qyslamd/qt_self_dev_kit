@@ -1,5 +1,4 @@
-# 公共模块 → 产品目标 → 测试
-add_subdirectory(common)
+# 产品目标 → 测试
 add_subdirectory(app)
 
 if(BUILD_TESTING)

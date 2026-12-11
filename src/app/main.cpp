@@ -12,6 +12,10 @@
 #include <QGuiApplication>
 #include <QStringList>
 
+#ifndef APP_VERSION
+#define APP_VERSION "0.0.0"
+#endif
+
 namespace {
 
 QString ConfigFileFromArguments() {
@@ -62,6 +66,7 @@ int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
     QCoreApplication::setOrganizationName(QStringLiteral("qwidget_new_ui"));
     QCoreApplication::setApplicationName(QStringLiteral("qwidget_new_ui"));
+    QCoreApplication::setApplicationVersion(QStringLiteral(APP_VERSION));
 
     // 配置必须在样式之前就绪：主题/强调色从这里读，--set 覆盖也在这时注入
     ConfigManager::instance(ConfigFileFromArguments());

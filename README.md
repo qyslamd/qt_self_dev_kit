@@ -46,7 +46,7 @@ funq 的接入与踩坑见 `docs/guide/funq-embedded.md`。
 | --- | --- |
 | `3rdparty/` | 三方库归档、补丁；解压产物不入库 |
 | `cmake/` | CMake 模块与模板 |
-| `src/` | 源码（common / app / tests） |
+| `src/` | 源码（app / tests） |
 | `docs/` | 文档：guide / lesson / plan / spec |
 | `temp/` | 临时文件，不入库 |
 | `dist/` | 打包产物，不入库 |
