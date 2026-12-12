@@ -3,6 +3,7 @@
 
 #include "games/tetris/tetris_model.h"
 
+#include <QVariant>
 #include <QWidget>
 
 class QTimer;
@@ -11,6 +12,8 @@ class QTimer;
 // 只负责显示与输入，规则都在 tetris::TetrisModel 里。
 class TetrisBoardWidget : public QWidget {
     Q_OBJECT
+    // 只读状态快照（JSON 字符串），供 funq 等外部工具读取
+    Q_PROPERTY(QString state READ State)
 public:
     explicit TetrisBoardWidget(QWidget* parent = nullptr);
 
@@ -19,11 +22,18 @@ public:
     bool IsPaused() const { return paused_; }
     const tetris::TetrisModel& Model() const { return model_; }
 
+    // 棋盘、当前块、下一个、统计的 JSON 快照
+    QString State() const;
+
     QSize sizeHint() const override;
 
 signals:
     void StateChanged();
     void PauseChanged(bool paused);
+
+public slots:
+    // 用固定种子重开一局；funq 用 call_slot 调用
+    QVariant StartWithSeed(const QVariant& seed);
 
 protected:
     void paintEvent(QPaintEvent* event) override;

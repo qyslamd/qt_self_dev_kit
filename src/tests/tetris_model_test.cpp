@@ -76,3 +76,24 @@ TEST(TetrisModel, RotationsKeepFourCells) {
         EXPECT_EQ(PieceCells(model.CurrentPiece().type, model.CurrentPiece().rotation), 4);
     }
 }
+
+TEST(TetrisModel, FixedSeedRepeatsGame) {
+    tetris::TetrisModel first;
+    tetris::TetrisModel second;
+    first.Start(20261212);
+    second.Start(20261212);
+
+    for (int i = 0; i < 12; ++i) {
+        EXPECT_EQ(first.CurrentPiece().type, second.CurrentPiece().type);
+        EXPECT_EQ(first.NextPiece(), second.NextPiece());
+        first.HardDrop();
+        second.HardDrop();
+        EXPECT_EQ(first.score(), second.score());
+        EXPECT_EQ(first.lines(), second.lines());
+        for (int row = 0; row < tetris::kRows; ++row) {
+            for (int col = 0; col < tetris::kCols; ++col) {
+                ASSERT_EQ(first.CellAt(col, row), second.CellAt(col, row));
+            }
+        }
+    }
+}

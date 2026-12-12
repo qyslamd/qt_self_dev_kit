@@ -71,6 +71,11 @@ TetrisModel::TetrisModel() : rng_(std::random_device{}()) {
 }
 
 void TetrisModel::Start() {
+    Start(std::random_device{}());
+}
+
+void TetrisModel::Start(uint32_t seed) {
+    rng_.seed(seed);
     board_.fill(0);
     piece_ = ActivePiece{};
     bag_index_ = 7;

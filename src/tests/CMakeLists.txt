@@ -43,6 +43,21 @@ if(FUNQ_PYTHON)
         SKIP_RETURN_CODE 77
         TIMEOUT 120
         LABELS "funq")
+
+    # 俄罗斯方块自动对局：固定种子，读状态算落点，全程用键盘事件驱动
+    add_test(NAME funq_tetris
+        COMMAND "${FUNQ_PYTHON}"
+                "${CMAKE_SOURCE_DIR}/scripts/funq/funq_app.py"
+                --build "${CMAKE_BINARY_DIR}"
+                --port 9022
+                --skip-if-running
+                --stop-after-probe
+                --probe "${CMAKE_SOURCE_DIR}/scripts/funq/probe_tetris.py"
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    set_tests_properties(funq_tetris PROPERTIES
+        SKIP_RETURN_CODE 77
+        TIMEOUT 120
+        LABELS "funq")
 else()
     message(STATUS "未找到 Python 解释器，跳过 funq UI 测试")
 endif()

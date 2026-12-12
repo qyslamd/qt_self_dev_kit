@@ -3,6 +3,9 @@
 #include "style/style_sheet.h"
 
 #include <QColor>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPainter>
@@ -30,6 +33,27 @@ QColor BorderColor(bool dark) {
 
 QColor TextColor(bool dark) {
     return dark ? QColor(0xE5, 0xE7, 0xEB) : QColor(0x1F, 0x29, 0x33);
+}
+
+char PieceLetter(tetris::PieceType type) {
+    switch (type) {
+    case tetris::PieceType::kI:
+        return 'I';
+    case tetris::PieceType::kO:
+        return 'O';
+    case tetris::PieceType::kT:
+        return 'T';
+    case tetris::PieceType::kS:
+        return 'S';
+    case tetris::PieceType::kZ:
+        return 'Z';
+    case tetris::PieceType::kJ:
+        return 'J';
+    case tetris::PieceType::kL:
+        return 'L';
+    default:
+        return '0';
+    }
 }
 
 }  // namespace
@@ -73,6 +97,48 @@ void TetrisBoardWidget::TogglePause() {
 
 QSize TetrisBoardWidget::sizeHint() const {
     return QSize(300, 600);
+}
+
+QString TetrisBoardWidget::State() const {
+    QJsonObject root;
+    root[QStringLiteral("over")] = model_.game_over();
+    root[QStringLiteral("paused")] = paused_;
+    root[QStringLiteral("score")] = model_.score();
+    root[QStringLiteral("level")] = model_.level();
+    root[QStringLiteral("lines")] = model_.lines();
+
+    const tetris::ActivePiece& piece = model_.CurrentPiece();
+    root[QStringLiteral("piece")] = QString(QLatin1Char(PieceLetter(piece.type)));
+    root[QStringLiteral("rotation")] = piece.rotation;
+    root[QStringLiteral("x")] = piece.x;
+    root[QStringLiteral("y")] = piece.y;
+    root[QStringLiteral("ghostY")] = model_.GhostY();
+    root[QStringLiteral("next")] = QString(QLatin1Char(PieceLetter(model_.NextPiece())));
+
+    QJsonArray rows;
+    for (int row = 0; row < tetris::kRows; ++row) {
+        QString line;
+        line.reserve(tetris::kCols);
+        for (int col = 0; col < tetris::kCols; ++col) {
+            line.append(QLatin1Char(PieceLetter(model_.CellAt(col, row))));
+        }
+        rows.append(line);
+    }
+    root[QStringLiteral("rows")] = rows;
+    return QString::fromUtf8(QJsonDocument(root).toJson(QJsonDocument::Compact));
+}
+
+QVariant TetrisBoardWidget::StartWithSeed(const QVariant& seed) {
+    model_.Start(seed.toUInt());
+    paused_ = false;
+    SyncTimerInterval();
+    if (isVisible()) {
+        timer_->start();
+    }
+    update();
+    emit StateChanged();
+    emit PauseChanged(false);
+    return seed;
 }
 
 void TetrisBoardWidget::showEvent(QShowEvent* event) {

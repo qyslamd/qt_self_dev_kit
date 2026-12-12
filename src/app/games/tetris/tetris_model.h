@@ -38,8 +38,9 @@ class TetrisModel {
 public:
     TetrisModel();
 
-    // 清空棋盘并开始一局
+    // 清空棋盘并开始一局；seed 给定时随机序列可复现
     void Start();
+    void Start(uint32_t seed);
 
     // 操作；返回是否生效（撞墙、已结束等返回 false）
     bool MoveLeft();
