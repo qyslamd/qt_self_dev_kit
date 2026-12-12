@@ -230,6 +230,8 @@ void MainWindowBase::BuildUi() {
     const bool tabs_at_left = tab_position == QLatin1String(kAppearanceTabPositionLeft);
 
     auto* central = new QWidget(this);
+    // 固定名字：funq 别名表用稳定路径定位页面
+    central->setObjectName(QStringLiteral("central-area"));
     auto* root = new QVBoxLayout(central);
     root->setContentsMargins(0, 0, 0, 0);
     root->setSpacing(0);
@@ -336,6 +338,7 @@ void MainWindowBase::BuildUi() {
         });
 
         auto* content = new QWidget(central);
+        content->setObjectName(QStringLiteral("content-area"));
         auto* content_layout = new QHBoxLayout(content);
         content_layout->setContentsMargins(0, 0, 0, 0);
         content_layout->setSpacing(0);
@@ -361,7 +364,13 @@ void MainWindowBase::BuildUi() {
             window_agent_->setHitTestVisible(tab_scroll_->PrevButton(), true);
             window_agent_->setHitTestVisible(tab_scroll_->NextButton(), true);
         }
-        root->addWidget(stack_, 1);
+        // 顶部模式也包一层同名容器，页面栈路径与左侧模式保持一致
+        auto* content = new QWidget(central);
+        content->setObjectName(QStringLiteral("content-area"));
+        auto* content_layout = new QVBoxLayout(content);
+        content_layout->setContentsMargins(0, 0, 0, 0);
+        content_layout->addWidget(stack_, 1);
+        root->addWidget(content, 1);
     }
 
     // setCentralWidget 会删掉旧的中央区（页面栈已先摘走，不受影响）

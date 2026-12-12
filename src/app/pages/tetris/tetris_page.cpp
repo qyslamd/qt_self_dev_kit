@@ -71,13 +71,13 @@ TetrisPage::TetrisPage(QWidget* parent) : QWidget(parent) {
 
     side_layout->addStretch(1);
 
-    auto* start_button = new QPushButton(QStringLiteral("开始 / 重开"), side);
-    start_button->setObjectName(QStringLiteral("tetris-start-button"));
-    start_button->setCursor(Qt::PointingHandCursor);
+    start_button_ = new QPushButton(QStringLiteral("开始"), side);
+    start_button_->setObjectName(QStringLiteral("tetris-start-button"));
+    start_button_->setCursor(Qt::PointingHandCursor);
     pause_button_ = new QPushButton(QStringLiteral("暂停"), side);
     pause_button_->setObjectName(QStringLiteral("tetris-pause-button"));
     pause_button_->setCursor(Qt::PointingHandCursor);
-    side_layout->addWidget(start_button);
+    side_layout->addWidget(start_button_);
     side_layout->addWidget(pause_button_);
 
     auto* hint =
@@ -90,7 +90,7 @@ TetrisPage::TetrisPage(QWidget* parent) : QWidget(parent) {
 
     connect(board_, &TetrisBoardWidget::StateChanged, this, &TetrisPage::UpdateStats);
     connect(board_, &TetrisBoardWidget::PauseChanged, this, &TetrisPage::UpdatePauseButton);
-    connect(start_button, &QPushButton::clicked, this, [this]() {
+    connect(start_button_, &QPushButton::clicked, this, [this]() {
         board_->StartGame();
         board_->setFocus();
     });
@@ -112,7 +112,11 @@ void TetrisPage::UpdateStats() {
     score_value_->setText(QString::number(model.score()));
     level_value_->setText(QString::number(model.level()));
     lines_value_->setText(QString::number(model.lines()));
-    next_->SetPiece(model.NextPiece());
+    // 未开局时预览也留空，避免棋盘是空的、右边却显示下一个方块
+    next_->SetPiece(board_->HasStarted() ? model.NextPiece() : tetris::PieceType::kNone);
+
+    start_button_->setText(board_->HasStarted() ? QStringLiteral("重新开始") : QStringLiteral("开始"));
+    pause_button_->setEnabled(board_->HasStarted() && !model.game_over());
 }
 
 void TetrisPage::UpdatePauseButton(bool paused) {

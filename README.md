@@ -53,6 +53,8 @@ embed Python（x64 用 `python-3.8.8-embed-amd64`，x86 用
 
 funq 的接入与踩坑见 `docs/guide/funq-embedded.md`。
 
+funq 的目标别名表在 `src/funq_target.alias`，探针用 `client.widget(alias="...")` 定位控件。
+
 单元测试统一用 `cmake/test_helpers.cmake` 的 `add_unit_test(NAME ... SOURCES ...)` 注册：产物进 `build/tests`，自动链接 gtest 并注入 Qt 运行环境，`ENV "KEY=VALUE"` 可追加环境变量。
 
 ## 目录

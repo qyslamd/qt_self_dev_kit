@@ -66,11 +66,11 @@ TetrisBoardWidget::TetrisBoardWidget(QWidget* parent) : QWidget(parent) {
 
     timer_ = new QTimer(this);
     connect(timer_, &QTimer::timeout, this, &TetrisBoardWidget::OnTick);
-    StartGame();
 }
 
 void TetrisBoardWidget::StartGame() {
     model_.Start();
+    started_ = true;
     paused_ = false;
     SyncTimerInterval();
     if (isVisible()) {
@@ -82,7 +82,7 @@ void TetrisBoardWidget::StartGame() {
 }
 
 void TetrisBoardWidget::TogglePause() {
-    if (model_.game_over()) {
+    if (!started_ || model_.game_over()) {
         return;
     }
     paused_ = !paused_;
@@ -103,6 +103,7 @@ QString TetrisBoardWidget::State() const {
     QJsonObject root;
     root[QStringLiteral("over")] = model_.game_over();
     root[QStringLiteral("paused")] = paused_;
+    root[QStringLiteral("started")] = started_;
     root[QStringLiteral("score")] = model_.score();
     root[QStringLiteral("level")] = model_.level();
     root[QStringLiteral("lines")] = model_.lines();
@@ -130,6 +131,7 @@ QString TetrisBoardWidget::State() const {
 
 QVariant TetrisBoardWidget::StartWithSeed(const QVariant& seed) {
     model_.Start(seed.toUInt());
+    started_ = true;
     paused_ = false;
     SyncTimerInterval();
     if (isVisible()) {
@@ -143,7 +145,7 @@ QVariant TetrisBoardWidget::StartWithSeed(const QVariant& seed) {
 
 void TetrisBoardWidget::showEvent(QShowEvent* event) {
     QWidget::showEvent(event);
-    if (!paused_ && !model_.game_over()) {
+    if (started_ && !paused_ && !model_.game_over()) {
         timer_->start();
     }
     setFocus();
@@ -156,10 +158,27 @@ void TetrisBoardWidget::hideEvent(QHideEvent* event) {
 
 void TetrisBoardWidget::mousePressEvent(QMouseEvent* event) {
     setFocus();
+    if (!started_) {
+        StartGame();
+    }
     QWidget::mousePressEvent(event);
 }
 
 void TetrisBoardWidget::keyPressEvent(QKeyEvent* event) {
+    if (!started_) {
+        switch (event->key()) {
+        case Qt::Key_Return:
+        case Qt::Key_Enter:
+        case Qt::Key_Space:
+        case Qt::Key_R:
+            StartGame();
+            event->accept();
+            return;
+        default:
+            QWidget::keyPressEvent(event);
+            return;
+        }
+    }
     switch (event->key()) {
     case Qt::Key_Left:
         if (!paused_ && model_.MoveLeft()) {
@@ -358,7 +377,7 @@ void TetrisBoardWidget::paintEvent(QPaintEvent* event) {
         }
     }
 
-    if (!model_.game_over()) {
+    if (started_ && !model_.game_over()) {
         const tetris::ActivePiece& piece = model_.CurrentPiece();
         // 落点预览
         const int ghost_y = model_.GhostY();
@@ -387,7 +406,9 @@ void TetrisBoardWidget::paintEvent(QPaintEvent* event) {
         }
     }
 
-    if (paused_) {
+    if (!started_) {
+        DrawOverlay(painter, QStringLiteral("俄罗斯方块"), QStringLiteral("按 Enter 或点开始"));
+    } else if (paused_) {
         DrawOverlay(painter, QStringLiteral("已暂停"), QStringLiteral("按 P 继续"));
     } else if (model_.game_over()) {
         DrawOverlay(painter, QStringLiteral("游戏结束"), QStringLiteral("按 R 重新开始"));

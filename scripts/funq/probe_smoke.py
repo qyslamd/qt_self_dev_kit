@@ -29,7 +29,7 @@ print("标签: %s" % texts)
 if texts[-2:] != ["关于", "设置"]:
     raise SystemExit("最后两页必须是 关于/设置，实际: %s" % texts)
 
-stack = client.widget(path=find_path(paths, "content-stack"))
+stack = client.widget(alias="content_stack")
 
 tabs.set_current_tab("设置")
 settings_index = len(texts) - 1
@@ -38,11 +38,11 @@ if stack.properties().get("currentIndex") != settings_index:
 print("已切到设置页（currentIndex=%s）" % settings_index)
 
 paths_after = funq_common.flatten(client.widgets_list())
-for name in ("settings-theme", "settings-accent", "settings-tab-position", "settings-funq-enabled"):
-    find_path(paths_after, name)
+for alias in ("settings_theme", "settings_accent", "settings_tab_position", "settings_funq_enabled"):
+    client.widget(alias=alias)
 
 # 标签位置即时生效：切换后中央区重建，左侧底板出现/消失
-position = client.widget(path=find_path(paths_after, "settings-tab-position"))
+position = client.widget(alias="settings_tab_position")
 original_pos = position.properties().get("currentIndex")
 position.set_property("currentIndex", 1 - original_pos)
 time.sleep(0.8)
@@ -56,7 +56,7 @@ if not tabs_now.properties().get("visible"):
 print("标签位置即时生效：%s（无需重启）" % ("左侧" if switched_left else "顶部"))
 
 # 还原标签位置
-position = client.widget(path=next(p for p in paths_pos if p.endswith("settings-tab-position")))
+position = client.widget(alias="settings_tab_position")
 position.set_property("currentIndex", original_pos)
 time.sleep(0.8)
 paths_after = funq_common.flatten(client.widgets_list())
@@ -65,20 +65,20 @@ if not tabs_back.properties().get("visible"):
     raise SystemExit("切回原位置后标签条不可见")
 
 # 改一个「重启生效」的项：底部提示条出现，「稍后」能收起来
-theme = client.widget(path=find_path(paths_after, "settings-theme"))
+theme = client.widget(alias="settings_theme")
 original = theme.properties().get("currentIndex")
 theme.set_property("currentIndex", 1 - original)
-bar = client.widget(path=find_path(paths_after, "restartHintBar"))
+bar = client.widget(alias="restart_hint_bar")
 if not bar.properties().get("visible"):
     raise SystemExit("改重启项后没有出现重启提示条")
 print("重启提示条已出现")
-client.widget(path=find_path(paths_after, "restartLaterButton")).click()
+client.widget(alias="restart_later").click()
 if bar.properties().get("visible"):
     raise SystemExit("点「稍后」后提示条没有隐藏")
 
 # 还原配置，避免探测脚本改掉用户设置
 theme.set_property("currentIndex", original)
-client.widget(path=find_path(paths_after, "restartLaterButton")).click()
+client.widget(alias="restart_later").click()
 
 # 标签可拖动：顺序变了，页面要跟着索引走
 paths_now = funq_common.flatten(client.widgets_list())
@@ -104,7 +104,7 @@ print("标签顺序已变化: %s -> %s" % (texts, moved))
 tabs.set_current_tab("关于")
 time.sleep(0.3)
 paths_dragged = funq_common.flatten(client.widgets_list())
-about = client.widget(path=find_path(paths_dragged, "about-page"))
+about = client.widget(alias="about_page")
 if not about.properties().get("visible"):
     raise SystemExit("标签顺序变化后页面没有跟上")
 print("页面已跟随新索引")

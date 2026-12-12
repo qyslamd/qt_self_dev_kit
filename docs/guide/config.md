@@ -30,9 +30,9 @@
 ## 命令行覆盖
 
 ```bat
-run_app.bat --set appearance/theme=dark
-run_app.bat --set=appearance/accent=#B91C1C
-run_app.bat --config D:\tmp\my.ini
+run_qwidget_new_ui.bat --set appearance/theme=dark
+run_qwidget_new_ui.bat --set=appearance/accent=#B91C1C
+run_qwidget_new_ui.bat --config D:\tmp\my.ini
 ```
 
 - `--set key=value` / `--set=key=value`：只影响本次进程，不写配置文件

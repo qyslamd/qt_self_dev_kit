@@ -131,8 +131,7 @@ def main():
     tabs.set_current_tab("俄罗斯方块")
     time.sleep(0.4)
 
-    paths = funq_common.flatten(client.widgets_list())
-    board = client.widget(path=next(p for p in paths if p.endswith("tetris-board")))
+    board = client.widget(alias="tetris_board")
     board.call_slot("StartWithSeed", SEED)
     time.sleep(0.3)
 

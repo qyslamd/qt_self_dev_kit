@@ -75,6 +75,24 @@ print(tabs.tab_texts())                # 所有标签文字
 ctest --test-dir build/msvc2019-ninja-x64-debug --output-on-failure
 ```
 
+## 目标别名表
+
+`src/funq_target.alias` 是随源码维护的别名表，格式 `友好名 = 控件路径`，
+UTF-8、`#` 开头为注释。`funq_common.connect()` 默认加载它，探针里可以直接写：
+
+```python
+board = client.widget(alias="tetris_board")
+client.widget(alias="tetris_start_button").click()
+```
+
+路径为什么稳定：`MainWindowBase` 给中央区与内容容器固定了 objectName
+（`central-area` / `content-area`），页面栈叫 `content-stack`，各页面与设置页
+控件也都有 objectName，所以顶部标签与左侧标签两种布局下路径完全一致。
+
+标签条本身会搬家（标题栏 / 左侧面板），别名表留了 `tabs_top`、`tabs_left`
+两条；需要位置无关时仍按 `main-tabs` 后缀扫描。新增页面或控件时顺手补一条，
+探针就不用再拼长路径。
+
 ## 坑与对策
 
 1. **`widgets_list()` 会把隐藏页也列出来。** 判断"切页成功"不能看某个控件在不在

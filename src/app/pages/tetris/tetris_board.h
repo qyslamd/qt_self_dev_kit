@@ -20,6 +20,7 @@ public:
     void StartGame();
     void TogglePause();
     bool IsPaused() const { return paused_; }
+    bool HasStarted() const { return started_; }
     const tetris::TetrisModel& Model() const { return model_; }
 
     // 棋盘、当前块、下一个、统计的 JSON 快照
@@ -54,6 +55,8 @@ private:
     tetris::TetrisModel model_;
     QTimer* timer_ = nullptr;
     bool paused_ = false;
+    // 打开页面先停在待开始状态，由开始按钮/回车启动
+    bool started_ = false;
 };
 
 // 下一块预览：4x4 网格居中画一个方块

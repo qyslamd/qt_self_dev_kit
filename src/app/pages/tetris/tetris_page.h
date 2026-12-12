@@ -26,6 +26,7 @@ private:
     QLabel* score_value_ = nullptr;
     QLabel* level_value_ = nullptr;
     QLabel* lines_value_ = nullptr;
+    QPushButton* start_button_ = nullptr;
     QPushButton* pause_button_ = nullptr;
 };
 

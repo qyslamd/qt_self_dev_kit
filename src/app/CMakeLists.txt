@@ -1,4 +1,6 @@
-add_executable(${PROJECT_NAME}
+set(TARGET_NAME "qwidget_new_ui")
+
+add_executable(${TARGET_NAME} WIN32
     main.cpp
     core/config/config_defs.h
     core/config/config_manager.cpp
@@ -35,27 +37,27 @@ add_executable(${PROJECT_NAME}
     resources/app.qrc)
 
 # src/app 内用 "pages/..."、"shared/..." 这类顶层包含；src 给 "funq_embed/..."
-target_include_directories(${PROJECT_NAME} PRIVATE
+target_include_directories(${TARGET_NAME} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     "${CMAKE_SOURCE_DIR}/src")
-target_link_libraries(${PROJECT_NAME} PRIVATE Qt5::Widgets QWindowKit::Widgets)
+target_link_libraries(${TARGET_NAME} PRIVATE Qt5::Widgets QWindowKit::Widgets)
 
 # 应用版本号：关于页与 QCoreApplication::applicationVersion 用
-target_compile_definitions(${PROJECT_NAME} PRIVATE APP_VERSION="${PROJECT_VERSION}")
+target_compile_definitions(${TARGET_NAME} PRIVATE APP_VERSION="${PROJECT_VERSION}")
 
 # 内嵌 funq 服务端：始终编进程序，运行时 QWIDGET_FUNQ=1 打开（默认关闭）
-target_link_libraries(${PROJECT_NAME} PRIVATE funq_embed)
+target_link_libraries(${TARGET_NAME} PRIVATE funq_embed)
 
 # 样式表放 exe 旁的 qss/app/ 下，改样式不用重编（不进 qrc）
-add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+add_custom_command(TARGET ${TARGET_NAME} POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${CMAKE_CURRENT_SOURCE_DIR}/resources/styles"
-        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/qss"
+        "$<TARGET_FILE_DIR:${TARGET_NAME}>/qss"
     COMMENT "复制样式表到底座层与项目层 qss/")
 
 if(WIN32)
     # .rc 里带应用图标、清单与版本信息；exe 的图标、版本页都从这里来
-    set(APP_TARGET_NAME ${PROJECT_NAME})
+    set(APP_TARGET_NAME ${TARGET_NAME})
     set(APP_DISPLAY_NAME "QWidget New UI")
     set(APP_COMPANY_NAME "qwidget_new_ui")
     set(APP_COPYRIGHT "Copyright qwidget_new_ui")
@@ -91,21 +93,20 @@ if(WIN32)
         "${CMAKE_SOURCE_DIR}/cmake/template/app.rc.in"
         "${CMAKE_CURRENT_BINARY_DIR}/app.rc"
         @ONLY)
-    target_sources(${PROJECT_NAME} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/app.rc")
+    target_sources(${TARGET_NAME} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/app.rc")
 
     # 清单已经在 app.rc 里以资源形式嵌入；链接器再生成一份会撞车
     # （CVTRES CVT1100 资源重复：MANIFEST 类型 1 语言 0x0409）
     if(MSVC)
-        target_link_options(${PROJECT_NAME} PRIVATE "/MANIFEST:NO")
+        target_link_options(${TARGET_NAME} PRIVATE "/MANIFEST:NO")
     endif()
 endif()
 
-# run_app.bat 里把 Qt 的 DLL 目录拼进 PATH，双击即可启动
+# run_${TARGET_NAME}.bat 里把 Qt 的 DLL 目录拼进 PATH，双击即可启动
 if(WIN32)
     get_target_property(_qt_qmake Qt5::qmake IMPORTED_LOCATION)
     get_filename_component(EXTRA_PATH_DIRS "${_qt_qmake}" DIRECTORY)
 endif()
 
-# 生成 bin/run_app.bat（双击/IDE 直接跑，不用配 PATH）
-set(TARGET_NAME ${PROJECT_NAME})
-configure_run_script(run_app)
+# 生成 bin/run_${TARGET_NAME}.bat（双击/IDE 直接跑，不用配 PATH）
+configure_run_script(run_${TARGET_NAME})

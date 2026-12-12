@@ -20,23 +20,30 @@ import time
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
-RUN_SCRIPT = "run_app.bat"
+RUN_SCRIPT = "run_app.bat"  # 旧命名，找不到时按 run_*.bat 发现
 EXE_NAME = "qwidget_new_ui.exe"
 DEFAULT_PORT = 9001
 
 
 def find_run_script(build_dir=None):
-    if build_dir:
-        candidate = os.path.join(build_dir, "bin", RUN_SCRIPT)
-        if not os.path.isfile(candidate):
-            raise SystemExit("找不到启动脚本: %s" % candidate)
-        return candidate
-
-    pattern = os.path.join(REPO_ROOT, "build", "msvc2019-ninja-*", "bin", RUN_SCRIPT)
-    found = sorted(glob.glob(pattern))
-    if found:
-        return found[0]
-    raise SystemExit("build 目录下没有 %s，先构建 qwidget_new_ui" % RUN_SCRIPT)
+    """找启动脚本：优先 run_<exe名>.bat，其次旧名 run_app.bat，最后任一 run_*.bat。"""
+    bin_dir = os.path.join(build_dir, "bin") if build_dir else None
+    if bin_dir is not None:
+        if not os.path.isdir(bin_dir):
+            raise SystemExit("找不到构建产物目录: %s" % bin_dir)
+        patterns = [os.path.join(bin_dir, "run_%s.bat" % os.path.splitext(EXE_NAME)[0]),
+                    os.path.join(bin_dir, RUN_SCRIPT),
+                    os.path.join(bin_dir, "run_*.bat")]
+    else:
+        roots = os.path.join(REPO_ROOT, "build", "msvc2019-ninja-*", "bin")
+        patterns = [os.path.join(roots, "run_%s.bat" % os.path.splitext(EXE_NAME)[0]),
+                    os.path.join(roots, RUN_SCRIPT),
+                    os.path.join(roots, "run_*.bat")]
+    for pattern in patterns:
+        found = sorted(glob.glob(pattern))
+        if found:
+            return found[0]
+    raise SystemExit("build 目录下没有 run_*.bat，先构建 qwidget_new_ui")
 
 
 def running_instances():

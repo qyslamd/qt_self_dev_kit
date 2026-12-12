@@ -4,6 +4,7 @@
 #include <QVBoxLayout>
 
 HomePage::HomePage(QWidget* parent) : QWidget(parent) {
+    setObjectName(QStringLiteral("home-page"));
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(24, 24, 24, 24);
     auto* label = new QLabel(QStringLiteral("首页"), this);

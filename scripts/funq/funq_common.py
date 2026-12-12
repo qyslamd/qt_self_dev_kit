@@ -15,16 +15,26 @@ for _sub in ("client", "server"):
         sys.path.insert(0, _dir)
 
 
-def connect(port=None):
+# 默认别名表：随源码维护，新增页面/控件时同步补一条
+ALIAS_FILE = os.path.join(REPO_ROOT, "src", "funq_target.alias")
+
+
+def connect(port=None, aliases=None):
     """连上正在跑的被测程序。
 
     端口默认 9001；funq_app.py --probe 会通过 QWIDGET_FUNQ_PORT 告诉探针
     实际端口，所以探针里直接写 funq_common.connect() 就能跟着启动参数走。
+
+    默认加载 src/funq_target.alias，探针可以用
+    client.widget(alias="tetris_board") 这种方式定位控件。
     """
     from funq.client import FunqClient
 
     if port is None:
         port = int(os.environ.get("QWIDGET_FUNQ_PORT", "9001"))
+    alias_path = aliases if aliases is not None else ALIAS_FILE
+    if alias_path and os.path.isfile(alias_path):
+        return FunqClient(host="localhost", port=port, aliases=alias_path)
     return FunqClient(host="localhost", port=port)
 
 
