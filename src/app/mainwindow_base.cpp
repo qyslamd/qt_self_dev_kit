@@ -510,11 +510,20 @@ bool MainWindowBase::eventFilter(QObject* watched, QEvent* event) {
         return QMainWindow::eventFilter(watched, event);
     }
     if (watched == side_panel_) {
-        // 收起状态下鼠标移入：抽屉展开；移出且没固定时缩回
+        // 收起状态下鼠标移入：抽屉展开；移出且没固定时缩回。
+        // 悬停抽屉不占内容宽度，占位一律钉在窄栏宽度：否则收起动画被悬停打断时，
+        // 占位会卡在中间值，面板与内容之间留下一条底色缝
+        const auto pin_spacer_to_rail = [this]() {
+            if (side_spacer_ != nullptr) {
+                side_spacer_->setFixedWidth(kSideRailWidth);
+            }
+        };
         if (event->type() == QEvent::Enter && !side_pinned_ && side_panel_->width() < kSideExpandedWidth) {
+            pin_spacer_to_rail();
             side_reserving_ = false;
             AnimateSidePanel(kSideExpandedWidth);
         } else if (event->type() == QEvent::Leave && !side_pinned_) {
+            pin_spacer_to_rail();
             side_reserving_ = false;
             AnimateSidePanel(kSideRailWidth);
         }
