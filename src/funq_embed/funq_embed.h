@@ -8,8 +8,11 @@
 // 不影响程序本身。
 namespace funq_embed {
 
-// 必须在 GUI 线程、QApplication 建好之后调用。
+// 必须在 GUI 线程、QApplication 建好之后调用；重复调用只认第一次。
 void Start(int port);
+
+// 已经在监听的端口；没启动过返回 0。供"运行时再开服务端"的调用方取端口
+int RunningPort();
 
 }  // namespace funq_embed
 

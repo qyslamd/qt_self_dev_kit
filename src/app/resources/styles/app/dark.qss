@@ -414,3 +414,24 @@ QStackedWidget#content-stack {
     color: #9aa4ae;
     font-size: 12px;
 }
+
+/* ---------- 一键演示浮层 ---------- */
+#funq-demo-hud {
+    background-color: #1e1e1e;
+    border: 1px solid #3a3a3e;
+    border-radius: 10px;
+}
+#funq-demo-hud-title {
+    color: #e6edf3;
+    font-weight: 600;
+}
+#funq-demo-status,
+#funq-demo-hint {
+    color: #8b949e;
+    font-size: 12px;
+}
+#funq-demo-log {
+    background: transparent;
+    color: #e6edf3;
+    font-size: 12px;
+}

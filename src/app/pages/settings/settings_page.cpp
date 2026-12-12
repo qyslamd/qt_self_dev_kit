@@ -2,6 +2,7 @@
 
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"
+#include "pages/settings/funq_demo_panel.h"
 #include "shared/no_shadow_combobox.h"
 #include "shared/style_sheet.h"
 
@@ -182,6 +183,9 @@ QWidget* SettingsPage::BuildDebugCard() {
     layout->addLayout(port_row);
 
     layout->addWidget(MakeNote(QStringLiteral("只监听 127.0.0.1；开关与端口重启后生效。"), card));
+
+    // 一键演示：不用改上面的开关，点了会就地开服务端
+    layout->addWidget(new FunqDemoPanel(card));
 
     connect(enable, &QCheckBox::toggled, this, [this](bool checked) {
         ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigFunqEnabled), checked);

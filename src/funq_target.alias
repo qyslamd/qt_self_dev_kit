@@ -50,6 +50,7 @@ toolbox_switch = MainWindow::central-area::content-area::content-stack::toolbox-
 toolbox_primary = MainWindow::central-area::content-area::content-stack::toolbox-page::toolbox-card-1::toolbox-primary
 toolbox_secondary = MainWindow::central-area::content-area::content-stack::toolbox-page::toolbox-card-1::toolbox-secondary
 toolbox_combo = MainWindow::central-area::content-area::content-stack::toolbox-page::toolbox-card-2::toolbox-combo
+toolbox_value = MainWindow::central-area::content-area::content-stack::toolbox-page::toolbox-card-1::toolbox-value
 
 toast_page = MainWindow::central-area::content-area::content-stack::toast-page
 toast_info_button = MainWindow::central-area::content-area::content-stack::toast-page::toast-card::toast-info-button
@@ -83,3 +84,8 @@ side_panel = MainWindow::central-area::tab-side-panel
 # 后缀扫（main-tabs），不要固定用某一条。
 tabs_top = MainWindow::title-bar::title-extra::TabScrollFrame::tab-scroll-view::main-tabs
 tabs_left = MainWindow::central-area::tab-side-panel::TabScrollFrame::tab-scroll-view::main-tabs
+
+# 一键演示：按钮在设置页的调试服务卡片里，进度浮层是独立顶层窗口
+funq_demo_panel = MainWindow::central-area::content-area::content-stack::settings-page::settings-card-1::funq-demo-panel
+funq_demo_start_button = MainWindow::central-area::content-area::content-stack::settings-page::settings-card-1::funq-demo-panel::funq-demo-start
+funq_demo_hud = funq-demo-hud

@@ -6,17 +6,26 @@
 import os
 import sys
 
-REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(
-    os.path.abspath(__file__))))
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.dirname(os.path.dirname(HERE))
 
+
+# 两种跑法：仓库里直接跑（此时从 3rdparty 拿 funq 客户端）；
+# 或者随 exe 拷到 build/.../bin/funq/ 下由一键演示拉起（此时 funq 包
+# 与别名表就躺在脚本旁边）
 for _sub in ("client", "server"):
     _dir = os.path.join(REPO_ROOT, "3rdparty", "funq-master", _sub)
-    if _dir not in sys.path:
+    if os.path.isdir(_dir) and _dir not in sys.path:
         sys.path.insert(0, _dir)
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
 
 
 # 默认别名表：随源码维护，新增页面/控件时同步补一条
 ALIAS_FILE = os.path.join(REPO_ROOT, "src", "funq_target.alias")
+_LOCAL_ALIAS = os.path.join(HERE, "funq_target.alias")
+if not os.path.isfile(ALIAS_FILE) and os.path.isfile(_LOCAL_ALIAS):
+    ALIAS_FILE = _LOCAL_ALIAS
 
 
 def connect(port=None, aliases=None):

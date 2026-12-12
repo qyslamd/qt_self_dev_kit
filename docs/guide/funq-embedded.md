@@ -40,16 +40,19 @@ funq 的服务端直接编进 `qwidget_new_ui.exe`，测试通过 TCP 连上后�
 
 ## 怎么用
 
+ctest 里已注册（找到 Python 时）：funq_smoke / funq_guide / funq_guide_bridge /
+funq_toolbox / funq_toast。俄罗斯方块的自动对局探针能跑，但一局 30 秒以上，
+没有注册进 ctest，需要时手动执行。
+
 ```bat
-:: ctest 里已注册（找到 Python 时）：funq_smoke / funq_guide / funq_guide_bridge /
-funq_toolbox / funq_toast。俄罗斯方块的自动对局探针能跑，但一局要 30 秒以上，
-没有注册进 ctest，需要时手动执行 `python scripts/funq/funq_app.py --probe
-scripts/funq/probe_tetris.py`
-ctest --test-dir build/msvc2019-ninja-x64-debug --output-on-failure
-ctest --test-dir build/msvc2019-ninja-x64-debug -R funq_smoke --output-on-failure
+ctest --test-dir build/msvc2019-ninja-x86-debug --output-on-failure
+ctest --test-dir build/msvc2019-ninja-x86-debug -R funq_smoke --output-on-failure
 
 :: 手动起程序并跑冒烟探针（不抢鼠标；程序留在后台）
 python scripts/funq/funq_app.py --probe scripts/funq/probe_smoke.py
+
+:: 手动跑俄罗斯方块自动对局
+python scripts/funq/funq_app.py --probe scripts/funq/probe_tetris.py
 
 :: 换端口 / 先杀掉旧实例
 python scripts/funq/funq_app.py --port 9002 --kill
@@ -127,3 +130,41 @@ client.widget(alias="tetris_start_button").click()
    服务端自己要跑 Qt 事件循环和 QTest。
 8. 内嵌模式不需要 Python 位数与被测程序一致——那是注入模式的要求；这里只是
    TCP + JSON。
+
+## 一键演示（应用内）
+
+设置页 → 调试服务卡片里有个「运行自动化演示」按钮。点下去之后：
+
+1. 服务端没在跑就地开一个（端口 9040），不用先改配置再重启
+2. 用 `QProcess` 拉起 `bin/funq/probe_demo.py --port <端口> --slow`
+3. 探针反过来用 funq 驱动应用：切页、点开关、点按钮、看 Toast、读棋盘状态
+4. 每一步通过 `reportStatus` 打到浮层，右下角的进度列表跟着往下走
+5. 探针的 stdout/stderr 实时汇进同一个框，结束时再看退出码写「通过/失败」
+
+这条链路演示的就是「没有 tour 时外部脚本也能驱动应用」：应用自己不动，
+全靠外面的 Python 客户端指挥。
+
+**进度为什么是浮层而不是页面内的一块**：演示一开始探针就会切到别的页面，
+放在设置页里的进度必然被藏起来。浮层是独立顶层窗口（`Qt::Tool` + 无边框），
+钉在主窗口右下角，切到哪一页都看得见；它同时兼任 funq 的回传口。
+用 `Qt::Tool` 而不是 `WindowStaysOnTopHint`：前者只压在所属主窗口之上，
+后者在 Alt+Tab 切走之后还挂在所有窗口前面。
+
+三个部件：
+
+| 部件 | 位置 | 职责 |
+| --- | --- | --- |
+| `FunqDemoRunner` | `shared/funq_demo_runner.*` | 起服务端、找解释器、管进程与超时、流式转发输出 |
+| `FunqDemoHud` | `pages/settings/funq_demo_hud.*` | 顶层浮层：进度、输出、状态，暴露 `reportStatus` 槽 |
+| `FunqDemoPanel` | `pages/settings/funq_demo_panel.*` | 设置页里只有一个按钮，点一次创建浮层 |
+
+两个约束值得知道：
+
+- **解释器路径是构建期写死的**（`cmake/funq_python.cmake` 统一挑：优先 3rdparty
+  自带的 embed 版），运行期可用 `QWIDGET_FUNQ_PYTHON` 覆盖
+- **探针随 exe 走**：POST_BUILD 把 `scripts/funq/`、funq 客户端包、别名表一起
+  拷到 `bin/funq/`，运行期只认这个目录，不再依赖源码树
+
+演示过程只动内存里的控件状态，不写配置文件。界面上用来观察的别名是
+`funq_demo_hud`（顶层窗口，路径就是 `funq-demo-hud`）与
+`funq_demo_start_button`。
