@@ -21,6 +21,12 @@ constexpr const char* kAppearanceTabPositionTop = "top";
 constexpr const char* kAppearanceTabPositionLeft = "left";
 constexpr const char* kConfigTabPositionDefault = kAppearanceTabPositionTop;
 
+// 标签外观：chrome（圆角胶囊）/ puzzle（拼图块），改完即时重绘
+constexpr const char* kConfigTabAppearance = "appearance/tab_appearance";
+constexpr const char* kAppearanceTabChrome = "chrome";
+constexpr const char* kAppearanceTabPuzzle = "puzzle";
+constexpr const char* kConfigTabAppearanceDefault = kAppearanceTabChrome;
+
 // ===== 内嵌 funq 调试服务 =====
 // 开启后 main 在 QApplication 之后启动服务端，只监听 127.0.0.1，重启生效
 constexpr const char* kConfigFunqEnabled = "dev/funq_enabled";

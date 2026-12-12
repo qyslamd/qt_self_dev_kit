@@ -66,6 +66,7 @@ tetris_page = MainWindow::central-area::content-area::content-stack::tetris-page
 settings_theme = MainWindow::central-area::content-area::content-stack::settings-page::settings-card::settings-theme
 settings_accent = MainWindow::central-area::content-area::content-stack::settings-page::settings-card::settings-accent
 settings_tab_position = MainWindow::central-area::content-area::content-stack::settings-page::settings-card::settings-tab-position
+settings_tab_appearance = MainWindow::central-area::content-area::content-stack::settings-page::settings-card::settings-tab-appearance
 settings_funq_enabled = MainWindow::central-area::content-area::content-stack::settings-page::settings-card-1::settings-funq-enabled
 settings_funq_port = MainWindow::central-area::content-area::content-stack::settings-page::settings-card-1::settings-funq-port
 

@@ -86,6 +86,7 @@ QPixmap TintPixmap(const QPixmap& source, const QColor& color) {
 
 // 标签条：固定标签、不带关闭按钮；位置（顶部 / 左侧）由配置决定
 void ConfigureTabBar(QTabBar* bar, bool at_left) {
+    ReloadTabAppearance();
     bar->setObjectName(QStringLiteral("main-tabs"));
     bar->setShape(at_left ? QTabBar::RoundedWest : QTabBar::RoundedNorth);
     bar->setMovable(true);
@@ -128,6 +129,14 @@ MainWindowBase::MainWindowBase(QWidget* parent) : QMainWindow(parent) {
     // 主题与强调色即时生效：重跑一次样式表，再让按配色生成的标签图标重新染色。
     // 延后一拍：别在设置页自己的信号栈里重抛光它正在用的控件
     connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
+        // 换标签外观只换绘制实现，标签条本身不重建
+        if (key == QLatin1String(kConfigTabAppearance)) {
+            ReloadTabAppearance();
+            if (tabs_ != nullptr) {
+                tabs_->update();
+            }
+            return;
+        }
         if (key != QLatin1String(kConfigAppearanceTheme) && key != QLatin1String(kConfigAppearanceAccent)) {
             return;
         }

@@ -111,7 +111,20 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     position_row->addWidget(position_combo);
     layout->addLayout(position_row);
 
-    layout->addWidget(MakeNote(QStringLiteral("三项都即时生效，不用重启。"), card));
+    auto* appearance_row = new QHBoxLayout();
+    appearance_row->addWidget(MakeRowLabel(QStringLiteral("标签外观"), card));
+    appearance_row->addStretch(1);
+    auto* appearance_combo = new NoShadowQComboBox(card);
+    appearance_combo->setObjectName(QStringLiteral("settings-tab-appearance"));
+    appearance_combo->addItem(QStringLiteral("胶囊"), QString::fromLatin1(kAppearanceTabChrome));
+    appearance_combo->addItem(QStringLiteral("拼图"), QString::fromLatin1(kAppearanceTabPuzzle));
+    const QString tab_appearance = ConfigManager::instance().get<QString>(
+        QString::fromLatin1(kConfigTabAppearance), QString::fromLatin1(kConfigTabAppearanceDefault));
+    appearance_combo->setCurrentIndex(qMax(0, appearance_combo->findData(tab_appearance)));
+    appearance_row->addWidget(appearance_combo);
+    layout->addLayout(appearance_row);
+
+    layout->addWidget(MakeNote(QStringLiteral("四项都即时生效，不用重启。"), card));
 
     connect(theme_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [theme_combo](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceTheme),
@@ -126,6 +139,11 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     connect(position_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [position_combo](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigTabPosition),
                                                position_combo->itemData(index).toString());
+        ConfigManager::instance().sync();
+    });
+    connect(appearance_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [appearance_combo](int index) {
+        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigTabAppearance),
+                                               appearance_combo->itemData(index).toString());
         ConfigManager::instance().sync();
     });
     return card;

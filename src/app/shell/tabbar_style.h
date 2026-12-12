@@ -1,13 +1,33 @@
-#ifndef QWIDGET_NEW_UI_TABBAR_STYLE_H_
-#define QWIDGET_NEW_UI_TABBAR_STYLE_H_
+#ifndef QWIDGET_NEW_UI_SHELL_TABBAR_STYLE_H_
+#define QWIDGET_NEW_UI_SHELL_TABBAR_STYLE_H_
+
+#include <QLineF>
+#include <QPainterPath>
+#include <memory>
 
 class QObject;
 class QStyle;
+class QStyleOptionTab;
 class QTabBar;
 
-// 造一个 QTabBar 专用样式，移植自 qlitemd 的 DocumentTabBarStyle：
-// 圆角标签、选中/悬停底色、分隔线、文字渐隐。
-// parent 传 tab bar 本身；QWidget::setStyle 不接管所有权，靠 parent 回收。
+// 标签外观接口：只决定形状与分隔线，填充色一律取自标签条自己的 palette。
+// 加一种外观＝派生一个类，再在 MakeTabAppearance 里多一个分支，绘制代码不动。
+class TabAppearance {
+public:
+    virtual ~TabAppearance() = default;
+
+    // 选中/悬停时要填充的轮廓；vertical 表示标签条竖排
+    virtual QPainterPath Shape(const QStyleOptionTab& tab, bool vertical) const = 0;
+
+    // 未选中标签之间的分隔线；返回空线表示这一块不画
+    virtual QLineF Separator(const QStyleOptionTab& tab, bool vertical) const;
+};
+
+// 按配置（appearance/tab_appearance）重新生成当前外观；换外观后调一次，
+// 再让标签条重绘。实现是进程内共享的一份，因为同一时刻只有一条标签条
+void ReloadTabAppearance();
+
+// 给标签条造一个专用样式；parent 传标签条本身，QWidget::setStyle 不接管所有权
 QStyle* CreateTabBarStyle(QObject* parent = nullptr);
 
 // 给标签条套上主色 palette（背景/选中/悬停/分隔/文字），并去掉基线。
@@ -15,4 +35,4 @@ QStyle* CreateTabBarStyle(QObject* parent = nullptr);
 // 顶部与左侧两种位置共用同一套配色，切位置时只变形状不变底色。
 void ApplyTabBarPalette(QTabBar* bar);
 
-#endif  // QWIDGET_NEW_UI_TABBAR_STYLE_H_
+#endif  // QWIDGET_NEW_UI_SHELL_TABBAR_STYLE_H_

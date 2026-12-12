@@ -21,6 +21,7 @@
 | `appearance/theme` | `light` | `light` / `dark`，即时生效 |
 | `appearance/accent` | `#0F766E` | 强调色 hex，设置页只能选内置预设，即时生效 |
 | `appearance/tab_position` | `top` | `top`（标签进标题栏，Chrome 风格）/ `left`（左侧可收起抽屉，悬停展开），即时生效 |
+| `appearance/tab_appearance` | `chrome` | `chrome`（圆角胶囊）/ `puzzle`（拼图块），即时生效 |
 | `dev/funq_enabled` | `false` | 内嵌 funq 测试服务端开关，重启生效 |
 | `dev/funq_port` | `9001` | funq 端口，只监听 127.0.0.1 |
 
@@ -45,7 +46,8 @@ run_qwidget_new_ui.bat --config D:\tmp\my.ini
 
 ## 设置页
 
-- 外观：主题（浅色/深色）、强调色（内置预设，带色块）、标签位置（顶部/左侧）
+- 外观：主题（浅色/深色）、强调色（内置预设，带色块）、标签位置（顶部/左侧）、
+  标签外观（胶囊/拼图）
 - 调试服务：启用内嵌 funq、端口
 - 配置来源：INI 路径、当前命令行覆盖、`--set` 用法提示
 
@@ -61,6 +63,7 @@ run_qwidget_new_ui.bat --config D:\tmp\my.ini
   写进 palette 的那套颜色。漏了这一步的表现是：切到深色后，选中标签还是
   浅色主题那块白胶囊
 - 标签位置：立即重建中央区，当前页保持不变
+- 标签外观：只换绘制实现，标签条本身不重建，重绘一次即可
 
 实测一次主题切换 64~95 毫秒，其中约 60 毫秒花在 `setStyleSheet` 让 159 个控件
 重新抛光上，读盘与 token 替换只占 2~3 毫秒（首次冷盘 25~31 毫秒）。这是一次性
@@ -88,3 +91,22 @@ run_qwidget_new_ui.bat --config D:\tmp\my.ini
   objectName 选择器覆盖底座
 - 两层都走 `@accent-*` 占位符替换；源文件在 `src/app/resources/styles/`，
   POST_BUILD 整体拷到 exe 旁的 `qss/` 下，改样式不用重编（重启生效）
+
+## 加一种标签外观
+
+标签形状走的是接口，不是枚举：`TabAppearance`（`shell/tabbar_style.h`）只声明
+`Shape`（选中/悬停要填充的轮廓）和 `Separator`（未选中时的分隔线），
+`ChromeTabAppearance` 与 `PuzzleTabAppearance` 各实现一份。
+
+新外观的步骤：
+
+1. 在 `tabbar_style.cpp` 里派生一个 `TabAppearance` 子类
+2. 在 `ReloadTabAppearance()` 里加一个分支，按配置值挑实现
+3. 在设置页的下拉框、`config_defs.h` 的取值常量里各加一项
+
+绘制代码不需要动：`TabBarStyle::DrawTabShape` 只负责取 palette 里的颜色、
+调 `SharedAppearance().Shape(...)`、填充。
+
+外观实现是进程内共享的一份（`g_appearance`），因为同一时刻只有一条标签条。
+换外观只替换这份实现，不重建样式对象——早期版本试过 `setStyle` 换样式，
+`setStyle` 之后旧样式仍被 Qt 持有，再手动 `deleteLater` 会崩。
