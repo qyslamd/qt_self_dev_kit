@@ -250,3 +250,36 @@ QStackedWidget#content-stack {
 #tab-scroll-next[vertical="true"]:disabled {
     background-color: rgba(255, 255, 255, 14);
 }
+
+/* ---------- 俄罗斯方块 ---------- */
+#tetris-page {
+    background-color: #ffffff;
+}
+
+#tetris-side-card {
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+#tetris-card-title {
+    color: #1f2933;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+#tetris-stat-title {
+    color: #6b7280;
+    font-size: 12px;
+}
+
+#tetris-stat-value {
+    color: #1f2933;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+#tetris-hint {
+    color: #6b7280;
+    font-size: 11px;
+}

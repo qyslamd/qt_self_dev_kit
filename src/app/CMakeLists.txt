@@ -7,12 +7,18 @@ add_executable(${PROJECT_NAME}
     ../core/config/config_defs.h
     ../core/config/config_manager.cpp
     ../core/config/config_manager.h
+    games/tetris/tetris_model.cpp
+    games/tetris/tetris_model.h
     pages/about_page.cpp
     pages/about_page.h
     pages/settings_page.cpp
     pages/settings_page.h
+    pages/tetris_page.cpp
+    pages/tetris_page.h
     style/style_sheet.cpp
     style/style_sheet.h
+    ui/games/tetris_widget.cpp
+    ui/games/tetris_widget.h
     ui/tabs/tab_scroll_frame.cpp
     ui/tabs/tab_scroll_frame.h
     ui/tabs/tabbar_style.cpp

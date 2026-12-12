@@ -2,6 +2,7 @@
 
 #include "pages/about_page.h"
 #include "pages/settings_page.h"
+#include "pages/tetris_page.h"
 
 #include <QIcon>
 #include <QLabel>
@@ -28,6 +29,7 @@ MainWindow::MainWindow(QWidget* parent) : MainWindowBase(parent) {
     resize(1180, 760);
 
     AddPage(QStringLiteral("首页"), MakeHomePage(this), QIcon(QStringLiteral(":/icons/home.svg")));
+    AddPage(QStringLiteral("俄罗斯方块"), new TetrisPage(this), QIcon(QStringLiteral(":/icons/tetris.svg")));
     AddPage(QStringLiteral("关于"), new AboutPage(this), QIcon(QStringLiteral(":/icons/info.svg")));
     AddPage(QStringLiteral("设置"), new SettingsPage(this), QIcon(QStringLiteral(":/icons/settings.svg")));
 }

@@ -46,3 +46,13 @@ if(FUNQ_PYTHON)
 else()
     message(STATUS "未找到 Python 解释器，跳过 funq UI 测试")
 endif()
+
+# 俄罗斯方块模型测试：纯 C++，不依赖 Qt 控件
+add_executable(tetris_model_test
+    tetris_model_test.cpp
+    "${CMAKE_SOURCE_DIR}/src/app/games/tetris/tetris_model.cpp")
+target_include_directories(tetris_model_test PRIVATE "${CMAKE_SOURCE_DIR}/src/app")
+target_link_libraries(tetris_model_test PRIVATE gtest_main)
+set_target_properties(tetris_model_test PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests")
+add_test(NAME tetris_model_test COMMAND tetris_model_test)
