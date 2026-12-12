@@ -344,3 +344,79 @@ QStackedWidget#content-stack {
     color: #4b5563;
     font-size: 12px;
 }
+
+/* ---------- 控件工具箱 ---------- */
+#toolbox-page {
+    background-color: #ffffff;
+}
+
+#toolbox-title {
+    color: #1f2933;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+#toolbox-desc {
+    color: #6b7280;
+    font-size: 13px;
+}
+
+#toolbox-card {
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+#toolbox-section-title {
+    color: #1f2933;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#toolbox-row-label {
+    color: #1f2933;
+    font-size: 13px;
+}
+
+#toolbox-value {
+    color: #6b7280;
+    font-size: 12px;
+}
+
+#toolbox-note {
+    color: #6b7280;
+    font-size: 12px;
+}
+
+/* ---------- Toast 浮层 ---------- */
+#toast-page {
+    background-color: #ffffff;
+}
+
+#toast-title {
+    color: #1f2933;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+#toast-desc {
+    color: #6b7280;
+    font-size: 13px;
+}
+
+#toast-card {
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+#toast-section-title {
+    color: #1f2933;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#toast-note {
+    color: #6b7280;
+    font-size: 12px;
+}

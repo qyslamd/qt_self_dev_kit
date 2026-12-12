@@ -11,6 +11,8 @@ add_executable(${TARGET_NAME} WIN32
     pages/guide/guide_page.h
     pages/guide/tour_bubble.cpp
     pages/guide/tour_bubble.h
+    pages/guide/tour_bridge.cpp
+    pages/guide/tour_bridge.h
     pages/guide/tour_geometry.cpp
     pages/guide/tour_geometry.h
     pages/guide/tour_overlay.cpp
@@ -25,9 +27,19 @@ add_executable(${TARGET_NAME} WIN32
     pages/tetris/tetris_model.h
     pages/tetris/tetris_page.cpp
     pages/tetris/tetris_page.h
+    pages/toolbox/toolbox_page.cpp
+    pages/toolbox/toolbox_page.h
+    pages/toast/toast_page.cpp
+    pages/toast/toast_page.h
+    shared/hover_button.cpp
+    shared/hover_button.h
     shared/no_shadow_combobox.cpp
     shared/no_shadow_combobox.h
+    shared/quick_switch.cpp
+    shared/quick_switch.h
     shared/style_sheet.cpp
+    shared/toast.cpp
+    shared/toast.h
     shared/style_sheet.h
     shell/mainwindow.cpp
     shell/mainwindow.h

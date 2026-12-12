@@ -64,6 +64,11 @@ void TourOverlay::SetContent(const QString& title, const QString& text, int inde
     UpdateBubblePlacement();
 }
 
+void TourOverlay::SetPassive(bool passive) {
+    bubble_->SetPassive(passive);
+    UpdateBubblePlacement();
+}
+
 void TourOverlay::Clear() {
     anchor_animation_->stop();
     anchors_.clear();

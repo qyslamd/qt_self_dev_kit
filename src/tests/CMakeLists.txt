@@ -84,6 +84,51 @@ if(FUNQ_PYTHON)
         SKIP_RETURN_CODE 77
         TIMEOUT 60
         LABELS "funq")
+
+    # 引导桥接：外部脚本按路径/objectName 高亮任意控件
+    add_test(NAME funq_guide_bridge
+        COMMAND "${FUNQ_PYTHON}"
+                "${CMAKE_SOURCE_DIR}/scripts/funq/funq_app.py"
+                --build "${CMAKE_BINARY_DIR}"
+                --port 9026
+                --skip-if-running
+                --stop-after-probe
+                --probe "${CMAKE_SOURCE_DIR}/scripts/funq/probe_guide_bridge.py"
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    set_tests_properties(funq_guide_bridge PROPERTIES
+        SKIP_RETURN_CODE 77
+        TIMEOUT 60
+        LABELS "funq")
+
+    # 控件工具箱：开关、按钮、下拉各操作一次
+    add_test(NAME funq_toolbox
+        COMMAND "${FUNQ_PYTHON}"
+                "${CMAKE_SOURCE_DIR}/scripts/funq/funq_app.py"
+                --build "${CMAKE_BINARY_DIR}"
+                --port 9024
+                --skip-if-running
+                --stop-after-probe
+                --probe "${CMAKE_SOURCE_DIR}/scripts/funq/probe_toolbox.py"
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    set_tests_properties(funq_toolbox PROPERTIES
+        SKIP_RETURN_CODE 77
+        TIMEOUT 60
+        LABELS "funq")
+
+    # Toast 浮层：出现、文案、自动消失
+    add_test(NAME funq_toast
+        COMMAND "${FUNQ_PYTHON}"
+                "${CMAKE_SOURCE_DIR}/scripts/funq/funq_app.py"
+                --build "${CMAKE_BINARY_DIR}"
+                --port 9025
+                --skip-if-running
+                --stop-after-probe
+                --probe "${CMAKE_SOURCE_DIR}/scripts/funq/probe_toast.py"
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    set_tests_properties(funq_toast PROPERTIES
+        SKIP_RETURN_CODE 77
+        TIMEOUT 60
+        LABELS "funq")
 else()
     message(STATUS "未找到 Python 解释器，跳过 funq UI 测试")
 endif()

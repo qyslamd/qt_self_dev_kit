@@ -66,11 +66,34 @@ flowchart LR
 
 ## 外部驱动（funq）
 
-`funq_target.alias` 里给遮罩与气泡按钮留了别名：
+两个层面：
 
-```
-tour_overlay / guide_bubble / guide_next / guide_prev / guide_skip
+**1. 点页面按钮推进**：`funq_target.alias` 里给遮罩与气泡按钮留了别名
+`tour_overlay / guide_bubble / guide_next / guide_prev / guide_skip`，
+`funq_guide` 用例靠它们走完三步。
+
+**2. 桥接层 `TourBridge`**（`pages/guide/tour_bridge.*`）：页面构造时挂在
+主窗口上的 0 尺寸 Tool 窗口，暴露两个 `Q_INVOKABLE` 槽：
+
+```cpp
+QVariant showHighlight(const QVariant& params);  // {"path"|"name","title","text"}
+QVariant hideHighlight(const QVariant& params);
 ```
 
-`funq_guide` 用例就是靠这些别名推进步骤并断言遮罩显隐；后续要把这套引导
-接到别的窗口时，也只需要换 `GuidePage` 里的步骤表与靶控件。
+- `path` 用 funq 那种完整路径（`MainWindow::...::toolbox-primary`），
+  `name` 是 objectName（窗口内递归 `findChild`）
+- 返回 `{"ok","message","rect","overlay"}`，`rect` 是目标全局矩形（整数键）
+- 目标必须可见且尺寸非空，否则返回 `ok=false` 并给原因
+- 被动模式：气泡只留标题/说明，不显示步骤号与按钮；点空白仍然退出
+- 别名：`guide_bridge` / `guide_bridge_overlay`；`funq_guide_bridge`
+  用例不点页面按钮，直接用 `call_slot` 高亮工具箱页的控件
+
+坑：
+
+1. **槽名必须与脚本调用完全一致。** funq 用 `QMetaObject::invokeMethod`
+   按名字找，`ShowHighlight` 与 `showHighlight` 是两个名字；对外契约统一用
+   小驼峰。
+2. **返回值里别直接放 `QRect` 等自定义类型。** funq 的 JSON 编码不认识，
+   服务端会直接关掉这条连接，客户端表现为「NoResponseFromApplication，
+   疑似崩溃」。矩形拆成 `x/y/width/height` 四个整数再返回。
+3. 桥接窗口要是**可见 QWidget**（0 尺寸也行），funq 才肯返回它。

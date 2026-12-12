@@ -1,0 +1,77 @@
+# 控件工具箱与 Toast 浮层
+
+## 结论
+
+`控件工具箱` 与 `Toast 浮层` 两个页把可复用的自绘控件和临时提示集中展示：
+
+- 开关、悬停按钮是自绘控件：动画与手绘元素 QSS 表达不了，所以继承
+  `QAbstractButton` 自己画，颜色从 `QPalette` 取
+- 下拉复用 `NoShadowQComboBox`：只解决系统弹窗阴影问题，外观仍交给 QSS
+- Toast 是宿主窗口上的浮层，不是页面子控件；切换页签、窗口缩放都跟随正确
+
+验证过的内容：
+
+- `funq_toolbox`：点亮开关、点两个按钮（计数到 2）、切换下拉，状态同步
+- `funq_toast`：点信息提示出现浮层且文案正确，2.8 秒后自动消失；错误提示
+  文案切换正常
+
+## QuickSwitch（`shared/quick_switch.*`）
+
+- 44×24 胶囊 + 白色圆钮，`QAbstractButton` 子类，默认 checkable
+- 两条独立 `QVariantAnimation`：旋钮位置 160ms OutCubic、悬停高亮 120ms
+- 轨道颜色：关 = `QPalette::Mid`，开 = `QPalette::Highlight`，中间按旋钮
+  进度插值；禁用态整体降透明度
+- 键盘焦点画虚线环，`WA_Hover` 负责 enter/leave
+
+坑：`QAbstractButton` 的 `toggled` 在程序里 `setChecked(true)` 也会触发，
+初始化时若先连接再设置初始值，会多跑一次动画。构造里先设状态再连信号。
+
+## HoverButton（`shared/hover_button.*`）
+
+- hover 进度是 `Q_PROPERTY(qreal hoverProgress)`，配 `QPropertyAnimation`
+  220ms OutCubic，`paintEvent` 只读进度
+- 文字随进度右滑 12px，颜色从基色混到白色；Primary 实心 accent，
+  Secondary 浅底 + 细边框，未 hover 时可带前导图标
+- 右侧手绘箭头随进度淡入；焦点虚线环与禁用态降透明度
+- 配色默认取 `QPalette::Highlight/Base/Mid/Text`，可用 `SetAccentColor`
+  覆盖
+
+坑：`paintEvent` 里不要起动画；动画只在 `enterEvent/leaveEvent` 触发，
+否则每帧重启动画，进度永远到不了 1。
+
+## Toast（`shared/toast.*`）
+
+接口只有两个：
+
+```cpp
+enum class ToastKind { kInfo, kSuccess, kWarning, kError };
+void ShowToast(QWidget* host, const QString& text, ToastKind kind = ToastKind::kInfo,
+               int duration_ms = 2200);
+```
+
+- 浮层是宿主窗口的子控件（`toast-overlay`），底部居中、`WA_TransparentForMouseEvents`
+- 同一宿主只保留一个实例：`findChild` 复用，重复调用更新文案并重置计时
+- 出现 140ms 淡入，停留 `duration_ms`，200ms 淡出后 `hide()`
+- 宿主 Resize 时在事件过滤器里重算位置，不会跑到窗口外
+- 自带只读 `text` 属性，funq 可直接断言提示内容
+
+坑：
+
+1. **类定义写在 `.cpp` 时别忘了 `#include "toast.moc"`**，否则 `Q_OBJECT`/
+   `Q_PROPERTY` 不生效（funq 读不到 text）。
+2. 浮层不要用 `Qt::Tool`/顶层窗口：它应该跟着宿主走，而且要能被
+   `findChild` 按 objectName 找到；子控件 + `raise()` 足够。
+3. 浮层要 `WA_TransparentForMouseEvents`，否则会挡住底部按钮的点击。
+
+## 外部驱动
+
+别名表里已登记：
+
+```
+toolbox_page / toolbox_switch / toolbox_primary / toolbox_secondary / toolbox_combo
+toast_page / toast_info_button / toast_success_button / toast_warning_button / toast_error_button
+toast_overlay
+```
+
+`funq_toolbox`（端口 9024）与 `funq_toast`（端口 9025）两个用例覆盖了
+“控件状态变化”和“浮层出现/自动消失”两类断言，后续加控件照这个写法补。

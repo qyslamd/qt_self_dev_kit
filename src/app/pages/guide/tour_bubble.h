@@ -15,6 +15,9 @@ public:
     // 更新一屏文案；can_prev=false 时隐藏“上一步”，is_last 时下一步变“完成”
     void SetContent(const QString& title, const QString& text, int index, int total, bool can_prev, bool is_last);
 
+    // 被动模式：隐藏步骤号与三个按钮，只留标题/说明（外部高亮用）
+    void SetPassive(bool passive);
+
 signals:
     void PrevRequested();
     void NextRequested();
@@ -26,6 +29,7 @@ private:
     QLabel* step_ = nullptr;
     QPushButton* prev_ = nullptr;
     QPushButton* next_ = nullptr;
+    QPushButton* skip_ = nullptr;
 };
 
 #endif  // QWIDGET_NEW_UI_TOUR_BUBBLE_H_

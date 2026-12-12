@@ -18,6 +18,8 @@ public:
     // 本步要框住的矩形；第一个是锚点（气泡贴着它摆），其余一起开洞
     void SetAnchors(const QList<QRect>& anchors);
     void SetContent(const QString& title, const QString& text, int index, int total, bool can_prev, bool is_last);
+    // 被动模式：气泡只留文案，不显示步骤号与按钮（供外部脚本高亮任意控件）
+    void SetPassive(bool passive);
     void Clear();
 
 signals:

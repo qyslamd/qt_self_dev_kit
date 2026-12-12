@@ -8,6 +8,7 @@
 
 class QLineEdit;
 class QPushButton;
+class TourBridge;
 class TourOverlay;
 
 // 引导演示页：三个靶控件 + 一个“开始引导”按钮。
@@ -36,6 +37,7 @@ private:
     void SyncOverlayGeometry();
 
     TourOverlay* overlay_ = nullptr;
+    TourBridge* bridge_ = nullptr;
     QWidget* host_ = nullptr;
     QList<Step> steps_;
     int index_ = 0;

@@ -33,24 +33,32 @@ TourBubble::TourBubble(QWidget* parent) : QFrame(parent) {
     auto* buttons = new QHBoxLayout();
     buttons->setContentsMargins(0, 0, 0, 0);
     buttons->setSpacing(8);
-    auto* skip = new QPushButton(QStringLiteral("跳过"), this);
-    skip->setObjectName(QStringLiteral("guide-skip-button"));
+    skip_ = new QPushButton(QStringLiteral("跳过"), this);
+    skip_->setObjectName(QStringLiteral("guide-skip-button"));
     prev_ = new QPushButton(QStringLiteral("上一步"), this);
     prev_->setObjectName(QStringLiteral("guide-prev-button"));
     next_ = new QPushButton(QStringLiteral("下一步"), this);
     next_->setObjectName(QStringLiteral("guide-next-button"));
-    for (QPushButton* button : {skip, prev_, next_}) {
+    for (QPushButton* button : {skip_, prev_, next_}) {
         button->setCursor(Qt::PointingHandCursor);
     }
-    buttons->addWidget(skip);
+    buttons->addWidget(skip_);
     buttons->addStretch(1);
     buttons->addWidget(prev_);
     buttons->addWidget(next_);
     layout->addLayout(buttons);
 
-    connect(skip, &QPushButton::clicked, this, &TourBubble::SkipRequested);
+    connect(skip_, &QPushButton::clicked, this, &TourBubble::SkipRequested);
     connect(prev_, &QPushButton::clicked, this, &TourBubble::PrevRequested);
     connect(next_, &QPushButton::clicked, this, &TourBubble::NextRequested);
+}
+
+void TourBubble::SetPassive(bool passive) {
+    step_->setVisible(!passive);
+    skip_->setVisible(!passive);
+    prev_->setVisible(!passive);
+    next_->setVisible(!passive);
+    adjustSize();
 }
 
 void TourBubble::SetContent(const QString& title, const QString& text, int index, int total, bool can_prev,

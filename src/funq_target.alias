@@ -32,6 +32,10 @@ guide_target_button = MainWindow::central-area::content-area::content-stack::gui
 guide_target_input = MainWindow::central-area::content-area::content-stack::guide-page::guide-card::guide-target-input
 guide_target_card = MainWindow::central-area::content-area::content-stack::guide-page::guide-card::guide-target-card
 
+# 外部驱动桥：脚本直接调 showHighlight/hideHighlight
+guide_bridge = MainWindow::guide-bridge
+guide_bridge_overlay = MainWindow::guide-bridge-overlay
+
 # 引导遮罩是窗口级浮层，带 MainWindow 前缀
 tour_overlay = MainWindow::tour-overlay
 guide_bubble = MainWindow::tour-overlay::guide-bubble
@@ -40,6 +44,21 @@ guide_prev = MainWindow::tour-overlay::guide-bubble::guide-prev-button
 guide_skip = MainWindow::tour-overlay::guide-bubble::guide-skip-button
 about_page = MainWindow::central-area::content-area::content-stack::about-page
 settings_page = MainWindow::central-area::content-area::content-stack::settings-page
+toolbox_page = MainWindow::central-area::content-area::content-stack::toolbox-page
+toolbox_switch = MainWindow::central-area::content-area::content-stack::toolbox-page::toolbox-card::toolbox-switch
+toolbox_primary = MainWindow::central-area::content-area::content-stack::toolbox-page::toolbox-card-1::toolbox-primary
+toolbox_secondary = MainWindow::central-area::content-area::content-stack::toolbox-page::toolbox-card-1::toolbox-secondary
+toolbox_combo = MainWindow::central-area::content-area::content-stack::toolbox-page::toolbox-card-2::toolbox-combo
+
+toast_page = MainWindow::central-area::content-area::content-stack::toast-page
+toast_info_button = MainWindow::central-area::content-area::content-stack::toast-page::toast-card::toast-info-button
+toast_success_button = MainWindow::central-area::content-area::content-stack::toast-page::toast-card::toast-success-button
+toast_warning_button = MainWindow::central-area::content-area::content-stack::toast-page::toast-card::toast-warning-button
+toast_error_button = MainWindow::central-area::content-area::content-stack::toast-page::toast-card::toast-error-button
+
+# Toast 浮层挂在主窗口上（首次点击才创建）
+toast_overlay = MainWindow::toast-overlay
+
 tetris_page = MainWindow::central-area::content-area::content-stack::tetris-page
 
 # 设置页控件
