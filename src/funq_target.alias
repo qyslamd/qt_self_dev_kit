@@ -26,6 +26,18 @@ restart_later = MainWindow::central-area::restartHintBar::restartLaterButton
 
 # 页面
 home_page = MainWindow::central-area::content-area::content-stack::home-page
+guide_page = MainWindow::central-area::content-area::content-stack::guide-page
+guide_start_button = MainWindow::central-area::content-area::content-stack::guide-page::guide-start-button
+guide_target_button = MainWindow::central-area::content-area::content-stack::guide-page::guide-card::guide-target-button
+guide_target_input = MainWindow::central-area::content-area::content-stack::guide-page::guide-card::guide-target-input
+guide_target_card = MainWindow::central-area::content-area::content-stack::guide-page::guide-card::guide-target-card
+
+# 引导遮罩是窗口级浮层，带 MainWindow 前缀
+tour_overlay = MainWindow::tour-overlay
+guide_bubble = MainWindow::tour-overlay::guide-bubble
+guide_next = MainWindow::tour-overlay::guide-bubble::guide-next-button
+guide_prev = MainWindow::tour-overlay::guide-bubble::guide-prev-button
+guide_skip = MainWindow::tour-overlay::guide-bubble::guide-skip-button
 about_page = MainWindow::central-area::content-area::content-stack::about-page
 settings_page = MainWindow::central-area::content-area::content-stack::settings-page
 tetris_page = MainWindow::central-area::content-area::content-stack::tetris-page

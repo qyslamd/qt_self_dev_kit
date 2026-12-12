@@ -283,3 +283,64 @@ QStackedWidget#content-stack {
 #title-bar > QToolButton#side-rail-button:hover {
     background-color: @accent-hover;
 }
+
+/* ---------- 引导演示 ---------- */
+#guide-page {
+    background-color: #1e1e1e;
+}
+
+#guide-title {
+    color: #e5e7eb;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+#guide-desc {
+    color: #9aa4ae;
+    font-size: 13px;
+}
+
+#guide-card {
+    background-color: #252526;
+    border: 1px solid #34363a;
+    border-radius: 12px;
+}
+
+#guide-target-card {
+    background-color: #1f2a33;
+    border: 1px solid #2b3b45;
+    border-radius: 10px;
+}
+
+#guide-target-card-title {
+    color: #e5e7eb;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#guide-target-card-text {
+    color: #9aa4ae;
+    font-size: 12px;
+}
+
+#guide-bubble {
+    background-color: #252526;
+    border: 1px solid #34363a;
+    border-radius: 12px;
+}
+
+#guide-bubble-title {
+    color: #e5e7eb;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#guide-bubble-step {
+    color: #9aa4ae;
+    font-size: 11px;
+}
+
+#guide-bubble-text {
+    color: #b6bec8;
+    font-size: 12px;
+}

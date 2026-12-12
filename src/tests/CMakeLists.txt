@@ -1,5 +1,14 @@
 include("${CMAKE_SOURCE_DIR}/cmake/test_helpers.cmake")
 
+# 引导几何：纯函数，只依赖 Qt Core 的矩形类型
+add_unit_test(NAME tour_geometry_test
+    SOURCES
+        tour_geometry_test.cpp
+        "${CMAKE_SOURCE_DIR}/src/app/pages/guide/tour_geometry.cpp"
+    INCLUDES
+        "${CMAKE_SOURCE_DIR}/src/app"
+    QT_MODULES Core)
+
 # 俄罗斯方块模型测试：纯 C++，不依赖 Qt 控件
 add_unit_test(NAME tetris_model_test
     SOURCES
@@ -59,6 +68,21 @@ if(FUNQ_PYTHON)
     set_tests_properties(funq_tetris PROPERTIES
         SKIP_RETURN_CODE 77
         TIMEOUT 120
+        LABELS "funq")
+
+    # 引导页：点开始、逐步推进、结束后遮罩隐藏
+    add_test(NAME funq_guide
+        COMMAND "${FUNQ_PYTHON}"
+                "${CMAKE_SOURCE_DIR}/scripts/funq/funq_app.py"
+                --build "${CMAKE_BINARY_DIR}"
+                --port 9023
+                --skip-if-running
+                --stop-after-probe
+                --probe "${CMAKE_SOURCE_DIR}/scripts/funq/probe_guide.py"
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    set_tests_properties(funq_guide PROPERTIES
+        SKIP_RETURN_CODE 77
+        TIMEOUT 60
         LABELS "funq")
 else()
     message(STATUS "未找到 Python 解释器，跳过 funq UI 测试")

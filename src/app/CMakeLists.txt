@@ -7,6 +7,14 @@ add_executable(${TARGET_NAME} WIN32
     core/config/config_manager.h
     pages/about/about_page.cpp
     pages/about/about_page.h
+    pages/guide/guide_page.cpp
+    pages/guide/guide_page.h
+    pages/guide/tour_bubble.cpp
+    pages/guide/tour_bubble.h
+    pages/guide/tour_geometry.cpp
+    pages/guide/tour_geometry.h
+    pages/guide/tour_overlay.cpp
+    pages/guide/tour_overlay.h
     pages/home/home_page.cpp
     pages/home/home_page.h
     pages/settings/settings_page.cpp

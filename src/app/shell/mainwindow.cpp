@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 
 #include "pages/about/about_page.h"
+#include "pages/guide/guide_page.h"
 #include "pages/home/home_page.h"
 #include "pages/settings/settings_page.h"
 #include "pages/tetris/tetris_page.h"
@@ -12,6 +13,7 @@ MainWindow::MainWindow(QWidget* parent) : MainWindowBase(parent) {
     resize(1180, 760);
 
     AddPage(QStringLiteral("首页"), new HomePage(this), QIcon(QStringLiteral(":/icons/home.svg")));
+    AddPage(QStringLiteral("引导演示"), new GuidePage(this), QIcon(QStringLiteral(":/icons/guide.svg")));
     AddPage(QStringLiteral("俄罗斯方块"), new TetrisPage(this), QIcon(QStringLiteral(":/icons/tetris.svg")));
     AddPage(QStringLiteral("关于"), new AboutPage(this), QIcon(QStringLiteral(":/icons/info.svg")));
     AddPage(QStringLiteral("设置"), new SettingsPage(this), QIcon(QStringLiteral(":/icons/settings.svg")));
