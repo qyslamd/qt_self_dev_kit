@@ -70,12 +70,12 @@
 
 /* ---------- 标签页容器 ---------- */
 QStackedWidget#content-stack {
-    background-color: #f4f7f8;
+    background-color: #ffffff;
 }
 
 /* ---------- 设置页 ---------- */
 #settings-page {
-    background-color: #f4f7f8;
+    background-color: #ffffff;
 }
 
 #settings-card {
@@ -113,7 +113,7 @@ QStackedWidget#content-stack {
 
 /* ---------- 关于页 ---------- */
 #about-page {
-    background-color: #f4f7f8;
+    background-color: #ffffff;
 }
 
 #about-card {
