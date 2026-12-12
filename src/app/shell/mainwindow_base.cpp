@@ -597,9 +597,15 @@ void MainWindowBase::UpdateFunqNotice() {
     // 客户端全断开后要退回"服务端开着"的那句，别一直挂着警告
     const bool controlled = automation_client_count_ > 0;
     funq_notice_->setProperty("controlled", controlled);
-    funq_notice_->setText(controlled
-                              ? QStringLiteral("您的应用正在被外部自动化工具控制")
-                              : QStringLiteral("调试服务已开启：127.0.0.1:%1，外部工具可以连接并操作本应用").arg(port));
+    if (controlled) {
+        funq_notice_->setText(QStringLiteral("您的应用正在被外部自动化工具控制"));
+    } else {
+        // 被环境变量强行打开时说明一句，免得用户以为设置里的开关坏了
+        const bool from_env = !qEnvironmentVariable("QWIDGET_FUNQ").trimmed().isEmpty();
+        funq_notice_->setText(
+            from_env ? QStringLiteral("调试服务已开启：127.0.0.1:%1（由环境变量 QWIDGET_FUNQ 开启）").arg(port)
+                     : QStringLiteral("调试服务已开启：127.0.0.1:%1，外部工具可以连接并操作本应用").arg(port));
+    }
     // 属性变了要重新抛光，QSS 的 [controlled="true"] 才会生效
     funq_notice_->style()->unpolish(funq_notice_);
     funq_notice_->style()->polish(funq_notice_);

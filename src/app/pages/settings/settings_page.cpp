@@ -162,8 +162,19 @@ QWidget* SettingsPage::BuildDebugCard() {
     auto* enable_row = new QHBoxLayout();
     auto* enable = new QCheckBox(QStringLiteral("启用内嵌 funq 测试服务端"), card);
     enable->setObjectName(QStringLiteral("settings-funq-enabled"));
-    enable->setChecked(
-        ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigFunqEnabled), kConfigFunqDefaultEnabled));
+
+    // 环境变量 QWIDGET_FUNQ 的优先级高于配置，而且会被"重启"原样继承。
+    // 这时勾选框必须显示真实状态并置灰，否则会出现"关着却还开着服务端"的错觉
+    const QString funq_env = qEnvironmentVariable("QWIDGET_FUNQ").trimmed();
+    const bool funq_from_env = !funq_env.isEmpty();
+    if (funq_from_env) {
+        enable->setChecked(funq_env == QLatin1String("1"));
+        enable->setEnabled(false);
+        enable->setToolTip(QStringLiteral("当前由环境变量 QWIDGET_FUNQ 决定，改配置不会生效"));
+    } else {
+        enable->setChecked(
+            ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigFunqEnabled), kConfigFunqDefaultEnabled));
+    }
     enable_row->addWidget(enable);
     enable_row->addWidget(MakeRestartBadge(card));
     enable_row->addStretch(1);
@@ -182,7 +193,10 @@ QWidget* SettingsPage::BuildDebugCard() {
     port_row->addWidget(funq_port_);
     layout->addLayout(port_row);
 
-    layout->addWidget(MakeNote(QStringLiteral("只监听 127.0.0.1；开关与端口重启后生效。"), card));
+    layout->addWidget(MakeNote(funq_from_env ? QStringLiteral("当前由环境变量 QWIDGET_FUNQ 接管，这里的开关不生效；"
+                                                              "去掉该变量后重启才会按配置走。")
+                                             : QStringLiteral("只监听 127.0.0.1；开关与端口重启后生效。"),
+                               card));
 
     auto* ripple_row = new QHBoxLayout();
     auto* ripple = new QCheckBox(QStringLiteral("外部点击涟漪"), card);

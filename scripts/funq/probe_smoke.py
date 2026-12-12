@@ -38,8 +38,11 @@ if stack.properties().get("currentIndex") != settings_index:
 print("已切到设置页（currentIndex=%s）" % settings_index)
 
 paths_after = funq_common.flatten(client.widgets_list())
-for alias in ("settings_theme", "settings_accent", "settings_tab_position", "settings_funq_enabled"):
+for alias in ("settings_theme", "settings_accent", "settings_tab_position"):
     client.widget(alias=alias)
+# funq 开关在有 QWIDGET_FUNQ 环境变量时会被置灰（环境变量优先），不能用默认的
+# "等到 enabled" 去找它
+client.widget(alias="settings_funq_enabled", wait_active=False)
 
 # 标签位置即时生效：切换后中央区重建，左侧底板出现/消失
 position = client.widget(alias="settings_tab_position")
@@ -92,7 +95,9 @@ print("标题栏按钮：布局切换与侧栏收起/展开正常")
 # 这一段会改用户配置，失败也要还原，所以放 try/finally
 theme = client.widget(alias="settings_theme")
 original = theme.properties().get("currentIndex")
-funq_toggle = client.widget(alias="settings_funq_enabled")
+# 拿端口框当"重启生效项"的样本：funq 开关在 ctest 下被环境变量接管、是灰的
+port_box = client.widget(alias="settings_funq_port")
+original_port = port_box.properties().get("value")
 toggled = False
 try:
     theme.set_property("currentIndex", 1 - original)
@@ -103,8 +108,8 @@ try:
         raise SystemExit("外观改动不该弹重启提示条")
     print("主题即时生效，未弹重启提示条")
 
-    # 改「重启生效」的项（funq 开关）：底部提示条出现，「稍后」能收起来
-    funq_toggle.click()
+    # 改「重启生效」的项（funq 端口）：底部提示条出现，「稍后」能收起来
+    port_box.set_property("value", original_port + 1)
     toggled = True
     bar = client.widget(alias="restart_hint_bar")
     if not bar.properties().get("visible"):
@@ -116,7 +121,7 @@ try:
 finally:
     theme.set_property("currentIndex", original)
     if toggled:
-        funq_toggle.click()
+        port_box.set_property("value", original_port)
     time.sleep(0.4)
     client.widget(alias="restart_later").click()
 
