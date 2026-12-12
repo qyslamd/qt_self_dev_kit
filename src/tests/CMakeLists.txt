@@ -55,20 +55,10 @@ if(FUNQ_PYTHON)
         TIMEOUT 120
         LABELS "funq")
 
-    # 俄罗斯方块自动对局：固定种子，读状态算落点，全程用键盘事件驱动
-    add_test(NAME funq_tetris
-        COMMAND "${FUNQ_PYTHON}"
-                "${CMAKE_SOURCE_DIR}/scripts/funq/funq_app.py"
-                --build "${CMAKE_BINARY_DIR}"
-                --port 9022
-                --skip-if-running
-                --stop-after-probe
-                --probe "${CMAKE_SOURCE_DIR}/scripts/funq/probe_tetris.py"
-        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
-    set_tests_properties(funq_tetris PROPERTIES
-        SKIP_RETURN_CODE 77
-        TIMEOUT 120
-        LABELS "funq")
+    # 俄罗斯方块自动对局：固定种子，读状态算落点，全程用键盘事件驱动。
+    # 它能跑，但一局 20 块要 30 秒以上，是整套测试里最慢的一项，默认不注册。
+    # 要跑就手动执行（探针与别名都还在）：
+    #   python scripts/funq/funq_app.py --probe scripts/funq/probe_tetris.py
 
     # 引导页：点开始、逐步推进、结束后遮罩隐藏
     add_test(NAME funq_guide

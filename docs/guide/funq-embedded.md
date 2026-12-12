@@ -41,7 +41,10 @@ funq 的服务端直接编进 `qwidget_new_ui.exe`，测试通过 TCP 连上后�
 ## 怎么用
 
 ```bat
-:: ctest 里已注册（找到 Python 时）：funq_smoke + funq_tetris
+:: ctest 里已注册（找到 Python 时）：funq_smoke / funq_guide / funq_guide_bridge /
+funq_toolbox / funq_toast。俄罗斯方块的自动对局探针能跑，但一局要 30 秒以上，
+没有注册进 ctest，需要时手动执行 `python scripts/funq/funq_app.py --probe
+scripts/funq/probe_tetris.py`
 ctest --test-dir build/msvc2019-ninja-x64-debug --output-on-failure
 ctest --test-dir build/msvc2019-ninja-x64-debug -R funq_smoke --output-on-failure
 

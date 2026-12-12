@@ -36,7 +36,7 @@ configure 会按 `cmake/template/local.cmake.in` 生成一份并停下，确认�
 ## 测试
 
 ```bat
-:: 单元测试 + 内嵌 funq 的 UI 测试（funq_smoke / funq_tetris）
+:: 单元测试 + 内嵌 funq 的 UI 测试（funq_smoke / funq_guide / funq_toolbox / funq_toast 等）
 ctest --test-dir build/msvc2019-ninja-x64-debug --output-on-failure
 
 :: 只跑 UI 冒烟
