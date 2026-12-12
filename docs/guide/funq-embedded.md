@@ -187,3 +187,31 @@ $env:QWIDGET_FUNQ_PORT="9001"; python "D:\trae_workspace\qwidget-new-ui\scripts\
 探针切页用的是**鼠标点标签**，不是改 `currentIndex`——演示要看得到"点在哪"。标签条
 不对外暴露 `tabRect`，所以主窗口留了一个 `Q_INVOKABLE TabRect(index)` 给它，探针拿
 到矩形后在中心做一次零距离拖拽（funq 没有按坐标点击的命令，按下+松开即等价）。
+
+## 被控制时的提示条
+
+`MainWindowBase` 在内容区顶部留了一条提示（`#funq-notice`），两种状态：
+
+| 时机 | 文案 | 配色 |
+| --- | --- | --- |
+| 服务端已监听、还没人连 | 调试服务已开启：127.0.0.1:<端口>，外部工具可以连接并操作本应用 | 浅琥珀 |
+| 外部客户端连上 | 您的应用正在被外部自动化工具控制 | 深琥珀 |
+
+字体居中，靠 `QLabel` 的 palette/QSS 上色，切主题即时生效。用户不该在不知情的情况下
+被脚本操作，所以这条提示没有开关，服务端一开就会出来；所有客户端断开后退回上一句。
+
+提示条每次重建布局（切标签位置）都会换新控件，所以 `BuildUi` 末尾要按当前状态再
+显示一次，否则演示中途切过布局，横幅就再也不出现了。
+
+funq 自己不发连接事件，这个信号是补出来的：
+`3rdparty/patches/funq/0012-client-connection-signal.patch` 给 `Funq` 加了
+`instance()` 和 `clientsChanged(int count)`——连上和断开都发，带着当前客户端数。
+`funq_embed` 把它包成 `SetServerStartedCallback` / `SetClientCountChangedCallback`
+两个回调给界面用。
+
+计数而不是"连过没有"是踩过才知道的：第一版用了个粘住的布尔值，客户端断开后
+横幅一直挂着"正在被控制"，回不到"调试服务已开启"。
+
+版面结构上有个约束：提示条加在 `content-area` 的纵向布局里，下面那行"侧栏占位 +
+页面栈"用 `QHBoxLayout` 而不是再套一个 QWidget——布局不改变父子关系，页面栈仍然是
+`content-area` 的直接子控件，funq 的稳定路径 `content-area::content-stack` 不会变。

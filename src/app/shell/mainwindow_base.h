@@ -8,6 +8,7 @@
 #include <QVector>
 
 class QFrame;
+class QLabel;
 class QPushButton;
 class QStackedWidget;
 class QTabBar;
@@ -72,6 +73,8 @@ private:
     void ToggleSidePanel();
     // 显式传标签条：重建期间成员 tabs_ 还指着旧对象/为空，不能依赖它
     void UpdateTabIcons(QTabBar* bar = nullptr);
+    // 内容区顶部的调试提示条：服务端开着 / 已被外部接管
+    void UpdateFunqNotice();
     // 按当前配置重套样式表，并刷新依赖配色的位图
     void ApplyAppearance();
 
@@ -81,6 +84,8 @@ private:
     QStackedWidget* stack_ = nullptr;
     QTabBar* tabs_ = nullptr;
     TabScrollFrame* tab_scroll_ = nullptr;
+    QLabel* funq_notice_ = nullptr;
+    int automation_client_count_ = 0;
     QVector<PageEntry> pages_;
     int current_page_ = 0;
     QWidget* side_panel_ = nullptr;

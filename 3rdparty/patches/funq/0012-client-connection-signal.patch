@@ -1,0 +1,59 @@
+--- a/server/libFunq/funq.h
++++ b/server/libFunq/funq.h
+@@ -45,6 +45,8 @@
+     Q_OBJECT
+ public:
+     static void activate(bool check_activation = false);
++    // 被测应用要提示"正在被外部控制"时用得到，返回空表示服务端没起来
++    static Funq * instance() { return _instance; }
+ 
+     enum MODE { PLAYER, PICK };
+ 
+@@ -53,6 +55,8 @@
+     bool eventFilter(QObject * receiver, QEvent * event);
+ 
+ signals:
++    // 外部客户端数量变化；被测应用拿它挂"正在被控制"的提示条
++    void clientsChanged(int count);
+ 
+ private slots:
+     void onNewConnection();
+@@ -66,6 +70,7 @@
+ 
+     static Funq * _instance;
+ 
++    int m_clients;
+     MODE m_mode;
+     int m_port;
+     QHostAddress m_host;
+--- a/server/libFunq/funq.cpp
++++ b/server/libFunq/funq.cpp
+@@ -64,6 +64,7 @@
+       m_port(port),
+       m_host(host),
+       m_server(0),
++      m_clients(0),
+       m_pick(0) {
+     Q_ASSERT(!_instance);
+     _instance = this;
+@@ -99,11 +100,20 @@
+ }
+ 
+ void Funq::onNewConnection() {
++    ++m_clients;
++    emit clientsChanged(m_clients);
+     QTcpSocket * socket = m_server->nextPendingConnection();
+     Player * player = new Player(socket, this);
+ 
+     connect(socket, SIGNAL(disconnected()), socket, SLOT(deleteLater()));
+     connect(socket, SIGNAL(destroyed()), player, SLOT(deleteLater()));
++    // 客户端断开时把计数减回去：应用据此把"正在被控制"的提示收回来
++    connect(socket, &QTcpSocket::disconnected, this, [this]() {
++        if (m_clients > 0) {
++            --m_clients;
++            emit clientsChanged(m_clients);
++        }
++    });
+ }
+ 
+ void Funq::active_hook_player(Funq::MODE mode) {

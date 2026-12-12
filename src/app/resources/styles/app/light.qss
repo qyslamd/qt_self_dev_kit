@@ -435,3 +435,16 @@ QStackedWidget#content-stack {
     color: #1f2933;
     font-size: 12px;
 }
+
+/* ---------- 调试提示条 ---------- */
+#funq-notice {
+    background-color: #FEF3C7;
+    color: #92400E;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+}
+#funq-notice[controlled="true"] {
+    background-color: #FED7AA;
+    color: #7C2D12;
+}

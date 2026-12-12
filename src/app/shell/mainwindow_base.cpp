@@ -2,6 +2,7 @@
 
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"
+#include "funq_embed/funq_embed.h"
 #include "shared/click_ripple.h"
 #include "shared/style_sheet.h"
 #include "shell/tab_scroll_frame.h"
@@ -24,6 +25,7 @@
 #include <QPainter>
 #include <QPixmap>
 #include <QPoint>
+#include <QPointer>
 #include <QProcess>
 #include <QPushButton>
 #include <QRect>
@@ -85,6 +87,15 @@ QPixmap TintPixmap(const QPixmap& source, const QColor& color) {
     return result;
 }
 
+// 内容区顶部的调试提示条：默认隐藏，服务端开着或被外部接管时才出现
+QLabel* MakeFunqNotice(QWidget* parent) {
+    auto* label = new QLabel(parent);
+    label->setObjectName(QStringLiteral("funq-notice"));
+    label->setAlignment(Qt::AlignCenter);
+    label->hide();
+    return label;
+}
+
 // 标签条：固定标签、不带关闭按钮；位置（顶部 / 左侧）由配置决定
 void ConfigureTabBar(QTabBar* bar, bool at_left) {
     ReloadTabAppearance();
@@ -113,6 +124,21 @@ MainWindowBase::MainWindowBase(QWidget* parent) : QMainWindow(parent) {
 
     // 外部驱动的点击可视化：装在窗口上，funq 点控件时出圈
     ClickRipple::Install(this);
+
+    // 调试提示条：服务端开了就提示，客户端一连上再升级成"正在被控制"
+    QPointer<MainWindowBase> self(this);
+    funq_embed::SetServerStartedCallback([self](int) {
+        if (self != nullptr) {
+            self->UpdateFunqNotice();
+        }
+    });
+    funq_embed::SetClientCountChangedCallback([self](int count) {
+        if (self != nullptr) {
+            self->automation_client_count_ = count;
+            self->UpdateFunqNotice();
+        }
+    });
+    UpdateFunqNotice();
 
     // 标签位置即时生效：配置一变就重建布局。延后一拍执行，
     // 避免在设置页自己的信号栈里把它删掉
@@ -363,11 +389,20 @@ void MainWindowBase::BuildUi() {
 
         auto* content = new QWidget(central);
         content->setObjectName(QStringLiteral("content-area"));
-        auto* content_layout = new QHBoxLayout(content);
+        // 竖着排：提示条在顶部，下面一行才是"侧栏占位 + 页面栈"。
+        // 行用 QHBoxLayout 而不是再包一个 QWidget：布局不改变父子关系，
+        // 页面栈仍然是 content-area 的直接子控件，funq 的稳定路径不变
+        auto* content_layout = new QVBoxLayout(content);
         content_layout->setContentsMargins(0, 0, 0, 0);
         content_layout->setSpacing(0);
-        content_layout->addWidget(side_spacer_);
-        content_layout->addWidget(stack_, 1);
+        funq_notice_ = MakeFunqNotice(content);
+        content_layout->addWidget(funq_notice_);
+        auto* row = new QHBoxLayout();
+        row->setContentsMargins(0, 0, 0, 0);
+        row->setSpacing(0);
+        row->addWidget(side_spacer_);
+        row->addWidget(stack_, 1);
+        content_layout->addLayout(row, 1);
         root->addWidget(content, 1);
     } else {
         // 水平标签直接进标题栏：隐藏标题文字，标签占标题栏左侧
@@ -393,6 +428,9 @@ void MainWindowBase::BuildUi() {
         content->setObjectName(QStringLiteral("content-area"));
         auto* content_layout = new QVBoxLayout(content);
         content_layout->setContentsMargins(0, 0, 0, 0);
+        content_layout->setSpacing(0);
+        funq_notice_ = MakeFunqNotice(content);
+        content_layout->addWidget(funq_notice_);
         content_layout->addWidget(stack_, 1);
         root->addWidget(content, 1);
     }
@@ -410,6 +448,9 @@ void MainWindowBase::BuildUi() {
     // 水平模式下标签挂在标题栏扩展区里，同样需要显式显示
     tabs->show();
     BuildRestartBar(central);
+    // 提示条每次重建都是新的隐藏控件：换布局（重建）之后要按当前状态再显示回来，
+    // 否则演示切过标签位置，横幅就再也不会出现
+    UpdateFunqNotice();
 }
 
 void MainWindowBase::resizeEvent(QResizeEvent* event) {
@@ -541,6 +582,28 @@ void MainWindowBase::PerformRestart() {
         return;
     }
     close();
+}
+
+void MainWindowBase::UpdateFunqNotice() {
+    if (funq_notice_ == nullptr) {
+        return;
+    }
+    const int port = funq_embed::RunningPort();
+    if (port <= 0) {
+        funq_notice_->hide();
+        return;
+    }
+    // 有客户端连着就换成更强的一句：用户得知道现在动的不是他自己；
+    // 客户端全断开后要退回"服务端开着"的那句，别一直挂着警告
+    const bool controlled = automation_client_count_ > 0;
+    funq_notice_->setProperty("controlled", controlled);
+    funq_notice_->setText(controlled
+                              ? QStringLiteral("您的应用正在被外部自动化工具控制")
+                              : QStringLiteral("调试服务已开启：127.0.0.1:%1，外部工具可以连接并操作本应用").arg(port));
+    // 属性变了要重新抛光，QSS 的 [controlled="true"] 才会生效
+    funq_notice_->style()->unpolish(funq_notice_);
+    funq_notice_->style()->polish(funq_notice_);
+    funq_notice_->show();
 }
 
 void MainWindowBase::ApplyAppearance() {
