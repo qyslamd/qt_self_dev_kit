@@ -41,6 +41,9 @@ private:
 
     QTimer* tick_ = nullptr;
     QElapsedTimer clock_;
+    // 用来识别"真人点击沿父链传播出来的副本"，见 eventFilter
+    QElapsedTimer spontaneous_clock_;
+    QPoint last_spontaneous_pos_;
     QVector<Ripple> ripples_;
 };
 

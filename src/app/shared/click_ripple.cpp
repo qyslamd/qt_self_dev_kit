@@ -17,6 +17,8 @@ constexpr qint64 kDurationMs = 900;
 constexpr qreal kDotRadius = 4.5;
 constexpr qreal kRingRadius = 6.0;
 constexpr qreal kRingSpread = 34.0;
+// 真人点击传播副本的判定窗口：Qt 在同一个分发里把事件往父链送，几十毫秒足够
+constexpr qint64 kPropagationWindowMs = 40;
 
 ClickRipple* g_ripple = nullptr;
 bool g_enabled = true;
@@ -77,11 +79,19 @@ bool ClickRipple::eventFilter(QObject* watched, QEvent* event) {
     if (event->type() != QEvent::MouseButtonPress && event->type() != QEvent::MouseButtonDblClick) {
         return false;
     }
-    // 真人点击来自窗口系统（spontaneous），只有外部驱动的才算"演示动作"
+    const auto* mouse = static_cast<QMouseEvent*>(event);
+    // 真人点击来自窗口系统（spontaneous），只有外部驱动的才算"演示动作"。
+    // 但真人点击若没被那个控件接收，Qt 会把同一个事件沿父链再送一遍，这些
+    // 副本的 spontaneous 是假——所以还要看"刚刚是否有同位置的真人按下"
     if (event->spontaneous()) {
+        last_spontaneous_pos_ = mouse->globalPos();
+        spontaneous_clock_.restart();
         return false;
     }
-    const auto* mouse = static_cast<QMouseEvent*>(event);
+    if (spontaneous_clock_.isValid() && spontaneous_clock_.elapsed() < kPropagationWindowMs &&
+        last_spontaneous_pos_ == mouse->globalPos()) {
+        return false;
+    }
     const QPoint local = parentWidget()->mapFromGlobal(mouse->globalPos());
     // 点在窗口外（别的顶层窗口上）就不画，涟漪层只覆盖本窗口
     if (parentWidget()->rect().contains(local)) {
