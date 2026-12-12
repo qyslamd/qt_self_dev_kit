@@ -148,7 +148,11 @@ public:
                 } else {
                     result.setWidth(qMax(result.width(), kMinTabWidth));
                 }
-                result.setHeight(qMax(result.height(), kMinTabHeight));
+                // 底座按"图标叠在文字上方"加了一段竖直空间，但本仓竖排是图标、
+                // 文字一行排开，只用一行文字高度 + 上下留白；这样图标有无都不
+                // 影响行高，kMinTabHeight 才是真正的下限
+                const int one_line_height = tab->fontMetrics.height() + 2 * kLabelPadding;
+                result.setHeight(qMax(kMinTabHeight, one_line_height));
             } else {
                 result.setWidth(qMax(result.width(), kMinHorizontalTabWidth));
                 result.setHeight(qMax(result.height(), kMinHorizontalTabHeight));
