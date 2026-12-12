@@ -8,7 +8,7 @@
 }
 
 #title-bar > QLabel#title-label {
-    color: #202124;
+    /* 颜色走 palette 的 HighlightedText，见 TitleBar::RefreshTitleColor */
     padding: 0 10px;
     background-color: transparent;
 }
@@ -195,7 +195,7 @@ QStackedWidget#content-stack {
 }
 
 #title-bar[fullAccent="true"] > QLabel#title-label {
-    color: @accent-text;
+    background-color: transparent;
 }
 
 /* 标签条外层滚动容器：溢出时两端箭头由它提供，标签条自己不画按钮 */

@@ -24,6 +24,9 @@ public:
     void AddExtraWidget(QWidget* widget);
     // 标题文字显隐（默认隐藏：左侧区域让给布局/侧栏按钮）
     void SetTitleVisible(bool visible);
+    // 标题色取 palette 里与主色配对的反色（HighlightedText）：
+    // 标题栏底色是主色，写死颜色在换主题/换强调色后会糊掉
+    void RefreshTitleColor();
     // 左上角应用图标：宿主需要把它登记成可点击区域
     QWidget* icon_widget() const;
 

@@ -295,8 +295,9 @@ void MainWindowBase::BuildUi() {
 
     if (tabs_at_left) {
         // 竖标签做成可收起的抽屉：布局里只占一条窄活动栏，面板从窗口顶边
-        // 悬在标题栏和内容之上，展开时只动它自己的宽度
-        title_bar_->SetTitleVisible(false);
+        // 悬在标题栏和内容之上，展开时只动它自己的宽度。
+        // 标签不在标题栏里，标题栏空着，正好把应用标题显示出来
+        title_bar_->SetTitleVisible(true);
         // 竖标签模式：标题栏也与左侧主色列同色，顶部连成一条
         title_bar_->setProperty("fullAccent", true);
         title_bar_->style()->unpolish(title_bar_);
@@ -523,6 +524,9 @@ void MainWindowBase::PerformRestart() {
 
 void MainWindowBase::ApplyAppearance() {
     ApplyStyleSheet(*qApp, ResolveThemeId(), QString(), ResolveAccentHex());
+    if (title_bar_ != nullptr) {
+        title_bar_->RefreshTitleColor();
+    }
     // 标签条装了自定义样式，QSS 管不到它，主色只能按新主题重算一遍；
     // 标签图标是按配色染好的位图，不重染也还留着旧主题的颜色
     ApplyTabBarPalette(tabs_);

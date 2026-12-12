@@ -1,12 +1,15 @@
 #include "titlebar.h"
 
+#include "shared/style_sheet.h"
 #include "windowbutton.h"
 
+#include <QApplication>
 #include <QEvent>
 #include <QHBoxLayout>
 #include <QIcon>
 #include <QLabel>
 #include <QMouseEvent>
+#include <QPalette>
 #include <QSizePolicy>
 #include <QToolButton>
 #include <QVariant>
@@ -87,6 +90,7 @@ TitleBar::TitleBar(QWidget* host, QWidget* parent) : QFrame(parent), host_(host)
         title_label_->setText(host_->windowTitle());
         host_->installEventFilter(this);
     }
+    RefreshTitleColor();
 }
 
 QToolButton* TitleBar::CreateBarButton(const QString& object_name, const QString& tooltip) {
@@ -142,7 +146,19 @@ QWidget* TitleBar::icon_widget() const {
 }
 
 void TitleBar::SetTitleVisible(bool visible) {
+    if (visible) {
+        RefreshTitleColor();
+    }
     title_label_->setVisible(visible);
+}
+
+void TitleBar::RefreshTitleColor() {
+    // 底座 label.qss 给所有 QLabel 设了 color，QSS 优先级高于 palette，
+    // 只改 palette 会被它盖掉，所以把反色写回样式表。
+    // 取值和标签条文字同源（AccentPalette::text，按主色亮度挑白或深色），
+    // 两处颜色才不会一个白一个黑。
+    const QColor color = CurrentAccentPalette().text;
+    title_label_->setStyleSheet(QStringLiteral("color: %1;").arg(color.name()));
 }
 
 QWK::WindowButton* TitleBar::CreateButton(const QString& object_name) {
@@ -164,6 +180,9 @@ bool TitleBar::eventFilter(QObject* obj, QEvent* event) {
         switch (event->type()) {
         case QEvent::WindowTitleChange:
             title_label_->setText(host_->windowTitle());
+            break;
+        case QEvent::PaletteChange:
+            RefreshTitleColor();
             break;
         case QEvent::WindowStateChange:
             max_button_->setChecked(host_->isMaximized());
