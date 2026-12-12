@@ -27,7 +27,6 @@ HoverButton::HoverButton(const QString& text, Variant variant, QWidget* parent)
     setCursor(Qt::PointingHandCursor);
     setFocusPolicy(Qt::StrongFocus);
     setAttribute(Qt::WA_Hover, true);
-    accent_ = palette().color(QPalette::Highlight);
 
     hover_animation_ = new QPropertyAnimation(this, "hoverProgress", this);
     hover_animation_->setDuration(kHoverDurationMs);
@@ -41,7 +40,13 @@ void HoverButton::SetLeadingIcon(const QIcon& icon) {
 
 void HoverButton::SetAccentColor(const QColor& color) {
     accent_ = color;
+    has_custom_accent_ = true;
     update();
+}
+
+// 默认现读调色板：主题一换，已经建好的按钮也跟着变色
+QColor HoverButton::AccentColor() const {
+    return has_custom_accent_ ? accent_ : palette().color(QPalette::Highlight);
 }
 
 void HoverButton::SetHoverProgress(qreal progress) {
@@ -85,11 +90,12 @@ void HoverButton::paintEvent(QPaintEvent* event) {
     const QColor border = palette().color(QPalette::Mid);
     const QColor text_color = palette().color(QPalette::Text);
     const QColor white(0xFF, 0xFF, 0xFF);
+    const QColor accent = AccentColor();
 
-    QColor fill = variant_ == Primary ? accent_ : base;
+    QColor fill = variant_ == Primary ? accent : base;
     QColor text_ink = variant_ == Primary ? white : text_color;
     if (hover_progress_ > 0.0) {
-        fill = MixColor(fill, accent_, hover_progress_);
+        fill = MixColor(fill, accent, hover_progress_);
         text_ink = MixColor(text_ink, white, hover_progress_);
     }
     if (!isEnabled()) {
@@ -132,7 +138,7 @@ void HoverButton::paintEvent(QPaintEvent* event) {
     }
 
     if (hasFocus()) {
-        QColor ring = accent_;
+        QColor ring = accent;
         ring.setAlpha(150);
         painter.setPen(QPen(ring, 1.5, Qt::DashLine));
         painter.setBrush(Qt::NoBrush);

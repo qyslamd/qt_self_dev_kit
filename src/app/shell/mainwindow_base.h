@@ -69,6 +69,8 @@ private:
     void ToggleSidePanel();
     // 显式传标签条：重建期间成员 tabs_ 还指着旧对象/为空，不能依赖它
     void UpdateTabIcons(QTabBar* bar = nullptr);
+    // 按当前配置重套样式表，并刷新依赖配色的位图
+    void ApplyAppearance();
 
     QWK::WidgetWindowAgent* window_agent_ = nullptr;
     TitleBar* title_bar_ = nullptr;

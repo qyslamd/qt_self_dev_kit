@@ -5,7 +5,7 @@
 constexpr int kConfigVersion = 1;
 
 // ===== 外观 =====
-// light / dark；QSS 位于 exe 旁的 qss/app，重启生效
+// light / dark；QSS 位于 exe 旁的 qss/app，改完即时重套
 constexpr const char* kConfigAppearanceTheme = "appearance/theme";
 constexpr const char* kAppearanceThemeLight = "light";
 constexpr const char* kAppearanceThemeDark = "dark";
@@ -15,7 +15,7 @@ constexpr const char* kConfigAppearanceThemeDefault = kAppearanceThemeLight;
 constexpr const char* kConfigAppearanceAccent = "appearance/accent";
 constexpr const char* kConfigAppearanceAccentDefault = "#0F766E";
 
-// 标签条位置：top（顶部 Chrome 风格）/ left（左侧竖排），重启生效
+// 标签条位置：top（顶部 Chrome 风格）/ left（左侧竖排），改完即时重建
 constexpr const char* kConfigTabPosition = "appearance/tab_position";
 constexpr const char* kAppearanceTabPositionTop = "top";
 constexpr const char* kAppearanceTabPositionLeft = "left";
@@ -29,10 +29,8 @@ constexpr const char* kConfigFunqPort = "dev/funq_port";
 constexpr int kConfigFunqDefaultPort = 9001;
 
 // 改动后需要重启才生效的键：主窗口据此弹底部的重启提示条。
-// 标签位置不在此列——它由主窗口即时重建布局。
+// 外观三项都不在此列——主题与强调色重套样式表，标签位置重建布局。
 constexpr const char* kConfigRestartRequiredKeys[] = {
-    kConfigAppearanceTheme,
-    kConfigAppearanceAccent,
     kConfigFunqEnabled,
     kConfigFunqPort,
 };

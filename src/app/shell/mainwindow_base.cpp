@@ -8,6 +8,7 @@
 #include "shell/titlebar.h"
 #include "shell/windowbutton.h"
 
+#include <QApplication>
 #include <QColor>
 #include <QCursor>
 #include <QEasingCurve>
@@ -123,6 +124,14 @@ MainWindowBase::MainWindowBase(QWidget* parent) : QMainWindow(parent) {
                 return;
             }
         }
+    });
+    // 主题与强调色即时生效：重跑一次样式表，再让按配色生成的标签图标重新染色。
+    // 延后一拍：别在设置页自己的信号栈里重抛光它正在用的控件
+    connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
+        if (key != QLatin1String(kConfigAppearanceTheme) && key != QLatin1String(kConfigAppearanceAccent)) {
+            return;
+        }
+        QTimer::singleShot(0, this, [this]() { ApplyAppearance(); });
     });
 }
 
@@ -501,6 +510,18 @@ void MainWindowBase::PerformRestart() {
         return;
     }
     close();
+}
+
+void MainWindowBase::ApplyAppearance() {
+    ApplyStyleSheet(*qApp, ResolveThemeId(), QString(), ResolveAccentHex());
+    // 标签条装了自定义样式，QSS 管不到它，主色只能按新主题重算一遍；
+    // 标签图标是按配色染好的位图，不重染也还留着旧主题的颜色
+    ApplyTabBarPalette(tabs_);
+    UpdateTabIcons();
+    if (tab_scroll_ != nullptr) {
+        tab_scroll_->Refresh();
+    }
+    update();
 }
 
 void MainWindowBase::UpdateTabIcons(QTabBar* bar) {

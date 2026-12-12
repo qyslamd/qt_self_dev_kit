@@ -88,21 +88,37 @@ client.widget(alias="layout_button").click()
 time.sleep(0.9)
 print("标题栏按钮：布局切换与侧栏收起/展开正常")
 
-# 改一个「重启生效」的项：底部提示条出现，「稍后」能收起来
+# 外观即时生效：主题切过去当场就变，而且不弹重启提示条。
+# 这一段会改用户配置，失败也要还原，所以放 try/finally
 theme = client.widget(alias="settings_theme")
 original = theme.properties().get("currentIndex")
-theme.set_property("currentIndex", 1 - original)
-bar = client.widget(alias="restart_hint_bar")
-if not bar.properties().get("visible"):
-    raise SystemExit("改重启项后没有出现重启提示条")
-print("重启提示条已出现")
-client.widget(alias="restart_later").click()
-if bar.properties().get("visible"):
-    raise SystemExit("点「稍后」后提示条没有隐藏")
+funq_toggle = client.widget(alias="settings_funq_enabled")
+toggled = False
+try:
+    theme.set_property("currentIndex", 1 - original)
+    time.sleep(0.6)
+    if theme.properties().get("currentIndex") == original:
+        raise SystemExit("主题没有切过去")
+    if client.widget(alias="restart_hint_bar", wait_active=False).properties().get("visible"):
+        raise SystemExit("外观改动不该弹重启提示条")
+    print("主题即时生效，未弹重启提示条")
 
-# 还原配置，避免探测脚本改掉用户设置
-theme.set_property("currentIndex", original)
-client.widget(alias="restart_later").click()
+    # 改「重启生效」的项（funq 开关）：底部提示条出现，「稍后」能收起来
+    funq_toggle.click()
+    toggled = True
+    bar = client.widget(alias="restart_hint_bar")
+    if not bar.properties().get("visible"):
+        raise SystemExit("改重启项后没有出现重启提示条")
+    print("重启提示条已出现")
+    client.widget(alias="restart_later").click()
+    if bar.properties().get("visible"):
+        raise SystemExit("点「稍后」后提示条没有隐藏")
+finally:
+    theme.set_property("currentIndex", original)
+    if toggled:
+        funq_toggle.click()
+    time.sleep(0.4)
+    client.widget(alias="restart_later").click()
 
 # 标签可拖动：顺序变了，页面要跟着索引走
 paths_now = funq_common.flatten(client.widgets_list())
@@ -132,4 +148,11 @@ about = client.widget(alias="about_page")
 if not about.properties().get("visible"):
     raise SystemExit("标签顺序变化后页面没有跟上")
 print("页面已跟随新索引")
+
+# 关于页顶部的自绘字标：文案可读，说明场景按文案建好了
+banner = client.widget(alias="about_banner")
+text = banner.properties().get("text")
+if text != "QWIDGET":
+    raise SystemExit("关于页字标文案不对: %s" % text)
+print("关于页字标: %s" % text)
 print("SMOKE OK")

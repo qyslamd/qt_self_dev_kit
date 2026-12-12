@@ -35,10 +35,12 @@ protected:
 
 private:
     void AnimateHover(bool hovered);
+    QColor AccentColor() const;
 
     Variant variant_;
     QIcon leading_icon_;
     QColor accent_;
+    bool has_custom_accent_ = false;
     QPropertyAnimation* hover_animation_ = nullptr;
     qreal hover_progress_ = 0.0;
 };

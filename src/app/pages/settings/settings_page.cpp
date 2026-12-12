@@ -71,7 +71,6 @@ QWidget* SettingsPage::BuildAppearanceCard() {
 
     auto* theme_row = new QHBoxLayout();
     theme_row->addWidget(MakeRowLabel(QStringLiteral("主题"), card));
-    theme_row->addWidget(MakeRestartBadge(card));
     theme_row->addStretch(1);
     auto* theme_combo = new NoShadowQComboBox(card);
     theme_combo->setObjectName(QStringLiteral("settings-theme"));
@@ -85,7 +84,6 @@ QWidget* SettingsPage::BuildAppearanceCard() {
 
     auto* accent_row = new QHBoxLayout();
     accent_row->addWidget(MakeRowLabel(QStringLiteral("强调色"), card));
-    accent_row->addWidget(MakeRestartBadge(card));
     accent_row->addStretch(1);
     auto* accent_combo = new NoShadowQComboBox(card);
     accent_combo->setObjectName(QStringLiteral("settings-accent"));
@@ -113,7 +111,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     position_row->addWidget(position_combo);
     layout->addLayout(position_row);
 
-    layout->addWidget(MakeNote(QStringLiteral("主题与强调色重启后生效；标签位置即时生效。"), card));
+    layout->addWidget(MakeNote(QStringLiteral("三项都即时生效，不用重启。"), card));
 
     connect(theme_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [theme_combo](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceTheme),
