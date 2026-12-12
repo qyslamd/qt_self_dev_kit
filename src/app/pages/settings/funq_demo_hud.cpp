@@ -72,7 +72,6 @@ void FunqDemoHud::Run() {
     if (runner_->IsRunning()) {
         return;
     }
-    lines_.clear();
     log_->clear();
     status_->setText(QStringLiteral("启动中..."));
     Reposition();
@@ -96,8 +95,9 @@ QVariant FunqDemoHud::reportStatus(const QVariant& params) {
 }
 
 void FunqDemoHud::AppendStatus(int index, const QString& text) {
-    lines_ << QStringLiteral("%1. %2").arg(index).arg(text);
-    log_->setPlainText(lines_.join(QLatin1Char('\n')));
+    // appendPlainText 会把光标带到末尾并滚过去；setPlainText 每次重置内容，
+    // 视图会弹回顶部，日志越长越难看
+    log_->appendPlainText(QStringLiteral("%1. %2").arg(index).arg(text));
 }
 
 void FunqDemoHud::AppendOutput(const QString& text) {
@@ -105,14 +105,12 @@ void FunqDemoHud::AppendOutput(const QString& text) {
     if (trimmed.isEmpty()) {
         return;
     }
-    lines_ << QStringLiteral("> %1").arg(trimmed);
-    log_->setPlainText(lines_.join(QLatin1Char('\n')));
+    log_->appendPlainText(QStringLiteral("> %1").arg(trimmed));
 }
 
 void FunqDemoHud::Finish(bool ok, const QString& detail) {
     status_->setText(ok ? QStringLiteral("通过") : QStringLiteral("失败"));
-    lines_ << detail;
-    log_->setPlainText(lines_.join(QLatin1Char('\n')));
+    log_->appendPlainText(detail);
     emit RunningChanged(false);
 }
 

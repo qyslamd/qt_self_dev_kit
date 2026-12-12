@@ -1,7 +1,6 @@
 #ifndef QWIDGET_NEW_UI_PAGES_SETTINGS_FUNQ_DEMO_HUD_H_
 #define QWIDGET_NEW_UI_PAGES_SETTINGS_FUNQ_DEMO_HUD_H_
 
-#include <QStringList>
 #include <QVariant>
 #include <QWidget>
 
@@ -41,7 +40,6 @@ private:
     FunqDemoRunner* runner_ = nullptr;
     QLabel* status_ = nullptr;
     QPlainTextEdit* log_ = nullptr;
-    QStringList lines_;
 };
 
 #endif  // QWIDGET_NEW_UI_PAGES_SETTINGS_FUNQ_DEMO_HUD_H_
