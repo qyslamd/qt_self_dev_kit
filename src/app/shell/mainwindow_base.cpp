@@ -211,7 +211,6 @@ void MainWindowBase::BuildUi() {
         tab_scroll_->deleteLater();
         tab_scroll_ = nullptr;
     }
-    side_toggle_ = nullptr;
     side_spacer_ = nullptr;
     side_reserving_ = false;
     if (side_animation_ != nullptr) {
@@ -272,10 +271,14 @@ void MainWindowBase::BuildUi() {
     connect(tabs, &QTabBar::currentChanged, this, [this, tabs](int) { UpdateTabIcons(tabs); });
     UpdateTabIcons(tabs);
 
+    title_bar_->SetLayoutAtLeft(tabs_at_left);
+    title_bar_->SetSideToggleVisible(tabs_at_left);
+    title_bar_->SetSideCollapsed(!side_pinned_);
+
     if (tabs_at_left) {
         // 竖标签做成可收起的抽屉：布局里只占一条窄活动栏，面板从窗口顶边
         // 悬在标题栏和内容之上，展开时只动它自己的宽度
-        title_bar_->SetTitleVisible(true);
+        title_bar_->SetTitleVisible(false);
         // 竖标签模式：标题栏也与左侧主色列同色，顶部连成一条
         title_bar_->setProperty("fullAccent", true);
         title_bar_->style()->unpolish(title_bar_);
@@ -299,13 +302,6 @@ void MainWindowBase::BuildUi() {
         tab_scroll_->SetTabBar(tabs);
         side_layout->addWidget(tab_scroll_, 1);
 
-        side_toggle_ = new QToolButton(side_panel_);
-        side_toggle_->setObjectName(QStringLiteral("side-toggle"));
-        side_toggle_->setText(side_pinned_ ? QStringLiteral("«") : QStringLiteral("»"));
-        side_toggle_->setToolTip(QStringLiteral("收起/展开侧栏"));
-        side_toggle_->setCursor(Qt::PointingHandCursor);
-        side_layout->addWidget(side_toggle_);
-
         side_animation_ = new QVariantAnimation(this);
         side_animation_->setDuration(kSideAnimationMs);
         side_animation_->setEasingCurve(QEasingCurve::OutCubic);
@@ -323,18 +319,6 @@ void MainWindowBase::BuildUi() {
             if (side_reserving_ && side_panel_ != nullptr && side_spacer_ != nullptr) {
                 side_spacer_->setFixedWidth(side_panel_->width());
             }
-        });
-        connect(side_toggle_, &QToolButton::clicked, this, [this]() {
-            side_pinned_ = !side_pinned_;
-            side_reserving_ = true;
-            if (side_toggle_ != nullptr) {
-                side_toggle_->setText(side_pinned_ ? QStringLiteral("«") : QStringLiteral("»"));
-            }
-            // 先按当前面板宽度占位，避免从悬停抽屉切到固定时内容跳一下
-            if (side_spacer_ != nullptr && side_panel_ != nullptr) {
-                side_spacer_->setFixedWidth(side_panel_->width());
-            }
-            AnimateSidePanel(side_pinned_ ? kSideExpandedWidth : kSideRailWidth);
         });
 
         auto* content = new QWidget(central);
@@ -430,6 +414,32 @@ void MainWindowBase::AnimateSidePanel(int target_width) {
     side_animation_->setStartValue(side_panel_->width());
     side_animation_->setEndValue(target_width);
     side_animation_->start();
+}
+
+void MainWindowBase::ToggleTabPosition() {
+    const QString current = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigTabPosition),
+                                                                   QString::fromLatin1(kConfigTabPositionDefault));
+    const QString next = current == QLatin1String(kAppearanceTabPositionLeft)
+                             ? QString::fromLatin1(kAppearanceTabPositionTop)
+                             : QString::fromLatin1(kAppearanceTabPositionLeft);
+    ConfigManager::instance().set(QString::fromLatin1(kConfigTabPosition), next);
+    ConfigManager::instance().sync();
+}
+
+void MainWindowBase::ToggleSidePanel() {
+    if (side_panel_ == nullptr) {
+        return;
+    }
+    side_pinned_ = !side_pinned_;
+    side_reserving_ = true;
+    if (title_bar_ != nullptr) {
+        title_bar_->SetSideCollapsed(!side_pinned_);
+    }
+    // 先按当前面板宽度占位，避免从悬停抽屉切到固定时内容跳一下
+    if (side_spacer_ != nullptr) {
+        side_spacer_->setFixedWidth(side_panel_->width());
+    }
+    AnimateSidePanel(side_pinned_ ? kSideExpandedWidth : kSideRailWidth);
 }
 
 void MainWindowBase::BuildRestartBar(QWidget* central) {
@@ -556,6 +566,10 @@ void MainWindowBase::InstallWindowAgent() {
     window_agent_->setTitleBar(title_bar_);
     window_agent_->setHitTestVisible(title_bar_->icon_widget(), true);
     window_agent_->setHitTestVisible(title_bar_->pin_button(), true);
+    window_agent_->setHitTestVisible(title_bar_->layout_button(), true);
+    window_agent_->setHitTestVisible(title_bar_->side_toggle_button(), true);
+    connect(title_bar_, &TitleBar::LayoutToggleRequested, this, &MainWindowBase::ToggleTabPosition);
+    connect(title_bar_, &TitleBar::SideToggleRequested, this, &MainWindowBase::ToggleSidePanel);
     // 应用图标左键：交给 QWindowKit 弹 Windows 原生系统菜单
     connect(title_bar_, &TitleBar::SystemMenuRequested, this,
             [this](const QPoint& global_pos) { window_agent_->showSystemMenu(global_pos); });

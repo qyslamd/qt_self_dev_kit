@@ -13,6 +13,8 @@
 # 窗口与框架
 window = MainWindow
 title_bar = MainWindow::title-bar
+layout_button = MainWindow::title-bar::layout-button
+side_rail_button = MainWindow::title-bar::side-rail-button
 central_area = MainWindow::central-area
 content_area = MainWindow::central-area::content-area
 content_stack = MainWindow::central-area::content-area::content-stack
@@ -43,7 +45,6 @@ tetris_pause_button = MainWindow::central-area::content-area::content-stack::tet
 
 # 左侧标签模式专有：底板与收起按钮
 side_panel = MainWindow::central-area::tab-side-panel
-side_toggle = MainWindow::central-area::tab-side-panel::side-toggle
 
 # 标签条会随配置搬家，两个位置各留一条；脚本要位置无关时按 objectName
 # 后缀扫（main-tabs），不要固定用某一条。

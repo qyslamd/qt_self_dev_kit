@@ -194,19 +194,6 @@ QStackedWidget#content-stack {
     background-color: @accent;
 }
 
-/* 侧栏收起/展开按钮 */
-#side-toggle {
-    color: @accent-text;
-    background-color: transparent;
-    border: none;
-    padding: 4px 0;
-    font-size: 16px;
-}
-
-#side-toggle:hover {
-    background-color: @accent-hover;
-}
-
 /* 顶部模式：整条标题栏铺主色（标签条与系统按钮同一条） */
 #title-bar[fullAccent="true"] {
     background-color: @accent;
@@ -282,4 +269,17 @@ QStackedWidget#content-stack {
 #tetris-hint {
     color: #6b7280;
     font-size: 11px;
+}
+
+/* 标题栏左侧工具按钮：切换标签布局、收起/展开侧栏 */
+#title-bar > QToolButton#layout-button,
+#title-bar > QToolButton#side-rail-button {
+    background-color: transparent;
+    border: none;
+    border-radius: 6px;
+}
+
+#title-bar > QToolButton#layout-button:hover,
+#title-bar > QToolButton#side-rail-button:hover {
+    background-color: @accent-hover;
 }

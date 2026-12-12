@@ -65,6 +65,8 @@ private:
     void PerformRestart();
     void LayoutSidePanel();
     void AnimateSidePanel(int target_width);
+    void ToggleTabPosition();
+    void ToggleSidePanel();
     // 显式传标签条：重建期间成员 tabs_ 还指着旧对象/为空，不能依赖它
     void UpdateTabIcons(QTabBar* bar = nullptr);
 
@@ -78,7 +80,6 @@ private:
     int current_page_ = 0;
     QWidget* side_panel_ = nullptr;
     QWidget* side_spacer_ = nullptr;
-    QToolButton* side_toggle_ = nullptr;
     QVariantAnimation* side_animation_ = nullptr;
     bool side_pinned_ = true;
     // 动画期间是否让布局占位跟着面板走：固定展开/收起时跟，悬停抽屉时不跟

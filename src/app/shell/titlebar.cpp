@@ -8,6 +8,7 @@
 #include <QLabel>
 #include <QMouseEvent>
 #include <QSizePolicy>
+#include <QToolButton>
 #include <QVariant>
 #include <QWidget>
 
@@ -37,12 +38,22 @@ TitleBar::TitleBar(QWidget* host, QWidget* parent) : QFrame(parent), host_(host)
     icon_label_->setCursor(Qt::PointingHandCursor);
     icon_label_->installEventFilter(this);
     layout_->addWidget(icon_label_);
+    layout_->addSpacing(8);
+
+    // 左侧按钮区：切换标签布局、收起/展开侧栏（后者仅左侧标签模式可见）
+    layout_button_ = CreateBarButton(QStringLiteral("layout-button"), QStringLiteral("切换标签位置"));
+    side_button_ = CreateBarButton(QStringLiteral("side-rail-button"), QStringLiteral("收起侧栏"));
+    layout_->addWidget(layout_button_);
+    layout_->addWidget(side_button_);
     layout_->addSpacing(6);
+    connect(layout_button_, &QToolButton::clicked, this, &TitleBar::LayoutToggleRequested);
+    connect(side_button_, &QToolButton::clicked, this, &TitleBar::SideToggleRequested);
 
     title_label_ = new QLabel(this);
     title_label_->setObjectName(QStringLiteral("title-label"));
     title_label_->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     title_label_->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
+    title_label_->hide();
     layout_->addWidget(title_label_);
 
     auto* extra = new QWidget(this);
@@ -76,6 +87,41 @@ TitleBar::TitleBar(QWidget* host, QWidget* parent) : QFrame(parent), host_(host)
         title_label_->setText(host_->windowTitle());
         host_->installEventFilter(this);
     }
+}
+
+QToolButton* TitleBar::CreateBarButton(const QString& object_name, const QString& tooltip) {
+    auto* button = new QToolButton(this);
+    button->setObjectName(object_name);
+    button->setFixedSize(26, 26);
+    button->setIconSize(QSize(16, 16));
+    button->setToolTip(tooltip);
+    button->setCursor(Qt::PointingHandCursor);
+    button->setFocusPolicy(Qt::NoFocus);
+    return button;
+}
+
+void TitleBar::SetLayoutAtLeft(bool at_left) {
+    if (layout_button_ == nullptr) {
+        return;
+    }
+    layout_button_->setIcon(
+        QIcon(at_left ? QStringLiteral(":/icons/layout-left.svg") : QStringLiteral(":/icons/layout-top.svg")));
+    layout_button_->setToolTip(at_left ? QStringLiteral("切换到顶部标签") : QStringLiteral("切换到左侧标签"));
+}
+
+void TitleBar::SetSideToggleVisible(bool visible) {
+    if (side_button_ != nullptr) {
+        side_button_->setVisible(visible);
+    }
+}
+
+void TitleBar::SetSideCollapsed(bool collapsed) {
+    if (side_button_ == nullptr) {
+        return;
+    }
+    side_button_->setIcon(QIcon(collapsed ? QStringLiteral(":/resources/icons/svg/chevron_right.svg")
+                                          : QStringLiteral(":/resources/icons/svg/chevron_left.svg")));
+    side_button_->setToolTip(collapsed ? QStringLiteral("展开侧栏") : QStringLiteral("收起侧栏"));
 }
 
 TitleBar::~TitleBar() {

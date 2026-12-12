@@ -64,6 +64,30 @@ tabs_back = client.widget(path=find_path(paths_after, "main-tabs"))
 if not tabs_back.properties().get("visible"):
     raise SystemExit("切回原位置后标签条不可见")
 
+# 标题栏按钮：切换标签位置；左侧模式下再验证侧栏收起/展开
+at_left_before = any(p.endswith("tab-side-panel") for p in paths_after)
+client.widget(alias="layout_button").click()
+time.sleep(0.9)
+paths_btn = funq_common.flatten(client.widgets_list())
+at_left_after = any(p.endswith("tab-side-panel") for p in paths_btn)
+if at_left_after == at_left_before:
+    raise SystemExit("标题栏布局按钮没有切换标签位置")
+side_btn = client.widget(alias="side_rail_button", wait_active=False)
+if at_left_after != bool(side_btn.properties().get("visible")):
+    raise SystemExit("侧栏按钮可见性与标签位置不一致")
+if at_left_after:
+    side_btn.click()
+    time.sleep(0.6)
+    if client.widget(alias="side_panel").properties().get("width") > 100:
+        raise SystemExit("侧栏按钮没有收起侧栏")
+    client.widget(alias="side_rail_button").click()
+    time.sleep(0.6)
+    if client.widget(alias="side_panel").properties().get("width") < 100:
+        raise SystemExit("侧栏按钮没有展开侧栏")
+client.widget(alias="layout_button").click()
+time.sleep(0.9)
+print("标题栏按钮：布局切换与侧栏收起/展开正常")
+
 # 改一个「重启生效」的项：底部提示条出现，「稍后」能收起来
 theme = client.widget(alias="settings_theme")
 original = theme.properties().get("currentIndex")
