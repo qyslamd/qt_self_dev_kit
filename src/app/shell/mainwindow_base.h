@@ -4,6 +4,7 @@
 #include <QIcon>
 #include <QMainWindow>
 #include <QString>
+#include <QVariant>
 #include <QVector>
 
 class QFrame;
@@ -40,6 +41,8 @@ public:
 
     // 标签条与页面栈：确需自定义时再动，常规扩展走 AddPage 即可
     QTabBar* TabBar() const;
+    // 外部驱动（演示脚本）用：第 index 个标签在标签条里的矩形，标签条局部坐标
+    Q_INVOKABLE QVariant TabRect(const QVariant& index) const;
     QStackedWidget* PageStack() const;
 
 protected:

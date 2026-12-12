@@ -36,6 +36,10 @@ CMakeUserPresets.json
 !/3rdparty/7z.exe
 !/3rdparty/patches/
 
+# ---- Python ----
+__pycache__/
+*.pyc
+
 # ---- 系统杂物 ----
 Thumbs.db
 Desktop.ini

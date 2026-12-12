@@ -37,10 +37,10 @@ configure 会按 `cmake/template/local.cmake.in` 生成一份并停下，确认�
 
 ```bat
 :: 单元测试 + 内嵌 funq 的 UI 测试（funq_smoke / funq_guide / funq_toolbox / funq_toast 等）
-ctest --test-dir build/msvc2019-ninja-x64-debug --output-on-failure
+ctest --test-dir build/msvc2019-ninja-x86-debug --output-on-failure
 
 :: 只跑 UI 冒烟
-ctest --test-dir build/msvc2019-ninja-x64-debug -R funq_smoke --output-on-failure
+ctest --test-dir build/msvc2019-ninja-x86-debug -R funq_smoke --output-on-failure
 
 :: 手动起程序 + 跑探针（调试用）
 python scripts/funq/funq_app.py --probe scripts/funq/probe_smoke.py
@@ -54,6 +54,22 @@ embed Python（x64 用 `python-3.8.8-embed-amd64`，x86 用
 funq 的接入与踩坑见 `docs/guide/funq-embedded.md`。
 
 funq 的目标别名表在 `src/funq_target.alias`，探针用 `client.widget(alias="...")` 定位控件。
+
+### 手动看一次演示（含点击涟漪）
+
+程序打开设置页 → 调试服务 →「运行自动化演示」最省事。想在控制台自己驱动，开两个
+PowerShell 窗口，第一条起程序、等窗口出来之后第二条跑探针：
+
+```powershell
+$env:QWIDGET_FUNQ="1"; $env:QWIDGET_FUNQ_PORT="9001"; & "D:\trae_workspace\qwidget-new-ui\build\msvc2019-ninja-x86-debug\bin\run_qwidget_new_ui.bat"
+```
+
+```powershell
+$env:QWIDGET_FUNQ_PORT="9001"; python "D:\trae_workspace\qwidget-new-ui\scripts\funq\probe_demo.py" --port 9001 --slow
+```
+
+`--slow` 是给眼睛看的节奏（每步 2.2 秒，涟漪本身 0.9 秒），不加就全速。窗口别被挡住，涟漪和标签
+切换都在程序窗口里；控制台会逐步打印走到第几步，最后一行 `DEMO OK`。
 
 单元测试统一用 `cmake/test_helpers.cmake` 的 `add_unit_test(NAME ... SOURCES ...)` 注册：产物进 `build/tests`，自动链接 gtest 并注入 Qt 运行环境，`ENV "KEY=VALUE"` 可追加环境变量。
 

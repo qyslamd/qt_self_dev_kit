@@ -2,6 +2,7 @@
 
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"
+#include "shared/click_ripple.h"
 #include "shared/style_sheet.h"
 #include "shell/tab_scroll_frame.h"
 #include "shell/tabbar_style.h"
@@ -110,6 +111,9 @@ MainWindowBase::MainWindowBase(QWidget* parent) : QMainWindow(parent) {
     InstallWindowAgent();
     BuildUi();
 
+    // 外部驱动的点击可视化：装在窗口上，funq 点控件时出圈
+    ClickRipple::Install(this);
+
     // 标签位置即时生效：配置一变就重建布局。延后一拍执行，
     // 避免在设置页自己的信号栈里把它删掉
     connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
@@ -205,6 +209,23 @@ void MainWindowBase::SetTitleVisible(bool visible) {
 
 QTabBar* MainWindowBase::TabBar() const {
     return tabs_;
+}
+
+QVariant MainWindowBase::TabRect(const QVariant& index) const {
+    QVariantMap rect;
+    if (tabs_ == nullptr) {
+        return rect;
+    }
+    const int i = index.toInt();
+    if (i < 0 || i >= tabs_->count()) {
+        return rect;
+    }
+    const QRect r = tabs_->tabRect(i);
+    rect[QStringLiteral("x")] = r.x();
+    rect[QStringLiteral("y")] = r.y();
+    rect[QStringLiteral("width")] = r.width();
+    rect[QStringLiteral("height")] = r.height();
+    return rect;
 }
 
 QStackedWidget* MainWindowBase::PageStack() const {

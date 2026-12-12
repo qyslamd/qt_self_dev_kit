@@ -28,6 +28,10 @@ constexpr const char* kAppearanceTabPuzzle = "puzzle";
 constexpr const char* kConfigTabAppearanceDefault = kAppearanceTabChrome;
 
 // ===== 内嵌 funq 调试服务 =====
+// 外部驱动的点击涟漪：funq 点控件时在落点画一圈黄色提示，改完即时生效
+constexpr const char* kConfigClickRipple = "dev/click_ripple";
+constexpr bool kConfigClickRippleDefault = true;
+
 // 开启后 main 在 QApplication 之后启动服务端，只监听 127.0.0.1，重启生效
 constexpr const char* kConfigFunqEnabled = "dev/funq_enabled";
 constexpr bool kConfigFunqDefaultEnabled = false;

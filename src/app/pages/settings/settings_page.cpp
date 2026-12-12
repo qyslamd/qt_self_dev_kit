@@ -184,6 +184,20 @@ QWidget* SettingsPage::BuildDebugCard() {
 
     layout->addWidget(MakeNote(QStringLiteral("只监听 127.0.0.1；开关与端口重启后生效。"), card));
 
+    auto* ripple_row = new QHBoxLayout();
+    auto* ripple = new QCheckBox(QStringLiteral("外部点击涟漪"), card);
+    ripple->setObjectName(QStringLiteral("settings-click-ripple"));
+    ripple->setChecked(
+        ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigClickRipple), kConfigClickRippleDefault));
+    ripple_row->addWidget(ripple);
+    ripple_row->addStretch(1);
+    layout->addLayout(ripple_row);
+
+    connect(ripple, &QCheckBox::toggled, this, [](bool checked) {
+        ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigClickRipple), checked);
+        ConfigManager::instance().sync();
+    });
+
     // 一键演示：不用改上面的开关，点了会就地开服务端
     layout->addWidget(new FunqDemoPanel(card));
 

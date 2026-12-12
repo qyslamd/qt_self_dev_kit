@@ -168,3 +168,22 @@ client.widget(alias="tetris_start_button").click()
 演示过程只动内存里的控件状态，不写配置文件。界面上用来观察的别名是
 `funq_demo_hud`（顶层窗口，路径就是 `funq-demo-hud`）与
 `funq_demo_start_button`。
+
+## 手动跑一遍演示
+
+不开浮层、纯控制台驱动（效果一样，进度只打在控制台）：
+
+```powershell
+$env:QWIDGET_FUNQ="1"; $env:QWIDGET_FUNQ_PORT="9001"; & "D:\trae_workspace\qwidget-new-ui\build\msvc2019-ninja-x86-debug\bin\run_qwidget_new_ui.bat"
+```
+
+```powershell
+$env:QWIDGET_FUNQ_PORT="9001"; python "D:\trae_workspace\qwidget-new-ui\scripts\funq\probe_demo.py" --port 9001 --slow
+```
+
+浮层只有在应用里点过「运行自动化演示」才存在；控制台直接跑时探针找不到它会退回
+纯文本输出，不影响驱动。
+
+探针切页用的是**鼠标点标签**，不是改 `currentIndex`——演示要看得到"点在哪"。标签条
+不对外暴露 `tabRect`，所以主窗口留了一个 `Q_INVOKABLE TabRect(index)` 给它，探针拿
+到矩形后在中心做一次零距离拖拽（funq 没有按坐标点击的命令，按下+松开即等价）。
