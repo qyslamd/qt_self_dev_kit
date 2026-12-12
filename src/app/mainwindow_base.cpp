@@ -267,8 +267,8 @@ void MainWindowBase::BuildUi() {
     }
 
     // 顶部/左侧都带图标：未选白描边，选中染成主色
-    connect(tabs, &QTabBar::currentChanged, this, [this](int) { UpdateTabIcons(); });
-    UpdateTabIcons();
+    connect(tabs, &QTabBar::currentChanged, this, [this, tabs](int) { UpdateTabIcons(tabs); });
+    UpdateTabIcons(tabs);
 
     if (tabs_at_left) {
         // 竖标签做成可收起的抽屉：布局里只占一条窄活动栏，面板从窗口顶边
@@ -484,19 +484,22 @@ void MainWindowBase::PerformRestart() {
     close();
 }
 
-void MainWindowBase::UpdateTabIcons() {
-    if (tabs_ == nullptr) {
+void MainWindowBase::UpdateTabIcons(QTabBar* bar) {
+    if (bar == nullptr) {
+        bar = tabs_;
+    }
+    if (bar == nullptr) {
         return;
     }
     const AccentPalette accent = CurrentAccentPalette();
-    const int current = tabs_->currentIndex();
-    for (int i = 0; i < tabs_->count() && i < pages_.size(); ++i) {
+    const int current = bar->currentIndex();
+    for (int i = 0; i < bar->count() && i < pages_.size(); ++i) {
         const QIcon& icon = pages_.at(i).icon;
         if (icon.isNull()) {
             continue;
         }
         const QColor color = (i == current) ? accent.accent : accent.text;
-        tabs_->setTabIcon(i, QIcon(TintPixmap(icon.pixmap(16, 16), color)));
+        bar->setTabIcon(i, QIcon(TintPixmap(icon.pixmap(16, 16), color)));
     }
 }
 

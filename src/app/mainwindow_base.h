@@ -65,7 +65,8 @@ private:
     void PerformRestart();
     void LayoutSidePanel();
     void AnimateSidePanel(int target_width);
-    void UpdateTabIcons();
+    // 显式传标签条：重建期间成员 tabs_ 还指着旧对象/为空，不能依赖它
+    void UpdateTabIcons(QTabBar* bar = nullptr);
 
     QWK::WidgetWindowAgent* window_agent_ = nullptr;
     TitleBar* title_bar_ = nullptr;
