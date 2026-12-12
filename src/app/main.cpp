@@ -8,11 +8,18 @@
 #include <QCoreApplication>
 #include <QGuiApplication>
 #include <QIcon>
+#include <QMetaType>
 #include <QStringList>
+#include <QTabBar>
 
 #ifndef APP_VERSION
 #define APP_VERSION "0.0.0"
 #endif
+
+// Qt5 的 QTabBar::SelectionBehavior 没有 Q_ENUM，属性里只记了裸名字
+// "SelectionBehavior"。funq 遍历属性读到它会报「unregistered datatype」，
+// 这里按那个名字注册一份，读取就能正常返回
+Q_DECLARE_METATYPE(QTabBar::SelectionBehavior)
 
 namespace {
 
@@ -61,6 +68,8 @@ int main(int argc, char* argv[]) {
     // 原生无边框窗口要求兄弟控件不各自创建原生句柄
     QCoreApplication::setAttribute(Qt::AA_DontCreateNativeWidgetSiblings);
 
+    // 必须在读属性之前注册；名字与 QTabBar 属性里记录的类型名一致
+    qRegisterMetaType<QTabBar::SelectionBehavior>("SelectionBehavior");
     QApplication app(argc, argv);
     QCoreApplication::setOrganizationName(QStringLiteral("qwidget_new_ui"));
     QCoreApplication::setApplicationName(QStringLiteral("qwidget_new_ui"));
