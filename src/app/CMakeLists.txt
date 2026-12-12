@@ -19,6 +19,8 @@ add_executable(${PROJECT_NAME}
     ui/tabs/tabbar_style.h
     ui/windowframe/titlebar.cpp
     ui/windowframe/titlebar.h
+    ui/widgets/no_shadow_combobox.cpp
+    ui/widgets/no_shadow_combobox.h
     ui/windowframe/windowbutton.cpp
     ui/windowframe/windowbutton.h
     ui/windowframe/windowbutton_p.h

@@ -3,9 +3,9 @@
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"
 #include "style/style_sheet.h"
+#include "ui/widgets/no_shadow_combobox.h"
 
 #include <QCheckBox>
-#include <QComboBox>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QIcon>
@@ -73,7 +73,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     theme_row->addWidget(MakeRowLabel(QStringLiteral("主题"), card));
     theme_row->addWidget(MakeRestartBadge(card));
     theme_row->addStretch(1);
-    auto* theme_combo = new QComboBox(card);
+    auto* theme_combo = new NoShadowQComboBox(card);
     theme_combo->setObjectName(QStringLiteral("settings-theme"));
     theme_combo->addItem(QStringLiteral("浅色"), QString::fromLatin1(kAppearanceThemeLight));
     theme_combo->addItem(QStringLiteral("深色"), QString::fromLatin1(kAppearanceThemeDark));
@@ -87,7 +87,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     accent_row->addWidget(MakeRowLabel(QStringLiteral("强调色"), card));
     accent_row->addWidget(MakeRestartBadge(card));
     accent_row->addStretch(1);
-    auto* accent_combo = new QComboBox(card);
+    auto* accent_combo = new NoShadowQComboBox(card);
     accent_combo->setObjectName(QStringLiteral("settings-accent"));
     for (const AccentPreset& preset : AccentPresets()) {
         QPixmap swatch(14, 14);
@@ -103,7 +103,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     auto* position_row = new QHBoxLayout();
     position_row->addWidget(MakeRowLabel(QStringLiteral("标签位置"), card));
     position_row->addStretch(1);
-    auto* position_combo = new QComboBox(card);
+    auto* position_combo = new NoShadowQComboBox(card);
     position_combo->setObjectName(QStringLiteral("settings-tab-position"));
     position_combo->addItem(QStringLiteral("顶部"), QString::fromLatin1(kAppearanceTabPositionTop));
     position_combo->addItem(QStringLiteral("左侧"), QString::fromLatin1(kAppearanceTabPositionLeft));
