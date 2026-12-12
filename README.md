@@ -36,7 +36,7 @@ configure 会按 `cmake/template/local.cmake.in` 生成一份并停下，确认�
 ## 测试
 
 ```bat
-:: smoke_test + 内嵌 funq 的 UI 冒烟（funq_smoke）
+:: 单元测试 + 内嵌 funq 的 UI 测试（funq_smoke / funq_tetris）
 ctest --test-dir build/msvc2019-ninja-x64-debug --output-on-failure
 
 :: 只跑 UI 冒烟
@@ -52,6 +52,8 @@ embed Python（x64 用 `python-3.8.8-embed-amd64`，x86 用
 `python-3.8.8-embed-win32`），不用另装 Python。
 
 funq 的接入与踩坑见 `docs/guide/funq-embedded.md`。
+
+单元测试统一用 `cmake/test_helpers.cmake` 的 `add_unit_test(NAME ... SOURCES ...)` 注册：产物进 `build/tests`，自动链接 gtest 并注入 Qt 运行环境，`ENV "KEY=VALUE"` 可追加环境变量。
 
 ## 目录
 

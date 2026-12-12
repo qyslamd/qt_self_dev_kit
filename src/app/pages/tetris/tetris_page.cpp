@@ -1,6 +1,6 @@
 #include "tetris_page.h"
 
-#include "ui/games/tetris_widget.h"
+#include "pages/tetris/tetris_board.h"
 
 #include <QFrame>
 #include <QHBoxLayout>

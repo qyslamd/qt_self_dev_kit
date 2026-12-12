@@ -1,8 +1,8 @@
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"
 #include "funq_embed/funq_embed.h"
-#include "mainwindow.h"
-#include "style/style_sheet.h"
+#include "shared/style_sheet.h"
+#include "shell/mainwindow.h"
 
 #include <QApplication>
 #include <QCoreApplication>

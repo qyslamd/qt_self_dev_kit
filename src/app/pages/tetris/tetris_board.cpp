@@ -1,6 +1,6 @@
-#include "tetris_widget.h"
+#include "tetris_board.h"
 
-#include "style/style_sheet.h"
+#include "shared/style_sheet.h"
 
 #include <QColor>
 #include <QJsonArray>

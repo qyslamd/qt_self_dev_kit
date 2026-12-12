@@ -2,7 +2,7 @@
 
 ## 结论
 
-标签条外面套一层滚动容器（`src/app/ui/tabs/tab_scroll_frame.*`），两端箭头由它
+标签条外面套一层滚动容器（`src/app/shell/tab_scroll_frame.*`），两端箭头由它
 自己提供，`QTabBar` 的 `usesScrollButtons` 关掉。这样按钮样式完全可控，也不会和
 自定义标签绘制抢位置。
 

@@ -34,7 +34,7 @@ QWindowKit 的原生窗口代理处理，没有自写 `WM_NCHITTEST` 逻辑。
    只开 widgets、静态库、不编示例/文档。
 4. `src/app`：链接 `QWindowKit::Widgets`；`MainWindow` 里创建
    `QWK::WidgetWindowAgent` 并 `setup(this)`。系统按钮沿用示例的
-   `WindowButton`（拷在 `src/app/ui/windowframe/`，保留 Apache-2.0 头）；
+   `WindowButton`（拷在 `src/app/shell/`，保留 Apache-2.0 头）；
    标题栏是自写的 `TitleBar`——示例的 `WindowBar` 菜单槽只接受 `QMenuBar`，
    不方便塞任意控件，所以没有沿用。
 
@@ -77,6 +77,6 @@ AddTitleBarWidget(button);  // 加进扩展区并放行鼠标事件
 ## 换图标/改主题
 
 - 图标在 `src/app/resources/window-bar/`，登记在 `src/app/resources/app.qrc`；
-- 主题样式在 `src/app/resources/style.qss`，启动时由 `main.cpp` 读入
+- 主题样式在 `src/app/resources/styles/`，启动时由 `main.cpp` 读入
   `:/style.qss` 统一设置；
 - 新增资源记得同步 qrc 清单，AUTORCC 会自动重新生成。

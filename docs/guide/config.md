@@ -2,7 +2,7 @@
 
 ## 结论
 
-配置框架移植自 eph205 的 `src/core/config`：`QSettings(INI)` 后端 + 注册默认值 +
+配置框架移植自 eph205 的 `src/app/core/config`：`QSettings(INI)` 后端 + 注册默认值 +
 命令行一次性覆盖 + 变更信号。设置页把常用的几项做成了 UI，写入同一份配置。
 
 验证过的内容：
@@ -13,7 +13,7 @@
 
 ## 配置项
 
-定义在 `src/core/config/config_defs.h`：
+定义在 `src/app/core/config/config_defs.h`：
 
 | 键 | 默认值 | 说明 |
 | --- | --- | --- |

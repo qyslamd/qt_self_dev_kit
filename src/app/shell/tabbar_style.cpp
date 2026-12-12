@@ -1,6 +1,6 @@
 #include "tabbar_style.h"
 
-#include "style/style_sheet.h"
+#include "shared/style_sheet.h"
 
 #include <QBrush>
 #include <QColor>

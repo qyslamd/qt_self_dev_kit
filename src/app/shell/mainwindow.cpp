@@ -1,0 +1,20 @@
+#include "mainwindow.h"
+
+#include "pages/about/about_page.h"
+#include "pages/home/home_page.h"
+#include "pages/settings/settings_page.h"
+#include "pages/tetris/tetris_page.h"
+
+#include <QIcon>
+
+MainWindow::MainWindow(QWidget* parent) : MainWindowBase(parent) {
+    setWindowTitle(QStringLiteral("qwidget_new_ui"));
+    resize(1180, 760);
+
+    AddPage(QStringLiteral("首页"), new HomePage(this), QIcon(QStringLiteral(":/icons/home.svg")));
+    AddPage(QStringLiteral("俄罗斯方块"), new TetrisPage(this), QIcon(QStringLiteral(":/icons/tetris.svg")));
+    AddPage(QStringLiteral("关于"), new AboutPage(this), QIcon(QStringLiteral(":/icons/info.svg")));
+    AddPage(QStringLiteral("设置"), new SettingsPage(this), QIcon(QStringLiteral(":/icons/settings.svg")));
+}
+
+MainWindow::~MainWindow() = default;

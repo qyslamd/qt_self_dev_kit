@@ -1,38 +1,40 @@
 add_executable(${PROJECT_NAME}
     main.cpp
-    mainwindow.cpp
-    mainwindow.h
-    mainwindow_base.cpp
-    mainwindow_base.h
-    ../core/config/config_defs.h
-    ../core/config/config_manager.cpp
-    ../core/config/config_manager.h
-    games/tetris/tetris_model.cpp
-    games/tetris/tetris_model.h
-    pages/about_page.cpp
-    pages/about_page.h
-    pages/settings_page.cpp
-    pages/settings_page.h
-    pages/tetris_page.cpp
-    pages/tetris_page.h
-    style/style_sheet.cpp
-    style/style_sheet.h
-    ui/games/tetris_widget.cpp
-    ui/games/tetris_widget.h
-    ui/tabs/tab_scroll_frame.cpp
-    ui/tabs/tab_scroll_frame.h
-    ui/tabs/tabbar_style.cpp
-    ui/tabs/tabbar_style.h
-    ui/windowframe/titlebar.cpp
-    ui/windowframe/titlebar.h
-    ui/widgets/no_shadow_combobox.cpp
-    ui/widgets/no_shadow_combobox.h
-    ui/windowframe/windowbutton.cpp
-    ui/windowframe/windowbutton.h
-    ui/windowframe/windowbutton_p.h
+    core/config/config_defs.h
+    core/config/config_manager.cpp
+    core/config/config_manager.h
+    pages/about/about_page.cpp
+    pages/about/about_page.h
+    pages/home/home_page.cpp
+    pages/home/home_page.h
+    pages/settings/settings_page.cpp
+    pages/settings/settings_page.h
+    pages/tetris/tetris_board.cpp
+    pages/tetris/tetris_board.h
+    pages/tetris/tetris_model.cpp
+    pages/tetris/tetris_model.h
+    pages/tetris/tetris_page.cpp
+    pages/tetris/tetris_page.h
+    shared/no_shadow_combobox.cpp
+    shared/no_shadow_combobox.h
+    shared/style_sheet.cpp
+    shared/style_sheet.h
+    shell/mainwindow.cpp
+    shell/mainwindow.h
+    shell/mainwindow_base.cpp
+    shell/mainwindow_base.h
+    shell/tab_scroll_frame.cpp
+    shell/tab_scroll_frame.h
+    shell/tabbar_style.cpp
+    shell/tabbar_style.h
+    shell/titlebar.cpp
+    shell/titlebar.h
+    shell/windowbutton.cpp
+    shell/windowbutton.h
+    shell/windowbutton_p.h
     resources/app.qrc)
 
-# src 是为了 "core/config/..." 与 "funq_embed/..." 这类顶层包含
+# src/app 内用 "pages/..."、"shared/..." 这类顶层包含；src 给 "funq_embed/..."
 target_include_directories(${PROJECT_NAME} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     "${CMAKE_SOURCE_DIR}/src")

@@ -1,7 +1,7 @@
 #ifndef QWIDGET_NEW_UI_TETRIS_WIDGET_H_
 #define QWIDGET_NEW_UI_TETRIS_WIDGET_H_
 
-#include "games/tetris/tetris_model.h"
+#include "pages/tetris/tetris_model.h"
 
 #include <QVariant>
 #include <QWidget>

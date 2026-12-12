@@ -1,4 +1,4 @@
-#include "games/tetris/tetris_model.h"
+#include "pages/tetris/tetris_model.h"
 
 #include <gtest/gtest.h>
 

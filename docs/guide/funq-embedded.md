@@ -7,7 +7,7 @@ funq 的服务端直接编进 `qwidget_new_ui.exe`，测试通过 TCP 连上后�
 
 验证过的内容：
 
-- x64 Debug 编译通过；`ctest` 的 smoke_test 通过
+- x64 Debug 编译通过；`ctest` 的 funq_smoke 通过
 - `python scripts/funq/funq_app.py --probe scripts/funq/probe_smoke.py`
   能连上、切标签页、拖动标签重排并校验页面跟随，全程不碰真实鼠标
 
@@ -41,7 +41,7 @@ funq 的服务端直接编进 `qwidget_new_ui.exe`，测试通过 TCP 连上后�
 ## 怎么用
 
 ```bat
-:: ctest 里已注册（找到 Python 时）：smoke_test + funq_smoke
+:: ctest 里已注册（找到 Python 时）：funq_smoke + funq_tetris
 ctest --test-dir build/msvc2019-ninja-x64-debug --output-on-failure
 ctest --test-dir build/msvc2019-ninja-x64-debug -R funq_smoke --output-on-failure
 

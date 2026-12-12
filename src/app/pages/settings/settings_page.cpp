@@ -2,8 +2,8 @@
 
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"
-#include "style/style_sheet.h"
-#include "ui/widgets/no_shadow_combobox.h"
+#include "shared/no_shadow_combobox.h"
+#include "shared/style_sheet.h"
 
 #include <QCheckBox>
 #include <QFrame>

@@ -1,10 +1,12 @@
-add_executable(smoke_test smoke_test.cpp)
+include("${CMAKE_SOURCE_DIR}/cmake/test_helpers.cmake")
 
-# 测试产物不进 bin/，那是给人跑的
-set_target_properties(smoke_test PROPERTIES
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests")
-
-add_test(NAME smoke_test COMMAND smoke_test)
+# 俄罗斯方块模型测试：纯 C++，不依赖 Qt 控件
+add_unit_test(NAME tetris_model_test
+    SOURCES
+        tetris_model_test.cpp
+        "${CMAKE_SOURCE_DIR}/src/app/pages/tetris/tetris_model.cpp"
+    INCLUDES
+        "${CMAKE_SOURCE_DIR}/src/app")
 
 # funq UI 测试：拉起应用并连内嵌服务端，全程不碰真实鼠标
 # 已有实例在跑时 runner 以 77 退出，ctest 记为 SKIP。
@@ -61,13 +63,3 @@ if(FUNQ_PYTHON)
 else()
     message(STATUS "未找到 Python 解释器，跳过 funq UI 测试")
 endif()
-
-# 俄罗斯方块模型测试：纯 C++，不依赖 Qt 控件
-add_executable(tetris_model_test
-    tetris_model_test.cpp
-    "${CMAKE_SOURCE_DIR}/src/app/games/tetris/tetris_model.cpp")
-target_include_directories(tetris_model_test PRIVATE "${CMAKE_SOURCE_DIR}/src/app")
-target_link_libraries(tetris_model_test PRIVATE gtest_main)
-set_target_properties(tetris_model_test PROPERTIES
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests")
-add_test(NAME tetris_model_test COMMAND tetris_model_test)

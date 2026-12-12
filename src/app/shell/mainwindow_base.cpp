@@ -2,11 +2,11 @@
 
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"
-#include "style/style_sheet.h"
-#include "ui/tabs/tab_scroll_frame.h"
-#include "ui/tabs/tabbar_style.h"
-#include "ui/windowframe/titlebar.h"
-#include "ui/windowframe/windowbutton.h"
+#include "shared/style_sheet.h"
+#include "shell/tab_scroll_frame.h"
+#include "shell/tabbar_style.h"
+#include "shell/titlebar.h"
+#include "shell/windowbutton.h"
 
 #include <QColor>
 #include <QCursor>
