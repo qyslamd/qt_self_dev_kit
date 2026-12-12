@@ -187,16 +187,39 @@ QWidget* SettingsPage::BuildDebugCard() {
     funq_port_ = new QSpinBox(card);
     funq_port_->setObjectName(QStringLiteral("settings-funq-port"));
     funq_port_->setRange(1024, 65535);
-    funq_port_->setValue(
-        ConfigManager::instance().get<int>(QString::fromLatin1(kConfigFunqPort), kConfigFunqDefaultPort));
-    funq_port_->setEnabled(enable->isChecked());
+
+    // 端口同理：QWIDGET_FUNQ_PORT 优先于配置，设了就以它为准并锁住输入框。
+    // 只设了 QWIDGET_FUNQ 时端口仍读配置，这里保持可编辑
+    const int funq_env_port = qEnvironmentVariableIntValue("QWIDGET_FUNQ_PORT");
+    const bool port_from_env = funq_env_port > 0;
+    if (port_from_env) {
+        funq_port_->setValue(funq_env_port);
+        funq_port_->setToolTip(QStringLiteral("当前由环境变量 QWIDGET_FUNQ_PORT 决定，改配置不会生效"));
+    } else {
+        funq_port_->setValue(
+            ConfigManager::instance().get<int>(QString::fromLatin1(kConfigFunqPort), kConfigFunqDefaultPort));
+    }
+    funq_port_->setEnabled(enable->isChecked() && !port_from_env);
     port_row->addWidget(funq_port_);
     layout->addLayout(port_row);
 
-    layout->addWidget(MakeNote(funq_from_env ? QStringLiteral("当前由环境变量 QWIDGET_FUNQ 接管，这里的开关不生效；"
-                                                              "去掉该变量后重启才会按配置走。")
-                                             : QStringLiteral("只监听 127.0.0.1；开关与端口重启后生效。"),
-                               card));
+    QString note;
+    if (funq_from_env || port_from_env) {
+        note = QStringLiteral("当前由环境变量接管：");
+        if (funq_from_env) {
+            note += QStringLiteral("QWIDGET_FUNQ 决定开关");
+        }
+        if (funq_from_env && port_from_env) {
+            note += QStringLiteral("、");
+        }
+        if (port_from_env) {
+            note += QStringLiteral("QWIDGET_FUNQ_PORT 决定端口");
+        }
+        note += QStringLiteral("，去掉对应变量后重启才会按配置走。");
+    } else {
+        note = QStringLiteral("只监听 127.0.0.1；开关与端口重启后生效。");
+    }
+    layout->addWidget(MakeNote(note, card));
 
     auto* ripple_row = new QHBoxLayout();
     auto* ripple = new QCheckBox(QStringLiteral("外部点击涟漪"), card);
@@ -215,10 +238,10 @@ QWidget* SettingsPage::BuildDebugCard() {
     // 一键演示：不用改上面的开关，点了会就地开服务端
     layout->addWidget(new FunqDemoPanel(card));
 
-    connect(enable, &QCheckBox::toggled, this, [this](bool checked) {
+    connect(enable, &QCheckBox::toggled, this, [this, port_from_env](bool checked) {
         ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigFunqEnabled), checked);
         ConfigManager::instance().sync();
-        funq_port_->setEnabled(checked);
+        funq_port_->setEnabled(checked && !port_from_env);
     });
     connect(funq_port_, QOverload<int>::of(&QSpinBox::valueChanged), this, [](int value) {
         ConfigManager::instance().set<int>(QString::fromLatin1(kConfigFunqPort), value);

@@ -96,7 +96,7 @@ print("标题栏按钮：布局切换与侧栏收起/展开正常")
 theme = client.widget(alias="settings_theme")
 original = theme.properties().get("currentIndex")
 # 拿端口框当"重启生效项"的样本：funq 开关在 ctest 下被环境变量接管、是灰的
-port_box = client.widget(alias="settings_funq_port")
+port_box = client.widget(alias="settings_funq_port", wait_active=False)
 original_port = port_box.properties().get("value")
 toggled = False
 try:
