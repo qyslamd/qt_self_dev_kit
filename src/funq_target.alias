@@ -43,6 +43,7 @@ guide_next = MainWindow::tour-overlay::guide-bubble::guide-next-button
 guide_prev = MainWindow::tour-overlay::guide-bubble::guide-prev-button
 guide_skip = MainWindow::tour-overlay::guide-bubble::guide-skip-button
 about_page = MainWindow::central-area::content-area::content-stack::about-page
+about_banner = MainWindow::central-area::content-area::content-stack::about-page::about-card::about-banner
 settings_page = MainWindow::central-area::content-area::content-stack::settings-page
 toolbox_page = MainWindow::central-area::content-area::content-stack::toolbox-page
 toolbox_switch = MainWindow::central-area::content-area::content-stack::toolbox-page::toolbox-card::toolbox-switch

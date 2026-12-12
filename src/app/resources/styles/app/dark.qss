@@ -122,12 +122,6 @@ QStackedWidget#content-stack {
     border-radius: 12px;
 }
 
-#about-title {
-    color: #e6edf3;
-    font-size: 20px;
-    font-weight: 600;
-}
-
 #about-name {
     color: @accent;
     font-size: 16px;

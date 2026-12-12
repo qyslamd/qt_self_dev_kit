@@ -8,8 +8,9 @@ class TourOverlay;
 
 // 外部驱动桥（funq 等）：脚本按控件路径请求高亮，不需要点页面按钮。
 //
-// 三条形状是 funq 的硬要求：可见的 QWidget、独立顶层窗口（父窗口是主窗口，
-// 但自己是 Tool 窗口）、槽一个 QVariant 进一个 QVariant 出。
+// 它是主窗口下 0 尺寸的普通子控件：被父窗口带着显示，但不占布局、
+// 不接收鼠标，也不会像 Tool 窗口那样在屏幕上留一块透明区域。
+// funq 要求控件可见，槽一个 QVariant 进一个 QVariant 出。
 class TourBridge : public QWidget {
     Q_OBJECT
 public:

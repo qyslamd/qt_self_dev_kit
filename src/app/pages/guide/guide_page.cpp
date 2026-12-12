@@ -92,7 +92,6 @@ GuidePage::GuidePage(QWidget* parent) : QWidget(parent) {
     // 外部驱动桥：浏览器/脚本通过 funq 调 showHighlight，不依赖页面按钮
     if (window() != nullptr) {
         bridge_ = new TourBridge(window());
-        bridge_->hide();
     }
 }
 

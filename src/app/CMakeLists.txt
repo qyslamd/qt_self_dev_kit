@@ -5,8 +5,12 @@ add_executable(${TARGET_NAME} WIN32
     core/config/config_defs.h
     core/config/config_manager.cpp
     core/config/config_manager.h
+    pages/about/about_banner.cpp
+    pages/about/about_banner.h
     pages/about/about_page.cpp
     pages/about/about_page.h
+    pages/about/big_text.cpp
+    pages/about/big_text.h
     pages/guide/guide_page.cpp
     pages/guide/guide_page.h
     pages/guide/tour_bubble.cpp

@@ -73,7 +73,7 @@ flowchart LR
 `funq_guide` 用例靠它们走完三步。
 
 **2. 桥接层 `TourBridge`**（`pages/guide/tour_bridge.*`）：页面构造时挂在
-主窗口上的 0 尺寸 Tool 窗口，暴露两个 `Q_INVOKABLE` 槽：
+主窗口上的 0 尺寸普通子控件，暴露两个 `Q_INVOKABLE` 槽：
 
 ```cpp
 QVariant showHighlight(const QVariant& params);  // {"path"|"name","title","text"}
@@ -96,4 +96,7 @@ QVariant hideHighlight(const QVariant& params);
 2. **返回值里别直接放 `QRect` 等自定义类型。** funq 的 JSON 编码不认识，
    服务端会直接关掉这条连接，客户端表现为「NoResponseFromApplication，
    疑似崩溃」。矩形拆成 `x/y/width/height` 四个整数再返回。
-3. 桥接窗口要是**可见 QWidget**（0 尺寸也行），funq 才肯返回它。
+3. 桥接控件必须**可见**，funq 的 `client.widget()` 会等到 `visible=True` 才返回。
+   0 尺寸普通子控件满足这一条（父窗口可见它就可见），而 `Tool` 窗口一旦
+   `hide()` 就再也不可见——脚本会卡在等属性直到超时。早先的写法是 Tool 窗口
+   加 `hide()`，`funq_guide_bridge` 因此一直红；改成普通子控件后通过。

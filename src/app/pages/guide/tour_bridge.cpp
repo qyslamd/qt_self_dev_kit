@@ -75,10 +75,9 @@ QObject* FindObjectByPath(const QString& path) {
 
 TourBridge::TourBridge(QWidget* host) : QWidget(host), host_(host) {
     setObjectName(QStringLiteral("guide-bridge"));
-    setWindowFlags(Qt::Tool | Qt::FramelessWindowHint);
-    resize(0, 0);
+    // 0 尺寸 + 不接鼠标：既不出现在界面上，也不影响主窗口拖动
+    setFixedSize(0, 0);
     setAttribute(Qt::WA_TransparentForMouseEvents);
-    show();
 }
 
 TourBridge::~TourBridge() {
