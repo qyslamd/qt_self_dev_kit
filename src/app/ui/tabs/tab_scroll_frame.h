@@ -20,8 +20,13 @@ public:
     // 标签增删后调用：重算内容尺寸、滚动范围与箭头状态
     void Refresh();
 
+    // 标题栏只放行这些控件：可见的标签区域与两端箭头，其余空白仍可拖动窗口
+    QWidget* HitTestArea() const;
+    QToolButton* PrevButton() const;
+    QToolButton* NextButton() const;
+
 protected:
-    bool eventFilter(QObject* watched, QEvent* event) override;
+    void resizeEvent(QResizeEvent* event) override;
 
 private:
     void ApplyOffset();
@@ -34,6 +39,8 @@ private:
 
     Qt::Orientation orientation_;
     QWidget* view_ = nullptr;
+    // 覆盖在可见标签上方的透明控件：只用于标题栏命中测试，不吃鼠标事件
+    QWidget* hit_area_ = nullptr;
     QToolButton* prev_ = nullptr;
     QToolButton* next_ = nullptr;
     QTabBar* bar_ = nullptr;

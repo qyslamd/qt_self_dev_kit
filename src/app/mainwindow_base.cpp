@@ -354,7 +354,13 @@ void MainWindowBase::BuildUi() {
         tab_scroll_->SetTabBar(tabs);
         tab_scroll_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         tab_scroll_->setFixedHeight(kTabStripHeight);
-        AddTitleBarWidget(tab_scroll_);
+        // 只放行可见标签区和两端箭头；容器本身不注册，否则整条标题栏都不能拖
+        if (title_bar_ != nullptr) {
+            title_bar_->AddExtraWidget(tab_scroll_);
+            window_agent_->setHitTestVisible(tab_scroll_->HitTestArea(), true);
+            window_agent_->setHitTestVisible(tab_scroll_->PrevButton(), true);
+            window_agent_->setHitTestVisible(tab_scroll_->NextButton(), true);
+        }
         root->addWidget(stack_, 1);
     }
 

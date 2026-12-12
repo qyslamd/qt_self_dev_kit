@@ -1,14 +1,11 @@
 #include "tab_scroll_frame.h"
 
-#include <QEvent>
-#include <QHBoxLayout>
 #include <QIcon>
 #include <QPainter>
 #include <QPixmap>
 #include <QResizeEvent>
 #include <QTabBar>
 #include <QToolButton>
-#include <QVBoxLayout>
 #include <QWidget>
 
 namespace {
@@ -49,21 +46,19 @@ TabScrollFrame::TabScrollFrame(Qt::Orientation orientation, QWidget* parent)
     : QFrame(parent), orientation_(orientation) {
     view_ = new QWidget(this);
     view_->setObjectName(QStringLiteral("tab-scroll-view"));
-    view_->installEventFilter(this);
 
+    // 不在容器里用 Q[VH]BoxLayout 摆按钮：窗口被拖窄时它会算错位置，把箭头放到
+    // 容器外面去。这里全部手动给几何，窗口多宽都一致
     if (orientation_ == Qt::Horizontal) {
+        // 标题栏命中测试只认控件矩形：用一块透明覆盖层标记"真正的标签可见区"，
+        // 这样标签右侧的空白仍然让标题栏可拖动
+        hit_area_ = new QWidget(view_);
+        hit_area_->setObjectName(QStringLiteral("tab-hit-area"));
+        hit_area_->setAttribute(Qt::WA_TransparentForMouseEvents);
         prev_ = MakeScrollButton(QStringLiteral("tab-scroll-prev"),
                                  QStringLiteral(":/resources/icons/svg/chevron_left.svg"), this);
         next_ = MakeScrollButton(QStringLiteral("tab-scroll-next"),
                                  QStringLiteral(":/resources/icons/svg/chevron_right.svg"), this);
-        prev_->setFixedWidth(kScrollButtonSize);
-        next_->setFixedWidth(kScrollButtonSize);
-        auto* layout = new QHBoxLayout(this);
-        layout->setContentsMargins(0, 0, 0, 0);
-        layout->setSpacing(0);
-        layout->addWidget(prev_);
-        layout->addWidget(view_, 1);
-        layout->addWidget(next_);
     } else {
         prev_ = MakeScrollButton(QStringLiteral("tab-scroll-prev"),
                                  QStringLiteral(":/resources/icons/svg/chevron_up.svg"), this);
@@ -71,19 +66,17 @@ TabScrollFrame::TabScrollFrame(Qt::Orientation orientation, QWidget* parent)
                                  QStringLiteral(":/resources/icons/svg/chevron_down.svg"), this);
         // 竖排时按钮收成居中的小胶囊；整条宽度的大按钮箭头贴边，很难看
         for (QToolButton* button : {prev_, next_}) {
-            button->setFixedSize(kVerticalButtonWidth, kScrollButtonSize);
             button->setProperty("vertical", true);
         }
-        auto* layout = new QVBoxLayout(this);
-        layout->setContentsMargins(0, 3, 0, 3);
-        layout->setSpacing(3);
-        layout->addWidget(prev_, 0, Qt::AlignHCenter);
-        layout->addWidget(view_, 1);
-        layout->addWidget(next_, 0, Qt::AlignHCenter);
     }
 
     connect(prev_, &QToolButton::clicked, this, [this]() { ScrollBy(-kScrollStep); });
     connect(next_, &QToolButton::clicked, this, [this]() { ScrollBy(kScrollStep); });
+}
+
+void TabScrollFrame::resizeEvent(QResizeEvent* event) {
+    QFrame::resizeEvent(event);
+    ApplyOffset();
 }
 
 void TabScrollFrame::SetTabBar(QTabBar* bar) {
@@ -94,7 +87,6 @@ void TabScrollFrame::SetTabBar(QTabBar* bar) {
     }
     bar_->setParent(view_);
     bar_->move(0, 0);
-    bar_->installEventFilter(this);
     // 标签条会被重建：销毁后容器可能还会收到 resize 之类的回调，先断开引用
     connect(bar_, &QObject::destroyed, this, [this]() { bar_ = nullptr; });
     connect(bar_, &QTabBar::currentChanged, this, [this](int index) { EnsureTabVisible(index); });
@@ -111,13 +103,16 @@ void TabScrollFrame::Refresh() {
     ApplyOffset();
 }
 
-bool TabScrollFrame::eventFilter(QObject* watched, QEvent* event) {
-    if (watched == view_ && event->type() == QEvent::Resize) {
-        // 可见区变了：内容尺寸和滚动范围都要重新算
-        UpdateButtons();
-        ApplyOffset();
-    }
-    return QFrame::eventFilter(watched, event);
+QWidget* TabScrollFrame::HitTestArea() const {
+    return hit_area_;
+}
+
+QToolButton* TabScrollFrame::PrevButton() const {
+    return prev_;
+}
+
+QToolButton* TabScrollFrame::NextButton() const {
+    return next_;
 }
 
 int TabScrollFrame::ViewLength() const {
@@ -141,18 +136,49 @@ int TabScrollFrame::MaxOffset() const {
 }
 
 void TabScrollFrame::ApplyOffset() {
-    if (bar_ == nullptr || view_ == nullptr) {
+    if (prev_ == nullptr || next_ == nullptr || view_ == nullptr) {
+        return;
+    }
+    const int content = ContentLength();
+    const int width = this->width();
+    const int height = this->height();
+    const int available = orientation_ == Qt::Horizontal ? width : height;
+    const bool overflow = content > available;
+    const int edge = overflow ? kScrollButtonSize : 0;
+
+    if (orientation_ == Qt::Horizontal) {
+        if (overflow) {
+            prev_->setGeometry(0, 0, kScrollButtonSize, height);
+            next_->setGeometry(qMax(0, width - kScrollButtonSize), 0, kScrollButtonSize, height);
+        }
+        view_->setGeometry(edge, 0, qMax(0, width - 2 * edge), height);
+    } else {
+        if (overflow) {
+            const int button_x = qMax(0, (width - kVerticalButtonWidth) / 2);
+            prev_->setGeometry(button_x, 0, kVerticalButtonWidth, kScrollButtonSize);
+            next_->setGeometry(button_x, qMax(0, height - kScrollButtonSize), kVerticalButtonWidth, kScrollButtonSize);
+        }
+        view_->setGeometry(0, edge, width, qMax(0, height - 2 * edge));
+    }
+
+    UpdateButtons();
+
+    if (bar_ == nullptr) {
         return;
     }
     offset_ = qBound(0, offset_, MaxOffset());
     if (orientation_ == Qt::Horizontal) {
-        bar_->resize(qMax(ContentLength(), view_->width()), view_->height());
+        // 标签条按内容宽度排版，超出可见区的部分由容器平移露出
+        bar_->resize(content, view_->height());
         bar_->move(-offset_, 0);
+        if (hit_area_ != nullptr) {
+            // 只有可见的标签占位需要放行鼠标；右侧空白还给标题栏拖动
+            hit_area_->setGeometry(0, 0, qMin(view_->width(), content), view_->height());
+        }
     } else {
-        bar_->resize(view_->width(), qMax(ContentLength(), view_->height()));
+        bar_->resize(view_->width(), qMax(content, view_->height()));
         bar_->move(0, -offset_);
     }
-    UpdateButtons();
 }
 
 void TabScrollFrame::ScrollBy(int delta) {
@@ -164,8 +190,9 @@ void TabScrollFrame::UpdateButtons() {
     if (prev_ == nullptr || next_ == nullptr) {
         return;
     }
+    const int available = orientation_ == Qt::Horizontal ? width() : height();
+    const bool overflow = ContentLength() > available;
     const int max_offset = MaxOffset();
-    const bool overflow = max_offset > 0;
     prev_->setVisible(overflow);
     next_->setVisible(overflow);
     prev_->setEnabled(overflow && offset_ > 0);
