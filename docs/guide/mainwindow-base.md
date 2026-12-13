@@ -103,3 +103,21 @@ flowchart LR
    `Enter` 会把 `side_reserving_` 关掉并把面板当作悬停抽屉展开再缩回；此时
    布局占位就停在中断时的中间宽度，面板与内容之间露出一条默认底色的竖条
    （浅色下像 `#f7f7f9` 的缝）。现在 `Enter`/`Leave` 都会先把占位钉回窄栏宽度。
+
+## 页面外面套了滚动区
+
+`AddPage` 会给每个页面套一层 `QScrollArea`（`widgetResizable`、无边框、
+滚动条按需出现），页面放进栈里的是这层容器而不是页面本身。
+
+为什么：页面的最小高度会撑住整个窗口的最小高度，内容一多窗口就再也拖不小。
+套上滚动区之后，页面的最小尺寸只影响滚动内容，窗口本身的最小值降到
+254×129 这种量级，用户想拖多小都行，装不下就滚动。
+
+两个副作用值得知道：
+
+1. **funq 路径多一层**：页面成了滚动区 viewport 的子控件，路径从
+   `content-stack::settings-page` 变成
+   `content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page`。
+   滚动区的 objectName 取 `<页面名>-scroll`，别名表按这个规则同步改过了。
+2. **容器不上底色**：滚动区设了 `QPalette::NoRole` + viewport 不自动填充，
+   让页面自己的背景（或内容区背景）透出来，避免出现一条不同的底色。

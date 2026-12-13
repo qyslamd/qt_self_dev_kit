@@ -31,6 +31,7 @@
 #include <QPushButton>
 #include <QRect>
 #include <QScreen>
+#include <QScrollArea>
 #include <QStackedWidget>
 #include <QStringList>
 #include <QStyle>
@@ -181,9 +182,23 @@ void MainWindowBase::AddPage(const QString& title, QWidget* page, const QIcon& i
     if (page == nullptr) {
         return;
     }
-    pages_.append(PageEntry{title, icon, page});
+    // 每个页面各自套一层滚动区：页面的最小高度只影响滚动内容，不再顶住
+    // 整个窗口的最小高度，窗口才能被拖小
+    auto* scroll = new QScrollArea();
+    scroll->setObjectName(page->objectName().isEmpty() ? QStringLiteral("page-scroll")
+                                                       : page->objectName() + QStringLiteral("-scroll"));
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidgetResizable(true);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    scroll->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    // 容器自己不上底色：页面的背景（或内容区的背景）该透出来
+    scroll->setBackgroundRole(QPalette::NoRole);
+    scroll->viewport()->setAutoFillBackground(false);
+    scroll->setWidget(page);
+
+    pages_.append(PageEntry{title, icon, page, scroll});
     if (stack_ != nullptr) {
-        stack_->addWidget(page);
+        stack_->addWidget(scroll);
     }
     if (tabs_ != nullptr) {
         tabs_->addTab(title);

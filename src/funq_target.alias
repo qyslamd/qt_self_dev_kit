@@ -25,12 +25,12 @@ restart_now = MainWindow::central-area::restartHintBar::restartNowButton
 restart_later = MainWindow::central-area::restartHintBar::restartLaterButton
 
 # 页面
-home_page = MainWindow::central-area::content-area::content-stack::home-page
-guide_page = MainWindow::central-area::content-area::content-stack::guide-page
-guide_start_button = MainWindow::central-area::content-area::content-stack::guide-page::guide-start-button
-guide_target_button = MainWindow::central-area::content-area::content-stack::guide-page::guide-card::guide-target-button
-guide_target_input = MainWindow::central-area::content-area::content-stack::guide-page::guide-card::guide-target-input
-guide_target_card = MainWindow::central-area::content-area::content-stack::guide-page::guide-card::guide-target-card
+home_page = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page
+guide_page = MainWindow::central-area::content-area::content-stack::guide-page-scroll::qt_scrollarea_viewport::guide-page
+guide_start_button = MainWindow::central-area::content-area::content-stack::guide-page-scroll::qt_scrollarea_viewport::guide-page::guide-start-button
+guide_target_button = MainWindow::central-area::content-area::content-stack::guide-page-scroll::qt_scrollarea_viewport::guide-page::guide-card::guide-target-button
+guide_target_input = MainWindow::central-area::content-area::content-stack::guide-page-scroll::qt_scrollarea_viewport::guide-page::guide-card::guide-target-input
+guide_target_card = MainWindow::central-area::content-area::content-stack::guide-page-scroll::qt_scrollarea_viewport::guide-page::guide-card::guide-target-card
 
 # 外部驱动桥：脚本直接调 showHighlight/hideHighlight
 guide_bridge = MainWindow::guide-bridge
@@ -42,40 +42,40 @@ guide_bubble = MainWindow::tour-overlay::guide-bubble
 guide_next = MainWindow::tour-overlay::guide-bubble::guide-next-button
 guide_prev = MainWindow::tour-overlay::guide-bubble::guide-prev-button
 guide_skip = MainWindow::tour-overlay::guide-bubble::guide-skip-button
-about_page = MainWindow::central-area::content-area::content-stack::about-page
-about_banner = MainWindow::central-area::content-area::content-stack::about-page::about-card::about-banner
-settings_page = MainWindow::central-area::content-area::content-stack::settings-page
-toolbox_page = MainWindow::central-area::content-area::content-stack::toolbox-page
-toolbox_switch = MainWindow::central-area::content-area::content-stack::toolbox-page::toolbox-card::toolbox-switch
-toolbox_primary = MainWindow::central-area::content-area::content-stack::toolbox-page::toolbox-card-1::toolbox-primary
-toolbox_secondary = MainWindow::central-area::content-area::content-stack::toolbox-page::toolbox-card-1::toolbox-secondary
-toolbox_combo = MainWindow::central-area::content-area::content-stack::toolbox-page::toolbox-card-2::toolbox-combo
-toolbox_value = MainWindow::central-area::content-area::content-stack::toolbox-page::toolbox-card-1::toolbox-value
+about_page = MainWindow::central-area::content-area::content-stack::about-page-scroll::qt_scrollarea_viewport::about-page
+about_banner = MainWindow::central-area::content-area::content-stack::about-page-scroll::qt_scrollarea_viewport::about-page::about-card::about-banner
+settings_page = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page
+toolbox_page = MainWindow::central-area::content-area::content-stack::toolbox-page-scroll::qt_scrollarea_viewport::toolbox-page
+toolbox_switch = MainWindow::central-area::content-area::content-stack::toolbox-page-scroll::qt_scrollarea_viewport::toolbox-page::toolbox-card::toolbox-switch
+toolbox_primary = MainWindow::central-area::content-area::content-stack::toolbox-page-scroll::qt_scrollarea_viewport::toolbox-page::toolbox-card-1::toolbox-primary
+toolbox_secondary = MainWindow::central-area::content-area::content-stack::toolbox-page-scroll::qt_scrollarea_viewport::toolbox-page::toolbox-card-1::toolbox-secondary
+toolbox_combo = MainWindow::central-area::content-area::content-stack::toolbox-page-scroll::qt_scrollarea_viewport::toolbox-page::toolbox-card-2::toolbox-combo
+toolbox_value = MainWindow::central-area::content-area::content-stack::toolbox-page-scroll::qt_scrollarea_viewport::toolbox-page::toolbox-card-1::toolbox-value
 
-toast_page = MainWindow::central-area::content-area::content-stack::toast-page
-toast_info_button = MainWindow::central-area::content-area::content-stack::toast-page::toast-card::toast-info-button
-toast_success_button = MainWindow::central-area::content-area::content-stack::toast-page::toast-card::toast-success-button
-toast_warning_button = MainWindow::central-area::content-area::content-stack::toast-page::toast-card::toast-warning-button
-toast_error_button = MainWindow::central-area::content-area::content-stack::toast-page::toast-card::toast-error-button
+toast_page = MainWindow::central-area::content-area::content-stack::toast-page-scroll::qt_scrollarea_viewport::toast-page
+toast_info_button = MainWindow::central-area::content-area::content-stack::toast-page-scroll::qt_scrollarea_viewport::toast-page::toast-card::toast-info-button
+toast_success_button = MainWindow::central-area::content-area::content-stack::toast-page-scroll::qt_scrollarea_viewport::toast-page::toast-card::toast-success-button
+toast_warning_button = MainWindow::central-area::content-area::content-stack::toast-page-scroll::qt_scrollarea_viewport::toast-page::toast-card::toast-warning-button
+toast_error_button = MainWindow::central-area::content-area::content-stack::toast-page-scroll::qt_scrollarea_viewport::toast-page::toast-card::toast-error-button
 
 # Toast 浮层挂在主窗口上（首次点击才创建）
 toast_overlay = MainWindow::toast-overlay
 
-tetris_page = MainWindow::central-area::content-area::content-stack::tetris-page
+tetris_page = MainWindow::central-area::content-area::content-stack::tetris-page-scroll::qt_scrollarea_viewport::tetris-page
 
 # 设置页控件
-settings_theme = MainWindow::central-area::content-area::content-stack::settings-page::settings-card::settings-theme
-settings_accent = MainWindow::central-area::content-area::content-stack::settings-page::settings-card::settings-accent
-settings_tab_position = MainWindow::central-area::content-area::content-stack::settings-page::settings-card::settings-tab-position
-settings_tab_appearance = MainWindow::central-area::content-area::content-stack::settings-page::settings-card::settings-tab-appearance
-settings_funq_enabled = MainWindow::central-area::content-area::content-stack::settings-page::settings-card-1::settings-funq-enabled
-settings_funq_port = MainWindow::central-area::content-area::content-stack::settings-page::settings-card-1::settings-funq-port
+settings_theme = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card::settings-theme
+settings_accent = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card::settings-accent
+settings_tab_position = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card::settings-tab-position
+settings_tab_appearance = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card::settings-tab-appearance
+settings_funq_enabled = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card-1::settings-funq-enabled
+settings_funq_port = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card-1::settings-funq-port
 
 # 俄罗斯方块
-tetris_board = MainWindow::central-area::content-area::content-stack::tetris-page::tetris-board
-tetris_next = MainWindow::central-area::content-area::content-stack::tetris-page::tetris-side-card::tetris-next
-tetris_start_button = MainWindow::central-area::content-area::content-stack::tetris-page::tetris-side-card::tetris-start-button
-tetris_pause_button = MainWindow::central-area::content-area::content-stack::tetris-page::tetris-side-card::tetris-pause-button
+tetris_board = MainWindow::central-area::content-area::content-stack::tetris-page-scroll::qt_scrollarea_viewport::tetris-page::tetris-board
+tetris_next = MainWindow::central-area::content-area::content-stack::tetris-page-scroll::qt_scrollarea_viewport::tetris-page::tetris-side-card::tetris-next
+tetris_start_button = MainWindow::central-area::content-area::content-stack::tetris-page-scroll::qt_scrollarea_viewport::tetris-page::tetris-side-card::tetris-start-button
+tetris_pause_button = MainWindow::central-area::content-area::content-stack::tetris-page-scroll::qt_scrollarea_viewport::tetris-page::tetris-side-card::tetris-pause-button
 
 # 左侧标签模式专有：底板与收起按钮
 side_panel = MainWindow::central-area::tab-side-panel
@@ -86,6 +86,6 @@ tabs_top = MainWindow::title-bar::title-extra::TabScrollFrame::tab-scroll-view::
 tabs_left = MainWindow::central-area::tab-side-panel::TabScrollFrame::tab-scroll-view::main-tabs
 
 # 一键演示：按钮在设置页的调试服务卡片里，进度浮层是独立顶层窗口
-funq_demo_panel = MainWindow::central-area::content-area::content-stack::settings-page::settings-card-1::funq-demo-panel
-funq_demo_start_button = MainWindow::central-area::content-area::content-stack::settings-page::settings-card-1::funq-demo-panel::funq-demo-start
+funq_demo_panel = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card-1::funq-demo-panel
+funq_demo_start_button = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card-1::funq-demo-panel::funq-demo-start
 funq_demo_hud = funq-demo-hud

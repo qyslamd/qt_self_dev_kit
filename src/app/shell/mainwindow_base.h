@@ -59,6 +59,8 @@ private:
         QString title;
         QIcon icon;
         QWidget* widget = nullptr;
+        // 页面外面套的滚动容器：页面最小高度不再撑住整个窗口
+        QWidget* scroll = nullptr;
     };
 
     void InstallWindowAgent();
