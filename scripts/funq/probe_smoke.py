@@ -101,39 +101,25 @@ client.widget(alias="layout_button").click()
 time.sleep(0.9)
 print("标题栏按钮：布局切换与侧栏收起/展开正常")
 
-# 外观即时生效：主题切过去当场就变，而且不弹重启提示条。
+# 主题与强调色是重启生效：写进配置、弹重启提示条，「稍后」能收起来。
 # 这一段会改用户配置，失败也要还原，所以放 try/finally
 theme = client.widget(alias="settings_theme")
 original = theme.properties().get("currentIndex")
-# 拿端口框当"重启生效项"的样本：funq 开关在 ctest 下被环境变量接管、是灰的
-port_box = client.widget(alias="settings_funq_port", wait_active=False)
-original_port = port_box.properties().get("value")
-toggled = False
+restored = False
 try:
     theme.set_property("currentIndex", 1 - original)
-    time.sleep(0.6)
-    if theme.properties().get("currentIndex") == original:
-        raise SystemExit("主题没有切过去")
-    if client.widget(alias="restart_hint_bar", wait_active=False).properties().get("visible"):
-        raise SystemExit("外观改动不该弹重启提示条")
-    print("主题即时生效，未弹重启提示条")
-
-    # 改「重启生效」的项（funq 端口）：底部提示条出现，「稍后」能收起来
-    port_box.set_property("value", original_port + 1)
-    toggled = True
+    time.sleep(0.4)
     bar = client.widget(alias="restart_hint_bar")
     if not bar.properties().get("visible"):
-        raise SystemExit("改重启项后没有出现重启提示条")
-    print("重启提示条已出现")
+        raise SystemExit("改主题后没有出现重启提示条")
+    print("主题改动已提示重启")
     client.widget(alias="restart_later").click()
     if bar.properties().get("visible"):
         raise SystemExit("点「稍后」后提示条没有隐藏")
 finally:
     theme.set_property("currentIndex", original)
-    if toggled:
-        port_box.set_property("value", original_port)
     time.sleep(0.4)
-    client.widget(alias="restart_later").click()
+    client.widget(alias="restart_later", wait_active=False).click()
 
 # 标签可拖动：顺序变了，页面要跟着索引走
 paths_now = funq_common.flatten(client.widgets_list())

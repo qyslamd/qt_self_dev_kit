@@ -1,7 +1,5 @@
 #include "style_gallery_page.h"
 
-#include "core/config/config_defs.h"
-#include "core/config/config_manager.h"
 #include "shared/style_sheet.h"
 #include "shell/tabbar_style.h"
 
@@ -511,13 +509,6 @@ StyleGalleryPage::StyleGalleryPage(QWidget* parent) : QWidget(parent) {
     AddCategory(QStringLiteral("进度"), QStringLiteral("progress.qss"), BuildProgressPage());
     AddCategory(QStringLiteral("文本"), QStringLiteral("label.qss"), BuildLabelPage());
     AddCategory(QStringLiteral("标签页"), QStringLiteral("tab.qss"), BuildTabPage());
-
-    connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
-        if (key == QLatin1String(kConfigAppearanceTheme) || key == QLatin1String(kConfigAppearanceAccent)) {
-            ApplyTabPalette();
-            ReloadSource();
-        }
-    });
 
     connect(tabs_, &QTabBar::currentChanged, this, &StyleGalleryPage::ShowCategory);
     if (tabs_->count() > 0) {

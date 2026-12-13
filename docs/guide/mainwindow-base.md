@@ -27,7 +27,6 @@
 | 标签溢出滚动 | 基类 | 外层 `TabScrollFrame` 提供两端箭头，见 [tabs-overflow.md](tabs-overflow.md) |
 | 侧栏抽屉的收起/悬停展开 | 基类 | 顶部模式不出现 |
 | 重启提示条 | 基类 | 监听 `kConfigRestartRequiredKeys`（只剩 funq 两个键） |
-| 主题与强调色即时生效 | 基类 | `ApplyAppearance` 重套样式表并重染标签图标 |
 | 有哪些页面、页面内容 | 业务 | `AddPage` 登记 |
 
 ## 公开接口

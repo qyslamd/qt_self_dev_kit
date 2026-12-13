@@ -77,8 +77,6 @@ private:
     void UpdateTabIcons(QTabBar* bar = nullptr);
     // 内容区顶部的调试提示条：服务端开着 / 已被外部接管
     void UpdateFunqNotice();
-    // 按当前配置重套样式表，并刷新依赖配色的位图
-    void ApplyAppearance();
 
     QWK::WidgetWindowAgent* window_agent_ = nullptr;
     TitleBar* title_bar_ = nullptr;

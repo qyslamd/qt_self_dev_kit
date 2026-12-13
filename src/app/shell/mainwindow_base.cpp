@@ -158,22 +158,6 @@ MainWindowBase::MainWindowBase(QWidget* parent) : QMainWindow(parent) {
             }
         }
     });
-    // 主题与强调色即时生效：重跑一次样式表，再让按配色生成的标签图标重新染色。
-    // 延后一拍：别在设置页自己的信号栈里重抛光它正在用的控件
-    connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
-        // 换标签外观只换绘制实现，标签条本身不重建
-        if (key == QLatin1String(kConfigTabAppearance)) {
-            ReloadTabAppearance();
-            if (tabs_ != nullptr) {
-                tabs_->update();
-            }
-            return;
-        }
-        if (key != QLatin1String(kConfigAppearanceTheme) && key != QLatin1String(kConfigAppearanceAccent)) {
-            return;
-        }
-        QTimer::singleShot(0, this, [this]() { ApplyAppearance(); });
-    });
 }
 
 MainWindowBase::~MainWindowBase() = default;
@@ -642,21 +626,6 @@ void MainWindowBase::UpdateFunqNotice() {
     funq_notice_->style()->unpolish(funq_notice_);
     funq_notice_->style()->polish(funq_notice_);
     funq_notice_->show();
-}
-
-void MainWindowBase::ApplyAppearance() {
-    ApplyStyleSheet(*qApp, ResolveThemeId(), QString(), ResolveAccentHex());
-    if (title_bar_ != nullptr) {
-        title_bar_->RefreshTitleColor();
-    }
-    // 标签条装了自定义样式，QSS 管不到它，主色只能按新主题重算一遍；
-    // 标签图标是按配色染好的位图，不重染也还留着旧主题的颜色
-    ApplyTabBarPalette(tabs_);
-    UpdateTabIcons();
-    if (tab_scroll_ != nullptr) {
-        tab_scroll_->Refresh();
-    }
-    update();
 }
 
 void MainWindowBase::UpdateTabIcons(QTabBar* bar) {

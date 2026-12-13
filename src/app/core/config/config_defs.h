@@ -5,7 +5,7 @@
 constexpr int kConfigVersion = 1;
 
 // ===== 外观 =====
-// light / dark；QSS 位于 exe 旁的 qss/app，改完即时重套
+// light / dark；QSS 位于 exe 旁的 qss/app，重启生效
 constexpr const char* kConfigAppearanceTheme = "appearance/theme";
 constexpr const char* kAppearanceThemeLight = "light";
 constexpr const char* kAppearanceThemeDark = "dark";
@@ -48,9 +48,9 @@ constexpr int kConfigFunqDefaultPort = 9001;
 // 改动后需要重启才生效的键：主窗口据此弹底部的重启提示条。
 // 外观三项都不在此列——主题与强调色重套样式表，标签位置重建布局。
 constexpr const char* kConfigRestartRequiredKeys[] = {
-    kConfigUiScaleIndex,
-    kConfigFunqEnabled,
-    kConfigFunqPort,
+    // 主题与强调色走重启：运行时重套样式表要给所有控件重新抛光，
+    // 页面里藏着 QScintilla、九个滚动区这类重控件时，切换必卡
+    kConfigAppearanceTheme, kConfigAppearanceAccent, kConfigUiScaleIndex, kConfigFunqEnabled, kConfigFunqPort,
 };
 
 #endif  // QWIDGET_NEW_UI_CORE_CONFIG_CONFIG_DEFS_H_

@@ -72,6 +72,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
 
     auto* theme_row = new QHBoxLayout();
     theme_row->addWidget(MakeRowLabel(QStringLiteral("主题"), card));
+    theme_row->addWidget(MakeRestartBadge(card));
     theme_row->addStretch(1);
     auto* theme_combo = new NoShadowQComboBox(card);
     theme_combo->setObjectName(QStringLiteral("settings-theme"));
@@ -85,6 +86,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
 
     auto* accent_row = new QHBoxLayout();
     accent_row->addWidget(MakeRowLabel(QStringLiteral("强调色"), card));
+    accent_row->addWidget(MakeRestartBadge(card));
     accent_row->addStretch(1);
     auto* accent_combo = new NoShadowQComboBox(card);
     accent_combo->setObjectName(QStringLiteral("settings-accent"));

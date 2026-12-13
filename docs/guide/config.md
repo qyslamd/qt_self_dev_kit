@@ -18,8 +18,8 @@
 
 | 键 | 默认值 | 说明 |
 | --- | --- | --- |
-| `appearance/theme` | `light` | `light` / `dark`，即时生效 |
-| `appearance/accent` | `#0F766E` | 强调色 hex，设置页只能选内置预设，即时生效 |
+| `appearance/theme` | `light` | `light` / `dark`，重启生效 |
+| `appearance/accent` | `#0F766E` | 强调色 hex，设置页只能选内置预设，重启生效 |
 | `appearance/tab_position` | `top` | `top`（标签进标题栏，Chrome 风格）/ `left`（左侧可收起抽屉，悬停展开），即时生效 |
 | `appearance/tab_appearance` | `chrome` | `chrome`（圆角胶囊）/ `puzzle`（拼图块），即时生效 |
 | `ui/scale_index` | `0` | 界面缩放：0 跟随系统，1..4 依次 125%/150%/175%/200%，重启生效 |
@@ -53,22 +53,18 @@ run_qwidget_new_ui.bat --config D:\tmp\my.ini
 - 配置来源：INI 路径、当前命令行覆盖、`--set` 用法提示
 
 需要重启的项在标题旁挂橙色「重启生效」徽章（与 eph205 同款）；改动写入
-配置并立即 `sync()` 落盘。外观三项都不挂徽章，因为它们当场生效。
+配置并立即 `sync()` 落盘。
 
-外观三项怎么即时生效：
+**主题与强调色是重启生效的。** 早先做过运行时重套样式表：订阅 `configChanged`
+后重跑 `ApplyStyleSheet`、重算标签条 palette、重染标签图标。单看耗时是可以接受
+的（实测 64~95 毫秒，其中约 60 毫秒花在 `setStyleSheet` 让所有控件重新抛光），
+但样式墙这类页面藏着 QScintilla、九个滚动区之后，**只要页面不可见、控件处于
+"躲起来"的状态，重新抛光就会明显卡住**。所以回到重启生效。
 
-- 主题 / 强调色：主窗口订阅 `configChanged`，命中就重跑一次 `ApplyStyleSheet`，
-  重算标签条 palette，再把按配色染好的标签图标重新生成一遍（延后一拍执行，
-  避免在设置页的信号栈里重抛光它正在用的控件）
-- 标签条是自定义 QProxyStyle，QSS 管不到它，底色只认 `ApplyTabBarPalette`
-  写进 palette 的那套颜色。漏了这一步的表现是：切到深色后，选中标签还是
-  浅色主题那块白胶囊
+仍即时生效的两项：
+
 - 标签位置：立即重建中央区，当前页保持不变
 - 标签外观：只换绘制实现，标签条本身不重建，重绘一次即可
-
-实测一次主题切换 64~95 毫秒，其中约 60 毫秒花在 `setStyleSheet` 让 159 个控件
-重新抛光上，读盘与 token 替换只占 2~3 毫秒（首次冷盘 25~31 毫秒）。这是一次性
-开销，不进帧循环。
 
 ## 重启提示（与 eph205 一致）
 
