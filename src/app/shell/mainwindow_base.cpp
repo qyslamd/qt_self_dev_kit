@@ -27,6 +27,7 @@
 #include <QPoint>
 #include <QPointer>
 #include <QProcess>
+#include <QProcessEnvironment>
 #include <QPushButton>
 #include <QRect>
 #include <QScreen>
@@ -577,7 +578,19 @@ void MainWindowBase::ShowRestartBar() {
 void MainWindowBase::PerformRestart() {
     // ConfigManager::set 只写 QSettings 缓冲，新进程会赶在前面读 INI，先落盘
     ConfigManager::instance().sync();
-    if (!QProcess::startDetached(QCoreApplication::applicationFilePath(), QCoreApplication::arguments().mid(1))) {
+    // 新进程整份继承本进程的环境，上一轮注入的 QT_SCALE_FACTOR 也在里面：
+    // 不清的话，把缩放改回"跟随系统"再重启，新进程读到的还是旧倍率。
+    // 这里构造一份干净的子进程环境，比自己 qunsetenv 更稳：本进程要继续
+    // 运行时环境不受影响（重启失败还要退回原界面）
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    env.remove(QStringLiteral("QT_SCALE_FACTOR"));
+    // 注意用成员版 startDetached()：带参数的那个是静态函数，会用自己的默认
+    // 环境块，setProcessEnvironment 不生效
+    QProcess process;
+    process.setProgram(QCoreApplication::applicationFilePath());
+    process.setArguments(QCoreApplication::arguments().mid(1));
+    process.setProcessEnvironment(env);
+    if (!process.startDetached()) {
         QMessageBox::warning(this, QStringLiteral("重启失败"), QStringLiteral("未能启动新的进程，程序继续运行。"));
         return;
     }

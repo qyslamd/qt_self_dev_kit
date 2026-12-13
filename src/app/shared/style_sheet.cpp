@@ -2,6 +2,7 @@
 
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"
+#include "shared/design_tokens.h"
 
 #include <QApplication>
 #include <QCoreApplication>
@@ -156,6 +157,19 @@ QString ApplyStyleTokens(const QString& qss, const AccentPalette& palette) {
         {QStringLiteral("@accent-soft"), palette.soft.name()},
         {QStringLiteral("@accent-text"), palette.text.name()},
         {QStringLiteral("@accent"), palette.accent.name()},
+        // 尺度令牌：QSS 只能写裸值，这里补一层名字，改一处全局生效
+        {QStringLiteral("@space-xs"), QString::number(tokens::kSpaceXs) + QStringLiteral("px")},
+        {QStringLiteral("@space-sm"), QString::number(tokens::kSpaceSm) + QStringLiteral("px")},
+        {QStringLiteral("@space-md"), QString::number(tokens::kSpaceMd) + QStringLiteral("px")},
+        {QStringLiteral("@space-lg"), QString::number(tokens::kSpaceLg) + QStringLiteral("px")},
+        {QStringLiteral("@space-xl"), QString::number(tokens::kSpaceXl) + QStringLiteral("px")},
+        {QStringLiteral("@radius-sm"), QString::number(tokens::kRadiusSm) + QStringLiteral("px")},
+        {QStringLiteral("@radius-md"), QString::number(tokens::kRadiusMd) + QStringLiteral("px")},
+        {QStringLiteral("@radius-lg"), QString::number(tokens::kRadiusLg) + QStringLiteral("px")},
+        {QStringLiteral("@font-caption"), QString::number(tokens::kFontCaption) + QStringLiteral("px")},
+        {QStringLiteral("@font-body"), QString::number(tokens::kFontBody) + QStringLiteral("px")},
+        {QStringLiteral("@font-title"), QString::number(tokens::kFontTitle) + QStringLiteral("px")},
+        {QStringLiteral("@font-heading"), QString::number(tokens::kFontHeading) + QStringLiteral("px")},
     };
     for (const auto& item : replacements) {
         result.replace(item.first, item.second, Qt::CaseInsensitive);

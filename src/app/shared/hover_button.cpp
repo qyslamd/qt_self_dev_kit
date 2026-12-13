@@ -1,12 +1,14 @@
 #include "hover_button.h"
 
+#include "shared/design_tokens.h"
+
 #include <QPainter>
 #include <QPalette>
 #include <QPropertyAnimation>
 
 namespace {
 
-constexpr int kHoverDurationMs = 220;
+constexpr int kHoverDurationMs = tokens::kDurationSlow;
 
 QColor MixColor(const QColor& from, const QColor& to, qreal t) {
     return QColor::fromRgbF(from.redF() + (to.redF() - from.redF()) * t,

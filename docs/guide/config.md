@@ -22,6 +22,7 @@
 | `appearance/accent` | `#0F766E` | 强调色 hex，设置页只能选内置预设，即时生效 |
 | `appearance/tab_position` | `top` | `top`（标签进标题栏，Chrome 风格）/ `left`（左侧可收起抽屉，悬停展开），即时生效 |
 | `appearance/tab_appearance` | `chrome` | `chrome`（圆角胶囊）/ `puzzle`（拼图块），即时生效 |
+| `ui/scale_index` | `0` | 界面缩放：0 跟随系统，1..4 依次 125%/150%/175%/200%，重启生效 |
 | `dev/funq_enabled` | `false` | 内嵌 funq 测试服务端开关，重启生效 |
 | `dev/funq_port` | `9001` | funq 端口，只监听 127.0.0.1 |
 
@@ -47,7 +48,7 @@ run_qwidget_new_ui.bat --config D:\tmp\my.ini
 ## 设置页
 
 - 外观：主题（浅色/深色）、强调色（内置预设，带色块）、标签位置（顶部/左侧）、
-  标签外观（胶囊/拼图）
+  标签外观（胶囊/拼图）、界面缩放（跟随系统 / 125% / 150% / 175% / 200%，需重启）
 - 调试服务：启用内嵌 funq、端口
 - 配置来源：INI 路径、当前命令行覆盖、`--set` 用法提示
 

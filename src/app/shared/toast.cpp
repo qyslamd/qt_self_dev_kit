@@ -1,5 +1,7 @@
 #include "toast.h"
 
+#include "shared/design_tokens.h"
+
 #include <QEvent>
 #include <QFontMetrics>
 #include <QPainter>
@@ -13,20 +15,20 @@ constexpr int kBottomMargin = 28;
 constexpr int kPaddingX = 20;
 constexpr int kHeight = 38;
 constexpr int kMaxWidth = 520;
-constexpr int kFadeInMs = 140;
-constexpr int kFadeOutMs = 200;
+constexpr int kFadeInMs = tokens::kDurationFadeIn;
+constexpr int kFadeOutMs = tokens::kDurationFadeOut;
 
 QColor KindColor(ToastKind kind) {
     switch (kind) {
     case ToastKind::kSuccess:
-        return QColor(0x16, 0xA3, 0x4A);
+        return tokens::SuccessColor();
     case ToastKind::kWarning:
-        return QColor(0xD9, 0x77, 0x06);
+        return tokens::WarningColor();
     case ToastKind::kError:
-        return QColor(0xDC, 0x26, 0x26);
+        return tokens::ErrorColor();
     case ToastKind::kInfo:
     default:
-        return QColor(0x1F, 0x29, 0x33, 235);
+        return tokens::InfoColor();
     }
 }
 

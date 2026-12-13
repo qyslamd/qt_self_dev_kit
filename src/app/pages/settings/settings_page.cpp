@@ -112,6 +112,24 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     position_row->addWidget(position_combo);
     layout->addLayout(position_row);
 
+    // 界面缩放：QT_SCALE_FACTOR 在 QApplication 之前注入，只能重启生效
+    auto* scale_row = new QHBoxLayout();
+    scale_row->addWidget(MakeRowLabel(QStringLiteral("界面缩放"), card));
+    scale_row->addWidget(MakeRestartBadge(card));
+    scale_row->addStretch(1);
+    auto* scale_combo = new NoShadowQComboBox(card);
+    scale_combo->setObjectName(QStringLiteral("settings-ui-scale"));
+    const QStringList scale_texts = {QStringLiteral("跟随系统"), QStringLiteral("125%"), QStringLiteral("150%"),
+                                     QStringLiteral("175%"), QStringLiteral("200%")};
+    for (int i = 0; i < scale_texts.size(); ++i) {
+        scale_combo->addItem(scale_texts.at(i), i);
+    }
+    const int scale_index =
+        ConfigManager::instance().get<int>(QString::fromLatin1(kConfigUiScaleIndex), kConfigUiScaleIndexDefault);
+    scale_combo->setCurrentIndex(qBound(0, scale_index, kConfigUiScaleIndexMax));
+    scale_row->addWidget(scale_combo);
+    layout->addLayout(scale_row);
+
     auto* appearance_row = new QHBoxLayout();
     appearance_row->addWidget(MakeRowLabel(QStringLiteral("标签外观"), card));
     appearance_row->addStretch(1);
@@ -140,6 +158,11 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     connect(position_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [position_combo](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigTabPosition),
                                                position_combo->itemData(index).toString());
+        ConfigManager::instance().sync();
+    });
+    connect(scale_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [scale_combo](int index) {
+        ConfigManager::instance().set<int>(QString::fromLatin1(kConfigUiScaleIndex),
+                                           scale_combo->itemData(index).toInt());
         ConfigManager::instance().sync();
     });
     connect(appearance_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [appearance_combo](int index) {

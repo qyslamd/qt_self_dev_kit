@@ -27,6 +27,13 @@ constexpr const char* kAppearanceTabChrome = "chrome";
 constexpr const char* kAppearanceTabPuzzle = "puzzle";
 constexpr const char* kConfigTabAppearanceDefault = kAppearanceTabChrome;
 
+// ===== 界面缩放 =====
+// 0 跟随系统，1..4 依次 125%/150%/175%/200%；QT_SCALE_FACTOR 在 main 里
+// 早于 QApplication 注入，所以重启生效
+constexpr const char* kConfigUiScaleIndex = "ui/scale_index";
+constexpr int kConfigUiScaleIndexMax = 4;
+constexpr int kConfigUiScaleIndexDefault = 0;
+
 // ===== 内嵌 funq 调试服务 =====
 // 外部驱动的点击涟漪：funq 点控件时在落点画一圈黄色提示，改完即时生效
 constexpr const char* kConfigClickRipple = "dev/click_ripple";
@@ -41,6 +48,7 @@ constexpr int kConfigFunqDefaultPort = 9001;
 // 改动后需要重启才生效的键：主窗口据此弹底部的重启提示条。
 // 外观三项都不在此列——主题与强调色重套样式表，标签位置重建布局。
 constexpr const char* kConfigRestartRequiredKeys[] = {
+    kConfigUiScaleIndex,
     kConfigFunqEnabled,
     kConfigFunqPort,
 };

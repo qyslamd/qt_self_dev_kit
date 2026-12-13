@@ -9,7 +9,7 @@
 
 #title-bar > QLabel#title-label {
     color: #ececec;
-    padding: 0 10px;
+    padding: 0 @space-md;
     background-color: transparent;
 }
 
@@ -81,7 +81,7 @@ QStackedWidget#content-stack {
 #settings-card {
     background-color: #252526;
     border: 1px solid #34363a;
-    border-radius: 12px;
+    border-radius: @radius-lg;
 }
 
 #settings-title {
@@ -92,7 +92,7 @@ QStackedWidget#content-stack {
 
 #settings-label {
     color: #e6edf3;
-    font-size: 13px;
+    font-size: @font-body;
 }
 
 #settings-note {
@@ -102,13 +102,13 @@ QStackedWidget#content-stack {
 
 #saved-label {
     color: @accent;
-    font-size: 12px;
+    font-size: @font-caption;
 }
 
 #config-path-label,
 #override-label {
     color: #9aa4ae;
-    font-size: 12px;
+    font-size: @font-caption;
 }
 
 /* ---------- 关于页 ---------- */
@@ -119,18 +119,18 @@ QStackedWidget#content-stack {
 #about-card {
     background-color: #252526;
     border: 1px solid #34363a;
-    border-radius: 12px;
+    border-radius: @radius-lg;
 }
 
 #about-name {
     color: @accent;
-    font-size: 16px;
+    font-size: @font-title;
     font-weight: 600;
 }
 
 #about-text {
     color: #9aa4ae;
-    font-size: 12px;
+    font-size: @font-caption;
 }
 
 /* 标题后的语义徽章：重启生效 */
@@ -154,16 +154,16 @@ QStackedWidget#content-stack {
 
 #restartHintText {
     color: #8a6d3b;
-    font-size: 12px;
+    font-size: @font-caption;
 }
 
 #restartNowButton {
     background-color: #8a6d3b;
     color: #ffffff;
     border: none;
-    border-radius: 12px;
+    border-radius: @radius-lg;
     padding: 4px 14px;
-    font-size: 12px;
+    font-size: @font-caption;
 }
 
 #restartNowButton:hover {
@@ -174,9 +174,9 @@ QStackedWidget#content-stack {
     background-color: transparent;
     color: #8a6d3b;
     border: 1px solid #e0d3b0;
-    border-radius: 12px;
+    border-radius: @radius-lg;
     padding: 4px 14px;
-    font-size: 12px;
+    font-size: @font-caption;
 }
 
 #restartLaterButton:hover {
@@ -240,7 +240,7 @@ QStackedWidget#content-stack {
 #tetris-side-card {
     background-color: #252526;
     border: 1px solid #34363a;
-    border-radius: 12px;
+    border-radius: @radius-lg;
 }
 
 #tetris-card-title {
@@ -251,7 +251,7 @@ QStackedWidget#content-stack {
 
 #tetris-stat-title {
     color: #9aa4ae;
-    font-size: 12px;
+    font-size: @font-caption;
 }
 
 #tetris-stat-value {
@@ -270,7 +270,7 @@ QStackedWidget#content-stack {
 #title-bar > QToolButton#side-rail-button {
     background-color: transparent;
     border: none;
-    border-radius: 6px;
+    border-radius: @radius-sm;
 }
 
 #title-bar > QToolButton#layout-button:hover,
@@ -285,42 +285,42 @@ QStackedWidget#content-stack {
 
 #guide-title {
     color: #e5e7eb;
-    font-size: 20px;
+    font-size: @font-heading;
     font-weight: 600;
 }
 
 #guide-desc {
     color: #9aa4ae;
-    font-size: 13px;
+    font-size: @font-body;
 }
 
 #guide-card {
     background-color: #252526;
     border: 1px solid #34363a;
-    border-radius: 12px;
+    border-radius: @radius-lg;
 }
 
 #guide-target-card {
     background-color: #1f2a33;
     border: 1px solid #2b3b45;
-    border-radius: 10px;
+    border-radius: @radius-md;
 }
 
 #guide-target-card-title {
     color: #e5e7eb;
-    font-size: 13px;
+    font-size: @font-body;
     font-weight: 600;
 }
 
 #guide-target-card-text {
     color: #9aa4ae;
-    font-size: 12px;
+    font-size: @font-caption;
 }
 
 #guide-bubble {
     background-color: #252526;
     border: 1px solid #34363a;
-    border-radius: 12px;
+    border-radius: @radius-lg;
 }
 
 #guide-bubble-title {
@@ -336,7 +336,7 @@ QStackedWidget#content-stack {
 
 #guide-bubble-text {
     color: #b6bec8;
-    font-size: 12px;
+    font-size: @font-caption;
 }
 
 /* ---------- 控件工具箱 ---------- */
@@ -346,19 +346,19 @@ QStackedWidget#content-stack {
 
 #toolbox-title {
     color: #34363a;
-    font-size: 20px;
+    font-size: @font-heading;
     font-weight: 600;
 }
 
 #toolbox-desc {
     color: #9aa4ae;
-    font-size: 13px;
+    font-size: @font-body;
 }
 
 #toolbox-card {
     background-color: #252526;
     border: 1px solid #34363a;
-    border-radius: 12px;
+    border-radius: @radius-lg;
 }
 
 #toolbox-section-title {
@@ -369,17 +369,17 @@ QStackedWidget#content-stack {
 
 #toolbox-row-label {
     color: #34363a;
-    font-size: 13px;
+    font-size: @font-body;
 }
 
 #toolbox-value {
     color: #9aa4ae;
-    font-size: 12px;
+    font-size: @font-caption;
 }
 
 #toolbox-note {
     color: #9aa4ae;
-    font-size: 12px;
+    font-size: @font-caption;
 }
 
 /* ---------- Toast 浮层 ---------- */
@@ -389,19 +389,19 @@ QStackedWidget#content-stack {
 
 #toast-title {
     color: #e5e7eb;
-    font-size: 20px;
+    font-size: @font-heading;
     font-weight: 600;
 }
 
 #toast-desc {
     color: #9aa4ae;
-    font-size: 13px;
+    font-size: @font-body;
 }
 
 #toast-card {
     background-color: #252526;
     border: 1px solid #34363a;
-    border-radius: 12px;
+    border-radius: @radius-lg;
 }
 
 #toast-section-title {
@@ -412,14 +412,14 @@ QStackedWidget#content-stack {
 
 #toast-note {
     color: #9aa4ae;
-    font-size: 12px;
+    font-size: @font-caption;
 }
 
 /* ---------- 一键演示浮层 ---------- */
 #funq-demo-hud {
     background-color: #1e1e1e;
     border: 1px solid #3a3a3e;
-    border-radius: 10px;
+    border-radius: @radius-md;
 }
 #funq-demo-hud-title {
     color: #e6edf3;
@@ -428,19 +428,19 @@ QStackedWidget#content-stack {
 #funq-demo-status,
 #funq-demo-hint {
     color: #8b949e;
-    font-size: 12px;
+    font-size: @font-caption;
 }
 #funq-demo-log {
     background: transparent;
     color: #e6edf3;
-    font-size: 12px;
+    font-size: @font-caption;
 }
 
 /* ---------- 调试提示条 ---------- */
 #funq-notice {
     background-color: #3A2C00;
     color: #FCD34D;
-    font-size: 12px;
+    font-size: @font-caption;
     font-weight: 600;
     padding: 6px 10px;
 }
