@@ -36,7 +36,10 @@ client = funq_common.connect()
 paths = funq_common.flatten(client.widgets_list())
 print("控件路径 %d 个：" % len(paths))
 
-tabs = client.widget(path=find_path(paths, "main-tabs"))
+# 页面是按需创建的：先把清单里的页面都从首页卡片打开，后续断言才有一致的标签序列
+for title in funq_common.PAGE_ORDER:
+    funq_common.ensure_page(client, title)
+tabs = funq_common.main_tabs(client)
 texts = tabs.tab_texts()
 print("标签: %s" % texts)
 if texts[-2:] != ["关于", "设置"]:
@@ -156,4 +159,18 @@ text = banner.properties().get("text")
 if text != "QWIDGET":
     raise SystemExit("关于页字标文案不对: %s" % text)
 print("关于页字标: %s" % text)
+
+# 关闭与重开：叉掉「关于」，标签里就不该再有它；再点首页卡片能开回来
+funq_common.close_page(client, "about-page")
+time.sleep(0.5)
+texts_closed = funq_common.main_tabs(client).tab_texts()
+if "关于" in texts_closed:
+    raise SystemExit("关闭后标签里还有「关于」: %s" % texts_closed)
+print("关闭「关于」成功，剩余标签: %s" % texts_closed)
+
+funq_common.ensure_page(client, "关于")
+texts_reopened = funq_common.main_tabs(client).tab_texts()
+if "关于" not in texts_reopened:
+    raise SystemExit("重新打开「关于」失败: %s" % texts_reopened)
+print("重新打开「关于」成功")
 print("SMOKE OK")

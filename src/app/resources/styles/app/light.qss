@@ -509,3 +509,17 @@ QScrollArea[pageScroll="true"] {
 QFrame#gallery-nav QTabBar#gallery-tabs {
     background-color: transparent;
 }
+
+/* ---------- 首页 ---------- */
+#home-page {
+    background-color: #ffffff;
+}
+#home-title {
+    color: #1f2933;
+    font-size: @font-heading;
+    font-weight: 600;
+}
+#home-desc {
+    color: #6b7280;
+    font-size: @font-caption;
+}

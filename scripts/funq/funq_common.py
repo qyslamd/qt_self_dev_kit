@@ -55,3 +55,46 @@ def flatten(tree, prefix=""):
         paths.append(path)
         paths.extend(flatten(node.get("children", {}), path))
     return paths
+
+# 页面是按需创建的：先在标签条里找，找不到就去首页点对应卡片
+PAGE_IDS = {
+    "引导演示": "guide",
+    "控件工具箱": "toolbox",
+    "Toast 浮层": "toast",
+    "俄罗斯方块": "tetris",
+    "样式墙": "gallery",
+    "关于": "about",
+    "设置": "settings",
+}
+PAGE_ORDER = ["引导演示", "控件工具箱", "Toast 浮层", "俄罗斯方块", "样式墙", "关于", "设置"]
+
+
+def main_tabs(client):
+    paths = flatten(client.widgets_list())
+    return client.widget(path=next(p for p in paths if p.endswith("main-tabs")))
+
+
+def ensure_page(client, title):
+    """切到某个页面；没开过就先回首页点它的卡片。"""
+    import time
+
+    tabs = main_tabs(client)
+    if title in tabs.tab_texts():
+        tabs.set_current_tab(title)
+        return tabs
+    # 卡片在首页上：先回首页，卡片才是可见的（funq 点控件要先可见）
+    if "首页" in tabs.tab_texts():
+        tabs.set_current_tab("首页")
+        time.sleep(0.3)
+    client.widget(alias="home_card_" + PAGE_IDS[title]).click()
+    time.sleep(0.5)
+    return main_tabs(client)
+
+
+def close_page(client, page_object_name):
+    """点标签上的小叉关掉某一页。页面名形如 guide-page。"""
+    paths = flatten(client.widgets_list())
+    hits = [p for p in paths if p.endswith("tab-close-" + page_object_name)]
+    if not hits:
+        raise SystemExit("找不到关闭按钮: %s" % page_object_name)
+    client.widget(path=hits[0]).click()

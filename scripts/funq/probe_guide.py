@@ -11,10 +11,8 @@ import funq_common  # noqa: E402
 
 client = funq_common.connect()
 paths = funq_common.flatten(client.widgets_list())
-tabs = client.widget(path=next(p for p in paths if p.endswith("main-tabs")))
-if "引导演示" not in tabs.tab_texts():
-    raise SystemExit("标签页里没有引导演示")
-tabs.set_current_tab("引导演示")
+tabs = funq_common.main_tabs(client)
+funq_common.ensure_page(client, "引导演示")
 time.sleep(0.4)
 
 client.widget(alias="guide_start_button").click()

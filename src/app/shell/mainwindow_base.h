@@ -29,8 +29,12 @@ public:
     explicit MainWindowBase(QWidget* parent = nullptr);
     ~MainWindowBase() override;
 
-    // 业务页面：按调用顺序进标签条；page 交给本窗口管理
+    // 业务页面：按调用顺序进标签条；page 交给本窗口管理。
+    // 第 0 页是首页，始终存在且不可关闭
     void AddPage(const QString& title, QWidget* page, const QIcon& icon = QIcon());
+    // 关掉一个页面：摘掉标签、从栈里移除并 deleteLater。
+    // 关的是当前页时先回到首页，避免栈里出现空位
+    void RemovePage(QWidget* page);
     int PageCount() const;
     QWidget* PageAt(int index) const;
     int CurrentPage() const;
@@ -45,6 +49,10 @@ public:
     // 外部驱动（演示脚本）用：第 index 个标签在标签条里的矩形，标签条局部坐标
     Q_INVOKABLE QVariant TabRect(const QVariant& index) const;
     QStackedWidget* PageStack() const;
+
+signals:
+    // 页面被关闭（已经脱离标签与页面栈，随后会被销毁）
+    void PageRemoved(QWidget* page);
 
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
@@ -75,6 +83,10 @@ private:
     void ToggleSidePanel();
     // 显式传标签条：重建期间成员 tabs_ 还指着旧对象/为空，不能依赖它
     void UpdateTabIcons(QTabBar* bar = nullptr);
+    // 给非首页的标签挂自绘关闭按钮；重建与新增页面后各调一次
+    void UpdateCloseButtons(QTabBar* bar);
+    // 关闭按钮自己管几何：贴标签右边、垂直居中
+    void RepositionCloseButtons(QTabBar* bar);
     // 内容区顶部的调试提示条：服务端开着 / 已被外部接管
     void UpdateFunqNotice();
 
@@ -85,6 +97,8 @@ private:
     QTabBar* tabs_ = nullptr;
     TabScrollFrame* tab_scroll_ = nullptr;
     QLabel* funq_notice_ = nullptr;
+    // 标签上的自绘关闭按钮，按创建顺序记账，避免按类型查找
+    QList<QWidget*> close_buttons_;
     int automation_client_count_ = 0;
     QVector<PageEntry> pages_;
     int current_page_ = 0;

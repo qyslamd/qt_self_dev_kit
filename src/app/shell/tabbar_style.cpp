@@ -16,6 +16,7 @@
 #include <QSize>
 #include <QStyleOptionTab>
 #include <QTabBar>
+#include <QVariant>
 #include <memory>
 
 namespace {
@@ -310,6 +311,11 @@ private:
             return;
         }
 
+        // 标签右边挂了关闭按钮的话，文字要提前收住，别被叉压住
+        const QVariantList close_indices = bar != nullptr ? bar->property("closeTabIndices").toList() : QVariantList();
+        if (!close_indices.isEmpty() && close_indices.contains(index)) {
+            text_rect.adjust(0, 0, -20, 0);
+        }
         text_rect.setLeft(qMin(left, text_rect.right()));
         const QString text = painter->fontMetrics().elidedText(tab->text, Qt::ElideRight, text_rect.width());
         // 文字右端 80% 后渐隐，长标题不会被硬边截断

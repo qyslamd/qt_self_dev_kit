@@ -130,6 +130,11 @@ client.widget(alias="tetris_start_button").click()
    服务端自己要跑 Qt 事件循环和 QTest。
 8. 内嵌模式不需要 Python 位数与被测程序一致——那是注入模式的要求；这里只是
    TCP + JSON。
+9. **`funq_app.py` 不带 `--build` 时会挑到 x64 的旧二进制。** 它按
+   `build/msvc2019-ninja-*/bin/run_*.bat` 做 glob 再取第一个，`x64` 排在
+   `x86` 前面。只编 x86 的时候，探针跑的是几个月前那个 x64 程序，症状是
+   "代码明明改了却没生效"。对策：显式传绝对路径
+   `--build D:/trae_workspace/qwidget-new-ui/build/msvc2019-ninja-x86-debug`。
 
 ## 一键演示（应用内）
 

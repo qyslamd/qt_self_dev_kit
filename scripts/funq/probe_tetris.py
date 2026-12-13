@@ -125,10 +125,10 @@ def send_keys(board, keys):
 def main():
     client = funq_common.connect()
     paths = funq_common.flatten(client.widgets_list())
-    tabs = client.widget(path=next(p for p in paths if p.endswith("main-tabs")))
+    tabs = funq_common.main_tabs(client)
     if "俄罗斯方块" not in tabs.tab_texts():
         raise SystemExit("标签页里没有俄罗斯方块")
-    tabs.set_current_tab("俄罗斯方块")
+    funq_common.ensure_page(client, "俄罗斯方块")
     time.sleep(0.4)
 
     board = client.widget(alias="tetris_board")

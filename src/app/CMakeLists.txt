@@ -51,6 +51,8 @@ add_executable(${TARGET_NAME} WIN32
     shared/no_shadow_combobox.h
     shared/quick_switch.cpp
     shared/quick_switch.h
+    shared/tooltip_bubble.cpp
+    shared/tooltip_bubble.h
     shared/style_sheet.cpp
     shared/toast.cpp
     shared/toast.h

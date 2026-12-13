@@ -145,7 +145,17 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     appearance_row->addWidget(appearance_combo);
     layout->addLayout(appearance_row);
 
-    layout->addWidget(MakeNote(QStringLiteral("四项都即时生效，不用重启。"), card));
+    auto* tooltip_row = new QHBoxLayout();
+    auto* tooltip = new QCheckBox(QStringLiteral("自绘提示气泡"), card);
+    tooltip->setObjectName(QStringLiteral("settings-custom-tooltip"));
+    tooltip->setToolTip(QStringLiteral("关掉之后回退到系统默认的提示样式"));
+    tooltip->setChecked(
+        ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigCustomTooltip), kConfigCustomTooltipDefault));
+    tooltip_row->addWidget(tooltip);
+    tooltip_row->addStretch(1);
+    layout->addLayout(tooltip_row);
+
+    layout->addWidget(MakeNote(QStringLiteral("主题与强调色重启后生效；标签位置、标签外观与提示气泡即时生效。"), card));
 
     connect(theme_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [theme_combo](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceTheme),
@@ -160,6 +170,10 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     connect(position_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [position_combo](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigTabPosition),
                                                position_combo->itemData(index).toString());
+        ConfigManager::instance().sync();
+    });
+    connect(tooltip, &QCheckBox::toggled, this, [](bool checked) {
+        ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigCustomTooltip), checked);
         ConfigManager::instance().sync();
     });
     connect(scale_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [scale_combo](int index) {

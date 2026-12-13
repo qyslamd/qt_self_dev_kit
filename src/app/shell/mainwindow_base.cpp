@@ -5,6 +5,7 @@
 #include "funq_embed/funq_embed.h"
 #include "shared/click_ripple.h"
 #include "shared/style_sheet.h"
+#include "shared/tooltip_bubble.h"
 #include "shell/tab_scroll_frame.h"
 #include "shell/tabbar_style.h"
 #include "shell/titlebar.h"
@@ -89,6 +90,49 @@ QPixmap TintPixmap(const QPixmap& source, const QColor& color) {
     return result;
 }
 
+// 标签上的小叉：QTabBar 自带的关闭按钮是原生外观，压在自绘标签上很突兀，
+// 这里自己画一个 16x16 的叉，颜色跟着标签的选中态走
+class TabCloseButton : public QAbstractButton {
+public:
+    explicit TabCloseButton(QWidget* parent) : QAbstractButton(parent) {
+        setCursor(Qt::PointingHandCursor);
+        setFixedSize(16, 16);
+        setFocusPolicy(Qt::NoFocus);
+        setAttribute(Qt::WA_Hover, true);
+    }
+
+protected:
+    void paintEvent(QPaintEvent* event) override {
+        Q_UNUSED(event);
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::Antialiasing, true);
+        painter.setPen(Qt::NoPen);
+        if (underMouse()) {
+            QColor halo = color();
+            halo.setAlpha(38);
+            painter.setBrush(halo);
+            painter.drawEllipse(rect().adjusted(1, 1, -1, -1));
+        }
+        QColor ink = color();
+        ink.setAlpha(underMouse() ? 235 : 165);
+        painter.setPen(QPen(ink, 1.4, Qt::SolidLine, Qt::RoundCap));
+        const int inset = 5;
+        painter.drawLine(inset, inset, width() - inset - 1, height() - inset - 1);
+        painter.drawLine(width() - inset - 1, inset, inset, height() - inset - 1);
+    }
+
+private:
+    // 选中标签的底色是内容色，未选中是主色：叉的颜色要跟着标签文字走
+    QColor color() const {
+        const auto* bar = qobject_cast<const QTabBar*>(parentWidget());
+        if (bar == nullptr) {
+            return palette().color(QPalette::Text);
+        }
+        const bool selected = property("tabIndex").toInt() == bar->currentIndex();
+        return bar->palette().color(selected ? QPalette::HighlightedText : QPalette::Text);
+    }
+};
+
 // 内容区顶部的调试提示条：默认隐藏，服务端开着或被外部接管时才出现
 QLabel* MakeFunqNotice(QWidget* parent) {
     auto* label = new QLabel(parent);
@@ -126,6 +170,8 @@ MainWindowBase::MainWindowBase(QWidget* parent) : QMainWindow(parent) {
 
     // 外部驱动的点击可视化：装在窗口上，funq 点控件时出圈
     ClickRipple::Install(this);
+    // 自绘提示气泡：拦下 QEvent::ToolTip，配置关掉就回退到 Qt 默认
+    TooltipBubble::Install();
 
     // 调试提示条：服务端开了就提示，客户端一连上再升级成"正在被控制"
     QPointer<MainWindowBase> self(this);
@@ -191,6 +237,7 @@ void MainWindowBase::AddPage(const QString& title, QWidget* page, const QIcon& i
     if (tabs_ != nullptr) {
         tabs_->addTab(title);
         UpdateTabIcons();
+        UpdateCloseButtons(tabs_);
         if (pages_.size() == 1) {
             tabs_->setCurrentIndex(0);
             stack_->setCurrentIndex(0);
@@ -269,6 +316,7 @@ void MainWindowBase::BuildUi() {
         tabs_->deleteLater();
         tabs_ = nullptr;
     }
+    close_buttons_.clear();
     if (side_panel_ != nullptr) {
         side_panel_->hide();
         side_panel_->deleteLater();
@@ -339,6 +387,9 @@ void MainWindowBase::BuildUi() {
     // 顶部/左侧都带图标：未选白描边，选中染成主色
     connect(tabs, &QTabBar::currentChanged, this, [this, tabs](int) { UpdateTabIcons(tabs); });
     UpdateTabIcons(tabs);
+    UpdateCloseButtons(tabs);
+    // 标签条变宽变窄（侧栏收起/展开）时按钮要跟着重新贴边
+    tabs->installEventFilter(this);
 
     title_bar_->SetLayoutAtLeft(tabs_at_left);
     title_bar_->SetSideToggleVisible(tabs_at_left);
@@ -628,6 +679,107 @@ void MainWindowBase::UpdateFunqNotice() {
     funq_notice_->show();
 }
 
+void MainWindowBase::UpdateCloseButtons(QTabBar* bar) {
+    if (bar == nullptr) {
+        return;
+    }
+    // 旧按钮先清掉：重建与新增页面都会走到这里。
+    // 用成员表管理而不是 findChildren——TabCloseButton 没有 Q_OBJECT，
+    // 按类型找会把其它 QAbstractButton 子控件一起捞出来
+    for (QWidget* old_button : close_buttons_) {
+        if (old_button->parentWidget() == bar) {
+            old_button->hide();
+            old_button->deleteLater();
+        }
+    }
+    close_buttons_.clear();
+
+    QVariantList indices;
+    for (int i = 0; i < bar->count(); ++i) {
+        // 第 0 页是首页，不挂关闭按钮
+        QWidget* page = i < pages_.size() ? pages_.at(i).widget : nullptr;
+        if (i == 0 || page == nullptr) {
+            continue;
+        }
+        auto* button = new TabCloseButton(bar);
+        const QString page_name = page->objectName();
+        button->setObjectName(page_name.isEmpty() ? QStringLiteral("tab-close-button")
+                                                  : QStringLiteral("tab-close-") + page_name);
+        button->setProperty("tabIndex", i);
+        button->setToolTip(QStringLiteral("关闭"));
+        connect(button, &QAbstractButton::clicked, this, [this, page]() { RemovePage(page); });
+        button->show();
+        close_buttons_.append(button);
+        indices.append(i);
+    }
+    // 绘制标签文字时要避开这块区域，告诉样式哪些标签带叉
+    bar->setProperty("closeTabIndices", indices);
+    RepositionCloseButtons(bar);
+}
+
+void MainWindowBase::RepositionCloseButtons(QTabBar* bar) {
+    if (bar == nullptr) {
+        return;
+    }
+    constexpr int kSize = 16;
+    constexpr int kMargin = 8;
+    for (QWidget* widget : close_buttons_) {
+        if (widget->parentWidget() != bar) {
+            continue;
+        }
+        auto* button = static_cast<TabCloseButton*>(widget);
+        const int index = button->property("tabIndex").toInt();
+        if (index < 0 || index >= bar->count()) {
+            button->hide();
+            continue;
+        }
+        const QRect rect = bar->tabRect(index);
+        // 贴右边、垂直居中：竖排时 Qt 自带的侧边按钮会居中摆，和文字打架
+        button->move(rect.right() - kMargin - kSize + 1, rect.center().y() - kSize / 2);
+        button->show();
+    }
+}
+
+void MainWindowBase::RemovePage(QWidget* page) {
+    if (page == nullptr || pages_.isEmpty() || pages_.first().widget == page) {
+        return;
+    }
+    int index = -1;
+    for (int i = 0; i < pages_.size(); ++i) {
+        if (pages_.at(i).widget == page) {
+            index = i;
+            break;
+        }
+    }
+    if (index < 0) {
+        return;
+    }
+    const QWidget* scroll = pages_.at(index).scroll;
+    const bool was_current = stack_ != nullptr && stack_->currentWidget() == scroll;
+
+    pages_.removeAt(index);
+    if (stack_ != nullptr && scroll != nullptr) {
+        stack_->removeWidget(const_cast<QWidget*>(scroll));
+    }
+    if (tabs_ != nullptr) {
+        tabs_->removeTab(index);
+    }
+    // 页面连同它的滚动容器一起销毁；先断关系再延后删，避免当前信号栈里用悬空指针
+    if (scroll != nullptr) {
+        const_cast<QWidget*>(scroll)->deleteLater();
+    }
+    emit PageRemoved(page);
+    if (was_current) {
+        SetCurrentPage(0);
+    }
+    if (tabs_ != nullptr) {
+        UpdateTabIcons();
+    }
+    if (tab_scroll_ != nullptr) {
+        tab_scroll_->Refresh();
+    }
+}
+
 void MainWindowBase::UpdateTabIcons(QTabBar* bar) {
     if (bar == nullptr) {
         bar = tabs_;
@@ -648,6 +800,12 @@ void MainWindowBase::UpdateTabIcons(QTabBar* bar) {
 }
 
 bool MainWindowBase::eventFilter(QObject* watched, QEvent* event) {
+    if (auto* bar = qobject_cast<QTabBar*>(watched)) {
+        if (event->type() == QEvent::Resize || event->type() == QEvent::Show) {
+            RepositionCloseButtons(bar);
+            return QMainWindow::eventFilter(watched, event);
+        }
+    }
     if (watched == central_ && event->type() == QEvent::Resize) {
         LayoutRestartBar();
         LayoutSidePanel();

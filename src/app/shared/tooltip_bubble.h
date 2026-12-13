@@ -1,0 +1,47 @@
+#ifndef QWIDGET_NEW_UI_SHARED_TOOLTIP_BUBBLE_H_
+#define QWIDGET_NEW_UI_SHARED_TOOLTIP_BUBBLE_H_
+
+#include <QPropertyAnimation>
+#include <QString>
+#include <QTimer>
+#include <QWidget>
+
+// 自绘提示气泡：圆角块 + 一枚指向锚点的尾巴，淡入淡出。
+//
+// 文案仍然来自控件的 setToolTip()：在应用级事件过滤器里拦下 QEvent::ToolTip，
+// 读到文本就自己画、并把原生提示吃掉。配置关掉时什么都不拦，回退到 Qt 默认。
+//
+// 做成单实例：同一时刻只该有一个气泡，换锚点就原地更新。
+class TooltipBubble : public QWidget {
+    Q_OBJECT
+    // 当前显示的文字：外部工具（funq）用它断言气泡内容
+    Q_PROPERTY(QString text READ Text)
+public:
+    // 在 qApp 上装一次事件过滤器；重复调用无副作用
+    static void Install();
+
+    QString Text() const { return text_; }
+
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override;
+    void paintEvent(QPaintEvent* event) override;
+
+private:
+    TooltipBubble();
+
+    static TooltipBubble* Instance();
+
+    void ShowFor(QWidget* anchor, const QString& text);
+    void HideBubble();
+
+    QWidget* anchor_ = nullptr;
+    QString text_;
+    QTimer hide_timer_;
+    // 已经显示着又换锚点时，从当前位置滑过去而不是直接跳
+    QPropertyAnimation* move_animation_ = nullptr;
+    // 尾巴朝上（气泡在锚点下方）还是朝下（气泡在锚点上方）
+    bool tail_at_top_ = false;
+    int tail_x_ = 0;
+};
+
+#endif  // QWIDGET_NEW_UI_SHARED_TOOLTIP_BUBBLE_H_

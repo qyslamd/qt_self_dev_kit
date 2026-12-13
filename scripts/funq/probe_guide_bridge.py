@@ -10,8 +10,8 @@ import funq_common  # noqa: E402
 
 client = funq_common.connect()
 paths = funq_common.flatten(client.widgets_list())
-tabs = client.widget(path=next(p for p in paths if p.endswith("main-tabs")))
-tabs.set_current_tab("控件工具箱")
+tabs = funq_common.main_tabs(client)
+funq_common.ensure_page(client, "控件工具箱")
 time.sleep(0.4)
 
 target_path = client.aliases["toolbox_primary"]

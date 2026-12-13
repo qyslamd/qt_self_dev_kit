@@ -27,6 +27,10 @@ constexpr const char* kAppearanceTabChrome = "chrome";
 constexpr const char* kAppearanceTabPuzzle = "puzzle";
 constexpr const char* kConfigTabAppearanceDefault = kAppearanceTabChrome;
 
+// 自绘提示气泡：关掉回退到 Qt 默认的 QToolTip，即时生效
+constexpr const char* kConfigCustomTooltip = "appearance/custom_tooltip";
+constexpr bool kConfigCustomTooltipDefault = true;
+
 // ===== 界面缩放 =====
 // 0 跟随系统，1..4 依次 125%/150%/175%/200%；QT_SCALE_FACTOR 在 main 里
 // 早于 QApplication 注入，所以重启生效

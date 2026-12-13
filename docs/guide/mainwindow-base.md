@@ -126,3 +126,22 @@ flowchart LR
    用的 QScrollArea 不受影响。
 3. **容器不上底色**：滚动区设了 `QPalette::NoRole` + viewport 不自动填充，
    让页面自己的背景（或内容区背景）透出来，避免出现一条不同的底色。
+
+## 首页与按需页面
+
+第 0 页是首页，**常驻且不可关闭**；其余页面由业务按需创建：
+
+- 首页是一排卡片（`pages/home/home_page.*`），点卡片只发 `PageRequested(id)`，
+  建不建、建哪个由窗口决定——首页不需要知道别的页面怎么构造
+- `MainWindow` 里维护一张 `PageSpec` 清单（id / 标题 / 说明 / 图标 / 工厂），
+  打开时查重：已开着就切过去，没开就用工厂造一个再 `AddPage`
+- 标签右侧的叉是自绘的 `TabCloseButton`（16×16，悬停描一圈淡色圆），
+  点击调基类的 `RemovePage(page)`：摘标签、出页面栈、`deleteLater`，
+  并发出 `PageRemoved(page)` 让业务把账本里的记录删掉
+- 关的是当前页时先回到首页，宁可跳一下也不留空栈
+
+`TourBridge` 也因此从引导页搬到主窗口：外部脚本要能高亮任意控件，
+和引导页开没开无关。
+
+测试侧：页面按需创建意味着探针不能假设标签存在。`funq_common.ensure_page()`
+先看标签条，没有就回首页点卡片；`close_page()` 按页面名点叉。
