@@ -12,6 +12,19 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import funq_common  # noqa: E402
 
 
+def wait_stable(timeout=6.0):
+    """等布局重建收尾：旧中央区要等 deleteLater 才消失，这期间 funq 会给
+    新的加上 -1 后缀，路径名不稳定。"""
+    deadline = time.time() + timeout
+    paths = funq_common.flatten(client.widgets_list())
+    while time.time() < deadline:
+        paths = funq_common.flatten(client.widgets_list())
+        if not any("central-area-" in p for p in paths):
+            return paths
+        time.sleep(0.15)
+    return paths
+
+
 def find_path(paths, name):
     for path in paths:
         if path.endswith(name):
@@ -48,14 +61,10 @@ client.widget(alias="settings_funq_enabled", wait_active=False)
 position = client.widget(alias="settings_tab_position")
 original_pos = position.properties().get("currentIndex")
 position.set_property("currentIndex", 1 - original_pos)
-time.sleep(0.8)
-paths_pos = funq_common.flatten(client.widgets_list())
+paths_pos = wait_stable()
 switched_left = any(path.endswith("tab-side-panel") for path in paths_pos)
 if switched_left != ((1 - original_pos) == 1):
     raise SystemExit("标签位置没有即时生效")
-# 重建期间的旧中央区要等 deleteLater 才消失，这之前 funq 给新的加上 -1 后缀；
-# 用完即弃的路径不能缓存，查之前重新摊一次
-paths_pos = funq_common.flatten(client.widgets_list())
 tabs_now = client.widget(path=find_path(paths_pos, "main-tabs"))
 if not tabs_now.properties().get("visible"):
     raise SystemExit("切换位置后标签条不可见")
@@ -64,8 +73,7 @@ print("标签位置即时生效：%s（无需重启）" % ("左侧" if switched_
 # 还原标签位置
 position = client.widget(alias="settings_tab_position")
 position.set_property("currentIndex", original_pos)
-time.sleep(0.8)
-paths_after = funq_common.flatten(client.widgets_list())
+paths_after = wait_stable()
 tabs_back = client.widget(path=find_path(paths_after, "main-tabs"))
 if not tabs_back.properties().get("visible"):
     raise SystemExit("切回原位置后标签条不可见")
@@ -73,8 +81,7 @@ if not tabs_back.properties().get("visible"):
 # 标题栏按钮：切换标签位置；左侧模式下再验证侧栏收起/展开
 at_left_before = any(p.endswith("tab-side-panel") for p in paths_after)
 client.widget(alias="layout_button").click()
-time.sleep(0.9)
-paths_btn = funq_common.flatten(client.widgets_list())
+paths_btn = wait_stable()
 at_left_after = any(p.endswith("tab-side-panel") for p in paths_btn)
 if at_left_after == at_left_before:
     raise SystemExit("标题栏布局按钮没有切换标签位置")

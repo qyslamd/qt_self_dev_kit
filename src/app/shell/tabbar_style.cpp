@@ -199,6 +199,13 @@ public:
         path.addRoundedRect(rect, kRadius, kRadius);
         return path;
     }
+
+    // 独立成块的外观不画分隔线：一条横线会把"一排按钮"又串回列表
+    QLineF Separator(const QStyleOptionTab& tab, bool vertical) const override {
+        Q_UNUSED(tab);
+        Q_UNUSED(vertical);
+        return QLineF();
+    }
 };
 
 class PuzzleTabAppearance : public TabAppearance {

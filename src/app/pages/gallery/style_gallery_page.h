@@ -25,6 +25,7 @@ public:
 
 protected:
     void changeEvent(QEvent* event) override;
+    void showEvent(QShowEvent* event) override;
 
 private:
     struct Category {
@@ -36,6 +37,8 @@ private:
     void AddCategory(const QString& title, const QString& qss_file, QWidget* page);
     // 标签条的配色：靠轨道底色 + 选中块形成"卡片"，不然白底上全是隐形块
     void ApplyTabPalette();
+    // 编辑器不吃 QSS：纸色、行号槽、语法色都要用 API 设，且要跟着主题换
+    void ApplySourceTheme();
     void ShowCategory(int index);
     void ReloadSource();
 

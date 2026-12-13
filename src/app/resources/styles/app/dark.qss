@@ -462,18 +462,50 @@ QScrollArea[pageScroll="true"] {
 #style-gallery-page {
     background-color: #1e1e1e;
 }
-#gallery-caption {
+#gallery-title {
+    color: #e6edf3;
+    font-size: @font-heading;
+    font-weight: 600;
+}
+#gallery-desc {
     color: #8b949e;
+    font-size: @font-caption;
+}
+#gallery-nav {
+    background-color: #202023;
+    border: 1px solid #2F2F33;
+    border-radius: @radius-lg;
+}
+#gallery-card {
+    background-color: #232326;
+    border: 1px solid #2f2f33;
+    border-radius: @radius-lg;
+}
+#gallery-card-title {
+    color: #e6edf3;
+    font-size: @font-title;
+    font-weight: 600;
+}
+#gallery-card-caption {
+    color: #8b949e;
+    font-size: @font-caption;
+}
+#gallery-case-label {
+    color: #6e7681;
     font-size: @font-caption;
 }
 #gallery-source-panel {
     background-color: #161616;
-    border-left: 1px solid #2d2d30;
+    border: 1px solid #2f2f33;
+    border-radius: @radius-lg;
 }
 #gallery-source-title {
     color: #8b949e;
     font-size: @font-caption;
 }
 #gallery-source {
-    background-color: #161616;
+    border: none;
+}
+QFrame#gallery-nav QTabBar#gallery-tabs {
+    background-color: transparent;
 }

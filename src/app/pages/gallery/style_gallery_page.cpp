@@ -1,22 +1,27 @@
 #include "style_gallery_page.h"
 
+#include "core/config/config_defs.h"
+#include "core/config/config_manager.h"
 #include "shared/style_sheet.h"
 #include "shell/tabbar_style.h"
 
 #include <QCheckBox>
+#include <QColor>
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFrame>
+#include <QGridLayout>
 #include <QGroupBox>
-#include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
 #include <QLineEdit>
+#include <QList>
 #include <QListWidget>
 #include <QMenu>
 #include <QMenuBar>
+#include <QPair>
 #include <QPalette>
 #include <QProgressBar>
 #include <QPushButton>
@@ -30,7 +35,6 @@
 #include <QTabWidget>
 #include <QTableWidget>
 #include <QTextEdit>
-#include <QTextStream>
 #include <QTreeWidget>
 #include <QVBoxLayout>
 #include <Qsci/qscilexercss.h>
@@ -38,62 +42,119 @@
 
 namespace {
 
-constexpr int kTabColumnWidth = 190;
-constexpr int kSourceWidth = 460;
+constexpr int kNavWidth = 176;
+constexpr int kNavMinWidth = 132;
+constexpr int kSourceWidth = 440;
+constexpr int kSourceMinWidth = 320;
+constexpr int kCaseColumnWidth = 150;
 
-// 一行展示：小标题 + 控件
-QWidget* MakeRow(const QString& caption, QLayout* content) {
-    auto* row = new QWidget();
-    auto* layout = new QVBoxLayout(row);
+// 一格：控件在上、状态说明在下。样式指南的读法——先看东西，再看它是什么态
+QWidget* MakeCase(const QString& caption, QWidget* control) {
+    auto* box = new QWidget();
+    box->setMinimumWidth(kCaseColumnWidth);
+    auto* layout = new QVBoxLayout(box);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(6);
-    auto* label = new QLabel(caption, row);
-    label->setObjectName(QStringLiteral("gallery-caption"));
+    layout->addWidget(control, 0, Qt::AlignLeft | Qt::AlignVCenter);
+    auto* label = new QLabel(caption, box);
+    label->setObjectName(QStringLiteral("gallery-case-label"));
     layout->addWidget(label);
-    layout->addLayout(content);
-    return row;
+    return box;
 }
 
-QHBoxLayout* NewHBox() {
-    auto* layout = new QHBoxLayout();
+// 宽一格：控件撑满整行
+QWidget* MakeWideCase(const QString& caption, QWidget* control) {
+    auto* box = new QWidget();
+    auto* layout = new QVBoxLayout(box);
     layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(12);
-    return layout;
+    layout->setSpacing(6);
+    layout->addWidget(control);
+    auto* label = new QLabel(caption, box);
+    label->setObjectName(QStringLiteral("gallery-case-label"));
+    layout->addWidget(label);
+    return box;
+}
+
+QGridLayout* MakeCaseGrid() {
+    auto* grid = new QGridLayout();
+    grid->setContentsMargins(0, 0, 0, 0);
+    grid->setHorizontalSpacing(28);
+    grid->setVerticalSpacing(20);
+    return grid;
+}
+
+// 一张卡：标题、可选说明、控件区
+QFrame* MakeCard(const QString& title, const QString& caption, QLayout* body) {
+    auto* card = new QFrame();
+    card->setObjectName(QStringLiteral("gallery-card"));
+    auto* layout = new QVBoxLayout(card);
+    layout->setContentsMargins(20, 16, 20, 20);
+    layout->setSpacing(4);
+
+    auto* title_label = new QLabel(title, card);
+    title_label->setObjectName(QStringLiteral("gallery-card-title"));
+    layout->addWidget(title_label);
+    if (!caption.isEmpty()) {
+        auto* caption_label = new QLabel(caption, card);
+        caption_label->setObjectName(QStringLiteral("gallery-card-caption"));
+        caption_label->setWordWrap(true);
+        layout->addWidget(caption_label);
+    }
+    layout->addSpacing(12);
+    layout->addLayout(body);
+    return card;
+}
+
+void PlaceCases(QGridLayout* grid, const QList<QWidget*>& cases, int per_row) {
+    for (int i = 0; i < cases.size(); ++i) {
+        grid->addWidget(cases.at(i), i / per_row, i % per_row, Qt::AlignTop);
+    }
+    grid->setColumnStretch(per_row, 1);
+}
+
+// 单张卡片里只有一行宽内容时的通用写法
+QFrame* WideCard(const QString& title, const QString& caption, QWidget* content) {
+    auto* grid = MakeCaseGrid();
+    grid->addWidget(MakeWideCase(caption, content), 0, 0);
+    grid->setColumnStretch(1, 1);
+    return MakeCard(title, QString(), grid);
 }
 
 QWidget* BuildButtonPage() {
     auto* page = new QWidget();
     auto* layout = new QVBoxLayout(page);
-    layout->setContentsMargins(20, 16, 20, 16);
-    layout->setSpacing(18);
+    layout->setContentsMargins(24, 20, 24, 24);
+    layout->setSpacing(16);
 
-    auto* push_row = NewHBox();
-    auto* normal = new QPushButton(QStringLiteral("普通按钮"), page);
-    auto* disabled = new QPushButton(QStringLiteral("禁用按钮"), page);
-    disabled->setEnabled(false);
-    auto* checkable = new QPushButton(QStringLiteral("可选中"), page);
+    auto* push_grid = MakeCaseGrid();
+    auto* normal = new QPushButton(QStringLiteral("确定"), page);
+    auto* checkable = new QPushButton(QStringLiteral("已选中"), page);
     checkable->setCheckable(true);
     checkable->setChecked(true);
-    push_row->addWidget(normal);
-    push_row->addWidget(disabled);
-    push_row->addWidget(checkable);
-    push_row->addStretch(1);
-    layout->addWidget(MakeRow(QStringLiteral("QPushButton：常态 / 禁用 / 选中"), push_row));
+    auto* disabled = new QPushButton(QStringLiteral("确定"), page);
+    disabled->setEnabled(false);
+    PlaceCases(push_grid,
+               {MakeCase(QStringLiteral("常态"), normal), MakeCase(QStringLiteral("选中"), checkable),
+                MakeCase(QStringLiteral("禁用"), disabled)},
+               3);
+    layout->addWidget(MakeCard(QStringLiteral("QPushButton"),
+                               QStringLiteral("底色、圆角、按下位移三件事都在 button.qss 里。"), push_grid));
 
-    auto* check_row = NewHBox();
-    auto* check = new QCheckBox(QStringLiteral("复选"), page);
-    check->setChecked(true);
-    auto* check_off = new QCheckBox(QStringLiteral("未选"), page);
-    auto* check_disabled = new QCheckBox(QStringLiteral("禁用"), page);
+    auto* check_grid = MakeCaseGrid();
+    auto* check_on = new QCheckBox(QStringLiteral("已勾选"), page);
+    check_on->setChecked(true);
+    auto* check_off = new QCheckBox(QStringLiteral("未勾选"), page);
+    auto* check_disabled = new QCheckBox(QStringLiteral("已勾选"), page);
+    check_disabled->setChecked(true);
     check_disabled->setEnabled(false);
     auto* radio = new QRadioButton(QStringLiteral("单选"), page);
     radio->setChecked(true);
-    check_row->addWidget(check);
-    check_row->addWidget(check_off);
-    check_row->addWidget(check_disabled);
-    check_row->addWidget(radio);
-    check_row->addStretch(1);
-    layout->addWidget(MakeRow(QStringLiteral("QCheckBox / QRadioButton"), check_row));
+    PlaceCases(check_grid,
+               {MakeCase(QStringLiteral("复选 · 选中"), check_on), MakeCase(QStringLiteral("复选 · 未选"), check_off),
+                MakeCase(QStringLiteral("复选 · 禁用"), check_disabled), MakeCase(QStringLiteral("单选"), radio)},
+               4);
+    layout->addWidget(MakeCard(QStringLiteral("QCheckBox / QRadioButton"),
+                               QStringLiteral("勾选标记由样式表绘制，禁用态靠降低不透明度。"), check_grid));
 
     layout->addStretch(1);
     return page;
@@ -102,37 +163,40 @@ QWidget* BuildButtonPage() {
 QWidget* BuildInputPage() {
     auto* page = new QWidget();
     auto* layout = new QVBoxLayout(page);
-    layout->setContentsMargins(20, 16, 20, 16);
-    layout->setSpacing(18);
+    layout->setContentsMargins(24, 20, 24, 24);
+    layout->setSpacing(16);
 
-    auto* line_row = NewHBox();
+    auto* line_grid = MakeCaseGrid();
     auto* line = new QLineEdit(QStringLiteral("已填内容"), page);
+    line->setMinimumWidth(180);
     auto* placeholder = new QLineEdit(page);
     placeholder->setPlaceholderText(QStringLiteral("占位提示"));
+    placeholder->setMinimumWidth(180);
     auto* line_disabled = new QLineEdit(QStringLiteral("禁用"), page);
+    line_disabled->setMinimumWidth(180);
     line_disabled->setEnabled(false);
-    line_row->addWidget(line);
-    line_row->addWidget(placeholder);
-    line_row->addWidget(line_disabled);
-    line_row->addStretch(1);
-    layout->addWidget(MakeRow(QStringLiteral("QLineEdit：内容 / 占位 / 禁用"), line_row));
+    PlaceCases(line_grid,
+               {MakeCase(QStringLiteral("有内容"), line), MakeCase(QStringLiteral("占位符"), placeholder),
+                MakeCase(QStringLiteral("禁用"), line_disabled)},
+               3);
+    layout->addWidget(
+        MakeCard(QStringLiteral("QLineEdit"), QStringLiteral("聚焦时边框换成主色，这条规则在 input.qss。"), line_grid));
 
-    auto* combo_row = NewHBox();
+    auto* picker_grid = MakeCaseGrid();
     auto* combo = new QComboBox(page);
     combo->addItems({QStringLiteral("第一项"), QStringLiteral("第二项"), QStringLiteral("第三项")});
+    combo->setMinimumWidth(140);
     auto* spin = new QSpinBox(page);
     spin->setValue(42);
-    combo_row->addWidget(combo);
-    combo_row->addWidget(spin);
-    combo_row->addStretch(1);
-    layout->addWidget(MakeRow(QStringLiteral("QComboBox / QSpinBox"), combo_row));
+    spin->setMinimumWidth(110);
+    PlaceCases(picker_grid, {MakeCase(QStringLiteral("下拉"), combo), MakeCase(QStringLiteral("数值"), spin)}, 3);
+    layout->addWidget(MakeCard(QStringLiteral("QComboBox / QSpinBox"),
+                               QStringLiteral("下拉弹层与微调按钮是两套独立规则。"), picker_grid));
 
     auto* text = new QTextEdit(page);
     text->setPlainText(QStringLiteral("QTextEdit 的多行文本。"));
-    text->setFixedHeight(80);
-    auto* text_row = NewHBox();
-    text_row->addWidget(text, 1);
-    layout->addWidget(MakeRow(QStringLiteral("QTextEdit"), text_row));
+    text->setFixedHeight(84);
+    layout->addWidget(WideCard(QStringLiteral("QTextEdit"), QStringLiteral("多行文本"), text));
 
     layout->addStretch(1);
     return page;
@@ -141,8 +205,8 @@ QWidget* BuildInputPage() {
 QWidget* BuildItemViewPage() {
     auto* page = new QWidget();
     auto* layout = new QVBoxLayout(page);
-    layout->setContentsMargins(20, 16, 20, 16);
-    layout->setSpacing(18);
+    layout->setContentsMargins(24, 20, 24, 24);
+    layout->setSpacing(16);
 
     auto* list = new QListWidget(page);
     for (int i = 1; i <= 4; ++i) {
@@ -150,9 +214,7 @@ QWidget* BuildItemViewPage() {
     }
     list->setCurrentRow(0);
     list->setFixedHeight(112);
-    auto* list_row = NewHBox();
-    list_row->addWidget(list, 1);
-    layout->addWidget(MakeRow(QStringLiteral("QListWidget"), list_row));
+    layout->addWidget(WideCard(QStringLiteral("QListWidget"), QStringLiteral("选中行用主色底"), list));
 
     auto* table = new QTableWidget(2, 3, page);
     table->setHorizontalHeaderLabels({QStringLiteral("列 A"), QStringLiteral("列 B"), QStringLiteral("列 C")});
@@ -162,10 +224,9 @@ QWidget* BuildItemViewPage() {
         }
     }
     table->horizontalHeader()->setStretchLastSection(true);
+    table->verticalHeader()->setVisible(false);
     table->setFixedHeight(120);
-    auto* table_row = NewHBox();
-    table_row->addWidget(table, 1);
-    layout->addWidget(MakeRow(QStringLiteral("QTableWidget（含表头）"), table_row));
+    layout->addWidget(WideCard(QStringLiteral("QTableWidget"), QStringLiteral("表头单独一套规则"), table));
 
     auto* tree = new QTreeWidget(page);
     tree->setHeaderLabels({QStringLiteral("节点")});
@@ -174,9 +235,7 @@ QWidget* BuildItemViewPage() {
     new QTreeWidgetItem(root, {QStringLiteral("子节点 2")});
     root->setExpanded(true);
     tree->setFixedHeight(110);
-    auto* tree_row = NewHBox();
-    tree_row->addWidget(tree, 1);
-    layout->addWidget(MakeRow(QStringLiteral("QTreeWidget"), tree_row));
+    layout->addWidget(WideCard(QStringLiteral("QTreeWidget"), QStringLiteral("展开箭头与缩进由样式表决定"), tree));
 
     layout->addStretch(1);
     return page;
@@ -185,30 +244,34 @@ QWidget* BuildItemViewPage() {
 QWidget* BuildScrollbarPage() {
     auto* page = new QWidget();
     auto* layout = new QVBoxLayout(page);
-    layout->setContentsMargins(20, 16, 20, 16);
-    layout->setSpacing(18);
+    layout->setContentsMargins(24, 20, 24, 24);
+    layout->setSpacing(16);
 
     auto* text = new QTextEdit(page);
     text->setLineWrapMode(QTextEdit::NoWrap);
     QString content;
     for (int i = 1; i <= 40; ++i) {
-        content += QStringLiteral("第 %1 行：滚动条样式在 scrollbar.qss 里，竖向与横向分开配。\n").arg(i);
+        content += QStringLiteral("第 %1 行：竖向与横向滚动条分开配。\n").arg(i);
     }
-    content += QStringLiteral("这一行故意写得很长很长，用来逼出横向滚动条：") + QString(120, QLatin1Char('='));
+    content += QStringLiteral("这一行故意很长，用来逼出横向滚动条：") + QString(120, QLatin1Char('='));
     text->setPlainText(content);
-    text->setFixedHeight(180);
-    auto* text_row = NewHBox();
-    text_row->addWidget(text, 1);
-    layout->addWidget(MakeRow(QStringLiteral("QTextEdit：纵向 + 横向滚动条"), text_row));
+    text->setFixedHeight(176);
+    layout->addWidget(
+        MakeCard(QStringLiteral("QScrollBar"), QStringLiteral("细条、无箭头、悬停加深，都写在 scrollbar.qss。"), [&]() {
+            auto* grid = MakeCaseGrid();
+            grid->addWidget(MakeWideCase(QStringLiteral("同时出现纵向与横向滚动条"), text), 0, 0);
+            grid->setColumnStretch(1, 1);
+            return grid;
+        }()));
 
     auto* slider = new QScrollBar(Qt::Vertical, page);
     slider->setRange(0, 100);
     slider->setValue(40);
     slider->setFixedHeight(120);
-    auto* slider_row = NewHBox();
-    slider_row->addWidget(slider);
-    slider_row->addStretch(1);
-    layout->addWidget(MakeRow(QStringLiteral("QScrollBar（单独摆放）"), slider_row));
+    auto* slider_grid = MakeCaseGrid();
+    slider_grid->addWidget(MakeCase(QStringLiteral("单独摆放"), slider), 0, 0);
+    slider_grid->setColumnStretch(1, 1);
+    layout->addWidget(MakeCard(QStringLiteral("拆开看"), QString(), slider_grid));
 
     layout->addStretch(1);
     return page;
@@ -217,35 +280,29 @@ QWidget* BuildScrollbarPage() {
 QWidget* BuildContainerPage() {
     auto* page = new QWidget();
     auto* layout = new QVBoxLayout(page);
-    layout->setContentsMargins(20, 16, 20, 16);
-    layout->setSpacing(18);
+    layout->setContentsMargins(24, 20, 24, 24);
+    layout->setSpacing(16);
 
-    auto* group = new QGroupBox(QStringLiteral("QGroupBox"), page);
+    auto* group = new QGroupBox(QStringLiteral("QGroupBox 标题"), page);
     auto* group_layout = new QVBoxLayout(group);
     group_layout->addWidget(new QLabel(QStringLiteral("分组框内的内容"), group));
-    group->setFixedHeight(90);
-    auto* group_row = NewHBox();
-    group_row->addWidget(group, 1);
-    layout->addWidget(MakeRow(QStringLiteral("QGroupBox"), group_row));
+    group->setFixedHeight(96);
+    layout->addWidget(WideCard(QStringLiteral("QGroupBox"), QStringLiteral("标题压在边框上"), group));
 
     auto* bordered = new QScrollArea(page);
     bordered->setWidgetResizable(true);
-    bordered->setFixedHeight(110);
-    auto* inner = new QLabel(QStringLiteral("这是底座样式里的 QScrollArea：带 1px 边框与圆角。\n"
-                                            "页面容器那条用 pageScroll 属性关掉了边框，这里保持原样。"),
+    bordered->setFixedHeight(112);
+    auto* inner = new QLabel(QStringLiteral("底座里的 QScrollArea：1px 边框 + 圆角。\n"
+                                            "页面容器用 pageScroll 属性关掉了这层边框，这里保持原样。"),
                              bordered);
     inner->setWordWrap(true);
-    inner->setContentsMargins(10, 10, 10, 10);
+    inner->setContentsMargins(12, 12, 12, 12);
     bordered->setWidget(inner);
-    auto* border_row = NewHBox();
-    border_row->addWidget(bordered, 1);
-    layout->addWidget(MakeRow(QStringLiteral("QScrollArea（底座样式）"), border_row));
+    layout->addWidget(WideCard(QStringLiteral("QScrollArea"), QStringLiteral("带边框的滚动容器"), bordered));
 
     auto* frame = new QFrame(page);
     frame->setFrameShape(QFrame::HLine);
-    auto* frame_row = NewHBox();
-    frame_row->addWidget(frame, 1);
-    layout->addWidget(MakeRow(QStringLiteral("QFrame（HLine）"), frame_row));
+    layout->addWidget(WideCard(QStringLiteral("QFrame"), QStringLiteral("HLine 分隔线"), frame));
 
     layout->addStretch(1);
     return page;
@@ -254,8 +311,8 @@ QWidget* BuildContainerPage() {
 QWidget* BuildMenuPage() {
     auto* page = new QWidget();
     auto* layout = new QVBoxLayout(page);
-    layout->setContentsMargins(20, 16, 20, 16);
-    layout->setSpacing(18);
+    layout->setContentsMargins(24, 20, 24, 24);
+    layout->setSpacing(16);
 
     auto* button = new QPushButton(QStringLiteral("点我弹出菜单"), page);
     auto* menu = new QMenu(button);
@@ -264,10 +321,11 @@ QWidget* BuildMenuPage() {
     menu->addSeparator();
     menu->addAction(QStringLiteral("带分隔符的第二组"));
     button->setMenu(menu);
-    auto* button_row = NewHBox();
-    button_row->addWidget(button);
-    button_row->addStretch(1);
-    layout->addWidget(MakeRow(QStringLiteral("QMenu（按钮下拉）"), button_row));
+    auto* menu_grid = MakeCaseGrid();
+    menu_grid->addWidget(MakeCase(QStringLiteral("按钮下拉"), button), 0, 0);
+    menu_grid->setColumnStretch(1, 1);
+    layout->addWidget(
+        MakeCard(QStringLiteral("QMenu"), QStringLiteral("弹层的圆角、阴影与项高在 menu.qss。"), menu_grid));
 
     auto* bar = new QMenuBar(page);
     auto* file_menu = bar->addMenu(QStringLiteral("文件"));
@@ -275,10 +333,7 @@ QWidget* BuildMenuPage() {
     file_menu->addAction(QStringLiteral("保存"));
     auto* help_menu = bar->addMenu(QStringLiteral("帮助"));
     help_menu->addAction(QStringLiteral("关于"));
-    auto* bar_row = NewHBox();
-    bar_row->addWidget(bar);
-    bar_row->addStretch(1);
-    layout->addWidget(MakeRow(QStringLiteral("QMenuBar"), bar_row));
+    layout->addWidget(WideCard(QStringLiteral("QMenuBar"), QStringLiteral("菜单栏"), bar));
 
     layout->addStretch(1);
     return page;
@@ -287,21 +342,17 @@ QWidget* BuildMenuPage() {
 QWidget* BuildProgressPage() {
     auto* page = new QWidget();
     auto* layout = new QVBoxLayout(page);
-    layout->setContentsMargins(20, 16, 20, 16);
-    layout->setSpacing(18);
+    layout->setContentsMargins(24, 20, 24, 24);
+    layout->setSpacing(16);
 
     auto* determinate = new QProgressBar(page);
     determinate->setRange(0, 100);
     determinate->setValue(45);
-    auto* row1 = NewHBox();
-    row1->addWidget(determinate, 1);
-    layout->addWidget(MakeRow(QStringLiteral("QProgressBar：45%"), row1));
+    layout->addWidget(WideCard(QStringLiteral("QProgressBar"), QStringLiteral("45%：填充色是主色"), determinate));
 
     auto* busy = new QProgressBar(page);
     busy->setRange(0, 0);
-    auto* row2 = NewHBox();
-    row2->addWidget(busy, 1);
-    layout->addWidget(MakeRow(QStringLiteral("QProgressBar：不确定态"), row2));
+    layout->addWidget(WideCard(QStringLiteral("忙碌态"), QStringLiteral("range 设成 0..0"), busy));
 
     layout->addStretch(1);
     return page;
@@ -310,30 +361,23 @@ QWidget* BuildProgressPage() {
 QWidget* BuildLabelPage() {
     auto* page = new QWidget();
     auto* layout = new QVBoxLayout(page);
-    layout->setContentsMargins(20, 16, 20, 16);
-    layout->setSpacing(12);
+    layout->setContentsMargins(24, 20, 24, 24);
+    layout->setSpacing(16);
 
-    auto* normal = new QLabel(QStringLiteral("普通文本：QLabel 的默认颜色"), page);
-    auto* disabled = new QLabel(QStringLiteral("禁用文本：QLabel:disabled"), page);
+    auto* grid = MakeCaseGrid();
+    auto* normal = new QLabel(QStringLiteral("普通文本"), page);
+    auto* disabled = new QLabel(QStringLiteral("禁用文本"), page);
     disabled->setEnabled(false);
-    auto* hint = new QLabel(QStringLiteral("提示文本：role=hint"), page);
+    auto* hint = new QLabel(QStringLiteral("提示文本"), page);
     hint->setProperty("role", "hint");
-    auto* error = new QLabel(QStringLiteral("错误文本：role=error"), page);
+    auto* error = new QLabel(QStringLiteral("错误文本"), page);
     error->setProperty("role", "error");
-    auto* caption = new QLabel(QStringLiteral("说明：底座 label.qss 用 role 动态属性区分语义色"), page);
-    caption->setObjectName(QStringLiteral("gallery-caption"));
-
-    auto* row = NewHBox();
-    auto* column = new QVBoxLayout();
-    column->setSpacing(8);
-    column->addWidget(normal);
-    column->addWidget(disabled);
-    column->addWidget(hint);
-    column->addWidget(error);
-    column->addWidget(caption);
-    row->addLayout(column);
-    row->addStretch(1);
-    layout->addWidget(MakeRow(QStringLiteral("QLabel 的几种语义"), row));
+    PlaceCases(grid,
+               {MakeCase(QStringLiteral("默认"), normal), MakeCase(QStringLiteral("禁用"), disabled),
+                MakeCase(QStringLiteral("role=hint"), hint), MakeCase(QStringLiteral("role=error"), error)},
+               4);
+    layout->addWidget(
+        MakeCard(QStringLiteral("QLabel"), QStringLiteral("底座用动态属性 role 区分语义色，不用另起类名。"), grid));
 
     layout->addStretch(1);
     return page;
@@ -342,8 +386,8 @@ QWidget* BuildLabelPage() {
 QWidget* BuildTabPage() {
     auto* page = new QWidget();
     auto* layout = new QVBoxLayout(page);
-    layout->setContentsMargins(20, 16, 20, 16);
-    layout->setSpacing(18);
+    layout->setContentsMargins(24, 20, 24, 24);
+    layout->setSpacing(16);
 
     auto* tabs = new QTabWidget(page);
     auto* first = new QLabel(QStringLiteral("第一个页签的内容"), tabs);
@@ -352,17 +396,21 @@ QWidget* BuildTabPage() {
     second->setAlignment(Qt::AlignCenter);
     tabs->addTab(first, QStringLiteral("页签一"));
     tabs->addTab(second, QStringLiteral("页签二"));
-    tabs->setFixedHeight(160);
-    auto* row = NewHBox();
-    row->addWidget(tabs, 1);
-    layout->addWidget(MakeRow(QStringLiteral("QTabWidget（底座 tab.qss）"), row));
+    tabs->setFixedHeight(168);
+    layout->addWidget(MakeCard(QStringLiteral("QTabWidget"),
+                               QStringLiteral("tab.qss 只管页签条；主窗口那条标签栏是自绘的，不吃这套。"), [&]() {
+                                   auto* grid = MakeCaseGrid();
+                                   grid->addWidget(
+                                       MakeWideCase(QStringLiteral("页签条与内容面板是分开的两段样式"), tabs), 0, 0);
+                                   grid->setColumnStretch(1, 1);
+                                   return grid;
+                               }()));
 
     layout->addStretch(1);
     return page;
 }
 
-// 每个分页自己套滚动区：页面本身固定大小，内容长了在内部滚，
-// 不去和外面那层"页面滚动容器"抢
+// 每个分类页自己套滚动区：页面本身大小固定，内容长了在内部滚
 QWidget* WrapScroll(QWidget* page) {
     auto* scroll = new QScrollArea();
     scroll->setFrameShape(QFrame::NoFrame);
@@ -379,11 +427,33 @@ QWidget* WrapScroll(QWidget* page) {
 StyleGalleryPage::StyleGalleryPage(QWidget* parent) : QWidget(parent) {
     setObjectName(QStringLiteral("style-gallery-page"));
 
-    auto* root = new QHBoxLayout(this);
-    root->setContentsMargins(0, 0, 0, 0);
-    root->setSpacing(0);
+    auto* root = new QVBoxLayout(this);
+    root->setContentsMargins(24, 20, 24, 24);
+    root->setSpacing(12);
 
-    tabs_ = new QTabBar(this);
+    auto* title = new QLabel(QStringLiteral("样式墙"), this);
+    title->setObjectName(QStringLiteral("gallery-title"));
+    root->addWidget(title);
+    auto* desc = new QLabel(QStringLiteral("底座样式表覆盖到的控件，按类别摆在这里；右侧同步显示这一类的 QSS 原文。"
+                                           "悬停与按下要靠真实鼠标，页面里只能展示静态态。"),
+                            this);
+    desc->setObjectName(QStringLiteral("gallery-desc"));
+    desc->setWordWrap(true);
+    root->addWidget(desc);
+    root->addSpacing(4);
+
+    auto* splitter = new QSplitter(Qt::Horizontal, this);
+    splitter->setObjectName(QStringLiteral("gallery-splitter"));
+    splitter->setChildrenCollapsible(false);
+    splitter->setHandleWidth(8);
+
+    auto* nav = new QFrame(splitter);
+    nav->setObjectName(QStringLiteral("gallery-nav"));
+    auto* nav_layout = new QVBoxLayout(nav);
+    nav_layout->setContentsMargins(8, 12, 8, 12);
+    nav_layout->setSpacing(0);
+
+    tabs_ = new QTabBar(nav);
     tabs_->setObjectName(QStringLiteral("gallery-tabs"));
     tabs_->setShape(QTabBar::RoundedWest);
     tabs_->setDrawBase(false);
@@ -392,21 +462,23 @@ StyleGalleryPage::StyleGalleryPage(QWidget* parent) : QWidget(parent) {
     tabs_->setUsesScrollButtons(false);
     // 页内这条固定用 Firefox 外观：整块圆角、彼此留白
     tabs_->setStyle(CreateTabBarStyle(CreateFirefoxTabAppearance(), tabs_));
-    tabs_->setFixedWidth(kTabColumnWidth);
-    tabs_->setAutoFillBackground(true);
+    tabs_->setAutoFillBackground(false);
     ApplyTabPalette();
-    root->addWidget(tabs_);
+    nav_layout->addWidget(tabs_);
+    nav_layout->addStretch(1);
+    nav->setMinimumWidth(kNavMinWidth);
+    nav->setMaximumWidth(240);
+    splitter->addWidget(nav);
 
-    stack_ = new QStackedWidget(this);
+    stack_ = new QStackedWidget(splitter);
     stack_->setObjectName(QStringLiteral("gallery-stack"));
-    root->addWidget(stack_, 1);
+    splitter->addWidget(stack_);
 
-    auto* source_panel = new QWidget(this);
+    auto* source_panel = new QFrame(splitter);
     source_panel->setObjectName(QStringLiteral("gallery-source-panel"));
-    source_panel->setFixedWidth(kSourceWidth);
     auto* source_layout = new QVBoxLayout(source_panel);
-    source_layout->setContentsMargins(12, 12, 12, 12);
-    source_layout->setSpacing(8);
+    source_layout->setContentsMargins(16, 14, 16, 16);
+    source_layout->setSpacing(10);
     source_title_ = new QLabel(source_panel);
     source_title_->setObjectName(QStringLiteral("gallery-source-title"));
     source_layout->addWidget(source_title_);
@@ -421,7 +493,14 @@ StyleGalleryPage::StyleGalleryPage(QWidget* parent) : QWidget(parent) {
     auto* lexer = new QsciLexerCSS(source_);
     source_->setLexer(lexer);
     source_layout->addWidget(source_, 1);
-    root->addWidget(source_panel);
+    source_panel->setMinimumWidth(kSourceMinWidth);
+    splitter->addWidget(source_panel);
+
+    splitter->setStretchFactor(0, 0);
+    splitter->setStretchFactor(1, 1);
+    splitter->setStretchFactor(2, 0);
+    splitter->setSizes({kNavWidth, 620, kSourceWidth});
+    root->addWidget(splitter, 1);
 
     AddCategory(QStringLiteral("按钮"), QStringLiteral("button.qss"), BuildButtonPage());
     AddCategory(QStringLiteral("输入"), QStringLiteral("input.qss"), BuildInputPage());
@@ -432,6 +511,13 @@ StyleGalleryPage::StyleGalleryPage(QWidget* parent) : QWidget(parent) {
     AddCategory(QStringLiteral("进度"), QStringLiteral("progress.qss"), BuildProgressPage());
     AddCategory(QStringLiteral("文本"), QStringLiteral("label.qss"), BuildLabelPage());
     AddCategory(QStringLiteral("标签页"), QStringLiteral("tab.qss"), BuildTabPage());
+
+    connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
+        if (key == QLatin1String(kConfigAppearanceTheme) || key == QLatin1String(kConfigAppearanceAccent)) {
+            ApplyTabPalette();
+            ReloadSource();
+        }
+    });
 
     connect(tabs_, &QTabBar::currentChanged, this, &StyleGalleryPage::ShowCategory);
     if (tabs_->count() > 0) {
@@ -450,7 +536,7 @@ void StyleGalleryPage::ApplyTabPalette() {
         return;
     }
     // 页内标签条不跟品牌色走，用中性的"轨道 + 卡片"配色。
-    // TabBarStyle 取的就是这四个角色：Window 是轨道底，Base 是选中块，
+    // TabBarStyle 取的就是这几列：Window 是轨道底，Base 是选中块，
     // AlternateBase 是悬停块，Text/HighlightedText 是文字。
     const bool dark = IsDarkTheme();
     QPalette palette = tabs_->palette();
@@ -461,6 +547,58 @@ void StyleGalleryPage::ApplyTabPalette() {
     palette.setColor(QPalette::HighlightedText, dark ? QColor(0xE6, 0xED, 0xF3) : QColor(0x1F, 0x29, 0x33));
     palette.setColor(QPalette::Mid, dark ? QColor(0x3A, 0x3A, 0x3E) : QColor(0xE5, 0xE7, 0xEB));
     tabs_->setPalette(palette);
+}
+
+void StyleGalleryPage::ApplySourceTheme() {
+    if (source_ == nullptr) {
+        return;
+    }
+    // QScintilla 自己画纸与字色，QSS 管不到它；主题切换必须走这里的 API
+    const bool dark = IsDarkTheme();
+    const QColor paper = dark ? QColor(0x1E, 0x1E, 0x1E) : QColor(0xFF, 0xFF, 0xFF);
+    const QColor ink = dark ? QColor(0xD4, 0xD4, 0xD4) : QColor(0x1F, 0x29, 0x33);
+    const QColor gutter = dark ? QColor(0x25, 0x25, 0x26) : QColor(0xF6, 0xF7, 0xF8);
+    const QColor gutter_ink = dark ? QColor(0x6E, 0x76, 0x81) : QColor(0x9A, 0xA1, 0xAC);
+
+    source_->setPaper(paper);
+    source_->setColor(ink);
+    source_->setMarginsBackgroundColor(gutter);
+    source_->setMarginsForegroundColor(gutter_ink);
+    source_->setCaretForegroundColor(ink);
+    source_->setSelectionBackgroundColor(dark ? QColor(0x2F, 0x4A, 0x6B) : QColor(0xCC, 0xE4, 0xF7));
+
+    auto* lexer = qobject_cast<QsciLexerCSS*>(source_->lexer());
+    if (lexer == nullptr) {
+        return;
+    }
+    lexer->setDefaultPaper(paper);
+    lexer->setDefaultColor(ink);
+
+    // 语法色也备两套：默认那套是为白底挑的，深色下会糊
+    const QColor comment = dark ? QColor(0x7E, 0xA8, 0x6A) : QColor(0x6A, 0x73, 0x7D);
+    const QColor keyword = dark ? QColor(0x6C, 0xA8, 0xE0) : QColor(0x00, 0x5C, 0xC5);
+    const QColor value = dark ? QColor(0xD9, 0x9A, 0x7A) : QColor(0xA3, 0x15, 0x15);
+    const QColor name = dark ? QColor(0xD6, 0xD6, 0xA8) : QColor(0x79, 0x50, 0x00);
+    const QColor punct = dark ? QColor(0x9A, 0xA3, 0xAD) : QColor(0x4B, 0x55, 0x63);
+
+    const QList<QPair<int, QColor>> colors = {
+        {QsciLexerCSS::Comment, comment},
+        {QsciLexerCSS::Tag, keyword},
+        {QsciLexerCSS::PseudoClass, keyword},
+        {QsciLexerCSS::ExtendedPseudoClass, keyword},
+        {QsciLexerCSS::UnknownPseudoClass, comment},
+        {QsciLexerCSS::Operator, punct},
+        {QsciLexerCSS::CSS1Property, name},
+        {QsciLexerCSS::UnknownProperty, name},
+        {QsciLexerCSS::Value, value},
+        {QsciLexerCSS::IDSelector, name},
+        {QsciLexerCSS::Important, value},
+        {QsciLexerCSS::AtRule, keyword},
+    };
+    for (const auto& item : colors) {
+        lexer->setColor(item.second, item.first);
+        lexer->setPaper(paper, item.first);
+    }
 }
 
 QString StyleGalleryPage::sourceText() const {
@@ -481,21 +619,26 @@ void StyleGalleryPage::ReloadSource() {
         return;
     }
     const Category& category = categories_.at(index);
-    source_title_->setText(QStringLiteral("qss/%1/%2")
-                               .arg(IsDarkTheme() ? QStringLiteral("dark") : QStringLiteral("light"))
-                               .arg(category.qss_file));
+    const QString theme = IsDarkTheme() ? QStringLiteral("dark") : QStringLiteral("light");
+    source_title_->setText(QStringLiteral("qss/%1/%2").arg(theme).arg(category.qss_file));
 
     // 样式表是运行时从 exe 旁的 qss/ 读的，这里读同一份，改样式不用重编
     const QString path = QDir(QCoreApplication::applicationDirPath())
-                             .filePath(QStringLiteral("qss/%1/%2")
-                                           .arg(IsDarkTheme() ? QStringLiteral("dark") : QStringLiteral("light"))
-                                           .arg(category.qss_file));
+                             .filePath(QStringLiteral("qss/%1/%2").arg(theme).arg(category.qss_file));
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
         source_->setText(QStringLiteral("<!-- 读不到 %1 -->").arg(path));
         return;
     }
     source_->setText(QString::fromUtf8(file.readAll()));
+    ApplySourceTheme();
+}
+
+void StyleGalleryPage::showEvent(QShowEvent* event) {
+    QWidget::showEvent(event);
+    // 切主题时页面可能不可见，PaletteChange 不一定落在它身上；每次显示都重算一次
+    ApplyTabPalette();
+    ReloadSource();
 }
 
 void StyleGalleryPage::changeEvent(QEvent* event) {
