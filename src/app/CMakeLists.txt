@@ -9,6 +9,8 @@ add_executable(${TARGET_NAME} WIN32
     pages/about/about_banner.h
     pages/about/about_page.cpp
     pages/about/about_page.h
+    pages/gallery/style_gallery_page.cpp
+    pages/gallery/style_gallery_page.h
     pages/about/big_text.cpp
     pages/about/big_text.h
     pages/guide/guide_page.cpp
@@ -72,7 +74,7 @@ add_executable(${TARGET_NAME} WIN32
 target_include_directories(${TARGET_NAME} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     "${CMAKE_SOURCE_DIR}/src")
-target_link_libraries(${TARGET_NAME} PRIVATE Qt5::Widgets QWindowKit::Widgets)
+target_link_libraries(${TARGET_NAME} PRIVATE Qt5::Widgets QWindowKit::Widgets QScintilla Qt5::PrintSupport)
 
 # 应用版本号：关于页与 QCoreApplication::applicationVersion 用
 target_compile_definitions(${TARGET_NAME} PRIVATE APP_VERSION="${PROJECT_VERSION}")

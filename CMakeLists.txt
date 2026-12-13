@@ -79,7 +79,7 @@ if(WIN32)
     endif()
 endif()
 
-find_package(Qt5 COMPONENTS Widgets Network Test CONFIG REQUIRED)
+find_package(Qt5 COMPONENTS Widgets Network Test PrintSupport CONFIG REQUIRED)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
@@ -120,6 +120,21 @@ if(NOT TARGET QWindowKit::Widgets)
     message(FATAL_ERROR
         "QWindowKit::Widgets 目标不存在；请检查 3rdparty 归档与补丁是否就位")
 endif()
+
+#===============================================================================
+# QScintilla —— 样式墙页的代码编辑器（静态库，Scintilla + Qt 封装）
+#===============================================================================
+
+# 源码原样不动：构建脚本由本仓提供，configure 时写进解压目录
+set(QSCINTILLA_SOURCE_DIR "${CMAKE_SOURCE_DIR}/3rdparty/QScintilla-2.11.3")
+configure_file("${CMAKE_SOURCE_DIR}/cmake/qscintilla/CMakeLists.txt.in"
+               "${QSCINTILLA_SOURCE_DIR}/CMakeLists.txt" @ONLY)
+add_subdirectory("${QSCINTILLA_SOURCE_DIR}" "${CMAKE_BINARY_DIR}/3rdparty/qscintilla")
+
+if(NOT TARGET qsci)
+    message(FATAL_ERROR "QScintilla 目标 qsci 不存在；请检查 3rdparty 归档是否就位")
+endif()
+add_library(QScintilla ALIAS qsci)
 
 #===============================================================================
 # 单元测试库与内嵌 UI 测试服务端

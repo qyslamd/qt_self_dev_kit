@@ -1,0 +1,60 @@
+# QScintilla 静态库：Scintilla 本体 + Qt 封装 + 全部 lexer。
+# 由顶层 CMake configure_file 到 3rdparty/QScintilla-2.11.3/CMakeLists.txt 后
+# add_subdirectory，原源码保持不动。
+cmake_minimum_required(VERSION 3.19)
+project(qscintilla LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS ON)
+
+find_package(Qt5 REQUIRED COMPONENTS Core Gui Widgets PrintSupport)
+
+file(GLOB QSCI_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/Qt4Qt5/*.cpp)
+file(GLOB QSCI_HEADERS ${CMAKE_CURRENT_SOURCE_DIR}/Qt4Qt5/Qsci/*.h)
+file(GLOB SCINTILLA_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp)
+file(GLOB SCINTILLA_HEADERS ${CMAKE_CURRENT_SOURCE_DIR}/include/*.h
+     ${CMAKE_CURRENT_SOURCE_DIR}/src/*.h)
+file(GLOB LEXERS_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/lexers/*.cpp)
+file(GLOB LEXLIB_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/lexlib/*.cpp)
+
+add_definitions(-DQSCI_STATIC -DSCINTILLA_QT)
+
+include_directories(
+    ${CMAKE_CURRENT_SOURCE_DIR}/Qt4Qt5
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/lexlib
+)
+
+add_library(qsci STATIC
+    ${QSCI_SOURCES}
+    ${QSCI_HEADERS}
+    ${SCINTILLA_SOURCES}
+    ${SCINTILLA_HEADERS}
+    ${LEXERS_SOURCES}
+    ${LEXLIB_SOURCES}
+)
+
+set_target_properties(qsci PROPERTIES LINKER_LANGUAGE CXX AUTOMOC ON)
+target_link_libraries(qsci PRIVATE
+    Qt5::Core
+    Qt5::Gui
+    Qt5::Widgets
+    Qt5::PrintSupport
+)
+
+if(MSVC)
+    target_compile_options(qsci PRIVATE /utf-8)
+    target_compile_definitions(qsci PRIVATE
+        UNICODE
+        _UNICODE
+        _CRT_SECURE_NO_WARNINGS
+        SCINTILLA_QT
+        SCI_LEXER
+    )
+endif()
+
+target_include_directories(qsci INTERFACE
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Qt4Qt5>
+)

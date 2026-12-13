@@ -53,6 +53,9 @@ paths_pos = funq_common.flatten(client.widgets_list())
 switched_left = any(path.endswith("tab-side-panel") for path in paths_pos)
 if switched_left != ((1 - original_pos) == 1):
     raise SystemExit("标签位置没有即时生效")
+# 重建期间的旧中央区要等 deleteLater 才消失，这之前 funq 给新的加上 -1 后缀；
+# 用完即弃的路径不能缓存，查之前重新摊一次
+paths_pos = funq_common.flatten(client.widgets_list())
 tabs_now = client.widget(path=find_path(paths_pos, "main-tabs"))
 if not tabs_now.properties().get("visible"):
     raise SystemExit("切换位置后标签条不可见")

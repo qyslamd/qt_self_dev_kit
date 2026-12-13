@@ -30,7 +30,11 @@ configure 会按 `cmake/template/local.cmake.in` 生成一份并停下，确认�
 
 主窗口分两层：`MainWindowBase` 管窗口框架（标题栏、标签条、侧栏、重启提示），
 `MainWindow` 只登记本应用的页面。做业务时派生基类、用 `AddPage` 换页面即可，
-见 `docs/guide/mainwindow-base.md`。exe 的图标、版本信息与清单由生成的
+见 `docs/guide/mainwindow-base.md`。
+
+`样式墙` 页把底座样式表覆盖到的控件按类别摆了一遍，右侧同步显示对应 QSS 原文，
+见 `docs/guide/style-gallery.md`。它用的代码编辑器来自随仓库归档的
+QScintilla 2.11.3（**GPL v3**，仅作 Demo 用；对外分发前需先决策许可）。exe 的图标、版本信息与清单由生成的
 `app.rc` 携带，见 `docs/guide/windows-rc-icon.md`。
 
 ## 测试

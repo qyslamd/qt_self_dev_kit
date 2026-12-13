@@ -457,3 +457,23 @@ QScrollArea[pageScroll="true"] {
     border: none;
     border-radius: 0;
 }
+
+/* ---------- 样式墙 ---------- */
+#style-gallery-page {
+    background-color: #1e1e1e;
+}
+#gallery-caption {
+    color: #8b949e;
+    font-size: @font-caption;
+}
+#gallery-source-panel {
+    background-color: #161616;
+    border-left: 1px solid #2d2d30;
+}
+#gallery-source-title {
+    color: #8b949e;
+    font-size: @font-caption;
+}
+#gallery-source {
+    background-color: #161616;
+}

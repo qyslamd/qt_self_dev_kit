@@ -183,6 +183,24 @@ QPainterPath PuzzlePath(const QStyleOptionTab* tab, bool vertical) {
     return path;
 }
 
+// Firefox 风：整块圆角 + 四周留白，看起来像一排独立的按钮，而不是连成一条
+class FirefoxTabAppearance : public TabAppearance {
+public:
+    QPainterPath Shape(const QStyleOptionTab& tab, bool vertical) const override {
+        constexpr qreal kGap = 8.0;
+        constexpr qreal kRadius = 6.0;
+        QRectF rect = tab.rect;
+        if (vertical) {
+            rect.adjust(4, kGap / 2.0, -4, -kGap / 2.0);
+        } else {
+            rect.adjust(kGap / 2.0, 2, -kGap / 2.0, -2);
+        }
+        QPainterPath path;
+        path.addRoundedRect(rect, kRadius, kRadius);
+        return path;
+    }
+};
+
 class PuzzleTabAppearance : public TabAppearance {
 public:
     QPainterPath Shape(const QStyleOptionTab& tab, bool vertical) const override { return PuzzlePath(&tab, vertical); }
@@ -197,6 +215,7 @@ public:
             setParent(parent);
         }
     }
+    TabBarStyle(TabAppearance* appearance, QObject* parent) : TabBarStyle(parent) { appearance_.reset(appearance); }
 
     void drawControl(ControlElement element, const QStyleOption* option, QPainter* painter,
                      const QWidget* widget) const override {
@@ -312,9 +331,11 @@ private:
                 shape.rect.adjust(0, kHorizontalTopInset, 0, 0);
             }
             const QColor fill = palette.color(selected ? QPalette::Base : QPalette::AlternateBase);
-            painter->fillPath(SharedAppearance().Shape(shape, vertical), fill);
+            const TabAppearance& look = appearance_ ? *appearance_ : SharedAppearance();
+            painter->fillPath(look.Shape(shape, vertical), fill);
         } else {
-            const QLineF line = SharedAppearance().Separator(*tab, vertical);
+            const TabAppearance& look = appearance_ ? *appearance_ : SharedAppearance();
+            const QLineF line = look.Separator(*tab, vertical);
             if (!line.isNull()) {
                 painter->setPen(QPen(palette.color(QPalette::Mid), 0.5));
                 painter->drawLine(line);
@@ -322,6 +343,8 @@ private:
         }
         painter->restore();
     }
+    // 页内标签条自带外观；为空时回落到全局那一套
+    std::unique_ptr<TabAppearance> appearance_;
 };
 
 // 同一时刻只有一条标签条，外观做成进程内共享的一份：
@@ -364,6 +387,14 @@ void ReloadTabAppearance() {
 
 QStyle* CreateTabBarStyle(QObject* parent) {
     return new TabBarStyle(parent);
+}
+
+QStyle* CreateTabBarStyle(TabAppearance* appearance, QObject* parent) {
+    return new TabBarStyle(appearance, parent);
+}
+
+TabAppearance* CreateFirefoxTabAppearance() {
+    return new FirefoxTabAppearance();
 }
 
 void ApplyTabBarPalette(QTabBar* bar) {

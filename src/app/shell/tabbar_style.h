@@ -27,8 +27,13 @@ public:
 // 再让标签条重绘。实现是进程内共享的一份，因为同一时刻只有一条标签条
 void ReloadTabAppearance();
 
-// 给标签条造一个专用样式；parent 传标签条本身，QWidget::setStyle 不接管所有权
+// 给标签条造一个专用样式；parent 传标签条本身，QWidget::setStyle 不接管所有权。
+// 不传外观则用配置里的那套（主标签条走这条）
 QStyle* CreateTabBarStyle(QObject* parent = nullptr);
+// 指定外观：样式接管 appearance 的所有权。页内的小标签条用它
+QStyle* CreateTabBarStyle(TabAppearance* appearance, QObject* parent = nullptr);
+// Firefox 外观：整块圆角、四周留白，像一排独立按钮（页内垂直标签条用）
+TabAppearance* CreateFirefoxTabAppearance();
 
 // 给标签条套上主色 palette（背景/选中/悬停/分隔/文字），并去掉基线。
 // 装了自定义样式后 QSS 管不到标签条，颜色只能走 palette。
