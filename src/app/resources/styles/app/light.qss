@@ -448,3 +448,12 @@ QStackedWidget#content-stack {
     background-color: #FED7AA;
     color: #7C2D12;
 }
+
+/* ---------- 页面滚动容器 ---------- */
+/* 底座给 QScrollArea 配了边框与圆角，套在页面外面会在选中标签下方多出一条
+   横线。这里按动态属性覆盖掉，业务自己用的 QScrollArea 不受影响 */
+QScrollArea[pageScroll="true"] {
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+}

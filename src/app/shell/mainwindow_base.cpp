@@ -191,6 +191,10 @@ void MainWindowBase::AddPage(const QString& title, QWidget* page, const QIcon& i
     scroll->setWidgetResizable(true);
     scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     scroll->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    // 用动态属性把"页面滚动容器"和业务自己用的 QScrollArea 区分开：
+    // 底座给 QScrollArea 配了边框和圆角，套在页面外面会在选中标签下方
+    // 多出一条横线。QSS 侧按这个属性覆盖成无边框无底色
+    scroll->setProperty("pageScroll", true);
     // 容器自己不上底色：页面的背景（或内容区的背景）该透出来
     scroll->setBackgroundRole(QPalette::NoRole);
     scroll->viewport()->setAutoFillBackground(false);
