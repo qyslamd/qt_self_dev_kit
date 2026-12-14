@@ -20,9 +20,9 @@ content_area = MainWindow::central-area::content-area
 content_stack = MainWindow::central-area::content-area::content-stack
 
 # 底部重启提示条（中央区直属，浮在内容之上）
-restart_hint_bar = MainWindow::central-area::restartHintBar
-restart_now = MainWindow::central-area::restartHintBar::restartNowButton
-restart_later = MainWindow::central-area::restartHintBar::restartLaterButton
+restart_hint_bar = MainWindow::central-area::content-area::restartHintBar
+restart_now = MainWindow::central-area::content-area::restartHintBar::restartNowButton
+restart_later = MainWindow::central-area::content-area::restartHintBar::restartLaterButton
 
 # 页面
 home_page = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page

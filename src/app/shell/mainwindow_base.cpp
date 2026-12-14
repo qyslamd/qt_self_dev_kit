@@ -328,7 +328,7 @@ void MainWindowBase::BuildUi() {
         tab_scroll_->deleteLater();
         tab_scroll_ = nullptr;
     }
-    side_spacer_ = nullptr;
+    content_layout_ = nullptr;
     side_reserving_ = false;
     if (side_animation_ != nullptr) {
         side_animation_->stop();
@@ -398,15 +398,13 @@ void MainWindowBase::BuildUi() {
 
     if (tabs_at_left) {
         stack_->setContentsMargins(0, 8, 10, 10);
+        stack_top_inset_ = 8;
         // 竖标签做成可收起的抽屉：布局里只占一条窄活动栏，面板从窗口顶边
         // 悬在标题栏和内容之上，展开时只动它自己的宽度。
         // 标签不在标题栏里，标题栏空着，正好把应用标题显示出来
         title_bar_->SetTitleVisible(true);
         title_bar_->style()->unpolish(title_bar_);
         title_bar_->style()->polish(title_bar_);
-
-        side_spacer_ = new QWidget(central);
-        side_spacer_->setFixedWidth(side_pinned_ ? design_tokens::kSideExpandedWidth : kSideRailWidth);
 
         tabs->setMinimumWidth(0);
 
@@ -431,36 +429,31 @@ void MainWindowBase::BuildUi() {
                 return;
             }
             side_panel_->setFixedWidth(value.toInt());
-            // 固定展开/收起时布局让位，内容跟着平移；悬停抽屉只动面板
-            if (side_reserving_ && side_spacer_ != nullptr) {
-                side_spacer_->setFixedWidth(value.toInt());
+            // 固定展开/收起时内容跟着平移；悬停抽屉只动面板
+            if (side_reserving_) {
+                UpdateContentInset(value.toInt());
             }
         });
         connect(side_animation_, &QVariantAnimation::finished, this, [this] {
-            if (side_reserving_ && side_panel_ != nullptr && side_spacer_ != nullptr) {
-                side_spacer_->setFixedWidth(side_panel_->width());
+            if (side_reserving_ && side_panel_ != nullptr) {
+                UpdateContentInset(side_panel_->width());
             }
         });
 
         auto* content = new QWidget(central);
         content->setObjectName(QStringLiteral("content-area"));
-        // 竖着排：提示条在顶部，下面一行才是"侧栏占位 + 页面栈"。
-        // 行用 QHBoxLayout 而不是再包一个 QWidget：布局不改变父子关系，
-        // 页面栈仍然是 content-area 的直接子控件，funq 的稳定路径不变
-        auto* content_layout = new QVBoxLayout(content);
-        content_layout->setContentsMargins(0, 0, 0, 0);
-        content_layout->setSpacing(0);
-        auto* row = new QHBoxLayout();
-        row->setContentsMargins(0, 0, 0, 0);
-        row->setSpacing(0);
-        row->addWidget(side_spacer_);
-        row->addWidget(stack_, 1);
-        content_layout->addLayout(row, 1);
+        // 横幅和页面栈同处一列：左侧内边距就是侧栏浮层占用的宽度，
+        // 两者一起被推开，横幅不会再被面板盖住
+        content_layout_ = new QVBoxLayout(content);
+        content_layout_->setContentsMargins(side_pinned_ ? design_tokens::kSideExpandedWidth : kSideRailWidth, 0, 0, 0);
+        content_layout_->setSpacing(design_tokens::kSpaceXs);
         funq_notice_ = MakeFunqNotice(content);
-        content_layout->addWidget(funq_notice_);
+        content_layout_->addWidget(funq_notice_);
+        content_layout_->addWidget(stack_, 1);
         central_area_layout->addWidget(content, 1);
     } else {
         stack_->setContentsMargins(0, 0, 0, 0);
+        stack_top_inset_ = 0;
         // 水平标签直接进标题栏：隐藏标题文字，标签占标题栏左侧
         title_bar_->SetTitleVisible(false);
         title_bar_->style()->unpolish(title_bar_);
@@ -480,12 +473,12 @@ void MainWindowBase::BuildUi() {
         // 顶部模式也包一层同名容器，页面栈路径与左侧模式保持一致
         auto* content = new QWidget(central);
         content->setObjectName(QStringLiteral("content-area"));
-        auto* content_layout = new QVBoxLayout(content);
-        content_layout->setContentsMargins(0, 0, 0, 0);
-        content_layout->setSpacing(design_tokens::kSpaceXs);
-        content_layout->addWidget(stack_, 1);
+        content_layout_ = new QVBoxLayout(content);
+        content_layout_->setContentsMargins(0, 0, 0, 0);
+        content_layout_->setSpacing(design_tokens::kSpaceXs);
         funq_notice_ = MakeFunqNotice(content);
-        content_layout->addWidget(funq_notice_);
+        content_layout_->addWidget(funq_notice_);
+        content_layout_->addWidget(stack_, 1);
         central_area_layout->addWidget(content, 1);
     }
 
@@ -501,10 +494,13 @@ void MainWindowBase::BuildUi() {
     }
     // 水平模式下标签挂在标题栏扩展区里，同样需要显式显示
     tabs->show();
-    BuildRestartBar(central);
+    // 中央区尺寸变化时要重排侧栏浮层；横幅自己进布局，不用再算几何
+    central->installEventFilter(this);
+    BuildRestartBar(content_layout_ != nullptr ? content_layout_->parentWidget() : central);
     // 提示条每次重建都是新的隐藏控件：换布局（重建）之后要按当前状态再显示回来，
     // 否则演示切过标签位置，横幅就再也不会出现
     UpdateFunqNotice();
+    UpdateStackTopInset();
 }
 
 void MainWindowBase::resizeEvent(QResizeEvent* event) {
@@ -541,6 +537,25 @@ void MainWindowBase::LayoutSidePanel() {
     side_panel_->setGeometry(0, 0, side_panel_->width(), central_->height());
 }
 
+void MainWindowBase::UpdateContentInset(int width) {
+    if (content_layout_ == nullptr) {
+        return;
+    }
+    const QMargins margins = content_layout_->contentsMargins();
+    content_layout_->setContentsMargins(width, margins.top(), margins.right(), margins.bottom());
+}
+
+void MainWindowBase::UpdateStackTopInset() {
+    if (stack_ == nullptr) {
+        return;
+    }
+    // 有横幅时它自己就隔开了画布，卡片顶部再留一条会变成两道缝
+    const bool has_banner = (funq_notice_ != nullptr && !funq_notice_->isHidden()) ||
+                            (restart_bar_ != nullptr && !restart_bar_->isHidden());
+    const QMargins margins = stack_->contentsMargins();
+    stack_->setContentsMargins(margins.left(), has_banner ? 0 : stack_top_inset_, margins.right(), margins.bottom());
+}
+
 void MainWindowBase::AnimateSidePanel(int target_width) {
     if (side_panel_ == nullptr || side_animation_ == nullptr) {
         return;
@@ -570,16 +585,14 @@ void MainWindowBase::ToggleSidePanel() {
     if (title_bar_ != nullptr) {
         title_bar_->SetSideCollapsed(!side_pinned_);
     }
-    // 先按当前面板宽度占位，避免从悬停抽屉切到固定时内容跳一下
-    if (side_spacer_ != nullptr) {
-        side_spacer_->setFixedWidth(side_panel_->width());
-    }
+    // 先按当前面板宽度定住内边距，避免从悬停抽屉切到固定时内容跳一下
+    UpdateContentInset(side_panel_->width());
     AnimateSidePanel(side_pinned_ ? design_tokens::kSideExpandedWidth : kSideRailWidth);
 }
 
-void MainWindowBase::BuildRestartBar(QWidget* central) {
-    // 浮在中央区底部，不塞进布局：多包一层容器会改变标签页/页面栈的父链
-    restart_bar_ = new QFrame(central);
+void MainWindowBase::BuildRestartBar(QWidget* parent) {
+    // 横幅进内容列顶部：和调试提示共用同一套布局，不再浮层、不手算几何
+    restart_bar_ = new QFrame(parent);
     restart_bar_->setObjectName(QStringLiteral("restartHintBar"));
     auto* layout = new QHBoxLayout(restart_bar_);
     layout->setContentsMargins(16, 8, 16, 8);
@@ -599,33 +612,25 @@ void MainWindowBase::BuildRestartBar(QWidget* central) {
     layout->addWidget(restart_now_button_);
     layout->addWidget(restart_later_button_);
 
+    // 排在调试提示之下
+    if (content_layout_ != nullptr) {
+        content_layout_->insertWidget(1, restart_bar_);
+    }
     restart_bar_->hide();
-    central->installEventFilter(this);
 
-    connect(restart_later_button_, &QPushButton::clicked, restart_bar_, &QWidget::hide);
+    connect(restart_later_button_, &QPushButton::clicked, this, [this]() {
+        restart_bar_->hide();
+        UpdateStackTopInset();
+    });
     connect(restart_now_button_, &QPushButton::clicked, this, &MainWindowBase::PerformRestart);
-}
-
-void MainWindowBase::LayoutRestartBar() {
-    if (restart_bar_ == nullptr) {
-        return;
-    }
-    QWidget* central = restart_bar_->parentWidget();
-    if (central == nullptr) {
-        return;
-    }
-    const int height = restart_bar_->sizeHint().height();
-    restart_bar_->setGeometry(0, central->height() - height, central->width(), height);
-    restart_bar_->raise();
 }
 
 void MainWindowBase::ShowRestartBar() {
     if (restart_bar_ == nullptr) {
         return;
     }
-    LayoutRestartBar();
     restart_bar_->show();
-    restart_bar_->raise();
+    UpdateStackTopInset();
 }
 
 void MainWindowBase::PerformRestart() {
@@ -657,6 +662,7 @@ void MainWindowBase::UpdateFunqNotice() {
     const int port = funq_embed::RunningPort();
     if (port <= 0) {
         funq_notice_->hide();
+        UpdateStackTopInset();
         return;
     }
     // 有客户端连着就换成更强的一句：用户得知道现在动的不是他自己；
@@ -676,6 +682,7 @@ void MainWindowBase::UpdateFunqNotice() {
     funq_notice_->style()->unpolish(funq_notice_);
     funq_notice_->style()->polish(funq_notice_);
     funq_notice_->show();
+    UpdateStackTopInset();
 }
 
 void MainWindowBase::UpdateCloseButtons(QTabBar* bar) {
@@ -806,26 +813,21 @@ bool MainWindowBase::eventFilter(QObject* watched, QEvent* event) {
         }
     }
     if (watched == central_ && event->type() == QEvent::Resize) {
-        LayoutRestartBar();
         LayoutSidePanel();
         return QMainWindow::eventFilter(watched, event);
     }
     if (watched == side_panel_) {
         // 收起状态下鼠标移入：抽屉展开；移出且没固定时缩回。
-        // 悬停抽屉不占内容宽度，占位一律钉在窄栏宽度：否则收起动画被悬停打断时，
-        // 占位会卡在中间值，面板与内容之间留下一条底色缝
-        const auto pin_spacer_to_rail = [this]() {
-            if (side_spacer_ != nullptr) {
-                side_spacer_->setFixedWidth(kSideRailWidth);
-            }
-        };
+        // 悬停抽屉不占内容宽度，内边距一律钉在窄栏宽度：否则收起动画被悬停打断时，
+        // 内边距会卡在中间值，面板与内容之间留下一条底色缝
+        const auto pin_inset_to_rail = [this]() { UpdateContentInset(kSideRailWidth); };
         if (event->type() == QEvent::Enter && !side_pinned_ &&
             side_panel_->width() < design_tokens::kSideExpandedWidth) {
-            pin_spacer_to_rail();
+            pin_inset_to_rail();
             side_reserving_ = false;
             AnimateSidePanel(design_tokens::kSideExpandedWidth);
         } else if (event->type() == QEvent::Leave && !side_pinned_) {
-            pin_spacer_to_rail();
+            pin_inset_to_rail();
             side_reserving_ = false;
             AnimateSidePanel(kSideRailWidth);
         }

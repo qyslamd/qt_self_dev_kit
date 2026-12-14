@@ -14,6 +14,7 @@ class QStackedWidget;
 class QTabBar;
 class QToolButton;
 class QVariantAnimation;
+class QVBoxLayout;
 class TabScrollFrame;
 class TitleBar;
 
@@ -73,11 +74,14 @@ private:
 
     void InstallWindowAgent();
     void BuildUi();
-    void BuildRestartBar(QWidget* central);
-    void LayoutRestartBar();
+    void BuildRestartBar(QWidget* parent);
     void ShowRestartBar();
     void PerformRestart();
     void LayoutSidePanel();
+    // 内容列（页面栈 + 横幅）左侧给侧栏浮层让出的宽度
+    void UpdateContentInset(int width);
+    // 横幅显隐时重算卡片顶部留白：有横幅就让横幅自己隔开画布
+    void UpdateStackTopInset();
     void AnimateSidePanel(int target_width);
     void ToggleTabPosition();
     void ToggleSidePanel();
@@ -103,7 +107,10 @@ private:
     QVector<PageEntry> pages_;
     int current_page_ = 0;
     QWidget* side_panel_ = nullptr;
-    QWidget* side_spacer_ = nullptr;
+    // 内容列的布局：横幅和页面栈都在里面，左侧内边距用来避开侧栏浮层
+    QVBoxLayout* content_layout_ = nullptr;
+    // 没有横幅时，卡片顶部要留出的画布宽度
+    int stack_top_inset_ = 0;
     QVariantAnimation* side_animation_ = nullptr;
     bool side_pinned_ = true;
     // 动画期间是否让布局占位跟着面板走：固定展开/收起时跟，悬停抽屉时不跟

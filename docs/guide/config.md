@@ -69,14 +69,16 @@ run_qwidget_new_ui.bat --config D:\tmp\my.ini
 
 ## 重启提示（与 eph205 一致）
 
-改动 `kConfigRestartRequiredKeys` 里的任一键后，主窗口底部浮出提示条：
+改动 `kConfigRestartRequiredKeys` 里的任一键后，内容区顶部浮出提示条（排在调试
+提示之下）：
 
 - 文案「有设置需要重启才能生效」
 - 「立即重启」：先 `sync()`，再 `QProcess::startDetached` 拉起新进程并退出本进程
 - 「稍后」：收起提示条，本次不再打扰
 
-提示条浮在中央区底部，不进布局，避免改变页面栈/标签页的父链。徽章与提示条的
-配色、objectName（`settingsRowBadge` / `restartHintBar` / `restartNowButton` /
+提示条和调试提示共用内容区顶部的横幅区：进布局、不浮层。横幅出现时页面往下顶，
+换来的是不会被侧栏浮层盖住，也不用跟着窗口尺寸手算几何。徽章与提示条的配色、
+objectName（`settingsRowBadge` / `restartHintBar` / `restartNowButton` /
 `restartLaterButton`）都与 eph205 保持一致。
 
 ## 样式表分层

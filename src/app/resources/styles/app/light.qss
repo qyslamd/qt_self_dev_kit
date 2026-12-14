@@ -145,7 +145,8 @@ QMainWindow {
 /* 主窗口底部重启提示条（与 eph205 同款配色） */
 #restartHintBar {
     background: #fdf6e3;
-    border-top: 1px solid #eee3c4;
+    border: none;
+    border-radius: @radius-md;
 }
 
 #restartHintText {
