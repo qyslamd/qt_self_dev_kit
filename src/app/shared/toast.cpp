@@ -15,20 +15,20 @@ constexpr int kBottomMargin = 28;
 constexpr int kPaddingX = 20;
 constexpr int kHeight = 38;
 constexpr int kMaxWidth = 520;
-constexpr int kFadeInMs = tokens::kDurationFadeIn;
-constexpr int kFadeOutMs = tokens::kDurationFadeOut;
+constexpr int kFadeInMs = design_tokens::kDurationFadeIn;
+constexpr int kFadeOutMs = design_tokens::kDurationFadeOut;
 
 QColor KindColor(ToastKind kind) {
     switch (kind) {
     case ToastKind::kSuccess:
-        return tokens::SuccessColor();
+        return design_tokens::SuccessColor();
     case ToastKind::kWarning:
-        return tokens::WarningColor();
+        return design_tokens::WarningColor();
     case ToastKind::kError:
-        return tokens::ErrorColor();
+        return design_tokens::ErrorColor();
     case ToastKind::kInfo:
     default:
-        return tokens::InfoColor();
+        return design_tokens::InfoColor();
     }
 }
 

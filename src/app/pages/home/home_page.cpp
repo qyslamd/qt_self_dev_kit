@@ -60,30 +60,30 @@ protected:
 
         painter.setPen(QPen(hot ? accent : pal.color(QPalette::Mid), hot ? 1.5 : 1.0));
         painter.setBrush(hot ? pal.color(QPalette::AlternateBase) : pal.color(QPalette::Base));
-        painter.drawRoundedRect(box, tokens::kRadiusLg, tokens::kRadiusLg);
+        painter.drawRoundedRect(box, design_tokens::kRadiusLg, design_tokens::kRadiusLg);
 
         // 图标：白色线稿染成主色，白底上才看得见
         const QPixmap icon = TintedIcon(entry_.icon, accent, 24);
         if (!icon.isNull()) {
-            painter.drawPixmap(tokens::kSpaceLg, tokens::kSpaceLg, icon);
+            painter.drawPixmap(design_tokens::kSpaceLg, design_tokens::kSpaceLg, icon);
         }
 
         // 标题
         QFont title_font = font();
-        title_font.setPixelSize(tokens::kFontTitle);
+        title_font.setPixelSize(design_tokens::kFontTitle);
         title_font.setWeight(QFont::DemiBold);
         painter.setFont(title_font);
         painter.setPen(pal.color(QPalette::WindowText));
-        const int title_left = tokens::kSpaceLg + (icon.isNull() ? 0 : 24 + tokens::kSpaceMd);
-        painter.drawText(QRect(title_left, tokens::kSpaceLg, width() - title_left - tokens::kSpaceLg, 24),
+        const int title_left = design_tokens::kSpaceLg + (icon.isNull() ? 0 : 24 + design_tokens::kSpaceMd);
+        painter.drawText(QRect(title_left, design_tokens::kSpaceLg, width() - title_left - design_tokens::kSpaceLg, 24),
                          Qt::AlignLeft | Qt::AlignVCenter, entry_.title);
 
         // 说明：两行以内，超出省略
         QFont desc_font = font();
-        desc_font.setPixelSize(tokens::kFontCaption);
+        desc_font.setPixelSize(design_tokens::kFontCaption);
         painter.setFont(desc_font);
         painter.setPen(pal.color(QPalette::PlaceholderText));
-        const QRect desc_rect(tokens::kSpaceLg, 60, width() - 2 * tokens::kSpaceLg, 40);
+        const QRect desc_rect(design_tokens::kSpaceLg, 60, width() - 2 * design_tokens::kSpaceLg, 40);
         painter.drawText(desc_rect, Qt::AlignLeft | Qt::TextWordWrap, entry_.description);
     }
 
@@ -121,8 +121,8 @@ HomePage::HomePage(const QList<HomePageEntry>& entries, QWidget* parent) : QWidg
 
     auto* grid = new QGridLayout();
     grid->setContentsMargins(0, 0, 0, 0);
-    grid->setHorizontalSpacing(tokens::kSpaceMd);
-    grid->setVerticalSpacing(tokens::kSpaceMd);
+    grid->setHorizontalSpacing(design_tokens::kSpaceMd);
+    grid->setVerticalSpacing(design_tokens::kSpaceMd);
 
     for (int i = 0; i < entries.size(); ++i) {
         const HomePageEntry& entry = entries.at(i);

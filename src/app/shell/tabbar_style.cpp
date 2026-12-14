@@ -2,6 +2,7 @@
 
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"
+#include "shared/design_tokens.h"
 #include "shared/style_sheet.h"
 
 #include <QBrush>
@@ -25,11 +26,10 @@ namespace {
 constexpr int kLabelPadding = 12;
 // 竖向胶囊的圆角半径（chrome 外观用）
 constexpr qreal kCornerRadius = 14.0;
-// 竖向标签的最小尺寸：默认尺寸由文字决定，短标题会挤成一条
-constexpr int kMinTabWidth = 190;
+
 constexpr int kMinTabHeight = 44;
 // 横向（North/South）标签的最小尺寸：比默认的贴文字尺寸更接近浏览器标签
-constexpr int kMinHorizontalTabWidth = 96;
+constexpr int kMinHorizontalTabWidth = 120;
 constexpr int kMinHorizontalTabHeight = 36;
 // 横排标签整体离标题栏顶端的距离：留一条底色，标签才有"挂在栏上"的边界感
 constexpr int kHorizontalTopInset = 4;
@@ -247,10 +247,10 @@ public:
             if (IsVertical(tab)) {
                 // 收起成窄栏时标签宽度跟条宽走，展开后回到偏好宽度
                 const int bar_width = widget != nullptr ? widget->width() : 0;
-                if (bar_width > 0 && bar_width < kMinTabWidth) {
+                if (bar_width > 0 && bar_width < design_tokens::kMinTabWidth) {
                     result.setWidth(bar_width);
                 } else {
-                    result.setWidth(qMax(result.width(), kMinTabWidth));
+                    result.setWidth(qMax(result.width(), design_tokens::kMinTabWidth));
                 }
                 // 底座按"图标叠在文字上方"加了一段竖直空间，但本仓竖排是图标、
                 // 文字一行排开，只用一行文字高度 + 上下留白；这样图标有无都不

@@ -12,7 +12,7 @@
 //
 // 取值不是随便定的：间距一律 4 的倍数，字号只有四档，动效只有五档，
 // 这样界面才"看起来是一套"。
-namespace tokens {
+namespace design_tokens {
 
 // ---------- 间距 ----------
 constexpr int kSpaceXs = 4;
@@ -23,7 +23,7 @@ constexpr int kSpaceXl = 24;
 
 // ---------- 圆角 ----------
 constexpr int kRadiusSm = 6;
-constexpr int kRadiusMd = 10;
+constexpr int kRadiusMd = 8;  // Windows 11 的窗口圆角半径在 100% 显示缩放下为 8 像素 (px)
 constexpr int kRadiusLg = 12;
 
 // ---------- 字号（像素）----------
@@ -40,6 +40,10 @@ constexpr int kDurationGuide = 260;    // 引导遮罩的锚点移动
 constexpr int kDurationRipple = 900;   // 外部点击涟漪
 constexpr int kDurationFadeIn = 140;   // 浮层淡入
 constexpr int kDurationFadeOut = 200;  // 浮层淡出
+
+// ---------- 其它 ----------
+constexpr int kMinTabWidth = 160;                 // 竖向标签的最小尺寸
+constexpr int kSideExpandedWidth = kMinTabWidth;  // 垂直tab的宽度
 
 // ---------- 语义色（深浅主题共用）----------
 // 成功/警告/错误不跟着主题走，它们是"状态"而不是"外观"
@@ -60,6 +64,6 @@ inline QColor AutomationColor() {
     return QColor(0xFF, 0xD6, 0x0A);
 }
 
-}  // namespace tokens
+}  // namespace design_tokens
 
 #endif  // QWIDGET_NEW_UI_SHARED_DESIGN_TOKENS_H_

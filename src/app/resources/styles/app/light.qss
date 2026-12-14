@@ -425,10 +425,14 @@ QMainWindow {
     font-size: @font-caption;
     font-weight: 600;
     padding: 6px 10px;
+    border: none;
+    border-radius: @radius-md;
 }
 #funq-notice[controlled="true"] {
     background-color: #FED7AA;
     color: #7C2D12;
+    border: none;
+    border-radius: @radius-md;
 }
 
 /* ---------- 页面滚动容器 ---------- */

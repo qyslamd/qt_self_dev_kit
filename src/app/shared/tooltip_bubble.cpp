@@ -117,7 +117,7 @@ void TooltipBubble::ShowFor(QWidget* anchor, const QString& text) {
     anchor_ = anchor;
 
     QFont label_font = font();
-    label_font.setPixelSize(tokens::kFontCaption);
+    label_font.setPixelSize(design_tokens::kFontCaption);
     const QFontMetrics metrics(label_font);
 
     const int text_width = qMin(metrics.horizontalAdvance(text), kMaxWidth);
@@ -201,7 +201,7 @@ void TooltipBubble::paintEvent(QPaintEvent* event) {
     painter.drawPath(path);
 
     QFont label_font = font();
-    label_font.setPixelSize(tokens::kFontCaption);
+    label_font.setPixelSize(design_tokens::kFontCaption);
     painter.setFont(label_font);
     painter.setPen(ink);
     painter.drawText(body.adjusted(kPaddingX, kPaddingY, -kPaddingX, -kPaddingY),

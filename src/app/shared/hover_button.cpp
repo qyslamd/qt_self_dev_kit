@@ -8,7 +8,7 @@
 
 namespace {
 
-constexpr int kHoverDurationMs = tokens::kDurationSlow;
+constexpr int kHoverDurationMs = design_tokens::kDurationSlow;
 
 QColor MixColor(const QColor& from, const QColor& to, qreal t) {
     return QColor::fromRgbF(from.redF() + (to.redF() - from.redF()) * t,

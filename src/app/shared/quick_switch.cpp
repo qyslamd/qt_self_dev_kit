@@ -28,7 +28,7 @@ QuickSwitch::QuickSwitch(QWidget* parent) : QAbstractButton(parent) {
     setFixedSize(kSwitchWidth, kSwitchHeight);
 
     knob_animation_ = new QVariantAnimation(this);
-    knob_animation_->setDuration(tokens::kDurationNormal);
+    knob_animation_->setDuration(design_tokens::kDurationNormal);
     knob_animation_->setEasingCurve(QEasingCurve::OutCubic);
     connect(knob_animation_, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) {
         knob_position_ = value.toReal();
@@ -36,7 +36,7 @@ QuickSwitch::QuickSwitch(QWidget* parent) : QAbstractButton(parent) {
     });
 
     hover_animation_ = new QVariantAnimation(this);
-    hover_animation_->setDuration(tokens::kDurationFast);
+    hover_animation_->setDuration(design_tokens::kDurationFast);
     connect(hover_animation_, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) {
         hover_position_ = value.toReal();
         update();

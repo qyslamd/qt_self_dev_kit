@@ -4,6 +4,7 @@
 #include "core/config/config_manager.h"
 #include "funq_embed/funq_embed.h"
 #include "shared/click_ripple.h"
+#include "shared/design_tokens.h"
 #include "shared/style_sheet.h"
 #include "shared/tooltip_bubble.h"
 #include "shell/tab_scroll_frame.h"
@@ -51,7 +52,6 @@ namespace {
 
 // 左侧竖标签的收起/展开尺寸；布局里只留窄活动栏的占位，面板浮在内容之上
 constexpr int kSideRailWidth = 56;
-constexpr int kSideExpandedWidth = 190;
 constexpr int kSideAnimationMs = 180;
 // 顶部标签条的高度，与 TitleBar 的栏高一致
 constexpr int kTabStripHeight = 36;
@@ -406,14 +406,14 @@ void MainWindowBase::BuildUi() {
         title_bar_->style()->polish(title_bar_);
 
         side_spacer_ = new QWidget(central);
-        side_spacer_->setFixedWidth(side_pinned_ ? kSideExpandedWidth : kSideRailWidth);
+        side_spacer_->setFixedWidth(side_pinned_ ? design_tokens::kSideExpandedWidth : kSideRailWidth);
 
         tabs->setMinimumWidth(0);
 
         // 面板挂在中央区里：从标题栏下方开始，不占用标题栏
         side_panel_ = new QWidget(central);
         side_panel_->setObjectName(QStringLiteral("tab-side-panel"));
-        side_panel_->setFixedWidth(side_pinned_ ? kSideExpandedWidth : kSideRailWidth);
+        side_panel_->setFixedWidth(side_pinned_ ? design_tokens::kSideExpandedWidth : kSideRailWidth);
         side_panel_->installEventFilter(this);
 
         auto* side_layout = new QVBoxLayout(side_panel_);
@@ -450,14 +450,14 @@ void MainWindowBase::BuildUi() {
         auto* content_layout = new QVBoxLayout(content);
         content_layout->setContentsMargins(0, 0, 0, 0);
         content_layout->setSpacing(0);
-        funq_notice_ = MakeFunqNotice(content);
-        content_layout->addWidget(funq_notice_);
         auto* row = new QHBoxLayout();
         row->setContentsMargins(0, 0, 0, 0);
         row->setSpacing(0);
         row->addWidget(side_spacer_);
         row->addWidget(stack_, 1);
         content_layout->addLayout(row, 1);
+        funq_notice_ = MakeFunqNotice(content);
+        content_layout->addWidget(funq_notice_);
         central_area_layout->addWidget(content, 1);
     } else {
         stack_->setContentsMargins(0, 0, 0, 0);
@@ -482,10 +482,10 @@ void MainWindowBase::BuildUi() {
         content->setObjectName(QStringLiteral("content-area"));
         auto* content_layout = new QVBoxLayout(content);
         content_layout->setContentsMargins(0, 0, 0, 0);
-        content_layout->setSpacing(0);
+        content_layout->setSpacing(design_tokens::kSpaceXs);
+        content_layout->addWidget(stack_, 1);
         funq_notice_ = MakeFunqNotice(content);
         content_layout->addWidget(funq_notice_);
-        content_layout->addWidget(stack_, 1);
         central_area_layout->addWidget(content, 1);
     }
 
@@ -574,7 +574,7 @@ void MainWindowBase::ToggleSidePanel() {
     if (side_spacer_ != nullptr) {
         side_spacer_->setFixedWidth(side_panel_->width());
     }
-    AnimateSidePanel(side_pinned_ ? kSideExpandedWidth : kSideRailWidth);
+    AnimateSidePanel(side_pinned_ ? design_tokens::kSideExpandedWidth : kSideRailWidth);
 }
 
 void MainWindowBase::BuildRestartBar(QWidget* central) {
@@ -819,10 +819,11 @@ bool MainWindowBase::eventFilter(QObject* watched, QEvent* event) {
                 side_spacer_->setFixedWidth(kSideRailWidth);
             }
         };
-        if (event->type() == QEvent::Enter && !side_pinned_ && side_panel_->width() < kSideExpandedWidth) {
+        if (event->type() == QEvent::Enter && !side_pinned_ &&
+            side_panel_->width() < design_tokens::kSideExpandedWidth) {
             pin_spacer_to_rail();
             side_reserving_ = false;
-            AnimateSidePanel(kSideExpandedWidth);
+            AnimateSidePanel(design_tokens::kSideExpandedWidth);
         } else if (event->type() == QEvent::Leave && !side_pinned_) {
             pin_spacer_to_rail();
             side_reserving_ = false;

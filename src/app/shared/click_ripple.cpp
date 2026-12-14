@@ -14,7 +14,7 @@ namespace {
 
 constexpr int kTickMs = 16;
 // 900 毫秒：人眼要确认得出这一步点在了哪，400 毫秒一闪就过去了
-constexpr qint64 kDurationMs = tokens::kDurationRipple;
+constexpr qint64 kDurationMs = design_tokens::kDurationRipple;
 constexpr qreal kDotRadius = 4.5;
 constexpr qreal kRingRadius = 6.0;
 constexpr qreal kRingSpread = 34.0;
@@ -137,13 +137,13 @@ void ClickRipple::paintEvent(QPaintEvent* event) {
         const QPointF center = ripple.position + QPointF(0.5, 0.5);
 
         // 中心那一点：前 40% 保持实心，之后才淡出
-        QColor dot = tokens::AutomationColor();
+        QColor dot = design_tokens::AutomationColor();
         dot.setAlphaF(qBound(0.0, (1.0 - t) / 0.6, 1.0) * 0.9);
         painter.setBrush(dot);
         painter.drawEllipse(center, kDotRadius, kDotRadius);
 
         // 外扩的环：半径随进度长大，透明度一路降到 0
-        QColor ring = tokens::AutomationColor();
+        QColor ring = design_tokens::AutomationColor();
         // 环在前 15% 淡入、后段再淡出，避免一上来就是个亮圈晃眼
         const qreal fade_in = qBound(0.0, t / 0.15, 1.0);
         ring.setAlphaF(fade_in * std::pow(1.0 - t, 1.5) * 0.9);
