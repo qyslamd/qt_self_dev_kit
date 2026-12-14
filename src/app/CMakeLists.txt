@@ -57,6 +57,8 @@ add_executable(${TARGET_NAME} WIN32
     shared/toast.cpp
     shared/toast.h
     shared/style_sheet.h
+    shared/theme_switch_button.cpp
+    shared/theme_switch_button.h
     shell/mainwindow.cpp
     shell/mainwindow.h
     shell/banner.cpp
@@ -89,12 +91,12 @@ target_compile_definitions(${TARGET_NAME} PRIVATE FUNQ_DEMO_PYTHON="${FUNQ_DEMO_
 # 内嵌 funq 服务端：始终编进程序，运行时 QWIDGET_FUNQ=1 打开（默认关闭）
 target_link_libraries(${TARGET_NAME} PRIVATE funq_embed)
 
-# 样式表放 exe 旁的 qss/app/ 下，改样式不用重编（不进 qrc）
+# 样式表放 exe 旁的 qss/ 下（base/*.qss 与 app.qss），改样式不用重编（不进 qrc）
 add_custom_command(TARGET ${TARGET_NAME} POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${CMAKE_CURRENT_SOURCE_DIR}/resources/styles"
         "$<TARGET_FILE_DIR:${TARGET_NAME}>/qss"
-    COMMENT "复制样式表到底座层与项目层 qss/")
+    COMMENT "复制样式表到 qss/（base/ 与 app.qss）")
 
 # 一键演示的探针随 exe 走：脚本、funq 客户端包、别名表都放到
 # applicationDirPath()/funq/ 下，运行期不再依赖源码树

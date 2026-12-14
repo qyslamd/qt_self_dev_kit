@@ -416,12 +416,10 @@ void MainWindowBase::BuildUi() {
         side_layout->setSpacing(0);
 
         // 顶部固定按钮：固定时侧栏常驻，取消固定后缩成窄栏、悬停展开
-        auto* side_header = new QWidget(side_panel_);
-        side_header->setObjectName(QStringLiteral("side-pin-header"));
-        auto* header_layout = new QHBoxLayout(side_header);
-        header_layout->setContentsMargins(14, 8, 10, 6);
-        header_layout->setSpacing(0);
-        side_pin_button_ = new QToolButton(side_header);
+        auto* pin_btn_layout = new QHBoxLayout;
+        pin_btn_layout->setContentsMargins(14, 8, 10, 6);
+        pin_btn_layout->setSpacing(0);
+        side_pin_button_ = new QToolButton(side_panel_);
         side_pin_button_->setObjectName(QStringLiteral("side-pin-button"));
         side_pin_button_->setCheckable(true);
         side_pin_button_->setChecked(side_pinned_);
@@ -429,12 +427,11 @@ void MainWindowBase::BuildUi() {
         side_pin_button_->setIconSize(QSize(16, 16));
         side_pin_button_->setCursor(Qt::PointingHandCursor);
         side_pin_button_->setFocusPolicy(Qt::NoFocus);
-        header_layout->addWidget(side_pin_button_);
-        header_layout->addStretch(1);
-        side_layout->addWidget(side_header);
+        pin_btn_layout->addStretch(1);
+        pin_btn_layout->addWidget(side_pin_button_);
+        side_layout->addLayout(pin_btn_layout);
         connect(side_pin_button_, &QToolButton::clicked, this, &MainWindowBase::ToggleSidePanel);
         UpdateSidePinIcon();
-        window_agent_->setHitTestVisible(side_pin_button_, true);
 
         tab_scroll_ = new TabScrollFrame(Qt::Vertical, side_panel_);
         tab_scroll_->SetTabBar(tabs);

@@ -136,12 +136,13 @@ class Demo:
         theme = self.client.widget(alias="settings_theme", wait_active=False)
         accent = self.client.widget(alias="settings_accent", wait_active=False)
         position = self.client.widget(alias="settings_tab_position", wait_active=False)
-        theme_before = theme.properties().get("currentIndex")
+        theme_before = bool(theme.properties().get("checked"))
         accent_before = accent.properties().get("currentIndex")
         position_before = position.properties().get("currentIndex")
         try:
-            self.pick_combo("settings_theme", 1 - theme_before)
-            self.report("主题切到「%s」" % theme.properties().get("currentText"))
+            theme.click()
+            time.sleep(0.45)
+            self.report("主题切到「%s」" % ("深色" if theme.properties().get("checked") else "浅色"))
 
             accent_count = accent.properties().get("count") or 1
             self.pick_combo("settings_accent", (accent_before + 3) % accent_count)
@@ -168,7 +169,7 @@ class Demo:
         finally:
             position.set_property("currentIndex", position_before)
             accent.set_property("currentIndex", accent_before)
-            theme.set_property("currentIndex", theme_before)
+            theme.set_property("checked", theme_before)
             time.sleep(0.8)
 
         self.report("外观已还原成原样，演示结束")

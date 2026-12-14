@@ -1,10 +1,10 @@
-/* 浅色主题：标题栏、侧边栏、仪表盘内容。主色一律走 @accent-* 占位符 */
+/* 项目层：标题栏、侧边栏、仪表盘内容。颜色一律走令牌，深浅主题由 style_sheet 解析 */
 
 /* ---------- 标题栏 ---------- */
 
 #title-bar {
-    background-color: #f7f7f9;
-    border-bottom: 1px solid #e3e3e6;
+    background-color: @titlebar-bg;
+    border-bottom: 1px solid @titlebar-border;
 }
 
 #title-bar > QLabel#title-label {
@@ -67,7 +67,7 @@ QMainWindow {
 
 /* ---------- 设置页 ---------- */
 #settings-card {
-    background-color: @surface;
+    background-color: @card;
     border: 1px solid @border;
     border-radius: @radius-lg;
 }
@@ -102,7 +102,7 @@ QMainWindow {
 /* ---------- 关于页 ---------- */
 
 #about-card {
-    background-color: @surface;
+    background-color: @card;
     border: 1px solid @border;
     border-radius: @radius-lg;
 }
@@ -126,9 +126,9 @@ QMainWindow {
     border-radius: 8px;
 }
 #settingsRowBadge[badgeKind="restart"] {
-    color: #b54708;
-    background: #fffaeb;
-    border: 1px solid #fedf89;
+    color: @badge-restart-ink;
+    background: @badge-restart-bg;
+    border: 1px solid @badge-restart-border;
 }
 
 /* ---------- 横幅 ---------- */
@@ -198,6 +198,11 @@ BannerBar[bannerKind="action"] > QLabel {
     border-radius: @radius-sm;
 }
 
+#tab-side-panel QToolButton#side-pin-button:checked {
+    background-color: @accent-selected;
+}
+
+/* 悬停排在 checked 之后：已固定的按钮悬停时也要有反馈 */
 #tab-side-panel QToolButton#side-pin-button:hover {
     background-color: @accent-hover;
 }
@@ -249,7 +254,7 @@ BannerBar[bannerKind="action"] > QLabel {
 /* ---------- 俄罗斯方块 ---------- */
 
 #tetris-side-card {
-    background-color: @surface;
+    background-color: @card;
     border: 1px solid @border;
     border-radius: @radius-lg;
 }
@@ -302,14 +307,14 @@ BannerBar[bannerKind="action"] > QLabel {
 }
 
 #guide-card {
-    background-color: @surface;
+    background-color: @card;
     border: 1px solid @border;
     border-radius: @radius-lg;
 }
 
 #guide-target-card {
-    background-color: #eef5fb;
-    border: 1px solid #dbeafe;
+    background-color: @info-card-bg;
+    border: 1px solid @info-card-border;
     border-radius: @radius-md;
 }
 
@@ -325,7 +330,7 @@ BannerBar[bannerKind="action"] > QLabel {
 }
 
 #guide-bubble {
-    background-color: @surface;
+    background-color: @card;
     border: 1px solid @border;
     border-radius: @radius-lg;
 }
@@ -337,12 +342,12 @@ BannerBar[bannerKind="action"] > QLabel {
 }
 
 #guide-bubble-step {
-    color: #9aa4ae;
+    color: @ink-faint;
     font-size: 11px;
 }
 
 #guide-bubble-text {
-    color: #4b5563;
+    color: @ink-soft;
     font-size: @font-caption;
 }
 
@@ -360,7 +365,7 @@ BannerBar[bannerKind="action"] > QLabel {
 }
 
 #toolbox-card {
-    background-color: @surface;
+    background-color: @card;
     border: 1px solid @border;
     border-radius: @radius-lg;
 }
@@ -399,7 +404,7 @@ BannerBar[bannerKind="action"] > QLabel {
 }
 
 #toast-card {
-    background-color: @surface;
+    background-color: @card;
     border: 1px solid @border;
     border-radius: @radius-lg;
 }
@@ -474,7 +479,7 @@ QScrollArea[pageScroll="true"] QScrollBar:horizontal {
     border-radius: @radius-lg;
 }
 #gallery-card {
-    background-color: @surface;
+    background-color: @card;
     border: 1px solid @border;
     border-radius: @radius-lg;
 }
@@ -488,11 +493,11 @@ QScrollArea[pageScroll="true"] QScrollBar:horizontal {
     font-size: @font-caption;
 }
 #gallery-case-label {
-    color: #9aa1ac;
+    color: @ink-faint;
     font-size: @font-caption;
 }
 #gallery-source-panel {
-    background-color: #fafafb;
+    background-color: @code-bg;
     border: 1px solid @border;
     border-radius: @radius-lg;
 }

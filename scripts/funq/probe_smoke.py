@@ -106,11 +106,11 @@ print("标题栏按钮：布局切换与侧栏收起/展开正常")
 
 # 主题与强调色是重启生效：写进配置、弹重启提示条，「稍后」能收起来。
 # 这一段会改用户配置，失败也要还原，所以放 try/finally
-theme = client.widget(alias="settings_theme")
-original = theme.properties().get("currentIndex")
+theme = client.widget(alias="settings_theme", wait_active=False)
+original = bool(theme.properties().get("checked"))
 restored = False
 try:
-    theme.set_property("currentIndex", 1 - original)
+    theme.set_property("checked", not original)
     time.sleep(0.4)
     bar = client.widget(alias="restart_hint_bar")
     if not bar.properties().get("visible"):
@@ -127,7 +127,7 @@ try:
     else:
         raise SystemExit("点「稍后」后提示条还在")
 finally:
-    theme.set_property("currentIndex", original)
+    theme.set_property("checked", original)
     time.sleep(0.4)
     client.widget(alias="restart_later", wait_active=False).click()
 

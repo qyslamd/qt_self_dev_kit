@@ -40,7 +40,7 @@ QPushButton[role="secondary"]:hover {
   border-color: @accent;
 }
 QPushButton[role="secondary"]:pressed {
-  background-color: #E8EAF6;
+  background-color: @accent-soft;
 }
 QPushButton[role="secondary"]:disabled {
   background-color: @base-control;
@@ -50,7 +50,7 @@ QPushButton[role="secondary"]:disabled {
 
 QPushButton[role="danger"] {
   background-color: #D13438;
-  border-color: #D13438;
+  border-color: @danger;
 }
 QPushButton[role="danger"]:hover {
   background-color: #DD4448;
@@ -68,14 +68,15 @@ QToolButton {
   padding: 3px 6px;
 }
 QToolButton:hover {
-  background-color: @base-surface-disabled;
+  background-color: @base-hover;
 }
 QToolButton:pressed {
-  background-color: #DDDDDD;
+  background-color: @base-control-pressed;
 }
 QToolButton:checked {
   background-color: @accent-soft;
-  border-color: #BBD4EE;
+  border-color: @accent-selected;
+  color: @base-ink;
 }
 QToolButton:disabled {
   color: @base-ink-disabled;
@@ -98,10 +99,10 @@ QToolButton[role="primary"]:pressed {
     stop:0 #2060dd, stop:1 #60a0ee);
 }
 QToolButton[role="danger"] {
-  color: #D13438;
+  color: @danger;
 }
 QToolButton[role="danger"]:hover {
-  background-color: #FAE3E4;
+  background-color: @danger-soft;
 }
 
 /* QCheckBox / QRadioButton */
@@ -167,7 +168,7 @@ QPushButton[homeLink="true"] {
   text-align: left;
 }
 QPushButton[homeLink="true"]:hover {
-  color: @accent-pressed;
+  color: @accent-hover;
   border-bottom: 1px solid @accent-pressed;
 }
 /* 只读状态页的小动作按钮（打开目录、修改位置） */
@@ -176,10 +177,10 @@ QPushButton[homeAction="true"] {
   border: 1px solid #d0d5dd;
   border-radius: 6px;
   padding: 3px 10px;
-  color: #344054;
+  color: @base-ink;
   font-size: 12px;
 }
 QPushButton[homeAction="true"]:hover {
-  border-color: @accent;
-  color: @accent;
+  border-color: @accent-hover;
+  color: @accent-hover;
 }

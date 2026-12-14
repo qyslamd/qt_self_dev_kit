@@ -54,7 +54,20 @@ struct ThemePalette {
     QColor ink_muted;
     AccentPalette accent;
 
-    // 底座层（styles/<theme>/）的角色。项目层和底座层的同一个语义并不总是同一个
+    // 项目层（styles/app.qss）的其它语义角色：标题栏、卡片、徽章、代码面板等
+    QColor titlebar_bg;
+    QColor titlebar_border;
+    QColor card;
+    QColor ink_soft;
+    QColor ink_faint;
+    QColor info_card_bg;
+    QColor info_card_border;
+    QColor badge_restart_bg;
+    QColor badge_restart_ink;
+    QColor badge_restart_border;
+    QColor code_bg;
+
+    // 底座层（styles/base/*.qss）的角色。项目层和底座层的同一个语义并不总是同一个
     // 颜色（比如底座主文字 #333333、项目层 #1f2933），所以分开命名，避免同名不同值
     QColor base_surface;
     QColor base_surface_alt;
@@ -67,6 +80,13 @@ struct ThemePalette {
     QColor base_ink_muted;
     QColor base_ink_weak;
     QColor base_ink_disabled;
+    // 带透明度的输入框底；悬停/按下态；危险与成功等语义色
+    QColor base_input_bg;
+    QColor base_hover;
+    QColor base_control_pressed;
+    QColor danger;
+    QColor danger_soft;
+    QColor success;
 
     // 横幅：三种 kind 的底色与文字，以及重启提示两个按钮的配色
     QColor banner_info_bg;
@@ -117,9 +137,9 @@ bool IsDarkTheme();
 QString CurrentAccentHex();
 AccentPalette CurrentAccentPalette();
 
-// 按主题装载 <style_root>/app/<theme>.qss，替换 token，
+// 装载 <style_root>/base/*.qss 与 <style_root>/app.qss，替换 token，
 // 并把应用 palette 切到解析出的配色；style_root 缺省为 exe 旁的 qss/。
-// scheme_id 非 auto 时，底座层与项目层都按方案的 dark_base 选。
+// 深浅主题与配色方案的差异全部由 ThemePalette 的令牌取值表达，样式表只有一份。
 // 样式放盘上而不是 qrc：改样式不用重编。
 void ApplyStyleSheet(QApplication& app, const QString& theme_id, const QString& style_root = QString(),
                      const QString& accent_hex = QString(), const QString& scheme_id = QString());

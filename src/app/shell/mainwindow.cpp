@@ -17,17 +17,23 @@
 #include <QPointer>
 
 MainWindow::MainWindow(QWidget* parent) : MainWindowBase(parent) {
+    InitUi();
+    InitSignals();
+    UpdateFunqBanner();
+}
+
+MainWindow::~MainWindow() {}
+
+void MainWindow::InitUi() {
     setWindowTitle(QStringLiteral("qwidget_new_ui"));
     resize(1180, 760);
+
     // 外部驱动桥常驻：脚本可以高亮任意控件，和引导页开没开无关
     new TourBridge(this);
 
     InitHomePage();
     InitFunqServer();
-    UpdateFunqBanner();
 }
-
-MainWindow::~MainWindow() {}
 
 void MainWindow::InitHomePage() {
     // 页面清单只管"怎么造"；建出来的实例由 open_pages_ 记账，关掉时删掉
@@ -75,6 +81,8 @@ void MainWindow::InitHomePage() {
         }
     });
 }
+
+void MainWindow::InitSignals() {}
 
 QVariant MainWindow::AddTestPages(const QVariant& count) {
     const int total = qBound(0, count.toInt(), 200);

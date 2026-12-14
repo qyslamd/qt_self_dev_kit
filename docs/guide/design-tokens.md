@@ -28,10 +28,14 @@
 
 **QSS**：`ApplyStyleTokens` 在套用样式表前把 `@space-*`、`@radius-*`、
 `@font-*` 换成具体像素值，写法和 `@accent-*` 一样。颜色方面除了 `@accent-*`，
-还有项目层的 `@canvas` / `@surface` / `@surface-alt` / `@border` / `@ink` /
-`@ink-muted`，底座层的 `@base-surface` / `@base-control` / `@base-border` /
-`@base-ink` 等角色，以及横幅的 `@banner-info-*` / `@banner-warning-*` /
-`@banner-action-*`，取值来自配色方案（见 [color-schemes.md](color-schemes.md)）：
+还有项目层的 `@canvas` / `@surface` / `@surface-alt` / `@card` / `@border` /
+`@ink` / `@ink-muted` / `@ink-soft` / `@ink-faint`、`@titlebar-bg` /
+`@titlebar-border`、`@badge-restart-*`、`@info-card-*`、`@code-bg`，底座层的
+`@base-surface` / `@base-control` / `@base-hover` / `@base-control-pressed` /
+`@base-border` / `@base-ink` / `@base-input-bg` / `@danger` / `@success` 等角色，
+以及横幅的 `@banner-info-*` / `@banner-warning-*` / `@banner-action-*`，取值
+来自主题与配色方案（见 [color-schemes.md](color-schemes.md)）；下拉箭头图标的
+`@icon-arrow-up` / `@icon-arrow-down` 按深浅主题替换成两套 SVG 路径：
 
 ```css
 #about-card {
@@ -103,8 +107,12 @@ eph205 的做法是在重启前对自己 `qunsetenv("QT_SCALE_FACTOR")`，思路
 - QSS 里用到的令牌全部在替换表里（`@space-md`、`@radius-lg` 等），没有漏网的
   未定义令牌——漏了的话 Qt 会静默丢掉那条规则，很难看出问题
 
-## 还没做的
+## 单份样式表
 
-令牌目前只覆盖项目层 QSS（`styles/app/*.qss`）与自绘控件；底座层的十个部件
-文件（`styles/<theme>/*.qss`）仍是裸值。下一步可以按同样的方式过一遍，
-但底座是"抄来就能用"的一层，改动前最好先做视觉回归基线。
+项目层 `styles/app.qss` 与底座层 `styles/base/*.qss` 都只有一份，不再按
+浅色/深色各写一份。深浅主题的差异全部收进 `ThemePalette`：同一个令牌在
+`ResolveThemePalette` 的 auto、显式方案分支里取不同值，`ApplyStyleTokens`
+替换后再交给 Qt。新增主题差异时只加令牌，不改样式文件结构。
+
+仍然保留在 QSS 里的裸值都是与主题无关的固定色（关闭按钮红 `#e81123`、
+危险按钮红底、主按钮蓝色渐变、表格选中半透明蓝等）。

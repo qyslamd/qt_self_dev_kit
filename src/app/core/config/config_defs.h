@@ -5,7 +5,7 @@
 constexpr int kConfigVersion = 1;
 
 // ===== 外观 =====
-// light / dark；QSS 位于 exe 旁的 qss/app，重启生效
+// light / dark；QSS 位于 exe 旁的 qss/app.qss 与 qss/base/，重启生效
 constexpr const char* kConfigAppearanceTheme = "appearance/theme";
 constexpr const char* kAppearanceThemeLight = "light";
 constexpr const char* kAppearanceThemeDark = "dark";

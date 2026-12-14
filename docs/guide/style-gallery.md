@@ -19,7 +19,7 @@ pages/gallery/
 ```mermaid
 flowchart LR
     A[垂直标签条<br/>Firefox 外观] -->|currentChanged| B[QStackedWidget]
-    A --> C[读 qss/&lt;theme&gt;/&lt;类&gt;.qss]
+    A --> C[读 qss/base/&lt;类&gt;.qss]
     C --> D[QTextEdit 只读显示]
     B --> E[控件示例页]
 ```
@@ -37,7 +37,7 @@ flowchart LR
 
 - **每个分类页自己套一层 QScrollArea**（`pageScroll=true`）。页面本身大小固定，
   内容长了在内部滚，不去和外层"页面滚动容器"抢。
-- **源码从运行时目录读**：`applicationDirPath()/qss/<theme>/<类>.qss`，和程序
+- **源码从运行时目录读**：`applicationDirPath()/qss/base/<类>.qss`，和程序
   实际套用的是同一份文件，改样式不重编。切主题时 `PaletteChange` 里重新加载。
 - **源码面板的纸色和字色走 QSS**（`@surface` / `@ink`），只有语法高亮的颜色
   在 `ApplySourceTheme()` 里按主题给两套，浅深各一——同一套颜色在另一种底色上会糊。

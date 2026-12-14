@@ -703,12 +703,11 @@ void StyleGalleryPage::ReloadSource() {
         return;
     }
     const Category& category = categories_.at(index);
-    const QString theme = IsDarkTheme() ? QStringLiteral("dark") : QStringLiteral("light");
-    source_title_->setText(QStringLiteral("qss/%1/%2").arg(theme).arg(category.qss_file));
+    source_title_->setText(QStringLiteral("qss/base/%1").arg(category.qss_file));
 
     // 样式表是运行时从 exe 旁的 qss/ 读的，这里读同一份，改样式不用重编
-    const QString path = QDir(QCoreApplication::applicationDirPath())
-                             .filePath(QStringLiteral("qss/%1/%2").arg(theme).arg(category.qss_file));
+    const QString path =
+        QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("qss/base/%1").arg(category.qss_file));
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
         source_->setPlainText(QStringLiteral("<!-- 读不到 %1 -->").arg(path));

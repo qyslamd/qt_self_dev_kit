@@ -9,9 +9,9 @@ QAbstractItemView {
   color: @base-ink;
   border: none;
   outline: none;
-  selection-background-color: @accent-selected;
-  selection-color: @accent-text;
-  alternate-background-color: @base-surface;
+  selection-background-color: @accent-soft;
+  selection-color: @base-ink;
+  alternate-background-color: @base-card;
 }
 QAbstractItemView:disabled {
   color: @base-ink-disabled;
@@ -47,7 +47,7 @@ QAbstractItemView::item {
   border-radius: 6px;
 }
 QAbstractItemView::item:hover {
-  background-color: @base-control;
+  background-color: @base-hover;
 }
 QAbstractItemView::item:selected {
   background-color: rgba(0, 103, 192, 0.10);

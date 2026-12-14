@@ -34,6 +34,18 @@ QString ReadSheet(const QString& path) {
     return QString::fromUtf8(file.readAll());
 }
 
+// QSS 颜色写法：不透明用 #rrggbb，带透明度用 rgba()（QColor::name() 会丢掉 alpha）
+QString CssColor(const QColor& color) {
+    if (color.alpha() == 255) {
+        return color.name();
+    }
+    return QStringLiteral("rgba(%1, %2, %3, %4)")
+        .arg(color.red())
+        .arg(color.green())
+        .arg(color.blue())
+        .arg(QString::number(color.alphaF(), 'f', 2));
+}
+
 bool IsKnownTheme(const QString& theme) {
     return theme == QLatin1String(kThemeLight) || theme == QLatin1String(kThemeDark);
 }
@@ -182,7 +194,8 @@ ThemePalette ResolveThemePalette(const QString& theme_id, const QString& accent_
         result.accent.hover = scheme->accent_hover.isValid() ? scheme->accent_hover : ShiftLightness(accent, 0.08);
         result.accent.pressed =
             scheme->accent_pressed.isValid() ? scheme->accent_pressed : ShiftLightness(accent, -0.10);
-        result.accent.selected = Blend(accent, result.surface, 0.35);
+        // 选中/勾选态用强调色压暗一档：混向表面会让浅色强调色变暗，配 accent-text 对比不够
+        result.accent.selected = ShiftLightness(accent, -0.20);
         result.accent.soft = Blend(accent, result.surface, 0.14);
         result.accent.text = scheme->accent_text.isValid() ? scheme->accent_text : TextOn(accent);
 
@@ -214,6 +227,27 @@ ThemePalette ResolveThemePalette(const QString& theme_id, const QString& accent_
         result.banner_action_secondary_ink = result.banner_action_ink;
         result.banner_action_secondary_border = Blend(result.banner_action_ink, result.banner_action_bg, 0.35);
         result.banner_action_secondary_hover_bg = Blend(result.banner_action_ink, result.banner_action_bg, 0.12);
+
+        // 项目层新增角色：标题栏比表面略亮/略暗，次要文字取 ink 与 surface 之间
+        result.titlebar_bg = ShiftLightness(result.surface, result.dark ? 0.04 : -0.02);
+        result.titlebar_border = ShiftLightness(result.titlebar_bg, -0.05);
+        result.card = result.dark ? result.surface_alt : result.surface;
+        result.ink_soft = Blend(result.ink, result.surface, 0.72);
+        result.ink_faint = Blend(result.ink, result.surface, 0.40);
+        result.info_card_bg = Blend(result.accent.accent, result.surface, 0.14);
+        result.info_card_border = Blend(result.accent.accent, result.surface, 0.30);
+        result.badge_restart_bg = result.banner_warning_bg;
+        result.badge_restart_ink = result.banner_warning_ink;
+        result.badge_restart_border = Blend(result.banner_warning_ink, result.banner_warning_bg, 0.40);
+        result.code_bg = result.canvas;
+        result.base_input_bg = result.base_surface;
+        result.base_input_bg.setAlphaF(0.85);
+        result.base_hover = result.dark ? result.base_control : result.base_surface_disabled;
+        result.base_control_pressed =
+            result.dark ? result.base_surface_disabled : ShiftLightness(result.base_surface_disabled, -0.02);
+        result.danger = result.dark ? QColor(0xF8, 0x51, 0x49) : QColor(0xD1, 0x34, 0x38);
+        result.danger_soft = result.dark ? QColor(0x3A, 0x20, 0x24) : QColor(0xFA, 0xE3, 0xE4);
+        result.success = result.dark ? QColor(0x56, 0xD3, 0x64) : QColor(0x1E, 0x7B, 0x34);
         return result;
     }
 
@@ -253,6 +287,25 @@ ThemePalette ResolveThemePalette(const QString& theme_id, const QString& accent_
         result.banner_action_secondary_ink = QColor(0x8A, 0x6D, 0x3B);
         result.banner_action_secondary_border = QColor(0xE0, 0xD3, 0xB0);
         result.banner_action_secondary_hover_bg = QColor(0xFF, 0xF2, 0xCC);
+
+        result.titlebar_bg = QColor(0x2B, 0x2B, 0x2E);
+        result.titlebar_border = QColor(0x20, 0x20, 0x23);
+        result.card = QColor(0x25, 0x25, 0x26);
+        result.ink_soft = QColor(0xB6, 0xBE, 0xC8);
+        result.ink_faint = QColor(0x6E, 0x76, 0x81);
+        result.info_card_bg = QColor(0x1F, 0x2A, 0x33);
+        result.info_card_border = QColor(0x2B, 0x3B, 0x45);
+        result.badge_restart_bg = QColor(0x3A, 0x2E, 0x1A);
+        result.badge_restart_ink = QColor(0xD2, 0x99, 0x22);
+        result.badge_restart_border = QColor(0x6E, 0x5A, 0x2A);
+        result.code_bg = QColor(0x16, 0x16, 0x16);
+        result.base_input_bg = QColor(0x1E, 0x1E, 0x1E);
+        result.base_input_bg.setAlphaF(0.85);
+        result.base_hover = QColor(0x2D, 0x2D, 0x30);
+        result.base_control_pressed = QColor(0x3A, 0x3A, 0x3A);
+        result.danger = QColor(0xF8, 0x51, 0x49);
+        result.danger_soft = QColor(0x3A, 0x20, 0x24);
+        result.success = QColor(0x56, 0xD3, 0x64);
     } else {
         result.surface = QColor(0xFF, 0xFF, 0xFF);
         result.surface_alt = QColor(0xF5, 0xF6, 0xF8);
@@ -284,6 +337,25 @@ ThemePalette ResolveThemePalette(const QString& theme_id, const QString& accent_
         result.banner_action_secondary_ink = QColor(0x8A, 0x6D, 0x3B);
         result.banner_action_secondary_border = QColor(0xE0, 0xD3, 0xB0);
         result.banner_action_secondary_hover_bg = QColor(0xFF, 0xF2, 0xCC);
+
+        result.titlebar_bg = QColor(0xF7, 0xF7, 0xF9);
+        result.titlebar_border = QColor(0xE3, 0xE3, 0xE6);
+        result.card = QColor(0xFF, 0xFF, 0xFF);
+        result.ink_soft = QColor(0x4B, 0x55, 0x63);
+        result.ink_faint = QColor(0x9A, 0xA4, 0xAE);
+        result.info_card_bg = QColor(0xEE, 0xF5, 0xFB);
+        result.info_card_border = QColor(0xDB, 0xEA, 0xFE);
+        result.badge_restart_bg = QColor(0xFF, 0xFA, 0xEB);
+        result.badge_restart_ink = QColor(0xB5, 0x47, 0x08);
+        result.badge_restart_border = QColor(0xFE, 0xDF, 0x89);
+        result.code_bg = QColor(0xFA, 0xFA, 0xFB);
+        result.base_input_bg = QColor(0xFF, 0xFF, 0xFF);
+        result.base_input_bg.setAlphaF(0.85);
+        result.base_hover = QColor(0xE0, 0xE0, 0xE0);
+        result.base_control_pressed = QColor(0xDD, 0xDD, 0xDD);
+        result.danger = QColor(0xD1, 0x34, 0x38);
+        result.danger_soft = QColor(0xFA, 0xE3, 0xE4);
+        result.success = QColor(0x1E, 0x7B, 0x34);
     }
     return result;
 }
@@ -324,24 +396,48 @@ QString ApplyStyleTokens(const QString& qss, const ThemePalette& palette) {
         {QStringLiteral("@accent-text"), palette.accent.text.name()},
         {QStringLiteral("@accent"), palette.accent.accent.name()},
         // 画布与表面：颜色方案接管这几个角色后，QSS 不再写死 hex
+        {QStringLiteral("@titlebar-border"), palette.titlebar_border.name()},
+        {QStringLiteral("@titlebar-bg"), palette.titlebar_bg.name()},
+        {QStringLiteral("@info-card-border"), palette.info_card_border.name()},
+        {QStringLiteral("@info-card-bg"), palette.info_card_bg.name()},
+        {QStringLiteral("@badge-restart-border"), palette.badge_restart_border.name()},
+        {QStringLiteral("@badge-restart-bg"), palette.badge_restart_bg.name()},
+        {QStringLiteral("@badge-restart-ink"), palette.badge_restart_ink.name()},
+        {QStringLiteral("@code-bg"), palette.code_bg.name()},
+        {QStringLiteral("@card"), palette.card.name()},
         {QStringLiteral("@canvas"), palette.canvas.name()},
         {QStringLiteral("@surface-alt"), palette.surface_alt.name()},
         {QStringLiteral("@surface"), palette.surface.name()},
         {QStringLiteral("@border"), palette.border.name()},
+        {QStringLiteral("@ink-soft"), palette.ink_soft.name()},
+        {QStringLiteral("@ink-faint"), palette.ink_faint.name()},
         {QStringLiteral("@ink-muted"), palette.ink_muted.name()},
         {QStringLiteral("@ink"), palette.ink.name()},
         // 底座层角色：长 token 在前
         {QStringLiteral("@base-surface-alt"), palette.base_surface_alt.name()},
         {QStringLiteral("@base-surface-disabled"), palette.base_surface_disabled.name()},
         {QStringLiteral("@base-surface"), palette.base_surface.name()},
+        {QStringLiteral("@base-control-pressed"), palette.base_control_pressed.name()},
         {QStringLiteral("@base-control"), palette.base_control.name()},
         {QStringLiteral("@base-card"), palette.base_card.name()},
         {QStringLiteral("@base-border-soft"), palette.base_border_soft.name()},
         {QStringLiteral("@base-border"), palette.base_border.name()},
+        {QStringLiteral("@base-input-bg"), CssColor(palette.base_input_bg)},
+        {QStringLiteral("@base-hover"), palette.base_hover.name()},
         {QStringLiteral("@base-ink-muted"), palette.base_ink_muted.name()},
         {QStringLiteral("@base-ink-weak"), palette.base_ink_weak.name()},
         {QStringLiteral("@base-ink-disabled"), palette.base_ink_disabled.name()},
         {QStringLiteral("@base-ink"), palette.base_ink.name()},
+        // 语义状态色
+        {QStringLiteral("@danger-soft"), palette.danger_soft.name()},
+        {QStringLiteral("@danger"), palette.danger.name()},
+        {QStringLiteral("@success"), palette.success.name()},
+        // 底座层下拉箭头按深浅主题选两套 SVG 之一
+        {QStringLiteral("@icon-arrow-up"), palette.dark ? QStringLiteral(":/resources/icons/svg/arrow_up_on_dark.svg")
+                                                        : QStringLiteral(":/resources/icons/svg/arrow_up.svg")},
+        {QStringLiteral("@icon-arrow-down"), palette.dark
+                                                 ? QStringLiteral(":/resources/icons/svg/arrow_down_on_dark.svg")
+                                                 : QStringLiteral(":/resources/icons/svg/arrow_down.svg")},
         // 横幅
         {QStringLiteral("@banner-info-bg"), palette.banner_info_bg.name()},
         {QStringLiteral("@banner-info-ink"), palette.banner_info_ink.name()},
@@ -469,10 +565,10 @@ void ApplyStyleSheet(QApplication& app, const QString& theme_id, const QString& 
     const QString root = style_root.isEmpty()
                              ? QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("qss"))
                              : style_root;
-    // 底座层：qss/<theme>/*.qss，顺序表见上；项目层：qss/app/<theme>.qss，
-    // 放最后，objectName 规则覆盖底座
+    // 底座层：qss/base/*.qss，顺序表见上；项目层：qss/app.qss，放最后，
+    // objectName 规则覆盖底座。深浅主题的差异全部由令牌替换
     QString sheet;
-    const QDir base_dir(QDir(root).filePath(theme));
+    const QDir base_dir(QDir(root).filePath(QStringLiteral("base")));
     for (const char* name : kBaseSheets) {
         const QString base_sheet = ReadSheet(base_dir.filePath(QString::fromLatin1(name)));
         if (base_sheet.isEmpty()) {
@@ -484,7 +580,7 @@ void ApplyStyleSheet(QApplication& app, const QString& theme_id, const QString& 
         sheet += base_sheet;
     }
 
-    const QString app_path = QDir(root).filePath(QStringLiteral("app/%1.qss").arg(theme));
+    const QString app_path = QDir(root).filePath(QStringLiteral("app.qss"));
     const QString app_sheet = ReadSheet(app_path);
     if (app_sheet.isEmpty()) {
         qWarning("项目层样式表读取失败，将无自定义样式：%s", qPrintable(app_path));

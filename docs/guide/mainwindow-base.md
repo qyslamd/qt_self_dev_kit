@@ -141,7 +141,7 @@ flowchart TB
     D --> E["页面<br/>透明"]
 ```
 
-四个落点，前三处改 QSS（`styles/app/<theme>.qss`），留边在 C++，都不碰
+四个落点，前三处改 QSS（`styles/app.qss`），留边在 C++，都不碰
 `QPalette`：
 
 1. **画布**：`QMainWindow { background-color: @accent; }`。调色板的 `Window`

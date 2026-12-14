@@ -16,7 +16,7 @@ QMenuBar::item {
   padding: 5px 10px;
 }
 QMenuBar::item:selected {
-  background-color: #E8EAF6;
+  background-color: @accent-soft;
   border-radius: 3px;
 }
 QMenuBar::item:pressed {
@@ -35,7 +35,7 @@ QMenu::item {
   border-radius: 4px;
 }
 QMenu::item:selected {
-  background-color: #E8EAF6;
+  background-color: @accent-soft;
 }
 QMenu::item:disabled {
   color: @base-ink-disabled;

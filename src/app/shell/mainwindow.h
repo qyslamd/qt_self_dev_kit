@@ -36,8 +36,11 @@ private:
     // 调试服务的状态横幅：服务端开着/被控制时把横幅加进来，关掉就移除
     void UpdateFunqBanner();
 
+    void InitUi();
     void InitHomePage();
     void InitFunqServer();
+
+    void InitSignals();
 
 private:
     QVector<PageSpec> specs_;

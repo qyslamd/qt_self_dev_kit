@@ -14,7 +14,7 @@ QLabel:disabled {
 /* 提示/报错文本（角色用动态属性表达，本仓登录、改密、用户管理三处的提示
    原来各写一条 #objectName 规则，合并成这一条） */
 QLabel[role="error"] {
-  color: #f85149;
+  color: @danger;
   font-size: 12px;
 }
 QLabel[role="hint"] {
@@ -27,8 +27,8 @@ QLabel[homeCheckItem="true"] {
   color: @base-ink-muted;
 }
 QLabel[homeCheckItem="true"][ok="true"] {
-  color: #56d364;
+  color: @success;
 }
 QLabel[homeCheckItem="true"][ok="false"] {
-  color: #f85149;
+  color: @danger;
 }

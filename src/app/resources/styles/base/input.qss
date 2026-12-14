@@ -7,7 +7,7 @@
 
 /* QLineEdit */
 QLineEdit {
-  background-color: rgba(30, 30, 30, 0.85);
+  background-color: @base-input-bg;
   border: 1.5px solid @base-border;
   border-radius: 8px;
   padding: 4px 12px;
@@ -25,7 +25,14 @@ QLineEdit:disabled {
   border-color: @base-border-soft;
 }
 QLineEdit[error="true"] {
-  border: 1.5px solid #f85149;
+  border: 1.5px solid @danger;
+}
+/* 表格内嵌编辑器：不透明底、紧凑内边距；默认的半透明底会让单元格文字
+   透出来，4px 垂直内边距在固定行高里会把文字裁掉 */
+QLineEdit[role="cellEditor"] {
+  background-color: @base-surface;
+  padding: 2px 6px;
+  border-radius: 6px;
 }
 QLineEdit[role="form"] {
   background: @base-surface-alt;
@@ -40,7 +47,7 @@ QLineEdit[role="form"]:focus {
 
 /* QTextEdit / QPlainTextEdit */
 QTextEdit, QPlainTextEdit {
-  background-color: rgba(30, 30, 30, 0.85);
+  background-color: @base-input-bg;
   border: none;
   border-radius: 10px;
   padding: 8px 10px;
@@ -52,7 +59,7 @@ QTextEdit:focus, QPlainTextEdit:focus {
   border: 1px solid @accent;
 }
 QTextEdit[error="true"], QPlainTextEdit[error="true"] {
-  border: 1.5px solid #f85149;
+  border: 1.5px solid @danger;
 }
 
 /* 微调框族：QAbstractSpinBox 覆盖 QSpinBox / QDoubleSpinBox / QDateEdit /
@@ -64,8 +71,8 @@ QAbstractSpinBox {
   padding: 8px 30px 8px 12px;
   color: @base-ink;
   font-size: 13px;
-  selection-background-color: @accent-selected;
-  selection-color: @accent-text;
+  selection-background-color: @accent-soft;
+  selection-color: @base-ink;
   min-height: 20px;
 }
 QAbstractSpinBox:hover {
@@ -116,12 +123,12 @@ QAbstractSpinBox::down-button:pressed {
 /* 上下箭头：与 QComboBox 同一套 SVG，约束也一样（要有 image、不写
    subcontrol-position、尺寸等于 SVG 原生尺寸 16x8） */
 QAbstractSpinBox::up-arrow {
-  image: url(:/resources/icons/svg/arrow_up_on_dark.svg);
+  image: url(@icon-arrow-up);
   width: 16px;
   height: 8px;
 }
 QAbstractSpinBox::down-arrow {
-  image: url(:/resources/icons/svg/arrow_down_on_dark.svg);
+  image: url(@icon-arrow-down);
   width: 16px;
   height: 8px;
 }
@@ -143,8 +150,8 @@ QComboBox {
   padding: 8px 34px 8px 8px;
   color: @base-ink;
   font-size: 13px;
-  selection-background-color: @accent-selected;
-  selection-color: @accent-text;
+  selection-background-color: @accent-soft;
+  selection-color: @base-ink;
   min-height: 20px;
 }
 QComboBox:hover {
@@ -187,12 +194,12 @@ QComboBox::drop-down:pressed {
    2. 尺寸必须等于 SVG 的原生尺寸（16x8）：写别的值，Qt 会先按原生尺寸栅格化
       再缩放，1.6px 的描边被稀释成亚像素，箭头淡到看不见 */
 QComboBox::down-arrow {
-  image: url(:/resources/icons/svg/arrow_down_on_dark.svg);
+  image: url(@icon-arrow-down);
   width: 16px;
   height: 8px;
 }
 QComboBox::down-arrow:on {
-  image: url(:/resources/icons/svg/arrow_up_on_dark.svg);
+  image: url(@icon-arrow-up);
 }
 
 /* 下拉弹出列表：它会命中 itemview.qss 的 QAbstractItemView 规则，这里的
@@ -202,8 +209,8 @@ QComboBox QAbstractItemView {
   border: 1px solid @base-border;
   border-radius: 8px;
   padding: 4px;
-  selection-background-color: @accent-selected;
-  selection-color: @accent-text;
+  selection-background-color: @accent-soft;
+  selection-color: @base-ink;
   outline: none;
   alternate-background-color: transparent;
   color: @base-ink;
@@ -221,7 +228,7 @@ QComboBox QAbstractItemView::item:hover {
 }
 QComboBox QAbstractItemView::item:selected {
   background: rgba(0, 122, 204, 0.6);
-  color: @base-ink;
+  color: #FFFFFF;
   border: 1px solid rgba(0, 122, 204, 0.8);
 }
 QComboBox QAbstractItemView::item:alternate {

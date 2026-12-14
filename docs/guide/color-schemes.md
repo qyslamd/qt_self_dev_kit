@@ -75,14 +75,16 @@ token（`@accent-*` 照旧）。
 - **QPalette**：显式方案按角色填 Window/Base/AlternateBase/Text/Mid/Highlight…
   首页卡片、提示气泡这类自绘控件自动跟随
 - **项目层 QSS**：主要表面、边框、文字用 `@surface` / `@border` / `@ink` 等 token
-- **底座层 QSS**：按钮、输入框、菜单、滚动条等已换成 `@base-*` token
-  （`@base-surface`、`@base-control`、`@base-border`、`@base-ink` 等），
-  底座层和项目层同名不同值的语义（主文字 `#333333` 对 `#1f2933`）用前缀区分
+- **底座层 QSS**：按钮、输入框、菜单、滚动条等全部换成 `@base-*` 与语义
+  状态 token（`@base-surface`、`@base-control`、`@base-border`、`@base-ink`、
+  `@base-hover`、`@danger`、`@success` 等），底座层和项目层同名不同值的语义
+  （主文字 `#333333` 对 `#1f2933`）用前缀区分。样式表只保留一份
+  （`styles/app.qss` + `styles/base/*.qss`），深浅与方案差异都在令牌取值里
 - **横幅**：三种 kind 的底色与文字也走方案——info 用强调色染底、warning 用
   警告色染底、action 用次要表面，文字按底色取对比色；重启提示的两个按钮
   同样由方案给色（`@banner-action-primary-*` / `@banner-action-secondary-*`）
-- **仍不跟方案走**：危险/成功等语义色（`#D13438`、`#56D364`）、少数浅色
-  悬停底色（`#E8EAF6`）
+- **不再跟方案走的部分**：只剩与主题无关的固定色，例如关闭按钮红
+  `#e81123`、危险按钮红底 `#D13438`、主按钮蓝色渐变与表格选中半透明蓝
 
 ## 验证
 

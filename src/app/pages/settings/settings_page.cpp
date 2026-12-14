@@ -5,6 +5,7 @@
 #include "pages/settings/funq_demo_panel.h"
 #include "shared/no_shadow_combobox.h"
 #include "shared/style_sheet.h"
+#include "shared/theme_switch_button.h"
 
 #include <QCheckBox>
 #include <QFrame>
@@ -90,14 +91,14 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     theme_row->addWidget(MakeRowLabel(QStringLiteral("主题"), card));
     theme_row->addWidget(MakeRestartBadge(card));
     theme_row->addStretch(1);
-    auto* theme_combo = new NoShadowQComboBox(card);
-    theme_combo->setObjectName(QStringLiteral("settings-theme"));
-    theme_combo->addItem(QStringLiteral("浅色"), QString::fromLatin1(kAppearanceThemeLight));
-    theme_combo->addItem(QStringLiteral("深色"), QString::fromLatin1(kAppearanceThemeDark));
+    auto* theme_button = new ThemeSwitchButton(card);
+    theme_button->setObjectName(QStringLiteral("settings-theme"));
+    theme_button->setToolTip(QStringLiteral("浅色 / 深色主题"));
+    theme_button->setAccessibleName(QStringLiteral("深色主题"));
     const QString theme = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigAppearanceTheme),
                                                                  QString::fromLatin1(kConfigAppearanceThemeDefault));
-    theme_combo->setCurrentIndex(qMax(0, theme_combo->findData(theme)));
-    theme_row->addWidget(theme_combo);
+    theme_button->SetCheckedWithoutAnimation(theme == QLatin1String(kAppearanceThemeDark));
+    theme_row->addWidget(theme_button);
     layout->addLayout(theme_row);
 
     auto* accent_row = new QHBoxLayout();
@@ -119,7 +120,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
 
     // 内置方案自带底座与强调色：选中后主题/强调色没有意义，置灰避免两套配置打架
     const bool scheme_active = scheme_combo->currentData().toString() != QLatin1String(kConfigColorSchemeAuto);
-    theme_combo->setEnabled(!scheme_active);
+    theme_button->setEnabled(!scheme_active);
     accent_combo->setEnabled(!scheme_active);
 
     auto* position_row = new QHBoxLayout();
@@ -207,17 +208,18 @@ QWidget* SettingsPage::BuildAppearanceCard() {
                                card));
 
     connect(scheme_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
-            [scheme_combo, theme_combo, accent_combo](int index) {
+            [scheme_combo, theme_button, accent_combo](int index) {
                 ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigColorScheme),
                                                        scheme_combo->itemData(index).toString());
                 ConfigManager::instance().sync();
                 const bool active = scheme_combo->itemData(index).toString() != QLatin1String(kConfigColorSchemeAuto);
-                theme_combo->setEnabled(!active);
+                theme_button->setEnabled(!active);
                 accent_combo->setEnabled(!active);
             });
-    connect(theme_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [theme_combo](int index) {
-        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceTheme),
-                                               theme_combo->itemData(index).toString());
+    connect(theme_button, &QAbstractButton::toggled, this, [](bool checked) {
+        ConfigManager::instance().set<QString>(
+            QString::fromLatin1(kConfigAppearanceTheme),
+            checked ? QString::fromLatin1(kAppearanceThemeDark) : QString::fromLatin1(kAppearanceThemeLight));
         ConfigManager::instance().sync();
     });
     connect(accent_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [accent_combo](int index) {

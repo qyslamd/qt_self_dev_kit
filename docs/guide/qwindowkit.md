@@ -82,6 +82,6 @@ AddTitleBarWidget(button);  // 加进扩展区并放行鼠标事件
 ## 换图标/改主题
 
 - 图标在 `src/app/resources/window-bar/`，登记在 `src/app/resources/app.qrc`；
-- 主题样式在 `src/app/resources/styles/`，启动时由 `main.cpp` 读入
-  `:/style.qss` 统一设置；
+- 主题样式在 `src/app/resources/styles/`（`app.qss` 与 `base/*.qss`），
+  启动时由 `ApplyStyleSheet` 从 exe 旁的 `qss/` 读入并做令牌替换；
 - 新增资源记得同步 qrc 清单，AUTORCC 会自动重新生成。
