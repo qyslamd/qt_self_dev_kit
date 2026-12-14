@@ -1,7 +1,7 @@
 #include "titlebar.h"
 
 #include "shared/style_sheet.h"
-#include "windowbutton.h"
+#include "systembutton.h"
 
 #include <QApplication>
 #include <QEvent>
@@ -161,8 +161,8 @@ void TitleBar::RefreshTitleColor() {
     title_label_->setStyleSheet(QStringLiteral("color: %1;").arg(color.name()));
 }
 
-QWK::WindowButton* TitleBar::CreateButton(const QString& object_name) {
-    auto* button = new QWK::WindowButton(this);
+QToolButton* TitleBar::CreateButton(const QString& object_name) {
+    auto* button = new SystemButton(this);
     button->setObjectName(object_name);
     button->setProperty("system-button", true);
     button->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Preferred);

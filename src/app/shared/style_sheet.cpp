@@ -199,6 +199,21 @@ ThemePalette ResolveThemePalette(const QString& theme_id, const QString& accent_
         result.base_ink_muted = result.ink_muted;
         result.base_ink_weak = Blend(result.ink_muted, result.surface, 0.65);
         result.base_ink_disabled = Blend(result.ink, result.surface, 0.35);
+
+        // 横幅：info 用强调色染底，warning 用语义警告色，action 用次要表面；
+        // 文字一律按底色取对比色，保证任何方案下都读得清
+        result.banner_info_bg = Blend(result.accent.accent, result.surface, 0.16);
+        result.banner_info_ink = TextOn(result.banner_info_bg);
+        result.banner_warning_bg = Blend(QColor(0xD9, 0x77, 0x06), result.surface, 0.20);
+        result.banner_warning_ink = TextOn(result.banner_warning_bg);
+        result.banner_action_bg = result.surface_alt;
+        result.banner_action_ink = TextOn(result.banner_action_bg);
+        result.banner_action_primary_bg = result.banner_action_ink;
+        result.banner_action_primary_ink = result.banner_action_bg;
+        result.banner_action_primary_hover = Blend(result.banner_action_ink, result.banner_action_bg, 0.85);
+        result.banner_action_secondary_ink = result.banner_action_ink;
+        result.banner_action_secondary_border = Blend(result.banner_action_ink, result.banner_action_bg, 0.35);
+        result.banner_action_secondary_hover_bg = Blend(result.banner_action_ink, result.banner_action_bg, 0.12);
         return result;
     }
 
@@ -225,6 +240,19 @@ ThemePalette ResolveThemePalette(const QString& theme_id, const QString& accent_
         result.base_ink_muted = QColor(0x9A, 0xA4, 0xB2);
         result.base_ink_weak = QColor(0x8B, 0x94, 0x9E);
         result.base_ink_disabled = QColor(0x6E, 0x76, 0x81);
+
+        result.banner_info_bg = QColor(0x3A, 0x2C, 0x00);
+        result.banner_info_ink = QColor(0xFC, 0xD3, 0x4D);
+        result.banner_warning_bg = QColor(0x4A, 0x1D, 0x00);
+        result.banner_warning_ink = QColor(0xFD, 0xBA, 0x74);
+        result.banner_action_bg = QColor(0xFD, 0xF6, 0xE3);
+        result.banner_action_ink = QColor(0x8A, 0x6D, 0x3B);
+        result.banner_action_primary_bg = QColor(0x8A, 0x6D, 0x3B);
+        result.banner_action_primary_ink = QColor(0xFF, 0xFF, 0xFF);
+        result.banner_action_primary_hover = QColor(0xA1, 0x7C, 0x43);
+        result.banner_action_secondary_ink = QColor(0x8A, 0x6D, 0x3B);
+        result.banner_action_secondary_border = QColor(0xE0, 0xD3, 0xB0);
+        result.banner_action_secondary_hover_bg = QColor(0xFF, 0xF2, 0xCC);
     } else {
         result.surface = QColor(0xFF, 0xFF, 0xFF);
         result.surface_alt = QColor(0xF5, 0xF6, 0xF8);
@@ -243,6 +271,19 @@ ThemePalette ResolveThemePalette(const QString& theme_id, const QString& accent_
         result.base_ink_muted = QColor(0x66, 0x66, 0x66);
         result.base_ink_weak = QColor(0x99, 0x99, 0x99);
         result.base_ink_disabled = QColor(0xAA, 0xAA, 0xAA);
+
+        result.banner_info_bg = QColor(0xFE, 0xF3, 0xC7);
+        result.banner_info_ink = QColor(0x92, 0x40, 0x0E);
+        result.banner_warning_bg = QColor(0xFE, 0xD7, 0xAA);
+        result.banner_warning_ink = QColor(0x7C, 0x2D, 0x12);
+        result.banner_action_bg = QColor(0xFD, 0xF6, 0xE3);
+        result.banner_action_ink = QColor(0x8A, 0x6D, 0x3B);
+        result.banner_action_primary_bg = QColor(0x8A, 0x6D, 0x3B);
+        result.banner_action_primary_ink = QColor(0xFF, 0xFF, 0xFF);
+        result.banner_action_primary_hover = QColor(0xA1, 0x7C, 0x43);
+        result.banner_action_secondary_ink = QColor(0x8A, 0x6D, 0x3B);
+        result.banner_action_secondary_border = QColor(0xE0, 0xD3, 0xB0);
+        result.banner_action_secondary_hover_bg = QColor(0xFF, 0xF2, 0xCC);
     }
     return result;
 }
@@ -301,6 +342,19 @@ QString ApplyStyleTokens(const QString& qss, const ThemePalette& palette) {
         {QStringLiteral("@base-ink-weak"), palette.base_ink_weak.name()},
         {QStringLiteral("@base-ink-disabled"), palette.base_ink_disabled.name()},
         {QStringLiteral("@base-ink"), palette.base_ink.name()},
+        // 横幅
+        {QStringLiteral("@banner-info-bg"), palette.banner_info_bg.name()},
+        {QStringLiteral("@banner-info-ink"), palette.banner_info_ink.name()},
+        {QStringLiteral("@banner-warning-bg"), palette.banner_warning_bg.name()},
+        {QStringLiteral("@banner-warning-ink"), palette.banner_warning_ink.name()},
+        {QStringLiteral("@banner-action-bg"), palette.banner_action_bg.name()},
+        {QStringLiteral("@banner-action-ink"), palette.banner_action_ink.name()},
+        {QStringLiteral("@banner-action-primary-bg"), palette.banner_action_primary_bg.name()},
+        {QStringLiteral("@banner-action-primary-ink"), palette.banner_action_primary_ink.name()},
+        {QStringLiteral("@banner-action-primary-hover"), palette.banner_action_primary_hover.name()},
+        {QStringLiteral("@banner-action-secondary-ink"), palette.banner_action_secondary_ink.name()},
+        {QStringLiteral("@banner-action-secondary-border"), palette.banner_action_secondary_border.name()},
+        {QStringLiteral("@banner-action-secondary-hover-bg"), palette.banner_action_secondary_hover_bg.name()},
         // 尺度令牌：QSS 只能写裸值，这里补一层名字，改一处全局生效
         {QStringLiteral("@space-xs"), QString::number(design_tokens::kSpaceXs) + QStringLiteral("px")},
         {QStringLiteral("@space-sm"), QString::number(design_tokens::kSpaceSm) + QStringLiteral("px")},

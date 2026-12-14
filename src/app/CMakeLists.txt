@@ -68,16 +68,15 @@ add_executable(${TARGET_NAME} WIN32
     shell/tabbar_style.h
     shell/titlebar.cpp
     shell/titlebar.h
-    shell/windowbutton.cpp
-    shell/windowbutton.h
-    shell/windowbutton_p.h
+    shell/systembutton.cpp
+    shell/systembutton.h
     resources/app.qrc)
 
 # src/app 内用 "pages/..."、"shared/..." 这类顶层包含；src 给 "funq_embed/..."
 target_include_directories(${TARGET_NAME} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     "${CMAKE_SOURCE_DIR}/src")
-target_link_libraries(${TARGET_NAME} PRIVATE Qt5::Widgets QWindowKit::Widgets QScintilla Qt5::PrintSupport)
+target_link_libraries(${TARGET_NAME} PRIVATE Qt5::Widgets QWindowKit::Widgets)
 
 # 应用版本号：关于页与 QCoreApplication::applicationVersion 用
 target_compile_definitions(${TARGET_NAME} PRIVATE APP_VERSION="${PROJECT_VERSION}")

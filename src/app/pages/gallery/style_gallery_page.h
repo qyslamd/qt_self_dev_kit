@@ -7,7 +7,8 @@
 class QStackedWidget;
 class QTabBar;
 class QLabel;
-class QsciScintilla;
+class QSyntaxHighlighter;
+class QTextEdit;
 
 // 样式墙：把底座样式表覆盖到的控件按类别摆一遍，右侧同时显示这一类对应的
 // QSS 源文件，左边用垂直标签条切类。
@@ -37,14 +38,15 @@ private:
     void AddCategory(const QString& title, const QString& qss_file, QWidget* page);
     // 标签条的配色：靠轨道底色 + 选中块形成"卡片"，不然白底上全是隐形块
     void ApplyTabPalette();
-    // 编辑器不吃 QSS：纸色、行号槽、语法色都要用 API 设，且要跟着主题换
+    // 底色和文字走 QSS；只有语法高亮的颜色需要按主题在这里设
     void ApplySourceTheme();
     void ShowCategory(int index);
     void ReloadSource();
 
     QTabBar* tabs_ = nullptr;
     QStackedWidget* stack_ = nullptr;
-    QsciScintilla* source_ = nullptr;
+    QTextEdit* source_ = nullptr;
+    QSyntaxHighlighter* highlighter_ = nullptr;
     QLabel* source_title_ = nullptr;
     QList<Category> categories_;
 };

@@ -1,5 +1,6 @@
 #include "style_gallery_page.h"
 
+#include "shared/design_tokens.h"
 #include "shared/style_sheet.h"
 #include "shell/tabbar_style.h"
 
@@ -9,6 +10,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QFont>
 #include <QFrame>
 #include <QGridLayout>
 #include <QGroupBox>
@@ -24,21 +26,149 @@
 #include <QProgressBar>
 #include <QPushButton>
 #include <QRadioButton>
+#include <QRegularExpression>
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QSpinBox>
 #include <QSplitter>
 #include <QStackedWidget>
+#include <QSyntaxHighlighter>
 #include <QTabBar>
 #include <QTabWidget>
 #include <QTableWidget>
+#include <QTextCharFormat>
+#include <QTextDocument>
 #include <QTextEdit>
 #include <QTreeWidget>
 #include <QVBoxLayout>
-#include <Qsci/qscilexercss.h>
-#include <Qsci/qsciscintilla.h>
 
 namespace {
+
+// QSS 语法高亮：注释、选择器、属性名、值、标点各一色。
+// 不追求完整 CSS 文法，只覆盖样式墙里会出现的写法
+class CssHighlighter : public QSyntaxHighlighter {
+public:
+    explicit CssHighlighter(QTextDocument* document) : QSyntaxHighlighter(document) {}
+
+    void SetColors(const QColor& comment, const QColor& keyword, const QColor& name, const QColor& value,
+                   const QColor& punct) {
+        comment_ = comment;
+        keyword_ = keyword;
+        name_ = name;
+        value_ = value;
+        punct_ = punct;
+        rehighlight();
+    }
+
+protected:
+    void highlightBlock(const QString& text) override {
+        // 先找出注释范围（可能跨行），后面的规则跳过这些位置
+        QVector<QPair<int, int>> comments;
+        bool open_comment = previousBlockState() == 1;
+        int cursor = 0;
+        if (open_comment) {
+            const int end = text.indexOf(QStringLiteral("*/"));
+            if (end < 0) {
+                comments.append({0, text.length()});
+                cursor = text.length();
+            } else {
+                comments.append({0, end + 2});
+                cursor = end + 2;
+                open_comment = false;
+            }
+        }
+        while (cursor < text.length()) {
+            const int start = text.indexOf(QStringLiteral("/*"), cursor);
+            if (start < 0) {
+                break;
+            }
+            const int end = text.indexOf(QStringLiteral("*/"), start + 2);
+            if (end < 0) {
+                comments.append({start, text.length()});
+                open_comment = true;
+                break;
+            }
+            comments.append({start, end + 2});
+            cursor = end + 2;
+        }
+        const auto in_comment = [&comments](int position) {
+            for (const auto& range : comments) {
+                if (position >= range.first && position < range.second) {
+                    return true;
+                }
+            }
+            return false;
+        };
+
+        QTextCharFormat comment_format;
+        comment_format.setForeground(comment_);
+        for (const auto& range : comments) {
+            setFormat(range.first, range.second - range.first, comment_format);
+        }
+
+        QTextCharFormat keyword_format;
+        keyword_format.setForeground(keyword_);
+        QTextCharFormat name_format;
+        name_format.setForeground(name_);
+        QTextCharFormat value_format;
+        value_format.setForeground(value_);
+        QTextCharFormat punct_format;
+        punct_format.setForeground(punct_);
+
+        // 选择器：行首到 '{' 之前
+        static const QRegularExpression selector_re(QStringLiteral("^[^\\{\\}/;]+(?=\\{)"));
+        const QRegularExpressionMatch selector = selector_re.match(text);
+        if (selector.hasMatch() && !in_comment(selector.capturedStart())) {
+            setFormat(selector.capturedStart(), selector.capturedLength(), keyword_format);
+        }
+
+        // 属性名：行首空白后、冒号前
+        static const QRegularExpression property_re(QStringLiteral("^\\s*[-\\w]+(?=\\s*:)"));
+        const QRegularExpressionMatch property = property_re.match(text);
+        if (property.hasMatch() && !in_comment(property.capturedStart())) {
+            setFormat(property.capturedStart(), property.capturedLength(), name_format);
+        }
+
+        // 值：冒号后到分号
+        static const QRegularExpression value_re(QStringLiteral(":\\s*[^;{}]*;"));
+        auto value_it = value_re.globalMatch(text);
+        while (value_it.hasNext()) {
+            const QRegularExpressionMatch match = value_it.next();
+            if (!in_comment(match.capturedStart())) {
+                setFormat(match.capturedStart() + 1, match.capturedLength() - 1, value_format);
+            }
+        }
+
+        // @ 规则
+        static const QRegularExpression at_re(QStringLiteral("@[\\w-]+"));
+        auto at_it = at_re.globalMatch(text);
+        while (at_it.hasNext()) {
+            const QRegularExpressionMatch match = at_it.next();
+            if (!in_comment(match.capturedStart())) {
+                setFormat(match.capturedStart(), match.capturedLength(), keyword_format);
+            }
+        }
+
+        // 标点最后画，压在选择器和值上面
+        static const QRegularExpression punct_re(QStringLiteral("[{}:;,]"));
+        auto punct_it = punct_re.globalMatch(text);
+        while (punct_it.hasNext()) {
+            const QRegularExpressionMatch match = punct_it.next();
+            if (!in_comment(match.capturedStart())) {
+                setFormat(match.capturedStart(), match.capturedLength(), punct_format);
+            }
+        }
+
+        setCurrentBlockState(open_comment ? 1 : 0);
+    }
+
+private:
+    QColor comment_;
+    QColor keyword_;
+    QColor name_;
+    QColor value_;
+    QColor punct_;
+};
 
 constexpr int kNavWidth = 176;
 constexpr int kNavMinWidth = 132;
@@ -481,15 +611,16 @@ StyleGalleryPage::StyleGalleryPage(QWidget* parent) : QWidget(parent) {
     source_title_->setObjectName(QStringLiteral("gallery-source-title"));
     source_layout->addWidget(source_title_);
 
-    source_ = new QsciScintilla(source_panel);
+    source_ = new QTextEdit(source_panel);
     source_->setObjectName(QStringLiteral("gallery-source"));
     source_->setReadOnly(true);
-    source_->setUtf8(true);
-    source_->setMarginType(0, QsciScintilla::NumberMargin);
-    source_->setMarginWidth(0, QStringLiteral("0000"));
-    source_->setWrapMode(QsciScintilla::WrapWord);
-    auto* lexer = new QsciLexerCSS(source_);
-    source_->setLexer(lexer);
+    source_->setAcceptRichText(false);
+    QFont source_font = source_->font();
+    source_font.setFamily(QStringLiteral("Consolas"));
+    source_font.setStyleHint(QFont::Monospace);
+    source_font.setPixelSize(design_tokens::kFontCaption);
+    source_->setFont(source_font);
+    highlighter_ = new CssHighlighter(source_->document());
     source_layout->addWidget(source_, 1);
     source_panel->setMinimumWidth(kSourceMinWidth);
     splitter->addWidget(source_panel);
@@ -541,59 +672,21 @@ void StyleGalleryPage::ApplyTabPalette() {
 }
 
 void StyleGalleryPage::ApplySourceTheme() {
-    if (source_ == nullptr) {
+    if (highlighter_ == nullptr) {
         return;
     }
-    // QScintilla 自己画纸与字色，QSS 管不到它；主题切换必须走这里的 API
+    // 纸色和字色由 QSS（@surface / @ink）负责；这里只给语法高亮配两套颜色
     const bool dark = IsDarkTheme();
-    const QColor paper = dark ? QColor(0x1E, 0x1E, 0x1E) : QColor(0xFF, 0xFF, 0xFF);
-    const QColor ink = dark ? QColor(0xD4, 0xD4, 0xD4) : QColor(0x1F, 0x29, 0x33);
-    const QColor gutter = dark ? QColor(0x25, 0x25, 0x26) : QColor(0xF6, 0xF7, 0xF8);
-    const QColor gutter_ink = dark ? QColor(0x6E, 0x76, 0x81) : QColor(0x9A, 0xA1, 0xAC);
-
-    source_->setPaper(paper);
-    source_->setColor(ink);
-    source_->setMarginsBackgroundColor(gutter);
-    source_->setMarginsForegroundColor(gutter_ink);
-    source_->setCaretForegroundColor(ink);
-    source_->setSelectionBackgroundColor(dark ? QColor(0x2F, 0x4A, 0x6B) : QColor(0xCC, 0xE4, 0xF7));
-
-    auto* lexer = qobject_cast<QsciLexerCSS*>(source_->lexer());
-    if (lexer == nullptr) {
-        return;
-    }
-    lexer->setDefaultPaper(paper);
-    lexer->setDefaultColor(ink);
-
-    // 语法色也备两套：默认那套是为白底挑的，深色下会糊
     const QColor comment = dark ? QColor(0x7E, 0xA8, 0x6A) : QColor(0x6A, 0x73, 0x7D);
     const QColor keyword = dark ? QColor(0x6C, 0xA8, 0xE0) : QColor(0x00, 0x5C, 0xC5);
     const QColor value = dark ? QColor(0xD9, 0x9A, 0x7A) : QColor(0xA3, 0x15, 0x15);
     const QColor name = dark ? QColor(0xD6, 0xD6, 0xA8) : QColor(0x79, 0x50, 0x00);
     const QColor punct = dark ? QColor(0x9A, 0xA3, 0xAD) : QColor(0x4B, 0x55, 0x63);
-
-    const QList<QPair<int, QColor>> colors = {
-        {QsciLexerCSS::Comment, comment},
-        {QsciLexerCSS::Tag, keyword},
-        {QsciLexerCSS::PseudoClass, keyword},
-        {QsciLexerCSS::ExtendedPseudoClass, keyword},
-        {QsciLexerCSS::UnknownPseudoClass, comment},
-        {QsciLexerCSS::Operator, punct},
-        {QsciLexerCSS::CSS1Property, name},
-        {QsciLexerCSS::UnknownProperty, name},
-        {QsciLexerCSS::Value, value},
-        {QsciLexerCSS::IDSelector, name},
-        {QsciLexerCSS::Important, value},
-        {QsciLexerCSS::AtRule, keyword},
-    };
-    for (const auto& item : colors) {
-        lexer->setColor(item.second, item.first);
-        lexer->setPaper(paper, item.first);
-    }
+    static_cast<CssHighlighter*>(highlighter_)->SetColors(comment, keyword, name, value, punct);
 }
 
 QString StyleGalleryPage::sourceText() const {
-    return source_ != nullptr ? source_->text() : QString();
+    return source_ != nullptr ? source_->toPlainText() : QString();
 }
 
 void StyleGalleryPage::ShowCategory(int index) {
@@ -618,10 +711,10 @@ void StyleGalleryPage::ReloadSource() {
                              .filePath(QStringLiteral("qss/%1/%2").arg(theme).arg(category.qss_file));
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        source_->setText(QStringLiteral("<!-- 读不到 %1 -->").arg(path));
+        source_->setPlainText(QStringLiteral("<!-- 读不到 %1 -->").arg(path));
         return;
     }
-    source_->setText(QString::fromUtf8(file.readAll()));
+    source_->setPlainText(QString::fromUtf8(file.readAll()));
     ApplySourceTheme();
 }
 

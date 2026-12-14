@@ -9,7 +9,6 @@
 #include "shell/tab_scroll_frame.h"
 #include "shell/tabbar_style.h"
 #include "shell/titlebar.h"
-#include "shell/windowbutton.h"
 
 #include <QApplication>
 #include <QColor>
@@ -29,7 +28,6 @@
 #include <QPointer>
 #include <QProcess>
 #include <QProcessEnvironment>
-#include <QPushButton>
 #include <QRect>
 #include <QScreen>
 #include <QScrollArea>

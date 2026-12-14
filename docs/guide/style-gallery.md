@@ -20,7 +20,7 @@ pages/gallery/
 flowchart LR
     A[垂直标签条<br/>Firefox 外观] -->|currentChanged| B[QStackedWidget]
     A --> C[读 qss/&lt;theme&gt;/&lt;类&gt;.qss]
-    C --> D[QsciScintilla 只读显示]
+    C --> D[QTextEdit 只读显示]
     B --> E[控件示例页]
 ```
 
@@ -39,9 +39,9 @@ flowchart LR
   内容长了在内部滚，不去和外层"页面滚动容器"抢。
 - **源码从运行时目录读**：`applicationDirPath()/qss/<theme>/<类>.qss`，和程序
   实际套用的是同一份文件，改样式不重编。切主题时 `PaletteChange` 里重新加载。
-- **编辑器不吃 QSS**：QScintilla 自己画纸和字色，必须用 API 设。`ApplySourceTheme()`
-  负责纸色、行号槽、光标、选中色和 CSS 语法色，浅深各一套——lexer 默认那套是
-  给白底挑的，深色下会糊。主题切换走 `showEvent` 与 `configChanged` 两条路刷新。
+- **源码面板的纸色和字色走 QSS**（`@surface` / `@ink`），只有语法高亮的颜色
+  在 `ApplySourceTheme()` 里按主题给两套，浅深各一——同一套颜色在另一种底色上会糊。
+  主题切换走 `showEvent` 与 `PaletteChange` 两条路刷新。
 
 ## 页内标签条为什么是 Firefox 外观
 
@@ -52,17 +52,19 @@ flowchart LR
 Firefox 外观就是"整块圆角 + 四周留白"——看起来像一排独立按钮，和顶部的连体
 标签区分开，一眼能看出这是页面内部的导航。
 
-## QScintilla
+## 源码面板
 
-从 etest-demo 拿过来的 2.11.3，静态库，构建脚本在
-`cmake/qscintilla/CMakeLists.txt.in`，configure 时写进解压目录后
-`add_subdirectory`，原源码不动。
+右侧源码面板是只读的 `QTextEdit`，等宽 Consolas、12px。底色、文字和选中色交给
+QSS 令牌；语法高亮是 `CssHighlighter`（`QSyntaxHighlighter` 子类）：
 
-- **许可证是 GPL v3**（或商业授权）。本仓目前没有 LICENSE 文件，作为个人
-  Demo 用没问题；**如果这个骨架以后要给别人复用，这里必须先决策**——换
-  Scintilla 本体（BSD 风格）或退回 QPlainTextEdit。
-- 只用到它的一小部分：只读、行号、等宽字体、CSS lexer 高亮。
-- 编译代价：213 个编译单元，首次构建明显变慢，增量不影响。
+- 先扫出注释范围（支持跨行），后面的规则跳过这些位置，避免把注释里的冒号、
+  分号重新染色
+- 选择器到 `{` 之前、属性名到 `:` 之前、值从 `:` 到 `;`、`@` 规则、标点各一色
+- 颜色在 `ApplySourceTheme()` 里按主题给两套，`showEvent` / `PaletteChange` 刷新
+
+早期这里用过 QScintilla 2.11.3（GPL v3，213 个编译单元，还带一个 2.9MB 归档）。
+实际只用到"只读 + 行号 + CSS 高亮"，换成 Qt 自带控件后省掉了许可决策和首次
+编译时间；代价是没有行号槽，长文件靠滚动条定位。
 
 ## 受限于 QSS 的部分
 

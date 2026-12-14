@@ -36,8 +36,8 @@ configure 会按 `cmake/template/local.cmake.in` 生成一份并停下，确认�
 不可关闭）。
 
 `样式墙` 页把底座样式表覆盖到的控件按类别摆了一遍，右侧同步显示对应 QSS 原文，
-见 `docs/guide/style-gallery.md`。它用的代码编辑器来自随仓库归档的
-QScintilla 2.11.3（**GPL v3**，仅作 Demo 用；对外分发前需先决策许可）。exe 的图标、版本信息与清单由生成的
+见 `docs/guide/style-gallery.md`。源码面板是只读 `QTextEdit`，配一个轻量的
+`QSyntaxHighlighter` 做 CSS 高亮，不引入第三方编辑器。exe 的图标、版本信息与清单由生成的
 `app.rc` 携带，见 `docs/guide/windows-rc-icon.md`。
 
 ## 测试

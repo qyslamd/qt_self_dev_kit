@@ -71,7 +71,7 @@ constexpr int kConfigFunqDefaultPort = 9001;
 // 外观三项都不在此列——主题与强调色重套样式表，标签位置重建布局。
 constexpr const char* kConfigRestartRequiredKeys[] = {
     // 主题、强调色与配色方案走重启：运行时重套样式表要给所有控件重新抛光，
-    // 页面里藏着 QScintilla、九个滚动区这类重控件时，切换必卡
+    // 页面里藏着编辑器、九个滚动区这类重控件时，切换必卡
     kConfigAppearanceTheme, kConfigAppearanceAccent, kConfigColorScheme,
     kConfigUiScaleIndex,    kConfigFunqEnabled,      kConfigFunqPort,
 };

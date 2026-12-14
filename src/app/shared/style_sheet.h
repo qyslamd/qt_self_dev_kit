@@ -67,6 +67,20 @@ struct ThemePalette {
     QColor base_ink_muted;
     QColor base_ink_weak;
     QColor base_ink_disabled;
+
+    // 横幅：三种 kind 的底色与文字，以及重启提示两个按钮的配色
+    QColor banner_info_bg;
+    QColor banner_info_ink;
+    QColor banner_warning_bg;
+    QColor banner_warning_ink;
+    QColor banner_action_bg;
+    QColor banner_action_ink;
+    QColor banner_action_primary_bg;
+    QColor banner_action_primary_ink;
+    QColor banner_action_primary_hover;
+    QColor banner_action_secondary_ink;
+    QColor banner_action_secondary_border;
+    QColor banner_action_secondary_hover_bg;
 };
 
 const QVector<AccentPreset>& AccentPresets();

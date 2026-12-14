@@ -29,8 +29,9 @@
 **QSS**：`ApplyStyleTokens` 在套用样式表前把 `@space-*`、`@radius-*`、
 `@font-*` 换成具体像素值，写法和 `@accent-*` 一样。颜色方面除了 `@accent-*`，
 还有项目层的 `@canvas` / `@surface` / `@surface-alt` / `@border` / `@ink` /
-`@ink-muted`，以及底座层的 `@base-surface` / `@base-control` / `@base-border` /
-`@base-ink` 等角色，取值来自配色方案（见 [color-schemes.md](color-schemes.md)）：
+`@ink-muted`，底座层的 `@base-surface` / `@base-control` / `@base-border` /
+`@base-ink` 等角色，以及横幅的 `@banner-info-*` / `@banner-warning-*` /
+`@banner-action-*`，取值来自配色方案（见 [color-schemes.md](color-schemes.md)）：
 
 ```css
 #about-card {

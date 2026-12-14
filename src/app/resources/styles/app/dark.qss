@@ -17,49 +17,49 @@
     background-color: transparent;
 }
 
-#title-bar > QPushButton[system-button=true] {
+#title-bar > QToolButton[system-button=true] {
     qproperty-iconSize: 12px 12px;
     border: none;
     padding: 0;
     background-color: transparent;
 }
 
-#title-bar > QPushButton#pin-button {
+#title-bar > QToolButton#pin-button {
     qproperty-iconNormal: url(":/window-bar/pin.svg");
     qproperty-iconChecked: url(":/window-bar/pin-fill.svg");
     qproperty-iconSize: 15px 15px;
 }
 
-#title-bar > QPushButton#pin-button:hover,
-#title-bar > QPushButton#pin-button:pressed {
+#title-bar > QToolButton#pin-button:hover,
+#title-bar > QToolButton#pin-button:pressed {
     background-color: @accent-soft;
 }
 
-#title-bar > QPushButton#min-button {
+#title-bar > QToolButton#min-button {
     qproperty-iconNormal: url(":/window-bar/minimize.svg");
 }
 
-#title-bar > QPushButton#min-button:hover,
-#title-bar > QPushButton#min-button:pressed {
+#title-bar > QToolButton#min-button:hover,
+#title-bar > QToolButton#min-button:pressed {
     background-color: @accent-soft;
 }
 
-#title-bar > QPushButton#max-button {
+#title-bar > QToolButton#max-button {
     qproperty-iconNormal: url(":/window-bar/maximize.svg");
     qproperty-iconChecked: url(":/window-bar/restore.svg");
 }
 
-#title-bar > QPushButton#max-button:hover,
-#title-bar > QPushButton#max-button:pressed {
+#title-bar > QToolButton#max-button:hover,
+#title-bar > QToolButton#max-button:pressed {
     background-color: @accent-soft;
 }
 
-#title-bar > QPushButton#close-button {
+#title-bar > QToolButton#close-button {
     qproperty-iconNormal: url(":/window-bar/close.svg");
 }
 
-#title-bar > QPushButton#close-button:hover,
-#title-bar > QPushButton#close-button:pressed {
+#title-bar > QToolButton#close-button:hover,
+#title-bar > QToolButton#close-button:pressed {
     background-color: #e81123;
 }
 
@@ -145,35 +145,36 @@ QMainWindow {
 
 /* ---------- 横幅 ---------- */
 /* 默认外观按 BannerBar 类 + bannerKind 属性给：任何 AddBanner 加进来的条目
-   先有这套底色和字色；需要特殊配色时按 id 覆盖（id 选择器优先级更高） */
+   先有这套底色和字色；需要特殊配色时按 id 覆盖（id 选择器优先级更高）。
+   颜色来自配色方案：info 用强调色染底，warning 用语义警告色，action 用次要表面 */
 BannerBar {
-    background-color: #3A2C00;
+    background-color: @banner-info-bg;
     border: none;
     border-radius: @radius-md;
 }
 BannerBar[bannerKind="warning"] {
-    background-color: #4A1D00;
+    background-color: @banner-warning-bg;
 }
 BannerBar[bannerKind="action"] {
-    background-color: #fdf6e3;
+    background-color: @banner-action-bg;
 }
 BannerBar > QLabel {
-    color: #FCD34D;
+    color: @banner-info-ink;
     font-size: @font-caption;
     font-weight: 600;
 }
 BannerBar[bannerKind="warning"] > QLabel {
-    color: #FDBA74;
+    color: @banner-warning-ink;
 }
 BannerBar[bannerKind="action"] > QLabel {
-    color: #8a6d3b;
+    color: @banner-action-ink;
     font-weight: 400;
 }
 
 /* 重启提示的两个按钮 */
 #restartNowButton {
-    background-color: #8a6d3b;
-    color: #ffffff;
+    background-color: @banner-action-primary-bg;
+    color: @banner-action-primary-ink;
     border: none;
     border-radius: @radius-lg;
     padding: 4px 14px;
@@ -181,20 +182,20 @@ BannerBar[bannerKind="action"] > QLabel {
 }
 
 #restartNowButton:hover {
-    background-color: #a17c43;
+    background-color: @banner-action-primary-hover;
 }
 
 #restartLaterButton {
     background-color: transparent;
-    color: #8a6d3b;
-    border: 1px solid #e0d3b0;
+    color: @banner-action-secondary-ink;
+    border: 1px solid @banner-action-secondary-border;
     border-radius: @radius-lg;
     padding: 4px 14px;
     font-size: @font-caption;
 }
 
 #restartLaterButton:hover {
-    background-color: #fff2cc;
+    background-color: @banner-action-secondary-hover-bg;
 }
 
 /* 左侧竖标签条的主色底板：标签条本身只占内容高度，底板铺满整列 */
@@ -503,7 +504,11 @@ QScrollArea[pageScroll="true"] QScrollBar:horizontal {
     font-size: @font-caption;
 }
 #gallery-source {
+    background-color: @surface;
+    color: @ink;
     border: none;
+    selection-background-color: @accent-soft;
+    selection-color: @ink;
 }
 QFrame#gallery-nav QTabBar#gallery-tabs {
     background-color: transparent;

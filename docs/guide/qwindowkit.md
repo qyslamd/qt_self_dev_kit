@@ -33,10 +33,13 @@ QWindowKit 的原生窗口代理处理，没有自写 `WM_NCHITTEST` 逻辑。
 3. 顶层 `CMakeLists.txt`：解压/打补丁之后 `add_subdirectory(3rdparty/qwindowkit-1.5.0)`，
    只开 widgets、静态库、不编示例/文档。
 4. `src/app`：链接 `QWindowKit::Widgets`；`MainWindow` 里创建
-   `QWK::WidgetWindowAgent` 并 `setup(this)`。系统按钮沿用示例的
-   `WindowButton`（拷在 `src/app/shell/`，保留 Apache-2.0 头）；
+   `QWK::WidgetWindowAgent` 并 `setup(this)`。系统按钮用自己的 `SystemButton`
+   （`src/app/shell/systembutton.*`，`QToolButton` 加三套图标属性，
+   QSS 里用 `qproperty-iconNormal` / `qproperty-iconChecked` 声明资源）；
    标题栏是自写的 `TitleBar`——示例的 `WindowBar` 菜单槽只接受 `QMenuBar`，
    不方便塞任意控件，所以没有沿用。
+5. 双击标题栏最大化不需要额外代码：QWindowKit 的命中测试把标题栏空白区
+   交给系统当 caption 处理，双击走的是 Windows 原生行为。
 
 ## 往标题栏加控件
 

@@ -78,8 +78,11 @@ token（`@accent-*` 照旧）。
 - **底座层 QSS**：按钮、输入框、菜单、滚动条等已换成 `@base-*` token
   （`@base-surface`、`@base-control`、`@base-border`、`@base-ink` 等），
   底座层和项目层同名不同值的语义（主文字 `#333333` 对 `#1f2933`）用前缀区分
+- **横幅**：三种 kind 的底色与文字也走方案——info 用强调色染底、warning 用
+  警告色染底、action 用次要表面，文字按底色取对比色；重启提示的两个按钮
+  同样由方案给色（`@banner-action-primary-*` / `@banner-action-secondary-*`）
 - **仍不跟方案走**：危险/成功等语义色（`#D13438`、`#56D364`）、少数浅色
-  悬停底色（`#E8EAF6`），以及横幅的 info/warning/action 琥珀色
+  悬停底色（`#E8EAF6`）
 
 ## 验证
 
