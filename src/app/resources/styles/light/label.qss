@@ -5,10 +5,10 @@
  */
 
 QLabel {
-  color: #333333;
+  color: @base-ink;
 }
 QLabel:disabled {
-  color: #AAAAAA;
+  color: @base-ink-disabled;
 }
 
 /* 提示/报错文本（角色用动态属性表达，本仓登录、改密、用户管理三处的提示
@@ -18,7 +18,7 @@ QLabel[role="error"] {
   font-size: 12px;
 }
 QLabel[role="hint"] {
-  color: #999999;
+  color: @base-ink-weak;
   font-size: 12px;
 }
 /* 自检项：结果用 ok 属性区分（只读状态页复用） */

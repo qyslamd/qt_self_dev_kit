@@ -5,16 +5,16 @@
  */
 
 QAbstractItemView {
-  background-color: #1e1e1e;
-  color: #c9d1d9;
+  background-color: @base-surface;
+  color: @base-ink;
   border: none;
   outline: none;
   selection-background-color: @accent-selected;
   selection-color: @accent-text;
-  alternate-background-color: #1e1e1e;
+  alternate-background-color: @base-surface;
 }
 QAbstractItemView:disabled {
-  color: #6e7681;
+  color: @base-ink-disabled;
 }
 
 QTreeView {
@@ -22,7 +22,7 @@ QTreeView {
 }
 
 QListView {
-  background-color: #1e1e1e;
+  background-color: @base-surface;
   border: none;
 }
 
@@ -30,9 +30,9 @@ QListView {
    背景、边框、圆角与网格线，不再靠继承关系推断 */
 QTableView,
 QTableWidget {
-  background-color: #1e1e1e;
-  alternate-background-color: #252526;
-  border: 1px solid #3a3a3a;
+  background-color: @base-surface;
+  alternate-background-color: @base-surface-alt;
+  border: 1px solid @base-border-soft;
   border-radius: 6px;
   gridline-color: transparent;
   qproperty-alternatingRowColors: true;
@@ -47,7 +47,7 @@ QAbstractItemView::item {
   border-radius: 6px;
 }
 QAbstractItemView::item:hover {
-  background-color: #2d2d30;
+  background-color: @base-control;
 }
 QAbstractItemView::item:selected {
   background-color: rgba(0, 103, 192, 0.10);
@@ -59,11 +59,11 @@ QHeaderView {
   border: none;
 }
 QHeaderView::section {
-  background-color: #252526;
-  color: #9aa4b2;
+  background-color: @base-surface-alt;
+  color: @base-ink-muted;
   padding: 6px 10px;
   border: none;
-  border-bottom: 2px solid #3a3a3a;
+  border-bottom: 2px solid @base-border-soft;
   font-size: 12px;
   font-weight: 600;
 }
@@ -72,12 +72,12 @@ QHeaderView::section:hover {
 }
 QHeaderView::section:vertical {
   border-bottom: none;
-  border-right: 2px solid #3a3a3a;
+  border-right: 2px solid @base-border-soft;
 }
 
 /* 表格左上角那个按钮（行列表头交叉处） */
 QTableCornerButton::section {
-  background-color: #252526;
+  background-color: @base-surface-alt;
   border: none;
-  border-bottom: 2px solid #3a3a3a;
+  border-bottom: 2px solid @base-border-soft;
 }

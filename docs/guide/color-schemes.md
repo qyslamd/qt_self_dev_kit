@@ -74,11 +74,12 @@ token（`@accent-*` 照旧）。
 
 - **QPalette**：显式方案按角色填 Window/Base/AlternateBase/Text/Mid/Highlight…
   首页卡片、提示气泡这类自绘控件自动跟随
-- **项目层 QSS**：主要表面、边框、文字已换成 token，方案能决定它们
-- **底座层 QSS 还没 token 化**：按钮、输入框、菜单这些控件仍按浅色/深色底座
-  出中性灰，只跟着方案选定的底色主题走。要让它们也完全跟随方案，需要把
-  `styles/<theme>/*.qss` 的硬编码逐条换 token（约 219 处，另开一个提交）
-- **横幅**：info/warning/action 仍是固定琥珀色，尚未接方案
+- **项目层 QSS**：主要表面、边框、文字用 `@surface` / `@border` / `@ink` 等 token
+- **底座层 QSS**：按钮、输入框、菜单、滚动条等已换成 `@base-*` token
+  （`@base-surface`、`@base-control`、`@base-border`、`@base-ink` 等），
+  底座层和项目层同名不同值的语义（主文字 `#333333` 对 `#1f2933`）用前缀区分
+- **仍不跟方案走**：危险/成功等语义色（`#D13438`、`#56D364`）、少数浅色
+  悬停底色（`#E8EAF6`），以及横幅的 info/warning/action 琥珀色
 
 ## 验证
 

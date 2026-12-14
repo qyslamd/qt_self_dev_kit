@@ -5,16 +5,16 @@
  */
 
 QAbstractItemView {
-  background-color: #FFFFFF;
-  color: #1F1F1F;
+  background-color: @base-surface;
+  color: @base-ink;
   border: none;
   outline: none;
   selection-background-color: @accent-soft;
-  selection-color: #1F1F1F;
-  alternate-background-color: #FAFAFA;
+  selection-color: @base-ink;
+  alternate-background-color: @base-card;
 }
 QAbstractItemView:disabled {
-  color: #AAAAAA;
+  color: @base-ink-disabled;
 }
 
 QTreeView {
@@ -22,7 +22,7 @@ QTreeView {
 }
 
 QListView {
-  background-color: #FFFFFF;
+  background-color: @base-surface;
   border: none;
 }
 
@@ -30,9 +30,9 @@ QListView {
    背景、边框、圆角与网格线，不再靠继承关系推断 */
 QTableView,
 QTableWidget {
-  background-color: #FFFFFF;
-  alternate-background-color: #F5F6FA;
-  border: 1px solid #E0E0E0;
+  background-color: @base-surface;
+  alternate-background-color: @base-surface-alt;
+  border: 1px solid @base-border-soft;
   border-radius: 6px;
   gridline-color: transparent;
   qproperty-alternatingRowColors: true;
@@ -47,7 +47,7 @@ QAbstractItemView::item {
   border-radius: 6px;
 }
 QAbstractItemView::item:hover {
-  background-color: #EAEAEA;
+  background-color: @base-surface-disabled;
 }
 QAbstractItemView::item:selected {
   background-color: rgba(0, 103, 192, 0.10);
@@ -59,11 +59,11 @@ QHeaderView {
   border: none;
 }
 QHeaderView::section {
-  background-color: #F5F6FA;
-  color: #666666;
+  background-color: @base-surface-alt;
+  color: @base-ink-muted;
   padding: 6px 10px;
   border: none;
-  border-bottom: 2px solid #E0E0E0;
+  border-bottom: 2px solid @base-border-soft;
   font-size: 12px;
   font-weight: 600;
 }
@@ -72,12 +72,12 @@ QHeaderView::section:hover {
 }
 QHeaderView::section:vertical {
   border-bottom: none;
-  border-right: 2px solid #E0E0E0;
+  border-right: 2px solid @base-border-soft;
 }
 
 /* 表格左上角那个按钮（行列表头交叉处） */
 QTableCornerButton::section {
-  background-color: #F5F6FA;
+  background-color: @base-surface-alt;
   border: none;
-  border-bottom: 2px solid #E0E0E0;
+  border-bottom: 2px solid @base-border-soft;
 }

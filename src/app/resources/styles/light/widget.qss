@@ -3,13 +3,10 @@
  * 本文件必须排在其它底座文件之前。QSS 里所有类型选择器具体度相同、后写优先，
  * 宽的选择器排在后面会把窄的盖掉（比如 QWidget 的 border 盖掉 QLineEdit 的）。
  *
- * 底座层语义色板（取值全部来自本仓原有样式表，这里只是收拢成一套命名；
- * 改颜色时以本表为准，项目层的业务样式也从这里取色）：
- *   文本    主 #333333   次 #666666   弱 #999999   禁用 #AAAAAA
- *   背景    面板 #FFFFFF 浅底 #F5F6FA 控件底 #F0F0F0 卡片 #FAFAFA
- *   边框    常规 #CCCCCC 浅 #E0E0E0
- *   强调    底 @accent   焦点 @accent
- *   选中    @accent-soft      危险 #D13438   禁用底 #E0E0E0
+ * 底座层语义色板（值 = auto 模式的取值，方案会替换这些 token）：
+ *   文本    主 @base-ink #333333  次 @base-ink-muted #666666  弱 @base-ink-weak #999999  禁用 @base-ink-disabled #AAAAAA
+ *   背景    面板 @base-surface #FFFFFF 浅底 @base-surface-alt #F5F6FA 控件底 @base-control #F0F0F0 卡片 @base-card #FAFAFA
+ *   边框    常规 @base-border #CCCCCC 浅 @base-border-soft #E0E0E0  禁用底 @base-surface-disabled #E0E0E0
  *
  * 注意：底座层里的裸类型规则会打进功能区——SARibbon 的控件都是标准件子类
  * （SARibbonBar 是 QMenuBar、SARibbonGalleryGroup 是 QListView、SARibbonPanel
@@ -41,7 +38,7 @@ QMainWindow::separator:pressed {
 /* 图形视图 */
 QGraphicsView {
   background: transparent;
-  border: 1px solid #E0E0E0;
+  border: 1px solid @base-border-soft;
   border-bottom: none;
   border-radius: 8px;
 }

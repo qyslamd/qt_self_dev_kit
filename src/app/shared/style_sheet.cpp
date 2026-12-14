@@ -185,6 +185,20 @@ ThemePalette ResolveThemePalette(const QString& theme_id, const QString& accent_
         result.accent.selected = Blend(accent, result.surface, 0.35);
         result.accent.soft = Blend(accent, result.surface, 0.14);
         result.accent.text = scheme->accent_text.isValid() ? scheme->accent_text : TextOn(accent);
+
+        // 底座层角色：从同一套锚点推，深浅方向跟 dark_base
+        const qreal up = result.dark ? 1.0 : -1.0;
+        result.base_surface = result.surface;
+        result.base_surface_alt = result.surface_alt;
+        result.base_control = ShiftLightness(result.surface, up * 0.05);
+        result.base_card = ShiftLightness(result.surface, up * 0.02);
+        result.base_surface_disabled = ShiftLightness(result.surface, up * 0.08);
+        result.base_border = result.border;
+        result.base_border_soft = Blend(result.border, result.surface, 0.55);
+        result.base_ink = result.ink;
+        result.base_ink_muted = result.ink_muted;
+        result.base_ink_weak = Blend(result.ink_muted, result.surface, 0.65);
+        result.base_ink_disabled = Blend(result.ink, result.surface, 0.35);
         return result;
     }
 
@@ -199,12 +213,36 @@ ThemePalette ResolveThemePalette(const QString& theme_id, const QString& accent_
         result.border = QColor(0x34, 0x36, 0x3A);
         result.ink = QColor(0xE6, 0xED, 0xF3);
         result.ink_muted = QColor(0x9A, 0xA4, 0xAE);
+
+        result.base_surface = QColor(0x1E, 0x1E, 0x1E);
+        result.base_surface_alt = QColor(0x25, 0x25, 0x26);
+        result.base_control = QColor(0x2D, 0x2D, 0x30);
+        result.base_card = QColor(0x1E, 0x1E, 0x1E);
+        result.base_surface_disabled = QColor(0x3A, 0x3A, 0x3A);
+        result.base_border = QColor(0x45, 0x45, 0x45);
+        result.base_border_soft = QColor(0x3A, 0x3A, 0x3A);
+        result.base_ink = QColor(0xC9, 0xD1, 0xD9);
+        result.base_ink_muted = QColor(0x9A, 0xA4, 0xB2);
+        result.base_ink_weak = QColor(0x8B, 0x94, 0x9E);
+        result.base_ink_disabled = QColor(0x6E, 0x76, 0x81);
     } else {
         result.surface = QColor(0xFF, 0xFF, 0xFF);
         result.surface_alt = QColor(0xF5, 0xF6, 0xF8);
         result.border = QColor(0xE5, 0xE7, 0xEB);
         result.ink = QColor(0x1F, 0x29, 0x33);
         result.ink_muted = QColor(0x6B, 0x72, 0x80);
+
+        result.base_surface = QColor(0xFF, 0xFF, 0xFF);
+        result.base_surface_alt = QColor(0xF5, 0xF6, 0xFA);
+        result.base_control = QColor(0xF0, 0xF0, 0xF0);
+        result.base_card = QColor(0xFA, 0xFA, 0xFA);
+        result.base_surface_disabled = QColor(0xE0, 0xE0, 0xE0);
+        result.base_border = QColor(0xCC, 0xCC, 0xCC);
+        result.base_border_soft = QColor(0xE0, 0xE0, 0xE0);
+        result.base_ink = QColor(0x33, 0x33, 0x33);
+        result.base_ink_muted = QColor(0x66, 0x66, 0x66);
+        result.base_ink_weak = QColor(0x99, 0x99, 0x99);
+        result.base_ink_disabled = QColor(0xAA, 0xAA, 0xAA);
     }
     return result;
 }
@@ -251,6 +289,18 @@ QString ApplyStyleTokens(const QString& qss, const ThemePalette& palette) {
         {QStringLiteral("@border"), palette.border.name()},
         {QStringLiteral("@ink-muted"), palette.ink_muted.name()},
         {QStringLiteral("@ink"), palette.ink.name()},
+        // 底座层角色：长 token 在前
+        {QStringLiteral("@base-surface-alt"), palette.base_surface_alt.name()},
+        {QStringLiteral("@base-surface-disabled"), palette.base_surface_disabled.name()},
+        {QStringLiteral("@base-surface"), palette.base_surface.name()},
+        {QStringLiteral("@base-control"), palette.base_control.name()},
+        {QStringLiteral("@base-card"), palette.base_card.name()},
+        {QStringLiteral("@base-border-soft"), palette.base_border_soft.name()},
+        {QStringLiteral("@base-border"), palette.base_border.name()},
+        {QStringLiteral("@base-ink-muted"), palette.base_ink_muted.name()},
+        {QStringLiteral("@base-ink-weak"), palette.base_ink_weak.name()},
+        {QStringLiteral("@base-ink-disabled"), palette.base_ink_disabled.name()},
+        {QStringLiteral("@base-ink"), palette.base_ink.name()},
         // 尺度令牌：QSS 只能写裸值，这里补一层名字，改一处全局生效
         {QStringLiteral("@space-xs"), QString::number(design_tokens::kSpaceXs) + QStringLiteral("px")},
         {QStringLiteral("@space-sm"), QString::number(design_tokens::kSpaceSm) + QStringLiteral("px")},

@@ -1,8 +1,8 @@
 /* 底座层 09 / 10 · 进度与滑块 */
 
 QProgressBar {
-  background-color: #3a3a3a;
-  color: #9aa4b2;
+  background-color: @base-surface-disabled;
+  color: @base-ink-muted;
   border: none;
   border-radius: 4px;
   height: 16px;
@@ -15,14 +15,14 @@ QProgressBar::chunk {
   border-radius: 4px;
 }
 QProgressBar:disabled {
-  color: #6e7681;
+  color: @base-ink-disabled;
 }
 QProgressBar::chunk:disabled {
-  background-color: #484f58;
+  background-color: @base-ink-weak;
 }
 
 QSlider::groove:horizontal {
-  background: #3a3a3a;
+  background: @base-surface-disabled;
   height: 4px;
   border-radius: 2px;
 }
@@ -31,7 +31,7 @@ QSlider::sub-page:horizontal {
   border-radius: 2px;
 }
 QSlider::handle:horizontal {
-  background: #1e1e1e;
+  background: @base-surface;
   border: 2px solid @accent;
   width: 12px;
   height: 12px;
@@ -42,7 +42,7 @@ QSlider::handle:horizontal:hover {
   border-color: @accent-hover;
 }
 QSlider::groove:vertical {
-  background: #3a3a3a;
+  background: @base-surface-disabled;
   width: 4px;
   border-radius: 2px;
 }
@@ -51,7 +51,7 @@ QSlider::add-page:vertical {
   border-radius: 2px;
 }
 QSlider::handle:vertical {
-  background: #1e1e1e;
+  background: @base-surface;
   border: 2px solid @accent;
   width: 12px;
   height: 12px;

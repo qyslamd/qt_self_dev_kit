@@ -7,9 +7,9 @@
  */
 
 QMenuBar {
-  background-color: #252526;
-  color: #c9d1d9;
-  border-bottom: 1px solid #3a3a3a;
+  background-color: @base-surface-alt;
+  color: @base-ink;
+  border-bottom: 1px solid @base-border-soft;
 }
 QMenuBar::item {
   background: transparent;
@@ -25,11 +25,11 @@ QMenuBar::item:pressed {
 }
 
 QMenu {
-  background-color: #1e1e1e;
-  border: 1px solid #3a3a3a;
+  background-color: @base-surface;
+  border: 1px solid @base-border-soft;
   border-radius: 6px;
   padding: 4px;
-  color: #c9d1d9;
+  color: @base-ink;
 }
 QMenu::item {
   padding: 6px 24px 6px 12px;
@@ -39,11 +39,11 @@ QMenu::item:selected {
   background-color: @accent-soft;
 }
 QMenu::item:disabled {
-  color: #6e7681;
+  color: @base-ink-disabled;
 }
 QMenu::separator {
   height: 1px;
-  background-color: #3a3a3a;
+  background-color: @base-surface-disabled;
   margin: 4px 8px;
 }
 QMenu::icon {
@@ -51,30 +51,30 @@ QMenu::icon {
 }
 
 QStatusBar {
-  background-color: #252526;
-  color: #9aa4b2;
-  border-top: 1px solid #3a3a3a;
+  background-color: @base-surface-alt;
+  color: @base-ink-muted;
+  border-top: 1px solid @base-border-soft;
 }
 QStatusBar::item {
   border: none;
 }
 
 QToolBar {
-  background-color: #252526;
+  background-color: @base-surface-alt;
   border: none;
   spacing: 4px;
   padding: 2px;
 }
 QToolBar::separator {
   width: 1px;
-  background-color: #3a3a3a;
+  background-color: @base-surface-disabled;
   margin: 4px 6px;
 }
 
 QToolTip {
-  background-color: #1e1e1e;
-  color: #c9d1d9;
-  border: 1px solid #454545;
+  background-color: @base-surface;
+  color: @base-ink;
+  border: 1px solid @base-border;
   border-radius: 4px;
   padding: 4px 8px;
 }

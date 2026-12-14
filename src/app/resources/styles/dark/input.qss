@@ -8,34 +8,34 @@
 /* QLineEdit */
 QLineEdit {
   background-color: rgba(30, 30, 30, 0.85);
-  border: 1.5px solid #454545;
+  border: 1.5px solid @base-border;
   border-radius: 8px;
   padding: 4px 12px;
-  color: #c9d1d9;
+  color: @base-ink;
   selection-background-color: @accent;
   selection-color: @accent-text;
 }
 QLineEdit:focus {
   border-color: @accent;
-  background-color: #1e1e1e;
+  background-color: @base-surface;
 }
 QLineEdit:disabled {
-  background-color: #2d2d30;
-  color: #6e7681;
-  border-color: #3a3a3a;
+  background-color: @base-control;
+  color: @base-ink-disabled;
+  border-color: @base-border-soft;
 }
 QLineEdit[error="true"] {
   border: 1.5px solid #f85149;
 }
 QLineEdit[role="form"] {
-  background: #252526;
-  border: 1px solid #454545;
+  background: @base-surface-alt;
+  border: 1px solid @base-border;
   border-radius: 8px;
   padding: 8px 12px;
 }
 QLineEdit[role="form"]:focus {
   border-color: @accent;
-  background: #1e1e1e;
+  background: @base-surface;
 }
 
 /* QTextEdit / QPlainTextEdit */
@@ -44,7 +44,7 @@ QTextEdit, QPlainTextEdit {
   border: none;
   border-radius: 10px;
   padding: 8px 10px;
-  color: #c9d1d9;
+  color: @base-ink;
   selection-background-color: @accent;
   selection-color: @accent-text;
 }
@@ -58,27 +58,27 @@ QTextEdit[error="true"], QPlainTextEdit[error="true"] {
 /* 微调框族：QAbstractSpinBox 覆盖 QSpinBox / QDoubleSpinBox / QDateEdit /
    QTimeEdit / QDateTimeEdit */
 QAbstractSpinBox {
-  background: #2d2d30;
-  border: 1px solid #454545;
+  background: @base-control;
+  border: 1px solid @base-border;
   border-radius: 8px;
   padding: 8px 30px 8px 12px;
-  color: #c9d1d9;
+  color: @base-ink;
   font-size: 13px;
   selection-background-color: @accent-selected;
   selection-color: @accent-text;
   min-height: 20px;
 }
 QAbstractSpinBox:hover {
-  background: #2d2d30;
+  background: @base-control;
   border: 1px solid @accent;
 }
 QAbstractSpinBox:focus {
   border: 2px solid @accent;
 }
 QAbstractSpinBox:disabled {
-  background: #2d2d30;
-  color: #6e7681;
-  border: 1px solid #454545;
+  background: @base-control;
+  color: @base-ink-disabled;
+  border: 1px solid @base-border;
 }
 QAbstractSpinBox::up-button {
   subcontrol-origin: border;
@@ -88,7 +88,7 @@ QAbstractSpinBox::up-button {
      写 50% 也不行——Qt 会把它当成 50 像素 */
   border: none;
   border-top-right-radius: 7px;
-  border-left: 1px solid #454545;
+  border-left: 1px solid @base-border;
   background: transparent;
 }
 QAbstractSpinBox::up-button:hover {
@@ -104,7 +104,7 @@ QAbstractSpinBox::down-button {
   /* 高度同 up-button：不写 */
   border: none;
   border-bottom-right-radius: 7px;
-  border-left: 1px solid #454545;
+  border-left: 1px solid @base-border;
   background: transparent;
 }
 QAbstractSpinBox::down-button:hover {
@@ -136,12 +136,12 @@ QDateEdit::drop-down, QTimeEdit::drop-down, QDateTimeEdit::drop-down {
 
 /* QComboBox */
 QComboBox {
-  background: #2d2d30;
-  border: 1px solid #454545;
+  background: @base-control;
+  border: 1px solid @base-border;
   border-radius: 8px;
   /* 右内边距是留给下拉区的：下拉区 32px + 左侧分隔线 1px，取 34px 留 1px 余量 */
   padding: 8px 34px 8px 8px;
-  color: #c9d1d9;
+  color: @base-ink;
   font-size: 13px;
   selection-background-color: @accent-selected;
   selection-color: @accent-text;
@@ -149,16 +149,16 @@ QComboBox {
 }
 QComboBox:hover {
   border: 1px solid @accent;
-  background: #2d2d30;
+  background: @base-control;
 }
 QComboBox:focus {
   border: 2px solid @accent;
-  background: #2d2d30;
+  background: @base-control;
 }
 QComboBox:disabled {
-  background: #2d2d30;
-  color: #6e7681;
-  border: 1px solid #454545;
+  background: @base-control;
+  color: @base-ink-disabled;
+  border: 1px solid @base-border;
 }
 QComboBox::drop-down {
   subcontrol-origin: padding;
@@ -166,7 +166,7 @@ QComboBox::drop-down {
   width: 32px;
   height: 100%;
   border: none;
-  border-left: 1px solid #454545;
+  border-left: 1px solid @base-border;
   border-top-right-radius: 7px;
   border-bottom-right-radius: 7px;
   background: transparent;
@@ -198,30 +198,30 @@ QComboBox::down-arrow:on {
 /* 下拉弹出列表：它会命中 itemview.qss 的 QAbstractItemView 规则，这里的
    后代选择器具体度更高，把外观收回到下拉框自己的样子 */
 QComboBox QAbstractItemView {
-  background: #2d2d30;
-  border: 1px solid #454545;
+  background: @base-control;
+  border: 1px solid @base-border;
   border-radius: 8px;
   padding: 4px;
   selection-background-color: @accent-selected;
   selection-color: @accent-text;
   outline: none;
   alternate-background-color: transparent;
-  color: #c9d1d9;
+  color: @base-ink;
 }
 QComboBox QAbstractItemView::item {
   padding: 10px 14px;
   margin: 2px 4px;
   border-radius: 6px;
   min-height: 24px;
-  color: #c9d1d9;
+  color: @base-ink;
 }
 QComboBox QAbstractItemView::item:hover {
   background: rgba(0, 122, 204, 0.3);
-  color: #c9d1d9;
+  color: @base-ink;
 }
 QComboBox QAbstractItemView::item:selected {
   background: rgba(0, 122, 204, 0.6);
-  color: #e6edf3;
+  color: @base-ink;
   border: 1px solid rgba(0, 122, 204, 0.8);
 }
 QComboBox QAbstractItemView::item:alternate {
@@ -243,12 +243,12 @@ QComboBox QAbstractItemView::item:alternate {
   height: 8px;
 }
 #mainQuickAccessBar QLabel#quickPortLabel {
-  color: #9aa4b2;
+  color: @base-ink-muted;
   font-size: 12px;
   padding: 0 2px 0 4px;
 }
 #mainQuickAccessBar QLabel#quickConnectLabel {
-  color: #9aa4b2;
+  color: @base-ink-muted;
   font-size: 12px;
   padding: 0 2px 0 4px;
 }

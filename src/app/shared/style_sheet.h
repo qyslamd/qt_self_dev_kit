@@ -53,6 +53,20 @@ struct ThemePalette {
     QColor ink;
     QColor ink_muted;
     AccentPalette accent;
+
+    // 底座层（styles/<theme>/）的角色。项目层和底座层的同一个语义并不总是同一个
+    // 颜色（比如底座主文字 #333333、项目层 #1f2933），所以分开命名，避免同名不同值
+    QColor base_surface;
+    QColor base_surface_alt;
+    QColor base_control;
+    QColor base_card;
+    QColor base_surface_disabled;
+    QColor base_border;
+    QColor base_border_soft;
+    QColor base_ink;
+    QColor base_ink_muted;
+    QColor base_ink_weak;
+    QColor base_ink_disabled;
 };
 
 const QVector<AccentPreset>& AccentPresets();

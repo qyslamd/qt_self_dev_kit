@@ -25,27 +25,27 @@ QPushButton:pressed {
   background-color: @accent-pressed;
 }
 QPushButton:disabled {
-  background-color: #E0E0E0;
-  color: #AAAAAA;
-  border-color: #D0D0D0;
+  background-color: @base-surface-disabled;
+  color: @base-ink-disabled;
+  border-color: @base-border;
 }
 
 QPushButton[role="secondary"] {
-  background-color: #FFFFFF;
-  color: #333333;
-  border: 1px solid #CCCCCC;
+  background-color: @base-surface;
+  color: @base-ink;
+  border: 1px solid @base-border;
 }
 QPushButton[role="secondary"]:hover {
-  background-color: #F5F6FA;
+  background-color: @base-surface-alt;
   border-color: @accent;
 }
 QPushButton[role="secondary"]:pressed {
   background-color: #E8EAF6;
 }
 QPushButton[role="secondary"]:disabled {
-  background-color: #F0F0F0;
-  color: #AAAAAA;
-  border-color: #E0E0E0;
+  background-color: @base-control;
+  color: @base-ink-disabled;
+  border-color: @base-border-soft;
 }
 
 QPushButton[role="danger"] {
@@ -62,13 +62,13 @@ QPushButton[role="danger"]:pressed {
 /* QToolButton 默认中性：它在工具条、面板标题、功能区旁边都用得上 */
 QToolButton {
   background: transparent;
-  color: #333333;
+  color: @base-ink;
   border: 1px solid transparent;
   border-radius: 3px;
   padding: 3px 6px;
 }
 QToolButton:hover {
-  background-color: #EAEAEA;
+  background-color: @base-surface-disabled;
 }
 QToolButton:pressed {
   background-color: #DDDDDD;
@@ -78,7 +78,7 @@ QToolButton:checked {
   border-color: #BBD4EE;
 }
 QToolButton:disabled {
-  color: #AAAAAA;
+  color: @base-ink-disabled;
 }
 QToolButton[role="primary"] {
   background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
@@ -106,15 +106,15 @@ QToolButton[role="danger"]:hover {
 
 /* QCheckBox / QRadioButton */
 QCheckBox, QRadioButton {
-  color: #333333;
+  color: @base-ink;
   spacing: 6px;
 }
 QCheckBox::indicator {
   width: 16px;
   height: 16px;
-  border: 1px solid #CCCCCC;
+  border: 1px solid @base-border;
   border-radius: 3px;
-  background-color: #FFFFFF;
+  background-color: @base-surface;
 }
 QCheckBox::indicator:hover {
   border-color: @accent;
@@ -129,15 +129,15 @@ QCheckBox::indicator:checked:hover {
   border-color: @accent-hover;
 }
 QCheckBox::indicator:disabled {
-  background-color: #F0F0F0;
-  border-color: #E0E0E0;
+  background-color: @base-control;
+  border-color: @base-border-soft;
 }
 QRadioButton::indicator {
   width: 16px;
   height: 16px;
-  border: 1px solid #CCCCCC;
+  border: 1px solid @base-border;
   border-radius: 8px;
-  background-color: #FFFFFF;
+  background-color: @base-surface;
 }
 QRadioButton::indicator:hover {
   border-color: @accent;
@@ -148,8 +148,8 @@ QRadioButton::indicator:checked {
   image: url(:/resources/icons/svg/radio_dot.svg);
 }
 QRadioButton::indicator:disabled {
-  background-color: #F0F0F0;
-  border-color: #E0E0E0;
+  background-color: @base-control;
+  border-color: @base-border-soft;
 }
 
 /* 对话框按钮盒：按钮给个统一的最小宽度，免得长短不一 */
@@ -172,7 +172,7 @@ QPushButton[homeLink="true"]:hover {
 }
 /* 只读状态页的小动作按钮（打开目录、修改位置） */
 QPushButton[homeAction="true"] {
-  background: #ffffff;
+  background: @base-surface;
   border: 1px solid #d0d5dd;
   border-radius: 6px;
   padding: 3px 10px;

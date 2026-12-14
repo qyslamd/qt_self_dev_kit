@@ -6,12 +6,12 @@
  */
 
 QGroupBox {
-  background-color: #FAFAFA;
-  border: 1px solid #CCCCCC;
+  background-color: @base-card;
+  border: 1px solid @base-border;
   border-radius: 8px;
   margin-top: 0px;
   padding: 22px 12px 12px 12px;
-  color: #333333;
+  color: @base-ink;
 }
 QGroupBox::title {
   subcontrol-origin: padding;
@@ -19,7 +19,7 @@ QGroupBox::title {
   left: 12px;
   top: 8px;
   padding: 0 4px;
-  color: #888888;
+  color: @base-ink-weak;
   font-size: 12px;
   font-weight: 700;
 }
@@ -27,7 +27,7 @@ QGroupBox:hover {
   border: 1px solid @accent;
 }
 QGroupBox:disabled {
-  color: #AAAAAA;
+  color: @base-ink-disabled;
 }
 
 /* QScrollArea：带边框与圆角的滚动容器
@@ -44,8 +44,8 @@ QGroupBox:disabled {
  */
 
 QScrollArea {
-  background-color: #FFFFFF;
-  border: 1px solid #CCCCCC;
+  background-color: @base-surface;
+  border: 1px solid @base-border;
   border-radius: 8px;
 }
 
@@ -115,7 +115,7 @@ QSplitter::handle:vertical:pressed {
 
 /* 信息卡片容器（只读状态页复用） */
 QFrame[homeCard="true"] {
-  background: #ffffff;
+  background: @base-surface;
   border: 1px solid #e4e7ec;
   border-radius: 10px;
 }
