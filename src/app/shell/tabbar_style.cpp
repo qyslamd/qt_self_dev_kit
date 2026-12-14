@@ -44,96 +44,6 @@ bool IsVertical(const QStyleOptionTab* tab) {
 }
 
 // ============================ 胶囊（chrome） ============================
-
-// 四角圆弧路径；选中与悬停的矩形不同，路径本身共用
-QPainterPath RoundedTabPath(const QRectF& rect) {
-    const qreal x = rect.x();
-    const qreal y = rect.y();
-    const qreal w = rect.width();
-    const qreal h = rect.height();
-    const qreal len = h / 3.0;
-
-    QPainterPath path;
-    const QRectF bottom_left(x, y + h - len, len, len);
-    path.moveTo(bottom_left.x() + bottom_left.width() / 2.0, y + h);
-    path.arcTo(bottom_left, 270.0, 90.0);
-    path.lineTo(path.currentPosition().x(), y + len / 2.0);
-
-    const QRectF top_left(x + len, y, len, len);
-    path.arcTo(top_left, 180.0, -90.0);
-    path.lineTo(x + w - len - len / 2.0, y);
-
-    const QRectF top_right(x + w - 2.0 * len, y, len, len);
-    path.arcTo(top_right, 90.0, -90.0);
-    path.lineTo(path.currentPosition().x(), y + h - len / 2.0);
-
-    const QRectF bottom_right(path.currentPosition().x(), y + h - len, len, len);
-    path.arcTo(bottom_right, 180.0, 90.0);
-    return path;
-}
-
-// 按位置向左右外扩：首块只借半格，中间块两侧都借满
-QRectF ExpandedTabRect(const QStyleOptionTab* tab, qreal left, qreal right, qreal top) {
-    QRectF rect = tab->rect;
-    rect.adjust(0, top, 0, 0);
-    const qreal len = rect.height() / 3.0;
-    switch (tab->position) {
-    case QStyleOptionTab::Beginning:
-        rect.adjust(-left * len / 2.0, 0, right * len, 0);
-        break;
-    case QStyleOptionTab::Middle:
-        rect.adjust(-left * len, 0, right * len, 0);
-        break;
-    case QStyleOptionTab::End:
-        rect.adjust(-left * len, 0, right * len / 2.0, 0);
-        break;
-    case QStyleOptionTab::OnlyOneTab:
-        rect.adjust(-left * len / 2.0, 0, right * len / 2.0, 0);
-        break;
-    default:
-        break;
-    }
-    return rect;
-}
-
-QPainterPath ChromeSelectedPath(const QStyleOptionTab* tab) {
-    return RoundedTabPath(ExpandedTabRect(tab, 1.0, 1.0, 0.0));
-}
-
-QPainterPath ChromeHoveredPath(const QStyleOptionTab* tab) {
-    // 悬停不做顶部内缩；右端遇到选中项时少借半格，免得盖住选中的标签
-    const qreal right = tab->selectedPosition == QStyleOptionTab::NextIsSelected ? 0.5 : 1.0;
-    return RoundedTabPath(ExpandedTabRect(tab, 1.0, right, 0.0));
-}
-
-// 竖排胶囊：左端凸圆角；右端贴内容区处是两个向外扩的凹弧，底色向上下漫出，
-// 形成「从内容区伸出来的标签」。第一项上方没有空间，改为顶满
-QPainterPath ChromeVerticalPath(const QStyleOptionTab* tab) {
-    const bool first = tab->position == QStyleOptionTab::Beginning || tab->position == QStyleOptionTab::OnlyOneTab;
-    const QRectF rect = QRectF(tab->rect).adjusted(4, first ? 0 : 3, 0, -3);
-    const qreal radius = kCornerRadius;
-    const qreal fillet = 12.0;
-    const qreal k = 0.45 * fillet;
-
-    QPainterPath path;
-    path.moveTo(rect.left() + radius, rect.top());
-    if (first) {
-        path.lineTo(rect.right(), rect.top());
-    } else {
-        path.lineTo(rect.right() - fillet, rect.top());
-        path.cubicTo(rect.right() - k, rect.top(), rect.right(), rect.top() - k, rect.right(), rect.top() - fillet);
-    }
-    path.lineTo(rect.right(), rect.bottom() + fillet);
-    path.cubicTo(rect.right(), rect.bottom() + k, rect.right() - k, rect.bottom(), rect.right() - fillet,
-                 rect.bottom());
-    path.lineTo(rect.left() + radius, rect.bottom());
-    path.quadTo(rect.left(), rect.bottom(), rect.left(), rect.bottom() - radius);
-    path.lineTo(rect.left(), rect.top() + radius);
-    path.quadTo(rect.left(), rect.top(), rect.left() + radius, rect.top());
-    path.closeSubpath();
-    return path;
-}
-
 class ChromeTabAppearance : public TabAppearance {
 public:
     QPainterPath Shape(const QStyleOptionTab& tab, bool vertical) const override {
@@ -142,6 +52,92 @@ public:
         }
         const bool selected = (tab.state & QStyle::State_Selected) != 0;
         return selected ? ChromeSelectedPath(&tab) : ChromeHoveredPath(&tab);
+    }
+    static QPainterPath ChromeSelectedPath(const QStyleOptionTab* tab) {
+        return RoundedTabPath(ExpandedTabRect(tab, 1.0, 1.0, 0.0));
+    }
+    static QPainterPath ChromeHoveredPath(const QStyleOptionTab* tab) {
+        // 悬停不做顶部内缩；右端遇到选中项时少借半格，免得盖住选中的标签
+        const qreal right = tab->selectedPosition == QStyleOptionTab::NextIsSelected ? 0.5 : 1.0;
+        return RoundedTabPath(ExpandedTabRect(tab, 1.0, right, 0.0));
+    }
+    // 四角圆弧路径；选中与悬停的矩形不同，路径本身共用
+    static QPainterPath RoundedTabPath(const QRectF& rect) {
+        const qreal x = rect.x();
+        const qreal y = rect.y();
+        const qreal w = rect.width();
+        const qreal h = rect.height();
+        const qreal len = h / 3.0;
+
+        QPainterPath path;
+        const QRectF bottom_left(x, y + h - len, len, len);
+        path.moveTo(bottom_left.x() + bottom_left.width() / 2.0, y + h);
+        path.arcTo(bottom_left, 270.0, 90.0);
+        path.lineTo(path.currentPosition().x(), y + len / 2.0);
+
+        const QRectF top_left(x + len, y, len, len);
+        path.arcTo(top_left, 180.0, -90.0);
+        path.lineTo(x + w - len - len / 2.0, y);
+
+        const QRectF top_right(x + w - 2.0 * len, y, len, len);
+        path.arcTo(top_right, 90.0, -90.0);
+        path.lineTo(path.currentPosition().x(), y + h - len / 2.0);
+
+        const QRectF bottom_right(path.currentPosition().x(), y + h - len, len, len);
+        path.arcTo(bottom_right, 180.0, 90.0);
+        return path;
+    }
+
+    // 竖排胶囊：左端凸圆角；右端贴内容区处是两个向外扩的凹弧，底色向上下漫出，
+    // 形成「从内容区伸出来的标签」。第一项上方没有空间，改为顶满
+    static QPainterPath ChromeVerticalPath(const QStyleOptionTab* tab) {
+        const bool first = tab->position == QStyleOptionTab::Beginning || tab->position == QStyleOptionTab::OnlyOneTab;
+        const QRectF rect = QRectF(tab->rect).adjusted(4, first ? 0 : 3, 0, -3);
+        const qreal radius = kCornerRadius;
+        const qreal fillet = 12.0;
+        const qreal k = 0.45 * fillet;
+
+        QPainterPath path;
+        path.moveTo(rect.left() + radius, rect.top());
+        if (first) {
+            path.lineTo(rect.right(), rect.top());
+        } else {
+            path.lineTo(rect.right() - fillet, rect.top());
+            path.cubicTo(rect.right() - k, rect.top(), rect.right(), rect.top() - k, rect.right(), rect.top() - fillet);
+        }
+        path.lineTo(rect.right(), rect.bottom() + fillet);
+        path.cubicTo(rect.right(), rect.bottom() + k, rect.right() - k, rect.bottom(), rect.right() - fillet,
+                     rect.bottom());
+        path.lineTo(rect.left() + radius, rect.bottom());
+        path.quadTo(rect.left(), rect.bottom(), rect.left(), rect.bottom() - radius);
+        path.lineTo(rect.left(), rect.top() + radius);
+        path.quadTo(rect.left(), rect.top(), rect.left() + radius, rect.top());
+        path.closeSubpath();
+        return path;
+    }
+
+    // 按位置向左右外扩：首块只借半格，中间块两侧都借满
+    static QRectF ExpandedTabRect(const QStyleOptionTab* tab, qreal left, qreal right, qreal top) {
+        QRectF rect = tab->rect;
+        rect.adjust(0, top, 0, 0);
+        const qreal len = rect.height() / 3.0;
+        switch (tab->position) {
+        case QStyleOptionTab::Beginning:
+            rect.adjust(-left * len / 2.0, 0, right * len, 0);
+            break;
+        case QStyleOptionTab::Middle:
+            rect.adjust(-left * len, 0, right * len, 0);
+            break;
+        case QStyleOptionTab::End:
+            rect.adjust(-left * len, 0, right * len / 2.0, 0);
+            break;
+        case QStyleOptionTab::OnlyOneTab:
+            rect.adjust(-left * len / 2.0, 0, right * len / 2.0, 0);
+            break;
+        default:
+            break;
+        }
+        return rect;
     }
 };
 
@@ -338,9 +334,11 @@ private:
         painter->save();
         painter->setRenderHint(QPainter::Antialiasing, true);
         if (selected || hovered) {
-            // 横排整体下移一点：顶部露出标题栏底色，和栏之间有条边
             QStyleOptionTab shape = *tab;
-            if (!vertical) {
+            if (vertical) {
+                // TODO: 垂直标签的时候，first 和 onlyonetab 如果顶部绘制圆弧也会被裁切，画不出圆弧
+            } else {
+                // 横排整体下移一点：顶部露出标题栏底色，和栏之间有条边
                 shape.rect.adjust(0, kHorizontalTopInset, 0, 0);
             }
             const QColor fill = palette.color(selected ? QPalette::Base : QPalette::AlternateBase);

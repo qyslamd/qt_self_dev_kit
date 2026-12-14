@@ -68,16 +68,15 @@
     font-size: 18px;
 }
 
-/* ---------- 标签页容器 ---------- */
-QStackedWidget#content-stack {
-    background-color: #ffffff;
+/* ---------- 画布与内容卡片 ---------- */
+/* 窗口底色就是强调色：标题栏和左侧栏本来就是主色，三者连成一整块画布。
+   内容区作为圆角卡片浮在上面。留边在 BuildUi 里给内容栈设 contentsMargins，
+   卡片底色和圆角由页面滚动容器画——画在内容栈上会被方形子控件盖住 */
+QMainWindow {
+    background-color: @accent;
 }
 
 /* ---------- 设置页 ---------- */
-#settings-page {
-    background-color: #ffffff;
-}
-
 #settings-card {
     background-color: #ffffff;
     border: 1px solid #e5e7eb;
@@ -112,9 +111,6 @@ QStackedWidget#content-stack {
 }
 
 /* ---------- 关于页 ---------- */
-#about-page {
-    background-color: #ffffff;
-}
 
 #about-card {
     background-color: #ffffff;
@@ -233,9 +229,6 @@ QStackedWidget#content-stack {
 }
 
 /* ---------- 俄罗斯方块 ---------- */
-#tetris-page {
-    background-color: #ffffff;
-}
 
 #tetris-side-card {
     background-color: #ffffff;
@@ -279,10 +272,6 @@ QStackedWidget#content-stack {
 }
 
 /* ---------- 引导演示 ---------- */
-#guide-page {
-    background-color: #ffffff;
-}
-
 #guide-title {
     color: #1f2933;
     font-size: @font-heading;
@@ -340,9 +329,6 @@ QStackedWidget#content-stack {
 }
 
 /* ---------- 控件工具箱 ---------- */
-#toolbox-page {
-    background-color: #ffffff;
-}
 
 #toolbox-title {
     color: #1f2933;
@@ -383,10 +369,6 @@ QStackedWidget#content-stack {
 }
 
 /* ---------- Toast 浮层 ---------- */
-#toast-page {
-    background-color: #ffffff;
-}
-
 #toast-title {
     color: #1f2933;
     font-size: @font-heading;
@@ -450,18 +432,28 @@ QStackedWidget#content-stack {
 }
 
 /* ---------- 页面滚动容器 ---------- */
-/* 底座给 QScrollArea 配了边框与圆角，套在页面外面会在选中标签下方多出一条
-   横线。这里按动态属性覆盖掉，业务自己用的 QScrollArea 不受影响 */
+/* 页面滚动容器就是那张浮起来的卡片：底色和圆角画在这里，页面自己保持透明。
+   底座给 QScrollArea 配的边框套在页面外面会在选中标签下方多出一条横线，
+   这里按动态属性覆盖掉，业务自己用的 QScrollArea 不受影响 */
 QScrollArea[pageScroll="true"] {
-    background-color: transparent;
+    background-color: #ffffff;
     border: none;
-    border-radius: 0;
+    border-radius: @radius-md;
+}
+
+/* 底座滚动条的轨道不透明，贴着卡片右边缘会把圆角盖成一条灰边。
+   轨道改透明、把手内缩两像素，圆角才露得出来 */
+QScrollArea[pageScroll="true"] QScrollBar:vertical {
+    background-color: transparent;
+    margin: 6px 2px;
+}
+
+QScrollArea[pageScroll="true"] QScrollBar:horizontal {
+    background-color: transparent;
+    margin: 2px 6px;
 }
 
 /* ---------- 样式墙 ---------- */
-#style-gallery-page {
-    background-color: #ffffff;
-}
 #gallery-title {
     color: #1f2933;
     font-size: @font-heading;
@@ -511,9 +503,6 @@ QFrame#gallery-nav QTabBar#gallery-tabs {
 }
 
 /* ---------- 首页 ---------- */
-#home-page {
-    background-color: #ffffff;
-}
 #home-title {
     color: #1f2933;
     font-size: @font-heading;

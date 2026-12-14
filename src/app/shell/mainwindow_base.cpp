@@ -348,9 +348,9 @@ void MainWindowBase::BuildUi() {
     auto* central = new QWidget(this);
     // 固定名字：funq 别名表用稳定路径定位页面
     central->setObjectName(QStringLiteral("central-area"));
-    auto* root = new QVBoxLayout(central);
-    root->setContentsMargins(0, 0, 0, 0);
-    root->setSpacing(0);
+    auto* central_area_layout = new QVBoxLayout(central);
+    central_area_layout->setContentsMargins(0, 0, 0, 0);
+    central_area_layout->setSpacing(0);
 
     auto* tabs = new QTabBar();
     ConfigureTabBar(tabs, tabs_at_left);
@@ -394,14 +394,14 @@ void MainWindowBase::BuildUi() {
     title_bar_->SetLayoutAtLeft(tabs_at_left);
     title_bar_->SetSideToggleVisible(tabs_at_left);
     title_bar_->SetSideCollapsed(!side_pinned_);
+    title_bar_->setProperty("fullAccent", true);
 
     if (tabs_at_left) {
+        stack_->setContentsMargins(0, 8, 10, 10);
         // 竖标签做成可收起的抽屉：布局里只占一条窄活动栏，面板从窗口顶边
         // 悬在标题栏和内容之上，展开时只动它自己的宽度。
         // 标签不在标题栏里，标题栏空着，正好把应用标题显示出来
         title_bar_->SetTitleVisible(true);
-        // 竖标签模式：标题栏也与左侧主色列同色，顶部连成一条
-        title_bar_->setProperty("fullAccent", true);
         title_bar_->style()->unpolish(title_bar_);
         title_bar_->style()->polish(title_bar_);
 
@@ -417,7 +417,7 @@ void MainWindowBase::BuildUi() {
         side_panel_->installEventFilter(this);
 
         auto* side_layout = new QVBoxLayout(side_panel_);
-        side_layout->setContentsMargins(0, 0, 0, 0);
+        side_layout->setContentsMargins(0, 40, 0, 0);
         side_layout->setSpacing(0);
         tab_scroll_ = new TabScrollFrame(Qt::Vertical, side_panel_);
         tab_scroll_->SetTabBar(tabs);
@@ -458,12 +458,11 @@ void MainWindowBase::BuildUi() {
         row->addWidget(side_spacer_);
         row->addWidget(stack_, 1);
         content_layout->addLayout(row, 1);
-        root->addWidget(content, 1);
+        central_area_layout->addWidget(content, 1);
     } else {
+        stack_->setContentsMargins(0, 0, 0, 0);
         // 水平标签直接进标题栏：隐藏标题文字，标签占标题栏左侧
         title_bar_->SetTitleVisible(false);
-        // 顶部模式：整条标题栏跟标签条同色，标签与系统按钮无缝连成一条
-        title_bar_->setProperty("fullAccent", true);
         title_bar_->style()->unpolish(title_bar_);
         title_bar_->style()->polish(title_bar_);
         // 标签条套一层滚动容器：溢出时两端出现箭头，标签条本身不再画滚动按钮
@@ -487,7 +486,7 @@ void MainWindowBase::BuildUi() {
         funq_notice_ = MakeFunqNotice(content);
         content_layout->addWidget(funq_notice_);
         content_layout->addWidget(stack_, 1);
-        root->addWidget(content, 1);
+        central_area_layout->addWidget(content, 1);
     }
 
     // setCentralWidget 会删掉旧的中央区（页面栈已先摘走，不受影响）

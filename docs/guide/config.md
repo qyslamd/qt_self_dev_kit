@@ -88,7 +88,11 @@ run_qwidget_new_ui.bat --config D:\tmp\my.ini
 - 项目层：`qss/app/<theme>.qss`，本仓标题栏、侧栏、设置页等规则，最后加载，
   objectName 选择器覆盖底座
 - 两层都走 `@accent-*` 占位符替换；源文件在 `src/app/resources/styles/`，
-  POST_BUILD 整体拷到 exe 旁的 `qss/` 下，改样式不用重编（重启生效）
+  POST_BUILD 整体拷到 exe 旁的 `qss/` 下
+- **只改 QSS 不会触发拷贝**：拷贝挂在 exe 的 POST_BUILD 上，没有源码改动时
+  `build.bat` 只会输出 "ninja: no work to do"，跑的仍是旧样式。要么动一下
+  任意源文件再编，要么手动执行
+  `cmake -E copy_directory src/app/resources/styles <构建目录>/bin/qss`
 
 ## 加一种标签外观
 

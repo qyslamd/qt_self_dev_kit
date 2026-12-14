@@ -122,10 +122,48 @@ flowchart LR
    套在页面外面会在选中标签下方多出一条横线。`setFrameShape(NoFrame)` 不管
    用——QSS 的 `border` 优先级高于 frame 形状。做法是给容器加
    `setProperty("pageScroll", true)`，项目层 QSS 用
-   `QScrollArea[pageScroll="true"]` 覆盖成无边框、无圆角、透明底；业务自己
+   `QScrollArea[pageScroll="true"]` 单独控制它的边框、底色和圆角；业务自己
    用的 QScrollArea 不受影响。
-3. **容器不上底色**：滚动区设了 `QPalette::NoRole` + viewport 不自动填充，
-   让页面自己的背景（或内容区背景）透出来，避免出现一条不同的底色。
+3. **卡片底色落在这一层**：滚动区设了 `QPalette::NoRole` + viewport 不自动
+   填充，卡片底色和圆角由滚动容器自己画，页面保持透明。为什么不能画在内容栈
+   上，见下一节。
+
+## 画布与内容卡片
+
+窗口底色就是强调色，内容区是一张浮在上面的圆角卡片。标题栏、左侧栏本来就是
+主色，铺满时与画布连成一片，只有卡片是另一种颜色。
+
+```mermaid
+flowchart TB
+    A["QMainWindow<br/>background-color: @accent"] --> B["central-area<br/>透明"]
+    B --> C["content-stack<br/>透明，留边由 BuildUi 设"]
+    C --> D["页面滚动容器<br/>卡片底色 + 圆角 10"]
+    D --> E["页面<br/>透明"]
+```
+
+四个落点，前三处改 QSS（`styles/app/<theme>.qss`），留边在 C++，都不碰
+`QPalette`：
+
+1. **画布**：`QMainWindow { background-color: @accent; }`。调色板的 `Window`
+   保持原值——它管的是"默认控件长什么样"，菜单、输入框都靠它，改它会波及
+   所有没声明背景的控件。
+2. **留边**：`BuildUi` 里按标签位置给内容栈设 `setContentsMargins`。左侧标签
+   用 `(0, 8, 10, 10)`：左边贴着同色的侧栏，留了也看不出来，索性不留；顶部
+   标签用 `(0, 0, 0, 0)`，卡片贴住窗口边，只靠圆角在四角切出画布色。QSS 的
+   `margin` 也会落在内容栈的内边距上，和 `contentsMargins` 只能留一处，
+   否则哪一处生效取决于赋值顺序，很难查。
+3. **卡片**：`QScrollArea[pageScroll="true"] { background-color: 卡片色;
+   border-radius: @radius-md; }`。底色和圆角必须画在**滚动容器**上：
+   画在内容栈上会被方形的滚动容器连同页面整个盖住，看起来像没生效。
+4. **页面去底**：`#home-page`、`#guide-page` 等 8 个页面不再声明背景（默认
+   透明），否则页面的方角同样会盖住圆角。
+
+滚动条要另算：底座 `QScrollBar` 的轨道是实色，贴着卡片右边缘会把圆角压成
+一条灰边。项目层用 `QScrollArea[pageScroll="true"] QScrollBar:vertical/horizontal`
+把轨道改透明，并给把手留 2 像素内缩。
+
+留边和圆角要一起看：留边为 0 时，圆角会在窗口四角切出画布色的三角；
+留边等于圆角时，圆角正好切在卡片边上，看起来最干净。
 
 ## 首页与按需页面
 
