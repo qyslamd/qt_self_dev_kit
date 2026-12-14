@@ -145,6 +145,32 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     appearance_row->addWidget(appearance_combo);
     layout->addLayout(appearance_row);
 
+    auto* banner_anchor_row = new QHBoxLayout();
+    banner_anchor_row->addWidget(MakeRowLabel(QStringLiteral("横幅位置"), card));
+    banner_anchor_row->addStretch(1);
+    auto* banner_anchor_combo = new NoShadowQComboBox(card);
+    banner_anchor_combo->setObjectName(QStringLiteral("settings-banner-anchor"));
+    banner_anchor_combo->addItem(QStringLiteral("顶部"), QString::fromLatin1(kAppearanceBannerAnchorTop));
+    banner_anchor_combo->addItem(QStringLiteral("底部"), QString::fromLatin1(kAppearanceBannerAnchorBottom));
+    const QString banner_anchor = ConfigManager::instance().get<QString>(
+        QString::fromLatin1(kConfigBannerAnchor), QString::fromLatin1(kConfigBannerAnchorDefault));
+    banner_anchor_combo->setCurrentIndex(qMax(0, banner_anchor_combo->findData(banner_anchor)));
+    banner_anchor_row->addWidget(banner_anchor_combo);
+    layout->addLayout(banner_anchor_row);
+
+    auto* banner_growth_row = new QHBoxLayout();
+    banner_growth_row->addWidget(MakeRowLabel(QStringLiteral("横幅增长"), card));
+    banner_growth_row->addStretch(1);
+    auto* banner_growth_combo = new NoShadowQComboBox(card);
+    banner_growth_combo->setObjectName(QStringLiteral("settings-banner-growth"));
+    banner_growth_combo->addItem(QStringLiteral("向下"), QString::fromLatin1(kAppearanceBannerGrowthDown));
+    banner_growth_combo->addItem(QStringLiteral("向上"), QString::fromLatin1(kAppearanceBannerGrowthUp));
+    const QString banner_growth = ConfigManager::instance().get<QString>(
+        QString::fromLatin1(kConfigBannerGrowth), QString::fromLatin1(kConfigBannerGrowthDefault));
+    banner_growth_combo->setCurrentIndex(qMax(0, banner_growth_combo->findData(banner_growth)));
+    banner_growth_row->addWidget(banner_growth_combo);
+    layout->addLayout(banner_growth_row);
+
     auto* tooltip_row = new QHBoxLayout();
     auto* tooltip = new QCheckBox(QStringLiteral("自绘提示气泡"), card);
     tooltip->setObjectName(QStringLiteral("settings-custom-tooltip"));
@@ -155,7 +181,8 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     tooltip_row->addStretch(1);
     layout->addLayout(tooltip_row);
 
-    layout->addWidget(MakeNote(QStringLiteral("主题与强调色重启后生效；标签位置、标签外观与提示气泡即时生效。"), card));
+    layout->addWidget(
+        MakeNote(QStringLiteral("主题与强调色重启后生效；标签位置、标签外观、提示气泡与横幅位置即时生效。"), card));
 
     connect(theme_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [theme_combo](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceTheme),
@@ -186,6 +213,18 @@ QWidget* SettingsPage::BuildAppearanceCard() {
                                                appearance_combo->itemData(index).toString());
         ConfigManager::instance().sync();
     });
+    connect(banner_anchor_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+            [banner_anchor_combo](int index) {
+                ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigBannerAnchor),
+                                                       banner_anchor_combo->itemData(index).toString());
+                ConfigManager::instance().sync();
+            });
+    connect(banner_growth_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+            [banner_growth_combo](int index) {
+                ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigBannerGrowth),
+                                                       banner_growth_combo->itemData(index).toString());
+                ConfigManager::instance().sync();
+            });
     return card;
 }
 

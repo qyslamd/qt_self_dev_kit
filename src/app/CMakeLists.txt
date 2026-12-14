@@ -59,6 +59,7 @@ add_executable(${TARGET_NAME} WIN32
     shared/style_sheet.h
     shell/mainwindow.cpp
     shell/mainwindow.h
+    shell/banner.cpp
     shell/mainwindow_base.cpp
     shell/mainwindow_base.h
     shell/tab_scroll_frame.cpp

@@ -117,8 +117,15 @@ try:
         raise SystemExit("改主题后没有出现重启提示条")
     print("主题改动已提示重启")
     client.widget(alias="restart_later").click()
-    if bar.properties().get("visible"):
-        raise SystemExit("点「稍后」后提示条没有隐藏")
+    # 「稍后」是 RemoveBanner：横幅控件会被销毁，不能再持有旧对象查属性。
+    # 列表只走活控件，等它从树里消失即可
+    for _ in range(10):
+        paths_after_later = funq_common.flatten(client.widgets_list())
+        if not any(p.endswith("restartHintBar") for p in paths_after_later):
+            break
+        time.sleep(0.1)
+    else:
+        raise SystemExit("点「稍后」后提示条还在")
 finally:
     theme.set_property("currentIndex", original)
     time.sleep(0.4)
@@ -173,4 +180,61 @@ texts_reopened = funq_common.main_tabs(client).tab_texts()
 if "关于" not in texts_reopened:
     raise SystemExit("重新打开「关于」失败: %s" % texts_reopened)
 print("重新打开「关于」成功")
+
+# 回归：关掉一页后，后面标签的叉要按新下标重挂。
+# 旧实现不刷新按钮：被删页的叉还留在原位（正好压在下一个标签上），真实鼠标
+# 点它只会再次提交那页，剩下的页就关不掉了；同时最后那页的叉因下标越界被隐藏
+def close_button_visible(paths, page_name):
+    hit = next((p for p in paths if p.endswith("tab-close-" + page_name)), None)
+    if hit is None:
+        return False
+    return bool(client.widget(path=hit, wait_active=False).properties().get("visible"))
+
+
+# 让「关于」「设置」成为最后两个标签，且「关于」在前——关掉中间那页才会暴露问题
+funq_common.close_page(client, "about-page")
+time.sleep(0.4)
+funq_common.close_page(client, "settings-page")
+time.sleep(0.4)
+funq_common.ensure_page(client, "关于")
+funq_common.ensure_page(client, "设置")
+funq_common.close_page(client, "about-page")
+time.sleep(0.5)
+paths_after_close = funq_common.flatten(client.widgets_list())
+if close_button_visible(paths_after_close, "about-page"):
+    raise SystemExit("关掉「关于」后它的叉还留在标签条上")
+if not close_button_visible(paths_after_close, "settings-page"):
+    raise SystemExit("关掉「关于」后「设置」的叉消失了")
+print("关掉「关于」后，剩下的「设置」叉仍在")
+
+funq_common.close_page(client, "settings-page")
+time.sleep(0.5)
+texts_final = funq_common.main_tabs(client).tab_texts()
+if "关于" in texts_final or "设置" in texts_final:
+    raise SystemExit("依次关闭两页后仍剩: %s" % texts_final)
+print("依次关闭两页成功，剩余标签: %s" % texts_final)
+
+# 页面接口：funq 直接调 OpenPage/RemovePage，不点卡片也不点叉。
+# AddPage 要传 QWidget*，funq 只能用应用层的工厂入口 OpenPage(id 或标题)
+window = client.widget(path="MainWindow", wait_active=False)
+if not window.call_slot("OpenPage", "about"):
+    raise SystemExit("OpenPage(about) 返回失败")
+time.sleep(0.4)
+if "关于" not in funq_common.main_tabs(client).tab_texts():
+    raise SystemExit("OpenPage 后没有「关于」标签")
+if not window.call_slot("RemovePage", "about-page"):
+    raise SystemExit("按 objectName 关页返回失败")
+time.sleep(0.4)
+if "关于" in funq_common.main_tabs(client).tab_texts():
+    raise SystemExit("按 objectName 关页后「关于」还在")
+if not window.call_slot("OpenPage", "设置"):
+    raise SystemExit("按标题 OpenPage 失败")
+if not window.call_slot("RemovePage", "设置"):
+    raise SystemExit("按标题关页失败")
+time.sleep(0.4)
+if "设置" in funq_common.main_tabs(client).tab_texts():
+    raise SystemExit("按标题关页后「设置」还在")
+if window.call_slot("RemovePage", "首页"):
+    raise SystemExit("首页不该被关掉")
+print("页面接口：按 id/标题开关页面正常")
 print("SMOKE OK")

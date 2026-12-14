@@ -31,6 +31,18 @@ constexpr const char* kConfigTabAppearanceDefault = kAppearanceTabChrome;
 constexpr const char* kConfigCustomTooltip = "appearance/custom_tooltip";
 constexpr bool kConfigCustomTooltipDefault = true;
 
+// 横幅位置：贴在内容列顶部还是底部；改完即时重排
+constexpr const char* kConfigBannerAnchor = "appearance/banner_anchor";
+constexpr const char* kAppearanceBannerAnchorTop = "top";
+constexpr const char* kAppearanceBannerAnchorBottom = "bottom";
+constexpr const char* kConfigBannerAnchorDefault = kAppearanceBannerAnchorTop;
+
+// 横幅增长方向：新横幅加在组的下方还是上方
+constexpr const char* kConfigBannerGrowth = "appearance/banner_growth";
+constexpr const char* kAppearanceBannerGrowthDown = "down";
+constexpr const char* kAppearanceBannerGrowthUp = "up";
+constexpr const char* kConfigBannerGrowthDefault = kAppearanceBannerGrowthDown;
+
 // ===== 界面缩放 =====
 // 0 跟随系统，1..4 依次 125%/150%/175%/200%；QT_SCALE_FACTOR 在 main 里
 // 早于 QApplication 注入，所以重启生效

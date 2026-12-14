@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_MAINWINDOW_BASE_H_
 #define QWIDGET_NEW_UI_MAINWINDOW_BASE_H_
 
+#include "shell/banner.h"
+
 #include <QIcon>
 #include <QMainWindow>
 #include <QString>
@@ -31,11 +33,13 @@ public:
     ~MainWindowBase() override;
 
     // 业务页面：按调用顺序进标签条；page 交给本窗口管理。
-    // 第 0 页是首页，始终存在且不可关闭
+    // 第一个页面是首页，始终存在且不可关闭（拖动标签后仍按对象识别）
     void AddPage(const QString& title, QWidget* page, const QIcon& icon = QIcon());
     // 关掉一个页面：摘掉标签、从栈里移除并 deleteLater。
     // 关的是当前页时先回到首页，避免栈里出现空位
     void RemovePage(QWidget* page);
+    // funq 用：page 传页面 objectName、标题或下标（首页不能关），返回是否关掉
+    Q_INVOKABLE QVariant RemovePage(const QVariant& page);
     int PageCount() const;
     QWidget* PageAt(int index) const;
     int CurrentPage() const;
@@ -50,6 +54,15 @@ public:
     // 外部驱动（演示脚本）用：第 index 个标签在标签条里的矩形，标签条局部坐标
     Q_INVOKABLE QVariant TabRect(const QVariant& index) const;
     QStackedWidget* PageStack() const;
+
+    // 窗口级横幅：调用方只描述内容，位置与排序由配置和 BannerHost 决定。
+    // 同 id 再 Add 就是更新
+    void AddBanner(const BannerSpec& spec);
+    void RemoveBanner(const QString& id);
+    // funq 用：invokeMethod 固定按 QVariant 传参与取返回，所以单独开一个重载
+    Q_INVOKABLE QVariant RemoveBanner(const QVariant& id);
+    // funq 用：params 是 {id, text, kind} 的 map，kind 取 info/warning/action
+    Q_INVOKABLE QVariant AddBanner(const QVariant& params);
 
 signals:
     // 页面被关闭（已经脱离标签与页面栈，随后会被销毁）
@@ -74,25 +87,26 @@ private:
 
     void InstallWindowAgent();
     void BuildUi();
-    void BuildRestartBar(QWidget* parent);
     void ShowRestartBar();
     void PerformRestart();
     void LayoutSidePanel();
     // 内容列（页面栈 + 横幅）左侧给侧栏浮层让出的宽度
     void UpdateContentInset(int width);
-    // 横幅显隐时重算卡片顶部留白：有横幅就让横幅自己隔开画布
-    void UpdateStackTopInset();
+    // 按配置把横幅组插到内容列的顶部或底部，并更新组内方向
+    void ApplyBannerPlacement();
+    // 横幅增减或换锚点后重算页面栈上下留白：有横幅的一侧不留画布
+    void UpdateStackInsets();
     void AnimateSidePanel(int target_width);
     void ToggleTabPosition();
     void ToggleSidePanel();
     // 显式传标签条：重建期间成员 tabs_ 还指着旧对象/为空，不能依赖它
     void UpdateTabIcons(QTabBar* bar = nullptr);
+    // 首页在 pages_ 里的当前下标（拖动标签后不再是 0）
+    int HomePageIndex() const;
     // 给非首页的标签挂自绘关闭按钮；重建与新增页面后各调一次
     void UpdateCloseButtons(QTabBar* bar);
     // 关闭按钮自己管几何：贴标签右边、垂直居中
     void RepositionCloseButtons(QTabBar* bar);
-    // 内容区顶部的调试提示条：服务端开着 / 已被外部接管
-    void UpdateFunqNotice();
 
     QWK::WidgetWindowAgent* window_agent_ = nullptr;
     TitleBar* title_bar_ = nullptr;
@@ -100,24 +114,26 @@ private:
     QStackedWidget* stack_ = nullptr;
     QTabBar* tabs_ = nullptr;
     TabScrollFrame* tab_scroll_ = nullptr;
-    QLabel* funq_notice_ = nullptr;
+    // 横幅容器：跨布局重建存活，增删与排序都交给它
+    BannerHost* banner_host_ = nullptr;
+    BannerAnchor banner_anchor_ = BannerAnchor::kTop;
+    BannerGrowth banner_growth_ = BannerGrowth::kDown;
     // 标签上的自绘关闭按钮，按创建顺序记账，避免按类型查找
     QList<QWidget*> close_buttons_;
-    int automation_client_count_ = 0;
     QVector<PageEntry> pages_;
+    // 第一个 AddPage 的页面：常驻且不可关闭，拖动标签后仍按对象认
+    QWidget* home_page_ = nullptr;
     int current_page_ = 0;
     QWidget* side_panel_ = nullptr;
     // 内容列的布局：横幅和页面栈都在里面，左侧内边距用来避开侧栏浮层
     QVBoxLayout* content_layout_ = nullptr;
-    // 没有横幅时，卡片顶部要留出的画布宽度
+    // 没有横幅时，卡片上下要留出的画布宽度
     int stack_top_inset_ = 0;
+    int stack_bottom_inset_ = 0;
     QVariantAnimation* side_animation_ = nullptr;
     bool side_pinned_ = true;
     // 动画期间是否让布局占位跟着面板走：固定展开/收起时跟，悬停抽屉时不跟
     bool side_reserving_ = false;
-    QFrame* restart_bar_ = nullptr;
-    QPushButton* restart_now_button_ = nullptr;
-    QPushButton* restart_later_button_ = nullptr;
 };
 
 #endif  // QWIDGET_NEW_UI_MAINWINDOW_BASE_H_

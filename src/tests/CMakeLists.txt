@@ -42,6 +42,36 @@ if(FUNQ_PYTHON)
         TIMEOUT 120
         LABELS "funq")
 
+    # 横幅接口：funq 直接调 AddBanner/RemoveBanner，验证排序、锚点与增长方向
+    add_test(NAME funq_banner
+        COMMAND "${FUNQ_PYTHON}"
+                "${CMAKE_SOURCE_DIR}/scripts/funq/funq_app.py"
+                --build "${CMAKE_BINARY_DIR}"
+                --port 9027
+                --skip-if-running
+                --stop-after-probe
+                --probe "${CMAKE_SOURCE_DIR}/scripts/funq/probe_banner.py"
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    set_tests_properties(funq_banner PROPERTIES
+        SKIP_RETURN_CODE 77
+        TIMEOUT 60
+        LABELS "funq")
+
+    # 页面接口：批量 AddPage 50 个标签再逐个 RemovePage，验证规模下的标签条与关闭按钮
+    add_test(NAME funq_pages
+        COMMAND "${FUNQ_PYTHON}"
+                "${CMAKE_SOURCE_DIR}/scripts/funq/funq_app.py"
+                --build "${CMAKE_BINARY_DIR}"
+                --port 9028
+                --skip-if-running
+                --stop-after-probe
+                --probe "${CMAKE_SOURCE_DIR}/scripts/funq/probe_pages.py"
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    set_tests_properties(funq_pages PROPERTIES
+        SKIP_RETURN_CODE 77
+        TIMEOUT 120
+        LABELS "funq")
+
     # 俄罗斯方块自动对局：固定种子，读状态算落点，全程用键盘事件驱动。
     # 它能跑，但一局 20 块要 30 秒以上，是整套测试里最慢的一项，默认不注册。
     # 要跑就手动执行（探针与别名都还在）：

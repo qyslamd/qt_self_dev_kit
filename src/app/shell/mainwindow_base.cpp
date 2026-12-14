@@ -2,7 +2,6 @@
 
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"
-#include "funq_embed/funq_embed.h"
 #include "shared/click_ripple.h"
 #include "shared/design_tokens.h"
 #include "shared/style_sheet.h"
@@ -133,15 +132,6 @@ private:
     }
 };
 
-// 内容区顶部的调试提示条：默认隐藏，服务端开着或被外部接管时才出现
-QLabel* MakeFunqNotice(QWidget* parent) {
-    auto* label = new QLabel(parent);
-    label->setObjectName(QStringLiteral("funq-notice"));
-    label->setAlignment(Qt::AlignCenter);
-    label->hide();
-    return label;
-}
-
 // 标签条：固定标签、不带关闭按钮；位置（顶部 / 左侧）由配置决定
 void ConfigureTabBar(QTabBar* bar, bool at_left) {
     ReloadTabAppearance();
@@ -165,6 +155,11 @@ MainWindowBase::MainWindowBase(QWidget* parent) : QMainWindow(parent) {
     stack_ = new QStackedWidget();
     stack_->setObjectName(QStringLiteral("content-stack"));
 
+    // 横幅容器也跨重建存活：横幅内容与显隐状态不随切换标签位置丢失
+    banner_host_ = new BannerHost();
+    banner_host_->setObjectName(QStringLiteral("banner-host"));
+    connect(banner_host_, &BannerHost::changed, this, &MainWindowBase::UpdateStackInsets);
+
     InstallWindowAgent();
     BuildUi();
 
@@ -173,26 +168,17 @@ MainWindowBase::MainWindowBase(QWidget* parent) : QMainWindow(parent) {
     // 自绘提示气泡：拦下 QEvent::ToolTip，配置关掉就回退到 Qt 默认
     TooltipBubble::Install();
 
-    // 调试提示条：服务端开了就提示，客户端一连上再升级成"正在被控制"
-    QPointer<MainWindowBase> self(this);
-    funq_embed::SetServerStartedCallback([self](int) {
-        if (self != nullptr) {
-            self->UpdateFunqNotice();
-        }
-    });
-    funq_embed::SetClientCountChangedCallback([self](int count) {
-        if (self != nullptr) {
-            self->automation_client_count_ = count;
-            self->UpdateFunqNotice();
-        }
-    });
-    UpdateFunqNotice();
-
     // 标签位置即时生效：配置一变就重建布局。延后一拍执行，
     // 避免在设置页自己的信号栈里把它删掉
     connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
         if (key == QLatin1String(kConfigTabPosition)) {
             QTimer::singleShot(0, this, &MainWindowBase::RebuildUi);
+        }
+    });
+    // 横幅位置与方向即时生效：只重排横幅组，不重建界面
+    connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
+        if (key == QLatin1String(kConfigBannerAnchor) || key == QLatin1String(kConfigBannerGrowth)) {
+            ApplyBannerPlacement();
         }
     });
     // 改了需要重启的项就浮出提示条；连一次即可，提示条本身会随重建换新
@@ -211,6 +197,10 @@ MainWindowBase::~MainWindowBase() = default;
 void MainWindowBase::AddPage(const QString& title, QWidget* page, const QIcon& icon) {
     if (page == nullptr) {
         return;
+    }
+    // 第一个加进来的页面是首页：标签可拖动，不能再用下标 0 认它
+    if (home_page_ == nullptr) {
+        home_page_ = page;
     }
     // 每个页面各自套一层滚动区：页面的最小高度只影响滚动内容，不再顶住
     // 整个窗口的最小高度，窗口才能被拖小
@@ -339,6 +329,10 @@ void MainWindowBase::BuildUi() {
     if (central_ != nullptr && stack_ != nullptr) {
         stack_->setParent(nullptr);
     }
+    // 横幅容器同理：它是在内容列里重建挂载的，不能跟着旧中央区销毁
+    if (banner_host_ != nullptr) {
+        banner_host_->setParent(nullptr);
+    }
 
     // 标签位置由配置决定，只存在一个标签条：顶部 Chrome 风格或左侧竖排
     const QString tab_position = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigTabPosition),
@@ -376,6 +370,8 @@ void MainWindowBase::BuildUi() {
         if (from >= 0 && from < pages_.size() && to >= 0 && to < pages_.size()) {
             pages_.move(from, to);
         }
+        // 下标全变了，叉要按新位置重挂；首页也不再固定在下标 0
+        UpdateCloseButtons(tabs);
     });
 
     const int page = qBound(0, current_page_, qMax(0, tabs->count() - 1));
@@ -399,6 +395,7 @@ void MainWindowBase::BuildUi() {
     if (tabs_at_left) {
         stack_->setContentsMargins(0, 8, 10, 10);
         stack_top_inset_ = 8;
+        stack_bottom_inset_ = 10;
         // 竖标签做成可收起的抽屉：布局里只占一条窄活动栏，面板从窗口顶边
         // 悬在标题栏和内容之上，展开时只动它自己的宽度。
         // 标签不在标题栏里，标题栏空着，正好把应用标题显示出来
@@ -415,7 +412,7 @@ void MainWindowBase::BuildUi() {
         side_panel_->installEventFilter(this);
 
         auto* side_layout = new QVBoxLayout(side_panel_);
-        side_layout->setContentsMargins(0, 40, 0, 0);
+        side_layout->setContentsMargins(0, 50, 0, 0);
         side_layout->setSpacing(0);
         tab_scroll_ = new TabScrollFrame(Qt::Vertical, side_panel_);
         tab_scroll_->SetTabBar(tabs);
@@ -447,13 +444,12 @@ void MainWindowBase::BuildUi() {
         content_layout_ = new QVBoxLayout(content);
         content_layout_->setContentsMargins(side_pinned_ ? design_tokens::kSideExpandedWidth : kSideRailWidth, 0, 0, 0);
         content_layout_->setSpacing(design_tokens::kSpaceXs);
-        funq_notice_ = MakeFunqNotice(content);
-        content_layout_->addWidget(funq_notice_);
         content_layout_->addWidget(stack_, 1);
         central_area_layout->addWidget(content, 1);
     } else {
         stack_->setContentsMargins(0, 0, 0, 0);
         stack_top_inset_ = 0;
+        stack_bottom_inset_ = 0;
         // 水平标签直接进标题栏：隐藏标题文字，标签占标题栏左侧
         title_bar_->SetTitleVisible(false);
         title_bar_->style()->unpolish(title_bar_);
@@ -476,8 +472,6 @@ void MainWindowBase::BuildUi() {
         content_layout_ = new QVBoxLayout(content);
         content_layout_->setContentsMargins(0, 0, 0, 0);
         content_layout_->setSpacing(design_tokens::kSpaceXs);
-        funq_notice_ = MakeFunqNotice(content);
-        content_layout_->addWidget(funq_notice_);
         content_layout_->addWidget(stack_, 1);
         central_area_layout->addWidget(content, 1);
     }
@@ -496,11 +490,8 @@ void MainWindowBase::BuildUi() {
     tabs->show();
     // 中央区尺寸变化时要重排侧栏浮层；横幅自己进布局，不用再算几何
     central->installEventFilter(this);
-    BuildRestartBar(content_layout_ != nullptr ? content_layout_->parentWidget() : central);
-    // 提示条每次重建都是新的隐藏控件：换布局（重建）之后要按当前状态再显示回来，
-    // 否则演示切过标签位置，横幅就再也不会出现
-    UpdateFunqNotice();
-    UpdateStackTopInset();
+    // 横幅组换个新中央区挂载，位置按配置决定
+    ApplyBannerPlacement();
 }
 
 void MainWindowBase::resizeEvent(QResizeEvent* event) {
@@ -545,15 +536,73 @@ void MainWindowBase::UpdateContentInset(int width) {
     content_layout_->setContentsMargins(width, margins.top(), margins.right(), margins.bottom());
 }
 
-void MainWindowBase::UpdateStackTopInset() {
+void MainWindowBase::ApplyBannerPlacement() {
+    if (banner_host_ == nullptr) {
+        return;
+    }
+    const QString anchor = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigBannerAnchor),
+                                                                  QString::fromLatin1(kConfigBannerAnchorDefault));
+    banner_anchor_ =
+        anchor == QLatin1String(kAppearanceBannerAnchorBottom) ? BannerAnchor::kBottom : BannerAnchor::kTop;
+    const QString growth = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigBannerGrowth),
+                                                                  QString::fromLatin1(kConfigBannerGrowthDefault));
+    banner_growth_ = growth == QLatin1String(kAppearanceBannerGrowthUp) ? BannerGrowth::kUp : BannerGrowth::kDown;
+    banner_host_->SetGrowth(banner_growth_);
+
+    if (content_layout_ != nullptr) {
+        content_layout_->removeWidget(banner_host_);
+        if (banner_anchor_ == BannerAnchor::kTop) {
+            content_layout_->insertWidget(0, banner_host_);
+        } else {
+            content_layout_->addWidget(banner_host_);
+        }
+    }
+    UpdateStackInsets();
+}
+
+void MainWindowBase::UpdateStackInsets() {
     if (stack_ == nullptr) {
         return;
     }
-    // 有横幅时它自己就隔开了画布，卡片顶部再留一条会变成两道缝
-    const bool has_banner = (funq_notice_ != nullptr && !funq_notice_->isHidden()) ||
-                            (restart_bar_ != nullptr && !restart_bar_->isHidden());
+    // 有横幅的一侧，横幅自己就隔开了画布，卡片再留一条会变成两道缝
+    const bool has_banner = banner_host_ != nullptr && banner_host_->HasBanners();
+    const bool top = has_banner && banner_anchor_ == BannerAnchor::kTop;
+    const bool bottom = has_banner && banner_anchor_ == BannerAnchor::kBottom;
     const QMargins margins = stack_->contentsMargins();
-    stack_->setContentsMargins(margins.left(), has_banner ? 0 : stack_top_inset_, margins.right(), margins.bottom());
+    stack_->setContentsMargins(margins.left(), top ? 0 : stack_top_inset_, margins.right(),
+                               bottom ? 0 : stack_bottom_inset_);
+}
+
+void MainWindowBase::AddBanner(const BannerSpec& spec) {
+    if (banner_host_ != nullptr) {
+        banner_host_->AddOrUpdate(spec);
+    }
+}
+
+QVariant MainWindowBase::AddBanner(const QVariant& params) {
+    const QVariantMap map = params.toMap();
+    BannerSpec spec;
+    spec.id = map.value(QStringLiteral("id")).toString();
+    spec.text = map.value(QStringLiteral("text")).toString();
+    const QString kind = map.value(QStringLiteral("kind")).toString();
+    if (kind == QLatin1String("warning")) {
+        spec.kind = BannerKind::kWarning;
+    } else if (kind == QLatin1String("action")) {
+        spec.kind = BannerKind::kAction;
+    }
+    AddBanner(spec);
+    return QVariant();
+}
+
+void MainWindowBase::RemoveBanner(const QString& id) {
+    if (banner_host_ != nullptr) {
+        banner_host_->Remove(id);
+    }
+}
+
+QVariant MainWindowBase::RemoveBanner(const QVariant& id) {
+    RemoveBanner(id.toString());
+    return QVariant();
 }
 
 void MainWindowBase::AnimateSidePanel(int target_width) {
@@ -590,47 +639,18 @@ void MainWindowBase::ToggleSidePanel() {
     AnimateSidePanel(side_pinned_ ? design_tokens::kSideExpandedWidth : kSideRailWidth);
 }
 
-void MainWindowBase::BuildRestartBar(QWidget* parent) {
-    // 横幅进内容列顶部：和调试提示共用同一套布局，不再浮层、不手算几何
-    restart_bar_ = new QFrame(parent);
-    restart_bar_->setObjectName(QStringLiteral("restartHintBar"));
-    auto* layout = new QHBoxLayout(restart_bar_);
-    layout->setContentsMargins(16, 8, 16, 8);
-    layout->setSpacing(10);
-
-    auto* text = new QLabel(QStringLiteral("有设置需要重启才能生效"), restart_bar_);
-    text->setObjectName(QStringLiteral("restartHintText"));
-    layout->addWidget(text);
-    layout->addStretch();
-
-    restart_now_button_ = new QPushButton(QStringLiteral("立即重启"), restart_bar_);
-    restart_now_button_->setObjectName(QStringLiteral("restartNowButton"));
-    restart_now_button_->setCursor(Qt::PointingHandCursor);
-    restart_later_button_ = new QPushButton(QStringLiteral("稍后"), restart_bar_);
-    restart_later_button_->setObjectName(QStringLiteral("restartLaterButton"));
-    restart_later_button_->setCursor(Qt::PointingHandCursor);
-    layout->addWidget(restart_now_button_);
-    layout->addWidget(restart_later_button_);
-
-    // 排在调试提示之下
-    if (content_layout_ != nullptr) {
-        content_layout_->insertWidget(1, restart_bar_);
-    }
-    restart_bar_->hide();
-
-    connect(restart_later_button_, &QPushButton::clicked, this, [this]() {
-        restart_bar_->hide();
-        UpdateStackTopInset();
-    });
-    connect(restart_now_button_, &QPushButton::clicked, this, &MainWindowBase::PerformRestart);
-}
-
 void MainWindowBase::ShowRestartBar() {
-    if (restart_bar_ == nullptr) {
-        return;
-    }
-    restart_bar_->show();
-    UpdateStackTopInset();
+    // 重启提示也是普通横幅：同 id 再调只会更新，不重复创建
+    BannerSpec spec;
+    spec.id = QStringLiteral("restartHintBar");
+    spec.text = QStringLiteral("有设置需要重启才能生效");
+    spec.kind = BannerKind::kAction;
+    spec.actions = {
+        {QStringLiteral("立即重启"), QStringLiteral("restartNowButton"), [this]() { PerformRestart(); }},
+        {QStringLiteral("稍后"), QStringLiteral("restartLaterButton"),
+         [this]() { RemoveBanner(QStringLiteral("restartHintBar")); }},
+    };
+    AddBanner(spec);
 }
 
 void MainWindowBase::PerformRestart() {
@@ -655,36 +675,6 @@ void MainWindowBase::PerformRestart() {
     close();
 }
 
-void MainWindowBase::UpdateFunqNotice() {
-    if (funq_notice_ == nullptr) {
-        return;
-    }
-    const int port = funq_embed::RunningPort();
-    if (port <= 0) {
-        funq_notice_->hide();
-        UpdateStackTopInset();
-        return;
-    }
-    // 有客户端连着就换成更强的一句：用户得知道现在动的不是他自己；
-    // 客户端全断开后要退回"服务端开着"的那句，别一直挂着警告
-    const bool controlled = automation_client_count_ > 0;
-    funq_notice_->setProperty("controlled", controlled);
-    if (controlled) {
-        funq_notice_->setText(QStringLiteral("您的应用正在被外部自动化工具控制"));
-    } else {
-        // 被环境变量强行打开时说明一句，免得用户以为设置里的开关坏了
-        const bool from_env = !qEnvironmentVariable("QWIDGET_FUNQ").trimmed().isEmpty();
-        funq_notice_->setText(
-            from_env ? QStringLiteral("调试服务已开启：127.0.0.1:%1（由环境变量 QWIDGET_FUNQ 开启）").arg(port)
-                     : QStringLiteral("调试服务已开启：127.0.0.1:%1，外部工具可以连接并操作本应用").arg(port));
-    }
-    // 属性变了要重新抛光，QSS 的 [controlled="true"] 才会生效
-    funq_notice_->style()->unpolish(funq_notice_);
-    funq_notice_->style()->polish(funq_notice_);
-    funq_notice_->show();
-    UpdateStackTopInset();
-}
-
 void MainWindowBase::UpdateCloseButtons(QTabBar* bar) {
     if (bar == nullptr) {
         return;
@@ -704,7 +694,8 @@ void MainWindowBase::UpdateCloseButtons(QTabBar* bar) {
     for (int i = 0; i < bar->count(); ++i) {
         // 第 0 页是首页，不挂关闭按钮
         QWidget* page = i < pages_.size() ? pages_.at(i).widget : nullptr;
-        if (i == 0 || page == nullptr) {
+        // 首页常驻：拖动标签后它可能不在下标 0，按对象认
+        if (page == nullptr || page == home_page_) {
             continue;
         }
         auto* button = new TabCloseButton(bar);
@@ -747,7 +738,7 @@ void MainWindowBase::RepositionCloseButtons(QTabBar* bar) {
 }
 
 void MainWindowBase::RemovePage(QWidget* page) {
-    if (page == nullptr || pages_.isEmpty() || pages_.first().widget == page) {
+    if (page == nullptr || pages_.isEmpty() || home_page_ == page) {
         return;
     }
     int index = -1;
@@ -769,6 +760,9 @@ void MainWindowBase::RemovePage(QWidget* page) {
     }
     if (tabs_ != nullptr) {
         tabs_->removeTab(index);
+        // 后面的标签下标都前移了，叉要按新下标重挂。
+        // 不刷新的话旧按钮留在原位置，点它按的是刚删掉的那页，剩下的页就关不掉
+        UpdateCloseButtons(tabs_);
     }
     // 页面连同它的滚动容器一起销毁；先断关系再延后删，避免当前信号栈里用悬空指针
     if (scroll != nullptr) {
@@ -776,7 +770,8 @@ void MainWindowBase::RemovePage(QWidget* page) {
     }
     emit PageRemoved(page);
     if (was_current) {
-        SetCurrentPage(0);
+        // 回首页：它的下标可能被拖动改过
+        SetCurrentPage(HomePageIndex());
     }
     if (tabs_ != nullptr) {
         UpdateTabIcons();
@@ -784,6 +779,44 @@ void MainWindowBase::RemovePage(QWidget* page) {
     if (tab_scroll_ != nullptr) {
         tab_scroll_->Refresh();
     }
+}
+
+int MainWindowBase::HomePageIndex() const {
+    for (int i = 0; i < pages_.size(); ++i) {
+        if (pages_.at(i).widget == home_page_) {
+            return i;
+        }
+    }
+    return 0;
+}
+
+QVariant MainWindowBase::RemovePage(const QVariant& page) {
+    QWidget* target = nullptr;
+    if (page.type() != QVariant::String) {
+        // funq 的 JSON 数字到这里可能已经变成 double / long long，统一转下标
+        const int index = page.toInt();
+        if (index > 0 && index < pages_.size()) {
+            target = PageAt(index);
+        }
+    } else {
+        const QString key = page.toString();
+        for (int i = 1; i < pages_.size(); ++i) {
+            QWidget* widget = pages_.at(i).widget;
+            if (widget == nullptr) {
+                continue;
+            }
+            if (widget->objectName() == key || pages_.at(i).title == key) {
+                target = widget;
+                break;
+            }
+        }
+    }
+    // 首页常驻：RemovePage(QWidget*) 里会拒绝，这里要如实返回失败
+    if (target == nullptr || target == home_page_) {
+        return QVariant(false);
+    }
+    RemovePage(target);
+    return QVariant(true);
 }
 
 void MainWindowBase::UpdateTabIcons(QTabBar* bar) {

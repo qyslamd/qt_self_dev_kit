@@ -28,9 +28,19 @@ private:
     };
 
     void OpenPage(const QString& id);
+    // funq 用：按页面 id 或标题开页（页面只能由应用层工厂构造），返回是否开了
+    Q_INVOKABLE QVariant OpenPage(const QVariant& id);
+    // 自动化测试用：批量造普通页面走 AddPage，返回它们的 objectName。
+    // 用来验证标签条、关闭按钮在几十个标签下的行为，UI 上没有入口
+    Q_INVOKABLE QVariant AddTestPages(const QVariant& count);
+    // 调试服务的状态横幅：服务端开着/被控制时把横幅加进来，关掉就移除
+    void UpdateFunqBanner();
 
     QVector<PageSpec> specs_;
     QHash<QString, QWidget*> open_pages_;
+    int automation_client_count_ = 0;
+    // AddTestPages 的页名序列：重复调用也不会撞名
+    int test_page_serial_ = 0;
 };
 
 #endif  // QWIDGET_NEW_UI_MAINWINDOW_H_

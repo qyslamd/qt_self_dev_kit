@@ -195,7 +195,8 @@ $env:QWIDGET_FUNQ_PORT="9001"; python "D:\trae_workspace\qwidget-new-ui\scripts\
 
 ## 被控制时的提示条
 
-`MainWindowBase` 在内容区顶部留了一条提示（`#funq-notice`），两种状态：
+提示条是一条普通横幅（`#funq-notice`），由 `MainWindow` 订阅 funq 回调后调
+`AddBanner` 加进来；壳层不认识 funq。两种状态：
 
 | 时机 | 文案 | 配色 |
 | --- | --- | --- |
@@ -205,8 +206,8 @@ $env:QWIDGET_FUNQ_PORT="9001"; python "D:\trae_workspace\qwidget-new-ui\scripts\
 字体居中，靠 `QLabel` 的 palette/QSS 上色，切主题即时生效。用户不该在不知情的情况下
 被脚本操作，所以这条提示没有开关，服务端一开就会出来；所有客户端断开后退回上一句。
 
-提示条每次重建布局（切标签位置）都会换新控件，所以 `BuildUi` 末尾要按当前状态再
-显示一次，否则演示中途切过布局，横幅就再也不出现了。
+横幅容器跨布局重建存活，切标签位置不会把提示丢掉；文案由回调更新，服务端关掉
+时用 `RemoveBanner` 摘掉。
 
 funq 自己不发连接事件，这个信号是补出来的：
 `3rdparty/patches/funq/0012-client-connection-signal.patch` 给 `Funq` 加了
@@ -217,8 +218,9 @@ funq 自己不发连接事件，这个信号是补出来的：
 计数而不是"连过没有"是踩过才知道的：第一版用了个粘住的布尔值，客户端断开后
 横幅一直挂着"正在被控制"，回不到"调试服务已开启"。
 
-版面结构上有个约束：提示条和重启提示都加在 `content-area` 纵向布局的顶部，页面栈
-直接跟在后面，父链保持 `content-area::content-stack`，funq 的稳定路径不会变。
+版面结构上有个约束：横幅组挂在 `content-area` 的一头，页面栈仍是它的直接子控件，
+父链保持 `content-area::content-stack`，funq 的稳定路径不会变。提示条的路径是
+`content-area::banner-host::funq-notice`。
 
 竖标签时侧栏是浮层，内容列用一个左内边距（`UpdateContentInset`）把横幅和页面栈
 一起推开。早期这里是一个只给页面栈占位的空控件，横幅没在它后面，左半边就压在

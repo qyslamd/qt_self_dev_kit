@@ -167,16 +167,39 @@ flowchart TB
 
 ## 横幅与侧栏内边距
 
-内容列（`content-area`）从上到下是：横幅区、页面栈。横幅区现在有两条：
+窗口级提示统一走 `BannerHost`（`shell/banner.h`）：调用方只给一句 `BannerSpec`，
+摆放、排序和页面留白都由壳层负责。
 
-| 横幅 | 什么时候出现 | 共同点 |
+```cpp
+BannerSpec spec;
+spec.id = QStringLiteral("funq-notice");   // upsert 键，同时是 objectName
+spec.text = ...;
+spec.kind = BannerKind::kWarning;          // info / warning / action
+AddBanner(spec);                           // 同 id 再调就是更新
+RemoveBanner(QStringLiteral("funq-notice"));
+```
+
+外观默认由项目层 QSS 的 `BannerBar` 类规则按 `bannerKind` 给出：任何新 id 加进来
+都有底色和字色，要特殊配色再按 id 覆盖（id 选择器比类选择器更具体）。
+类选择器依赖 `Q_OBJECT`，`BannerBar` 有；自定义控件没有它时类型选择器不生效。
+
+两个现成的横幅都只是调用方：
+
+| 横幅 | 谁加的 | 什么时候出现 |
 | --- | --- | --- |
-| 调试提示 | funq 服务端开着 / 被外部控制 | 进布局、不浮层；出现时把页面往下顶 |
-| 重启提示 | 改了需要重启的设置 | 同上 |
+| 调试提示（`funq-notice`） | `MainWindow` 订阅 `funq_embed` 回调 | 服务端开着 / 被外部控制 |
+| 重启提示（`restartHintBar`） | `MainWindowBase` 的配置监听 | 改了需要重启的键 |
 
-两条都插在同一个纵向布局里，调试提示在上、重启提示在下
-（`content_layout_->insertWidget(1, restart_bar_)`），间距取
-`design_tokens::kSpaceXs`。它们不 `raise()`、不手算几何，窗口缩放也不用重排。
+壳层不认识 funq：`MainWindow` 拿到回调后自己决定文案和种类，调 `AddBanner`。
+
+摆放由两个配置决定，设置页可改、即时生效：
+
+- `appearance/banner_anchor`：`top` / `bottom`，横幅组贴在内容列顶部还是底部
+- `appearance/banner_growth`：`down` / `up`，新横幅加在组内的下方还是上方
+
+`BannerHost` 空的时候整体隐藏，页面栈不会因为一个空容器多出 4 像素间距。
+容器在构造函数里创建、`BuildUi` 里只重新挂到内容列两头，所以切标签位置不会
+丢横幅，也不再需要"重建后按状态再显示一次"的补丁。
 
 竖标签模式下侧栏是浮层，内容列用左内边距给它让位：
 
@@ -192,13 +215,15 @@ content_layout_->setContentsMargins(
 占位，横幅不在它后面，左半边就被面板盖住，提示文字从中间开始显示。现在留白
 由内容列统一给，横幅和页面栈一起躲开侧栏。
 
-卡片顶部那条画布留白（竖标签时 8 像素）只在没有横幅时保留：横幅自己已经隔开
-了画布，再留一条就变成两道缝。`UpdateStackTopInset` 在横幅显示/隐藏时重算，
-有横幅时置 0，卡片只跟横幅隔开一个 `design_tokens::kSpaceXs`。
+卡片顶部/底部的画布留白只在没有横幅的那一侧保留：横幅自己已经隔开了画布，
+再留一条就变成两道缝。`UpdateStackInsets` 跟着 `BannerHost::changed` 重算，
+有横幅的一侧置 0，卡片只跟横幅隔开一个 `design_tokens::kSpaceXs`。
 
 ## 首页与按需页面
 
-第 0 页是首页，**常驻且不可关闭**；其余页面由业务按需创建：
+第一个 `AddPage` 的页面是首页，**常驻且不可关闭**；其余页面由业务按需创建。
+标签可以拖动，所以首页按对象识别，不依赖下标 0：关闭当前页回到的是首页的
+实际位置，关闭按钮也只挂给非首页。
 
 - 首页是一排卡片（`pages/home/home_page.*`），点卡片只发 `PageRequested(id)`，
   建不建、建哪个由窗口决定——首页不需要知道别的页面怎么构造
@@ -207,7 +232,24 @@ content_layout_->setContentsMargins(
 - 标签右侧的叉是自绘的 `TabCloseButton`（16×16，悬停描一圈淡色圆），
   点击调基类的 `RemovePage(page)`：摘标签、出页面栈、`deleteLater`，
   并发出 `PageRemoved(page)` 让业务把账本里的记录删掉
+- 删完必须重挂关闭按钮（`UpdateCloseButtons`）：后面标签的下标都前移了，
+  旧按钮留在原位会压住下一个标签，点到它只是重复提交已经删掉的页
 - 关的是当前页时先回到首页，宁可跳一下也不留空栈
+- 标签拖动后要重挂关闭按钮（`tabMoved` 里调 `UpdateCloseButtons`），
+  否则下标全变了，叉还按旧位置挂
+
+funq 侧的页面接口：
+
+| 方法 | 位置 | 说明 |
+| --- | --- | --- |
+| `OpenPage(id 或标题)` | `MainWindow`（`Q_INVOKABLE`） | 页面只能由应用层工厂构造，所以"添加"入口在派生类 |
+| `RemovePage(objectName / 标题 / 下标)` | `MainWindowBase`（`Q_INVOKABLE`） | 返回是否真的关掉，首页返回 false |
+| `AddTestPages(count)` | `MainWindow`（`Q_INVOKABLE`） | 自动化测试用：批量造普通页面，最多 200 |
+
+`scripts/funq/probe_pages.py`（`funq_pages`）一次加 50 个标签再逐个关掉：
+检查关闭按钮数量、首页没有叉也关不掉、按下标和按 objectName 两种关法。
+`MainWindow::OpenPage` 与 C++ 的 `OpenPage(QString)` 是重载关系，首页卡片的
+信号连接用 lambda 转一层，避免取函数指针时歧义。
 
 `TourBridge` 也因此从引导页搬到主窗口：外部脚本要能高亮任意控件，
 和引导页开没开无关。

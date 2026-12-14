@@ -10,7 +10,7 @@
 - `--set appearance/theme=dark --set appearance/accent=#B91C1C` 启动后
   主题变深、强调色变红，设置页「配置来源」能看到这两条覆盖
 - 设置页改外观三项，界面当场变，不弹重启提示条
-- 改 funq 的两个键才需要重启，底部浮出提示条
+- 改 funq 的两个键才需要重启，内容区浮出提示条
 
 ## 配置项
 
@@ -23,6 +23,8 @@
 | `appearance/tab_position` | `top` | `top`（标签进标题栏，Chrome 风格）/ `left`（左侧可收起抽屉，悬停展开），即时生效 |
 | `appearance/tab_appearance` | `chrome` | `chrome`（圆角胶囊）/ `puzzle`（拼图块），即时生效 |
 | `appearance/custom_tooltip` | `true` | 自绘提示气泡；关掉回退到系统默认，即时生效 |
+| `appearance/banner_anchor` | `top` | 横幅组贴内容列顶部还是底部，即时生效 |
+| `appearance/banner_growth` | `down` | 新横幅加在组内下方还是上方，即时生效 |
 | `ui/scale_index` | `0` | 界面缩放：0 跟随系统，1..4 依次 125%/150%/175%/200%，重启生效 |
 | `dev/funq_enabled` | `false` | 内嵌 funq 测试服务端开关，重启生效 |
 | `dev/funq_port` | `9001` | funq 端口，只监听 127.0.0.1 |

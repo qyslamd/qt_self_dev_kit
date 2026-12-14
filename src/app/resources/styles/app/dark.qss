@@ -143,18 +143,34 @@ QMainWindow {
     border: 1px solid #6e5a2a;
 }
 
-/* 主窗口底部重启提示条（与 eph205 同款配色） */
-#restartHintBar {
-    background: #fdf6e3;
+/* ---------- 横幅 ---------- */
+/* 默认外观按 BannerBar 类 + bannerKind 属性给：任何 AddBanner 加进来的条目
+   先有这套底色和字色；需要特殊配色时按 id 覆盖（id 选择器优先级更高） */
+BannerBar {
+    background-color: #3A2C00;
     border: none;
     border-radius: @radius-md;
 }
-
-#restartHintText {
-    color: #8a6d3b;
+BannerBar[bannerKind="warning"] {
+    background-color: #4A1D00;
+}
+BannerBar[bannerKind="action"] {
+    background-color: #fdf6e3;
+}
+BannerBar > QLabel {
+    color: #FCD34D;
     font-size: @font-caption;
+    font-weight: 600;
+}
+BannerBar[bannerKind="warning"] > QLabel {
+    color: #FDBA74;
+}
+BannerBar[bannerKind="action"] > QLabel {
+    color: #8a6d3b;
+    font-weight: 400;
 }
 
+/* 重启提示的两个按钮 */
 #restartNowButton {
     background-color: #8a6d3b;
     color: #ffffff;
@@ -420,19 +436,6 @@ QMainWindow {
     background: transparent;
     color: #e6edf3;
     font-size: @font-caption;
-}
-
-/* ---------- 调试提示条 ---------- */
-#funq-notice {
-    background-color: #3A2C00;
-    color: #FCD34D;
-    font-size: @font-caption;
-    font-weight: 600;
-    padding: 6px 10px;
-}
-#funq-notice[controlled="true"] {
-    background-color: #4A1D00;
-    color: #FDBA74;
 }
 
 /* ---------- 页面滚动容器 ---------- */

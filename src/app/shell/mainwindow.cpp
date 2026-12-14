@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 
+#include "funq_embed/funq_embed.h"
 #include "pages/about/about_page.h"
 #include "pages/gallery/style_gallery_page.h"
 #include "pages/guide/guide_page.h"
@@ -11,6 +12,7 @@
 #include "pages/toolbox/toolbox_page.h"
 
 #include <QList>
+#include <QPointer>
 
 MainWindow::MainWindow(QWidget* parent) : MainWindowBase(parent) {
     setWindowTitle(QStringLiteral("qwidget_new_ui"));
@@ -48,7 +50,8 @@ MainWindow::MainWindow(QWidget* parent) : MainWindowBase(parent) {
 
     auto* home = new HomePage(entries, this);
     AddPage(QStringLiteral("首页"), home, QIcon(QStringLiteral(":/icons/home.svg")));
-    connect(home, &HomePage::PageRequested, this, &MainWindow::OpenPage);
+    // 用 lambda 转一层：OpenPage 有 QString 和 QVariant 两个重载，直接取函数指针会歧义
+    connect(home, &HomePage::PageRequested, this, [this](const QString& id) { OpenPage(id); });
 
     // 页面被叉掉时把账本里的记录清掉，下次点卡片重新构造
     connect(this, &MainWindowBase::PageRemoved, this, [this](QWidget* page) {
@@ -59,6 +62,69 @@ MainWindow::MainWindow(QWidget* parent) : MainWindowBase(parent) {
             }
         }
     });
+
+    // 调试服务的状态横幅：壳层只提供横幅接口，文案和时机留在应用层。
+    // funq 在窗口构造前就可能已经启动，所以注册完回调再主动查一次
+    QPointer<MainWindow> self(this);
+    funq_embed::SetServerStartedCallback([self](int) {
+        if (self != nullptr) {
+            self->UpdateFunqBanner();
+        }
+    });
+    funq_embed::SetClientCountChangedCallback([self](int count) {
+        if (self != nullptr) {
+            self->automation_client_count_ = count;
+            self->UpdateFunqBanner();
+        }
+    });
+    UpdateFunqBanner();
+}
+
+QVariant MainWindow::OpenPage(const QVariant& id) {
+    const QString key = id.toString();
+    for (const PageSpec& spec : specs_) {
+        if (spec.id == key || spec.title == key) {
+            OpenPage(spec.id);
+            return QVariant(true);
+        }
+    }
+    return QVariant(false);
+}
+
+QVariant MainWindow::AddTestPages(const QVariant& count) {
+    const int total = qBound(0, count.toInt(), 200);
+    const int serial = ++test_page_serial_;
+    QStringList names;
+    for (int i = 0; i < total; ++i) {
+        auto* page = new QWidget(this);
+        const QString name = QStringLiteral("test-page-%1-%2").arg(serial).arg(i);
+        page->setObjectName(name);
+        AddPage(QStringLiteral("测试 %1").arg(i + 1), page);
+        names.append(name);
+    }
+    return QVariant(names);
+}
+
+void MainWindow::UpdateFunqBanner() {
+    const int port = funq_embed::RunningPort();
+    if (port <= 0) {
+        RemoveBanner(QStringLiteral("funq-notice"));
+        return;
+    }
+    BannerSpec spec;
+    spec.id = QStringLiteral("funq-notice");
+    // 有客户端连着就换成更强的一句：用户得知道现在动的不是他自己；
+    // 客户端全断开后退回"服务端开着"的那句
+    const bool controlled = automation_client_count_ > 0;
+    spec.kind = controlled ? BannerKind::kWarning : BannerKind::kInfo;
+    if (controlled) {
+        spec.text = QStringLiteral("您的应用正在被外部自动化工具控制");
+    } else {
+        const bool from_env = !qEnvironmentVariable("QWIDGET_FUNQ").trimmed().isEmpty();
+        spec.text = from_env ? QStringLiteral("调试服务已开启：127.0.0.1:%1（由环境变量 QWIDGET_FUNQ 开启）").arg(port)
+                             : QStringLiteral("调试服务已开启：127.0.0.1:%1，外部工具可以连接并操作本应用").arg(port);
+    }
+    AddBanner(spec);
 }
 
 MainWindow::~MainWindow() = default;

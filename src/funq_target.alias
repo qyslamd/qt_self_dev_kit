@@ -20,9 +20,12 @@ content_area = MainWindow::central-area::content-area
 content_stack = MainWindow::central-area::content-area::content-stack
 
 # 底部重启提示条（中央区直属，浮在内容之上）
-restart_hint_bar = MainWindow::central-area::content-area::restartHintBar
-restart_now = MainWindow::central-area::content-area::restartHintBar::restartNowButton
-restart_later = MainWindow::central-area::content-area::restartHintBar::restartLaterButton
+banner_host = MainWindow::central-area::content-area::banner-host
+funq_notice = MainWindow::central-area::content-area::banner-host::funq-notice
+funq_notice_text = MainWindow::central-area::content-area::banner-host::funq-notice::funq-notice-text
+restart_hint_bar = MainWindow::central-area::content-area::banner-host::restartHintBar
+restart_now = MainWindow::central-area::content-area::banner-host::restartHintBar::restartNowButton
+restart_later = MainWindow::central-area::content-area::banner-host::restartHintBar::restartLaterButton
 
 # 页面
 home_page = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page
@@ -73,6 +76,8 @@ settings_accent = MainWindow::central-area::content-area::content-stack::setting
 settings_tab_position = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card::settings-tab-position
 settings_custom_tooltip = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card::settings-custom-tooltip
 settings_tab_appearance = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card::settings-tab-appearance
+settings_banner_anchor = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card::settings-banner-anchor
+settings_banner_growth = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card::settings-banner-growth
 settings_funq_enabled = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card-1::settings-funq-enabled
 settings_funq_port = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card-1::settings-funq-port
 
