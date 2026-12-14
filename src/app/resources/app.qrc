@@ -25,18 +25,13 @@
         <file alias="resources/icons/svg/chevron_up.svg">qss-svg/chevron_up.svg</file>
         <file alias="resources/icons/svg/radio_dot.svg">qss-svg/radio_dot.svg</file>
 
-        <!-- 标题栏系统按钮图标（深色在根目录，浅色在 light/） -->
+        <!-- 标题栏系统按钮图标：白色线稿，代码里按主色反色染 -->
         <file>window-bar/close.svg</file>
         <file>window-bar/maximize.svg</file>
         <file>window-bar/minimize.svg</file>
         <file>window-bar/pin.svg</file>
         <file>window-bar/pin-fill.svg</file>
+        <file>window-bar/un_pin.svg</file>
         <file>window-bar/restore.svg</file>
-        <file>window-bar/light/close.svg</file>
-        <file>window-bar/light/maximize.svg</file>
-        <file>window-bar/light/minimize.svg</file>
-        <file>window-bar/light/pin.svg</file>
-        <file>window-bar/light/pin-fill.svg</file>
-        <file>window-bar/light/restore.svg</file>
     </qresource>
 </RCC>

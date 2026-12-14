@@ -92,6 +92,8 @@ private:
     void LayoutSidePanel();
     // 内容列（页面栈 + 横幅）左侧给侧栏浮层让出的宽度
     void UpdateContentInset(int width);
+    // 侧栏顶部的固定按钮：固定时是 pin，悬停抽屉时是 un_pin
+    void UpdateSidePinIcon();
     // 按配置把横幅组插到内容列的顶部或底部，并更新组内方向
     void ApplyBannerPlacement();
     // 横幅增减或换锚点后重算页面栈上下留白：有横幅的一侧不留画布
@@ -125,6 +127,7 @@ private:
     QWidget* home_page_ = nullptr;
     int current_page_ = 0;
     QWidget* side_panel_ = nullptr;
+    QToolButton* side_pin_button_ = nullptr;
     // 内容列的布局：横幅和页面栈都在里面，左侧内边距用来避开侧栏浮层
     QVBoxLayout* content_layout_ = nullptr;
     // 没有横幅时，卡片上下要留出的画布宽度

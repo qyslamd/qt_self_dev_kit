@@ -18,44 +18,33 @@
 }
 
 #title-bar > QToolButton[system-button=true] {
-    qproperty-iconSize: 12px 12px;
     border: none;
     padding: 0;
     background-color: transparent;
 }
 
-#title-bar > QToolButton#pin-button {
-    qproperty-iconNormal: url(":/window-bar/pin.svg");
-    qproperty-iconChecked: url(":/window-bar/pin-fill.svg");
-    qproperty-iconSize: 15px 15px;
+#title-bar > QToolButton#pin-button:hover {
+    background-color: @accent-hover;
 }
 
-#title-bar > QToolButton#pin-button:hover,
 #title-bar > QToolButton#pin-button:pressed {
-    background-color: @accent-soft;
+    background-color: @accent-pressed;
 }
 
-#title-bar > QToolButton#min-button {
-    qproperty-iconNormal: url(":/window-bar/minimize.svg");
+#title-bar > QToolButton#min-button:hover {
+    background-color: @accent-hover;
 }
 
-#title-bar > QToolButton#min-button:hover,
 #title-bar > QToolButton#min-button:pressed {
-    background-color: @accent-soft;
+    background-color: @accent-pressed;
 }
 
-#title-bar > QToolButton#max-button {
-    qproperty-iconNormal: url(":/window-bar/maximize.svg");
-    qproperty-iconChecked: url(":/window-bar/restore.svg");
+#title-bar > QToolButton#max-button:hover {
+    background-color: @accent-hover;
 }
 
-#title-bar > QToolButton#max-button:hover,
 #title-bar > QToolButton#max-button:pressed {
-    background-color: @accent-soft;
-}
-
-#title-bar > QToolButton#close-button {
-    qproperty-iconNormal: url(":/window-bar/close.svg");
+    background-color: @accent-pressed;
 }
 
 #title-bar > QToolButton#close-button:hover,
@@ -201,6 +190,17 @@ BannerBar[bannerKind="action"] > QLabel {
 /* 左侧竖标签条的主色底板：标签条本身只占内容高度，底板铺满整列 */
 #tab-side-panel {
     background-color: @accent;
+}
+
+/* 侧栏顶部的固定按钮：图标在代码里按主色的反色染 */
+#tab-side-panel QToolButton#side-pin-button {
+    background-color: transparent;
+    border: none;
+    border-radius: @radius-sm;
+}
+
+#tab-side-panel QToolButton#side-pin-button:hover {
+    background-color: @accent-hover;
 }
 
 /* 顶部模式：整条标题栏铺主色（标签条与系统按钮同一条） */

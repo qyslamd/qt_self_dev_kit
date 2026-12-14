@@ -14,7 +14,7 @@
 window = MainWindow
 title_bar = MainWindow::title-bar
 layout_button = MainWindow::title-bar::layout-button
-side_rail_button = MainWindow::title-bar::side-rail-button
+side_pin_button = MainWindow::central-area::tab-side-panel::side-pin-header::side-pin-button
 central_area = MainWindow::central-area
 content_area = MainWindow::central-area::content-area
 content_stack = MainWindow::central-area::content-area::content-stack

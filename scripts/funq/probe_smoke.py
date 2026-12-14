@@ -88,18 +88,18 @@ paths_btn = wait_stable()
 at_left_after = any(p.endswith("tab-side-panel") for p in paths_btn)
 if at_left_after == at_left_before:
     raise SystemExit("标题栏布局按钮没有切换标签位置")
-side_btn = client.widget(alias="side_rail_button", wait_active=False)
-if at_left_after != bool(side_btn.properties().get("visible")):
-    raise SystemExit("侧栏按钮可见性与标签位置不一致")
 if at_left_after:
-    side_btn.click()
+    pin = client.widget(alias="side_pin_button", wait_active=False)
+    pin.click()
     time.sleep(0.6)
     if client.widget(alias="side_panel").properties().get("width") > 100:
-        raise SystemExit("侧栏按钮没有收起侧栏")
-    client.widget(alias="side_rail_button").click()
+        raise SystemExit("侧栏固定按钮没有收起侧栏")
+    client.widget(alias="side_pin_button", wait_active=False).click()
     time.sleep(0.6)
     if client.widget(alias="side_panel").properties().get("width") < 100:
-        raise SystemExit("侧栏按钮没有展开侧栏")
+        raise SystemExit("侧栏固定按钮没有展开侧栏")
+elif any(path.endswith("side-pin-button") for path in paths_btn):
+    raise SystemExit("顶部模式不应有侧栏固定按钮")
 client.widget(alias="layout_button").click()
 time.sleep(0.9)
 print("标题栏按钮：布局切换与侧栏收起/展开正常")

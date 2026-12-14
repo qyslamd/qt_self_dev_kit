@@ -31,6 +31,7 @@
 #include <QRect>
 #include <QScreen>
 #include <QScrollArea>
+#include <QSpacerItem>
 #include <QStackedWidget>
 #include <QStringList>
 #include <QStyle>
@@ -309,6 +310,7 @@ void MainWindowBase::BuildUi() {
         side_panel_->hide();
         side_panel_->deleteLater();
         side_panel_ = nullptr;
+        side_pin_button_ = nullptr;
     }
     if (tab_scroll_ != nullptr) {
         // 顶部模式下容器挂在标题栏里，不主动删会随着每次重建越积越多
@@ -386,8 +388,6 @@ void MainWindowBase::BuildUi() {
     tabs->installEventFilter(this);
 
     title_bar_->SetLayoutAtLeft(tabs_at_left);
-    title_bar_->SetSideToggleVisible(tabs_at_left);
-    title_bar_->SetSideCollapsed(!side_pinned_);
     title_bar_->setProperty("fullAccent", true);
 
     if (tabs_at_left) {
@@ -412,10 +412,33 @@ void MainWindowBase::BuildUi() {
         side_panel_->installEventFilter(this);
 
         auto* side_layout = new QVBoxLayout(side_panel_);
-        side_layout->setContentsMargins(0, 50, 0, 50);  // TODO: 琢磨下怎么摆放tab以及设置上下的margin
+        side_layout->setContentsMargins(0, 0, 0, 40);
         side_layout->setSpacing(0);
+
+        // 顶部固定按钮：固定时侧栏常驻，取消固定后缩成窄栏、悬停展开
+        auto* side_header = new QWidget(side_panel_);
+        side_header->setObjectName(QStringLiteral("side-pin-header"));
+        auto* header_layout = new QHBoxLayout(side_header);
+        header_layout->setContentsMargins(14, 8, 10, 6);
+        header_layout->setSpacing(0);
+        side_pin_button_ = new QToolButton(side_header);
+        side_pin_button_->setObjectName(QStringLiteral("side-pin-button"));
+        side_pin_button_->setCheckable(true);
+        side_pin_button_->setChecked(side_pinned_);
+        side_pin_button_->setFixedSize(26, 26);
+        side_pin_button_->setIconSize(QSize(16, 16));
+        side_pin_button_->setCursor(Qt::PointingHandCursor);
+        side_pin_button_->setFocusPolicy(Qt::NoFocus);
+        header_layout->addWidget(side_pin_button_);
+        header_layout->addStretch(1);
+        side_layout->addWidget(side_header);
+        connect(side_pin_button_, &QToolButton::clicked, this, &MainWindowBase::ToggleSidePanel);
+        UpdateSidePinIcon();
+        window_agent_->setHitTestVisible(side_pin_button_, true);
+
         tab_scroll_ = new TabScrollFrame(Qt::Vertical, side_panel_);
         tab_scroll_->SetTabBar(tabs);
+        side_layout->addSpacerItem(new QSpacerItem(1, 5, QSizePolicy::Minimum, QSizePolicy::Fixed));
         side_layout->addWidget(tab_scroll_, 1);
 
         side_animation_ = new QVariantAnimation(this);
@@ -562,6 +585,18 @@ void MainWindowBase::ApplyBannerPlacement() {
     UpdateStackInsets();
 }
 
+void MainWindowBase::UpdateSidePinIcon() {
+    if (side_pin_button_ == nullptr) {
+        return;
+    }
+    // 侧栏底色是主色，图标按主色的反色染，换方案也不用备两套图
+    const QColor color = CurrentAccentPalette().text;
+    const QString path =
+        side_pinned_ ? QStringLiteral(":/window-bar/pin.svg") : QStringLiteral(":/window-bar/un_pin.svg");
+    side_pin_button_->setIcon(QIcon(TintPixmap(QIcon(path).pixmap(16, 16), color)));
+    side_pin_button_->setToolTip(side_pinned_ ? QStringLiteral("取消固定侧栏") : QStringLiteral("固定侧栏"));
+}
+
 void MainWindowBase::UpdateStackInsets() {
     if (stack_ == nullptr) {
         return;
@@ -633,9 +668,10 @@ void MainWindowBase::ToggleSidePanel() {
     }
     side_pinned_ = !side_pinned_;
     side_reserving_ = true;
-    if (title_bar_ != nullptr) {
-        title_bar_->SetSideCollapsed(!side_pinned_);
+    if (side_pin_button_ != nullptr) {
+        side_pin_button_->setChecked(side_pinned_);
     }
+    UpdateSidePinIcon();
     // 先按当前面板宽度定住内边距，避免从悬停抽屉切到固定时内容跳一下
     UpdateContentInset(side_panel_->width());
     AnimateSidePanel(side_pinned_ ? design_tokens::kSideExpandedWidth : kSideRailWidth);
@@ -887,9 +923,7 @@ void MainWindowBase::InstallWindowAgent() {
     window_agent_->setHitTestVisible(title_bar_->icon_widget(), true);
     window_agent_->setHitTestVisible(title_bar_->pin_button(), true);
     window_agent_->setHitTestVisible(title_bar_->layout_button(), true);
-    window_agent_->setHitTestVisible(title_bar_->side_toggle_button(), true);
     connect(title_bar_, &TitleBar::LayoutToggleRequested, this, &MainWindowBase::ToggleTabPosition);
-    connect(title_bar_, &TitleBar::SideToggleRequested, this, &MainWindowBase::ToggleSidePanel);
     // 应用图标左键：交给 QWindowKit 弹 Windows 原生系统菜单
     connect(title_bar_, &TitleBar::SystemMenuRequested, this,
             [this](const QPoint& global_pos) { window_agent_->showSystemMenu(global_pos); });

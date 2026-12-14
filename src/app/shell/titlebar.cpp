@@ -9,6 +9,7 @@
 #include <QIcon>
 #include <QLabel>
 #include <QMouseEvent>
+#include <QPainter>
 #include <QPalette>
 #include <QSizePolicy>
 #include <QToolButton>
@@ -21,6 +22,21 @@ constexpr int kBarHeight = 36;
 constexpr int kButtonWidth = 46;
 // 标签条与系统按钮之间留出的空白：标签再多也要能按住标题栏拖窗口
 constexpr int kTabDragGap = 40;
+
+// 白色线稿按给定颜色重染：标题栏底色是主色，图标要跟标题文字同色
+QPixmap TintedPixmap(const QString& path, const QColor& color, int size) {
+    const QPixmap source = QIcon(path).pixmap(size, size);
+    if (source.isNull()) {
+        return source;
+    }
+    QPixmap result(source.size());
+    result.fill(Qt::transparent);
+    QPainter painter(&result);
+    painter.drawPixmap(0, 0, source);
+    painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
+    painter.fillRect(result.rect(), color);
+    return result;
+}
 
 }  // namespace
 
@@ -43,14 +59,11 @@ TitleBar::TitleBar(QWidget* host, QWidget* parent) : QFrame(parent), host_(host)
     layout_->addWidget(icon_label_);
     layout_->addSpacing(8);
 
-    // 左侧按钮区：切换标签布局、收起/展开侧栏（后者仅左侧标签模式可见）
+    // 左侧按钮区：切换标签布局；侧栏固定按钮在侧栏自己的顶部
     layout_button_ = CreateBarButton(QStringLiteral("layout-button"), QStringLiteral("切换标签位置"));
-    side_button_ = CreateBarButton(QStringLiteral("side-rail-button"), QStringLiteral("收起侧栏"));
     layout_->addWidget(layout_button_);
-    layout_->addWidget(side_button_);
     layout_->addSpacing(6);
     connect(layout_button_, &QToolButton::clicked, this, &TitleBar::LayoutToggleRequested);
-    connect(side_button_, &QToolButton::clicked, this, &TitleBar::SideToggleRequested);
 
     title_label_ = new QLabel(this);
     title_label_->setObjectName(QStringLiteral("title-label"));
@@ -113,21 +126,6 @@ void TitleBar::SetLayoutAtLeft(bool at_left) {
     layout_button_->setToolTip(at_left ? QStringLiteral("切换到顶部标签") : QStringLiteral("切换到左侧标签"));
 }
 
-void TitleBar::SetSideToggleVisible(bool visible) {
-    if (side_button_ != nullptr) {
-        side_button_->setVisible(visible);
-    }
-}
-
-void TitleBar::SetSideCollapsed(bool collapsed) {
-    if (side_button_ == nullptr) {
-        return;
-    }
-    side_button_->setIcon(QIcon(collapsed ? QStringLiteral(":/resources/icons/svg/chevron_right.svg")
-                                          : QStringLiteral(":/resources/icons/svg/chevron_left.svg")));
-    side_button_->setToolTip(collapsed ? QStringLiteral("展开侧栏") : QStringLiteral("收起侧栏"));
-}
-
 TitleBar::~TitleBar() {
     if (host_) {
         host_->removeEventFilter(this);
@@ -167,6 +165,32 @@ QToolButton* TitleBar::CreateButton(const QString& object_name) {
     button->setProperty("system-button", true);
     button->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Preferred);
     button->setFixedWidth(kButtonWidth);
+
+    // 图标跟标题文字同色：主色深时白、浅时深，换强调色或方案不用另配资源
+    const QColor color = CurrentAccentPalette().text;
+    int icon_size = 12;
+    QString normal;
+    QString checked;
+    if (object_name == QLatin1String("pin-button")) {
+        icon_size = 15;
+        normal = QStringLiteral("pin");
+        checked = QStringLiteral("pin-fill");
+    } else if (object_name == QLatin1String("min-button")) {
+        normal = QStringLiteral("minimize");
+    } else if (object_name == QLatin1String("max-button")) {
+        normal = QStringLiteral("maximize");
+        checked = QStringLiteral("restore");
+    } else if (object_name == QLatin1String("close-button")) {
+        normal = QStringLiteral("close");
+    }
+    button->setIconSize(QSize(icon_size, icon_size));
+    if (!normal.isEmpty()) {
+        button->SetIconNormal(QIcon(TintedPixmap(QStringLiteral(":/window-bar/%1.svg").arg(normal), color, icon_size)));
+    }
+    if (!checked.isEmpty()) {
+        button->SetIconChecked(
+            QIcon(TintedPixmap(QStringLiteral(":/window-bar/%1.svg").arg(checked), color, icon_size)));
+    }
     return button;
 }
 

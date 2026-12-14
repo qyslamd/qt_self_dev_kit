@@ -34,8 +34,9 @@ QWindowKit 的原生窗口代理处理，没有自写 `WM_NCHITTEST` 逻辑。
    只开 widgets、静态库、不编示例/文档。
 4. `src/app`：链接 `QWindowKit::Widgets`；`MainWindow` 里创建
    `QWK::WidgetWindowAgent` 并 `setup(this)`。系统按钮用自己的 `SystemButton`
-   （`src/app/shell/systembutton.*`，`QToolButton` 加三套图标属性，
-   QSS 里用 `qproperty-iconNormal` / `qproperty-iconChecked` 声明资源）；
+   （`src/app/shell/systembutton.*`，`QToolButton` 加三套图标状态；图标在
+   `TitleBar::CreateButton` 里按 `CurrentAccentPalette().text` 重染，和标题
+   文字同色）；
    标题栏是自写的 `TitleBar`——示例的 `WindowBar` 菜单槽只接受 `QMenuBar`，
    不方便塞任意控件，所以没有沿用。
 5. 双击标题栏最大化不需要额外代码：QWindowKit 的命中测试把标题栏空白区
@@ -66,8 +67,9 @@ AddTitleBarWidget(button);  // 加进扩展区并放行鼠标事件
 4. **标题栏区域默认只负责拖动**，里面的业务控件默认收不到鼠标事件。扩展控件
    必须走 `MainWindow::AddTitleBarWidget()`（内部 `setHitTestVisible`）；系统按钮
    由 `setSystemButton` 注册后自动可点，不用额外处理。
-5. **示例图标是白色描边**，所以 `style.qss` 用了深色标题栏。换浅色主题时要同时
-   换图标，否则最小化/最大化/关闭按钮在白底上几乎看不见。
+5. **图标亮度跟着主色走**：系统按钮的图标是白色线稿，在代码里按
+   `CurrentAccentPalette().text` 重染（和标题文字、侧栏固定按钮同一套规则），
+   深色主色用白图标、浅色主色用深图标，不再各备一套深浅资源。
 6. **样式表的标题栏选择器是 `#title-bar`**（`TitleBar` 的 objectName）。若换回
    示例的 `QWK::WindowBar`，命名空间类要写 `QWK--WindowBar`，`QWK::WindowBar`
    匹配不到。
