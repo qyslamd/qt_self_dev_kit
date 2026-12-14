@@ -30,6 +30,7 @@ if(NOT GIT_EXECUTABLE)
     message(FATAL_ERROR "打补丁需要 git，未在 PATH 中找到")
 endif()
 
+message(STATUS "第三方补丁：")
 foreach(_item IN LISTS PATCH_TARGETS)
     string(REPLACE "=" ";" _pair "${_item}")
     list(GET _pair 0 _lib)
@@ -48,6 +49,7 @@ foreach(_item IN LISTS PATCH_TARGETS)
         set(_marker "${_src}/.patch_applied_${_stem}")
 
         if(EXISTS "${_marker}")
+            message(STATUS "  [SKIP] ${_lib}/${_stem}（已应用）")
             continue()
         endif()
 
@@ -69,6 +71,6 @@ foreach(_item IN LISTS PATCH_TARGETS)
         endif()
 
         file(TOUCH "${_marker}")
-        message(STATUS "已应用补丁：${_lib}/${_stem}")
+        message(STATUS "  [OK]   ${_lib}/${_stem}")
     endforeach()
 endforeach()

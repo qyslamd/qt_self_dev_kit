@@ -22,6 +22,7 @@
                     "value": "${config:qtcmake.qtDir_x86}/plugins"
                 }
             ],
+            "visualizerFile": "D:/Program Files/Microsoft Visual Studio/2022/Community/Common7/Packages/Debugger/Visualizers/qt5.natvis",
             "console": "internalConsole"
         }
     ]

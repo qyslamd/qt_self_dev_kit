@@ -10,14 +10,26 @@
 #include "pages/tetris/tetris_page.h"
 #include "pages/toast/toast_page.h"
 #include "pages/toolbox/toolbox_page.h"
+#include "shared/toast.h"
 
+#include <QLabel>
 #include <QList>
 #include <QPointer>
 
 MainWindow::MainWindow(QWidget* parent) : MainWindowBase(parent) {
     setWindowTitle(QStringLiteral("qwidget_new_ui"));
     resize(1180, 760);
+    // 外部驱动桥常驻：脚本可以高亮任意控件，和引导页开没开无关
+    new TourBridge(this);
 
+    InitHomePage();
+    InitFunqServer();
+    UpdateFunqBanner();
+}
+
+MainWindow::~MainWindow() {}
+
+void MainWindow::InitHomePage() {
     // 页面清单只管"怎么造"；建出来的实例由 open_pages_ 记账，关掉时删掉
     specs_ = {
         {QStringLiteral("guide"), QStringLiteral("引导演示"),
@@ -39,15 +51,15 @@ MainWindow::MainWindow(QWidget* parent) : MainWindowBase(parent) {
          QIcon(QStringLiteral(":/icons/info.svg")), [this]() { return new AboutPage(this); }},
         {QStringLiteral("settings"), QStringLiteral("设置"), QStringLiteral("主题、强调色、界面缩放与调试服务。"),
          QIcon(QStringLiteral(":/icons/settings.svg")), [this]() { return new SettingsPage(this); }},
+        {QStringLiteral("test_add_50_pages"), QStringLiteral("测试添加50个页面"),
+         QStringLiteral("用于测试大量页面的情况。"), QIcon(QStringLiteral(":/icons/settings.svg")),
+         [this]() { return new QWidget(this); }},
     };
 
     QList<HomePageEntry> entries;
     for (const PageSpec& spec : specs_) {
         entries.append(HomePageEntry{spec.id, spec.title, spec.description, spec.icon});
     }
-    // 外部驱动桥常驻：脚本可以高亮任意控件，和引导页开没开无关
-    new TourBridge(this);
-
     auto* home = new HomePage(entries, this);
     AddPage(QStringLiteral("首页"), home, QIcon(QStringLiteral(":/icons/home.svg")));
     // 用 lambda 转一层：OpenPage 有 QString 和 QVariant 两个重载，直接取函数指针会歧义
@@ -62,33 +74,6 @@ MainWindow::MainWindow(QWidget* parent) : MainWindowBase(parent) {
             }
         }
     });
-
-    // 调试服务的状态横幅：壳层只提供横幅接口，文案和时机留在应用层。
-    // funq 在窗口构造前就可能已经启动，所以注册完回调再主动查一次
-    QPointer<MainWindow> self(this);
-    funq_embed::SetServerStartedCallback([self](int) {
-        if (self != nullptr) {
-            self->UpdateFunqBanner();
-        }
-    });
-    funq_embed::SetClientCountChangedCallback([self](int count) {
-        if (self != nullptr) {
-            self->automation_client_count_ = count;
-            self->UpdateFunqBanner();
-        }
-    });
-    UpdateFunqBanner();
-}
-
-QVariant MainWindow::OpenPage(const QVariant& id) {
-    const QString key = id.toString();
-    for (const PageSpec& spec : specs_) {
-        if (spec.id == key || spec.title == key) {
-            OpenPage(spec.id);
-            return QVariant(true);
-        }
-    }
-    return QVariant(false);
 }
 
 QVariant MainWindow::AddTestPages(const QVariant& count) {
@@ -103,6 +88,23 @@ QVariant MainWindow::AddTestPages(const QVariant& count) {
         names.append(name);
     }
     return QVariant(names);
+}
+
+void MainWindow::InitFunqServer() {
+    // 调试服务的状态横幅：壳层只提供横幅接口，文案和时机留在应用层。
+    // funq 在窗口构造前就可能已经启动，所以注册完回调再主动查一次
+    QPointer<MainWindow> self(this);
+    funq_embed::SetServerStartedCallback([self](int) {
+        if (self != nullptr) {
+            self->UpdateFunqBanner();
+        }
+    });
+    funq_embed::SetClientCountChangedCallback([self](int count) {
+        if (self != nullptr) {
+            self->automation_client_count_ = count;
+            self->UpdateFunqBanner();
+        }
+    });
 }
 
 void MainWindow::UpdateFunqBanner() {
@@ -127,9 +129,37 @@ void MainWindow::UpdateFunqBanner() {
     AddBanner(spec);
 }
 
-MainWindow::~MainWindow() = default;
+QVariant MainWindow::OpenPage(const QVariant& id) {
+    const QString key = id.toString();
+    for (const PageSpec& spec : specs_) {
+        if (spec.id == key || spec.title == key) {
+            OpenPage(spec.id);
+            return QVariant(true);
+        }
+    }
+    return QVariant(false);
+}
 
 void MainWindow::OpenPage(const QString& id) {
+    if (id == QStringLiteral("test_add_50_pages")) {
+        static bool kPagesAdded = false;
+        if (!kPagesAdded) {
+            for (int i = 0; i < 50; i++) {
+                auto name = QStringLiteral("测试Tab-%1").arg(i);
+                auto* page = new QLabel(name);
+                page->setAlignment(Qt::AlignCenter);
+                if (page == nullptr) {
+                    continue;
+                }
+                AddPage(name, page);
+            }
+            kPagesAdded = true;
+        } else {
+            ShowToast(this, QStringLiteral("50个测试页面已经添加，无需重复"), ToastKind::kWarning);
+        }
+        return;
+    }
+
     // 已经开着就切过去，不重复造
     if (QWidget* opened = open_pages_.value(id, nullptr)) {
         for (int i = 0; i < PageCount(); ++i) {

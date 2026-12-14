@@ -412,7 +412,7 @@ void MainWindowBase::BuildUi() {
         side_panel_->installEventFilter(this);
 
         auto* side_layout = new QVBoxLayout(side_panel_);
-        side_layout->setContentsMargins(0, 50, 0, 0);
+        side_layout->setContentsMargins(0, 50, 0, 50);  // TODO: 琢磨下怎么摆放tab以及设置上下的margin
         side_layout->setSpacing(0);
         tab_scroll_ = new TabScrollFrame(Qt::Vertical, side_panel_);
         tab_scroll_->SetTabBar(tabs);

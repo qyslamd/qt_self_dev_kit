@@ -1,0 +1,42 @@
+diff --git a/server/libFunq/player.cpp b/server/libFunq/player.cpp
+--- a/server/libFunq/player.cpp
++++ b/server/libFunq/player.cpp
+@@ -57,11 +57,7 @@
+ #include <QWidget>
+ #include <QWindow>
+ 
+-#if QT_VERSION_MAJOR >= 6
+ #include <QScreen>
+-#else
+-#include <QDesktopWidget>
+-#endif
+ 
+ #ifdef QT_QUICK_LIB
+ #include <QQuickItem>
+@@ -139,11 +135,7 @@
+     }
+     // reverse list
+     for (int k = 0, s = path.size(), max = (s / 2); k < max; k++) {
+-#if QT_VERSION_MAJOR >= 6
+         path.swapItemsAt(k, s - (1 + k));
+-#else
+-        path.swap(k, s - (1 + k));
+-#endif
+     }
+     return path.join("/");
+ }
+@@ -848,13 +840,9 @@
+         pixmap = ctx.widget->grab();
+     } else {
+         // grab the whole screen
+-#if QT_VERSION_MAJOR >= 6
+         if (QScreen* screen = QGuiApplication::primaryScreen()) {
+-            pixmap = screen->grabWindow();
++            pixmap = screen->grabWindow(0);
+         }
+-#else
+-        pixmap = QPixmap::grabWindow(QApplication::desktop()->winId());
+-#endif
+     }
+     QString format = command["format"].toString();
+     if (format.isEmpty()) {
