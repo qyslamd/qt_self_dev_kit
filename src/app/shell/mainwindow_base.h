@@ -130,6 +130,8 @@ private:
     // 没有横幅时，卡片上下要留出的画布宽度
     int stack_top_inset_ = 0;
     int stack_bottom_inset_ = 0;
+    // 横幅内容自身的边距：竖标签时和卡片的右留白对齐
+    QMargins banner_margins_;
     QVariantAnimation* side_animation_ = nullptr;
     bool side_pinned_ = true;
     // 动画期间是否让布局占位跟着面板走：固定展开/收起时跟，悬停抽屉时不跟

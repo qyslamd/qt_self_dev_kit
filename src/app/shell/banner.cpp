@@ -101,6 +101,10 @@ void BannerHost::Remove(const QString& id) {
     RebuildOrder();
 }
 
+void BannerHost::SetContentMargins(const QMargins& margins) {
+    layout_->setContentsMargins(margins);
+}
+
 void BannerHost::SetGrowth(BannerGrowth growth) {
     if (growth_ == growth) {
         return;

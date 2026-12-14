@@ -396,6 +396,8 @@ void MainWindowBase::BuildUi() {
         stack_->setContentsMargins(0, 8, 10, 10);
         stack_top_inset_ = 8;
         stack_bottom_inset_ = 10;
+        // 横幅和卡片共用右侧留白，右边才能对齐
+        banner_margins_ = QMargins(0, 0, 10, 0);
         // 竖标签做成可收起的抽屉：布局里只占一条窄活动栏，面板从窗口顶边
         // 悬在标题栏和内容之上，展开时只动它自己的宽度。
         // 标签不在标题栏里，标题栏空着，正好把应用标题显示出来
@@ -450,6 +452,7 @@ void MainWindowBase::BuildUi() {
         stack_->setContentsMargins(0, 0, 0, 0);
         stack_top_inset_ = 0;
         stack_bottom_inset_ = 0;
+        banner_margins_ = QMargins();
         // 水平标签直接进标题栏：隐藏标题文字，标签占标题栏左侧
         title_bar_->SetTitleVisible(false);
         title_bar_->style()->unpolish(title_bar_);
@@ -548,6 +551,7 @@ void MainWindowBase::ApplyBannerPlacement() {
                                                                   QString::fromLatin1(kConfigBannerGrowthDefault));
     banner_growth_ = growth == QLatin1String(kAppearanceBannerGrowthUp) ? BannerGrowth::kUp : BannerGrowth::kDown;
     banner_host_->SetGrowth(banner_growth_);
+    banner_host_->SetContentMargins(banner_margins_);
 
     if (content_layout_ != nullptr) {
         content_layout_->removeWidget(banner_host_);
