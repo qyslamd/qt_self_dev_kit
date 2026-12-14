@@ -64,7 +64,7 @@
 }
 
 #page-placeholder {
-    color: #6b7280;
+    color: @ink-muted;
     font-size: 18px;
 }
 
@@ -73,29 +73,29 @@
    内容区作为圆角卡片浮在上面。留边在 BuildUi 里给内容栈设 contentsMargins，
    卡片底色和圆角由页面滚动容器画——画在内容栈上会被方形子控件盖住 */
 QMainWindow {
-    background-color: @accent;
+    background-color: @canvas;
 }
 
 /* ---------- 设置页 ---------- */
 #settings-card {
-    background-color: #ffffff;
-    border: 1px solid #e5e7eb;
+    background-color: @surface;
+    border: 1px solid @border;
     border-radius: @radius-lg;
 }
 
 #settings-title {
-    color: #1f2933;
+    color: @ink;
     font-size: 15px;
     font-weight: 600;
 }
 
 #settings-label {
-    color: #1f2933;
+    color: @ink;
     font-size: @font-body;
 }
 
 #settings-note {
-    color: #6b7280;
+    color: @ink-muted;
     font-size: 11px;
 }
 
@@ -106,15 +106,15 @@ QMainWindow {
 
 #config-path-label,
 #override-label {
-    color: #6b7280;
+    color: @ink-muted;
     font-size: @font-caption;
 }
 
 /* ---------- 关于页 ---------- */
 
 #about-card {
-    background-color: #ffffff;
-    border: 1px solid #e5e7eb;
+    background-color: @surface;
+    border: 1px solid @border;
     border-radius: @radius-lg;
 }
 
@@ -125,7 +125,7 @@ QMainWindow {
 }
 
 #about-text {
-    color: #6b7280;
+    color: @ink-muted;
     font-size: @font-caption;
 }
 
@@ -248,30 +248,30 @@ BannerBar[bannerKind="action"] > QLabel {
 /* ---------- 俄罗斯方块 ---------- */
 
 #tetris-side-card {
-    background-color: #ffffff;
-    border: 1px solid #e5e7eb;
+    background-color: @surface;
+    border: 1px solid @border;
     border-radius: @radius-lg;
 }
 
 #tetris-card-title {
-    color: #1f2933;
+    color: @ink;
     font-size: 15px;
     font-weight: 600;
 }
 
 #tetris-stat-title {
-    color: #6b7280;
+    color: @ink-muted;
     font-size: @font-caption;
 }
 
 #tetris-stat-value {
-    color: #1f2933;
+    color: @ink;
     font-size: 18px;
     font-weight: 600;
 }
 
 #tetris-hint {
-    color: #6b7280;
+    color: @ink-muted;
     font-size: 11px;
 }
 
@@ -290,19 +290,19 @@ BannerBar[bannerKind="action"] > QLabel {
 
 /* ---------- 引导演示 ---------- */
 #guide-title {
-    color: #1f2933;
+    color: @ink;
     font-size: @font-heading;
     font-weight: 600;
 }
 
 #guide-desc {
-    color: #6b7280;
+    color: @ink-muted;
     font-size: @font-body;
 }
 
 #guide-card {
-    background-color: #ffffff;
-    border: 1px solid #e5e7eb;
+    background-color: @surface;
+    border: 1px solid @border;
     border-radius: @radius-lg;
 }
 
@@ -313,24 +313,24 @@ BannerBar[bannerKind="action"] > QLabel {
 }
 
 #guide-target-card-title {
-    color: #1f2933;
+    color: @ink;
     font-size: @font-body;
     font-weight: 600;
 }
 
 #guide-target-card-text {
-    color: #6b7280;
+    color: @ink-muted;
     font-size: @font-caption;
 }
 
 #guide-bubble {
-    background-color: #ffffff;
-    border: 1px solid #e5e7eb;
+    background-color: @surface;
+    border: 1px solid @border;
     border-radius: @radius-lg;
 }
 
 #guide-bubble-title {
-    color: #1f2933;
+    color: @ink;
     font-size: 14px;
     font-weight: 600;
 }
@@ -348,90 +348,90 @@ BannerBar[bannerKind="action"] > QLabel {
 /* ---------- 控件工具箱 ---------- */
 
 #toolbox-title {
-    color: #1f2933;
+    color: @ink;
     font-size: @font-heading;
     font-weight: 600;
 }
 
 #toolbox-desc {
-    color: #6b7280;
+    color: @ink-muted;
     font-size: @font-body;
 }
 
 #toolbox-card {
-    background-color: #ffffff;
-    border: 1px solid #e5e7eb;
+    background-color: @surface;
+    border: 1px solid @border;
     border-radius: @radius-lg;
 }
 
 #toolbox-section-title {
-    color: #1f2933;
+    color: @ink;
     font-size: 14px;
     font-weight: 600;
 }
 
 #toolbox-row-label {
-    color: #1f2933;
+    color: @ink;
     font-size: @font-body;
 }
 
 #toolbox-value {
-    color: #6b7280;
+    color: @ink-muted;
     font-size: @font-caption;
 }
 
 #toolbox-note {
-    color: #6b7280;
+    color: @ink-muted;
     font-size: @font-caption;
 }
 
 /* ---------- Toast 浮层 ---------- */
 #toast-title {
-    color: #1f2933;
+    color: @ink;
     font-size: @font-heading;
     font-weight: 600;
 }
 
 #toast-desc {
-    color: #6b7280;
+    color: @ink-muted;
     font-size: @font-body;
 }
 
 #toast-card {
-    background-color: #ffffff;
-    border: 1px solid #e5e7eb;
+    background-color: @surface;
+    border: 1px solid @border;
     border-radius: @radius-lg;
 }
 
 #toast-section-title {
-    color: #1f2933;
+    color: @ink;
     font-size: 14px;
     font-weight: 600;
 }
 
 #toast-note {
-    color: #6b7280;
+    color: @ink-muted;
     font-size: @font-caption;
 }
 
 /* ---------- 一键演示浮层 ---------- */
 #funq-demo-hud {
-    background-color: #ffffff;
-    border: 1px solid #e5e7eb;
+    background-color: @surface;
+    border: 1px solid @border;
     border-radius: @radius-md;
 }
 #funq-demo-hud-title {
-    color: #1f2933;
+    color: @ink;
     font-weight: 600;
 }
 #funq-demo-status,
 #funq-demo-hint {
-    color: #6b7280;
+    color: @ink-muted;
     font-size: @font-caption;
 }
 #funq-demo-log {
     background: transparent;
-    color: #1f2933;
+    color: @ink;
     font-size: @font-caption;
 }
 
@@ -440,7 +440,7 @@ BannerBar[bannerKind="action"] > QLabel {
    底座给 QScrollArea 配的边框套在页面外面会在选中标签下方多出一条横线，
    这里按动态属性覆盖掉，业务自己用的 QScrollArea 不受影响 */
 QScrollArea[pageScroll="true"] {
-    background-color: #ffffff;
+    background-color: @surface;
     border: none;
     border-radius: @radius-md;
 }
@@ -459,31 +459,31 @@ QScrollArea[pageScroll="true"] QScrollBar:horizontal {
 
 /* ---------- 样式墙 ---------- */
 #gallery-title {
-    color: #1f2933;
+    color: @ink;
     font-size: @font-heading;
     font-weight: 600;
 }
 #gallery-desc {
-    color: #6b7280;
+    color: @ink-muted;
     font-size: @font-caption;
 }
 #gallery-nav {
-    background-color: #F5F6F8;
-    border: 1px solid #E5E7EB;
+    background-color: @surface-alt;
+    border: 1px solid @border;
     border-radius: @radius-lg;
 }
 #gallery-card {
-    background-color: #ffffff;
-    border: 1px solid #e5e7eb;
+    background-color: @surface;
+    border: 1px solid @border;
     border-radius: @radius-lg;
 }
 #gallery-card-title {
-    color: #1f2933;
+    color: @ink;
     font-size: @font-title;
     font-weight: 600;
 }
 #gallery-card-caption {
-    color: #6b7280;
+    color: @ink-muted;
     font-size: @font-caption;
 }
 #gallery-case-label {
@@ -492,11 +492,11 @@ QScrollArea[pageScroll="true"] QScrollBar:horizontal {
 }
 #gallery-source-panel {
     background-color: #fafafb;
-    border: 1px solid #e5e7eb;
+    border: 1px solid @border;
     border-radius: @radius-lg;
 }
 #gallery-source-title {
-    color: #6b7280;
+    color: @ink-muted;
     font-size: @font-caption;
 }
 #gallery-source {
@@ -508,11 +508,11 @@ QFrame#gallery-nav QTabBar#gallery-tabs {
 
 /* ---------- 首页 ---------- */
 #home-title {
-    color: #1f2933;
+    color: @ink;
     font-size: @font-heading;
     font-weight: 600;
 }
 #home-desc {
-    color: #6b7280;
+    color: @ink-muted;
     font-size: @font-caption;
 }

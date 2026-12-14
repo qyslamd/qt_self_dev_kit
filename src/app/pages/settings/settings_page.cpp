@@ -70,6 +70,22 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     auto* title = MakeCardTitle(QStringLiteral("外观"), card);
     layout->addWidget(title);
 
+    auto* scheme_row = new QHBoxLayout();
+    scheme_row->addWidget(MakeRowLabel(QStringLiteral("配色方案"), card));
+    scheme_row->addWidget(MakeRestartBadge(card));
+    scheme_row->addStretch(1);
+    auto* scheme_combo = new NoShadowQComboBox(card);
+    scheme_combo->setObjectName(QStringLiteral("settings-color-scheme"));
+    scheme_combo->addItem(QStringLiteral("自动 · 跟随主题与强调色"), QString::fromLatin1(kConfigColorSchemeAuto));
+    for (const ColorScheme& scheme : ColorSchemes()) {
+        scheme_combo->addItem(scheme.name, scheme.id);
+    }
+    const QString scheme_value = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigColorScheme),
+                                                                        QString::fromLatin1(kConfigColorSchemeDefault));
+    scheme_combo->setCurrentIndex(qMax(0, scheme_combo->findData(scheme_value)));
+    scheme_row->addWidget(scheme_combo);
+    layout->addLayout(scheme_row);
+
     auto* theme_row = new QHBoxLayout();
     theme_row->addWidget(MakeRowLabel(QStringLiteral("主题"), card));
     theme_row->addWidget(MakeRestartBadge(card));
@@ -100,6 +116,11 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     accent_combo->setCurrentIndex(qMax(0, accent_combo->findData(accent)));
     accent_row->addWidget(accent_combo);
     layout->addLayout(accent_row);
+
+    // 内置方案自带底座与强调色：选中后主题/强调色没有意义，置灰避免两套配置打架
+    const bool scheme_active = scheme_combo->currentData().toString() != QLatin1String(kConfigColorSchemeAuto);
+    theme_combo->setEnabled(!scheme_active);
+    accent_combo->setEnabled(!scheme_active);
 
     auto* position_row = new QHBoxLayout();
     position_row->addWidget(MakeRowLabel(QStringLiteral("标签位置"), card));
@@ -181,9 +202,19 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     tooltip_row->addStretch(1);
     layout->addLayout(tooltip_row);
 
-    layout->addWidget(
-        MakeNote(QStringLiteral("主题与强调色重启后生效；标签位置、标签外观、提示气泡与横幅位置即时生效。"), card));
+    layout->addWidget(MakeNote(QStringLiteral("配色方案、主题与强调色重启后生效；其余项即时生效。"
+                                              "选中内置方案后，主题与强调色不再起作用。"),
+                               card));
 
+    connect(scheme_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+            [scheme_combo, theme_combo, accent_combo](int index) {
+                ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigColorScheme),
+                                                       scheme_combo->itemData(index).toString());
+                ConfigManager::instance().sync();
+                const bool active = scheme_combo->itemData(index).toString() != QLatin1String(kConfigColorSchemeAuto);
+                theme_combo->setEnabled(!active);
+                accent_combo->setEnabled(!active);
+            });
     connect(theme_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [theme_combo](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceTheme),
                                                theme_combo->itemData(index).toString());

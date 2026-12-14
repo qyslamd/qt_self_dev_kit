@@ -11,12 +11,12 @@
 
 ## 表在哪
 
-`src/app/shared/design_tokens.h`，命名空间 `tokens`：
+`src/app/shared/design_tokens.h`，命名空间 `design_tokens`：
 
 | 类别 | 取值 |
 | --- | --- |
 | 间距 | `kSpaceXs` 4、`kSpaceSm` 8、`kSpaceMd` 12、`kSpaceLg` 18、`kSpaceXl` 24 |
-| 圆角 | `kRadiusSm` 6、`kRadiusMd` 10、`kRadiusLg` 12 |
+| 圆角 | `kRadiusSm` 6、`kRadiusMd` 8、`kRadiusLg` 12 |
 | 字号 | `kFontCaption` 12、`kFontBody` 13、`kFontTitle` 16、`kFontHeading` 20 |
 | 动效 | `kDurationFast` 120、`kDurationNormal` 160、`kDurationSlow` 220、`kDurationGuide` 260、`kDurationRipple` 900、`kDurationFadeIn` 140、`kDurationFadeOut` 200 |
 | 语义色 | `SuccessColor()`、`WarningColor()`、`ErrorColor()`、`InfoColor()`、`AutomationColor()` |
@@ -27,7 +27,9 @@
 ## 两处消费方式
 
 **QSS**：`ApplyStyleTokens` 在套用样式表前把 `@space-*`、`@radius-*`、
-`@font-*` 换成具体像素值，写法和 `@accent-*` 一样：
+`@font-*` 换成具体像素值，写法和 `@accent-*` 一样。颜色方面除了 `@accent-*`，
+还有 `@canvas` / `@surface` / `@surface-alt` / `@border` / `@ink` / `@ink-muted`，
+取值来自配色方案（见 [color-schemes.md](color-schemes.md)）：
 
 ```css
 #about-card {
@@ -43,8 +45,8 @@ Qt 的样式表没有变量语法，只能做字符串替换；替换表在
 `shared/style_sheet.cpp` 的 `ApplyStyleTokens` 里，新增令牌只需加一行。
 
 **代码**：自绘控件（开关、悬停按钮、Toast、涟漪、引导遮罩）直接读常量，
-不再写魔法数字。例如涟漪的时长从 `900` 改成 `tokens::kDurationRipple`，
-黄色的写法从 `QColor(0xFF, 0xD6, 0x0A)` 改成 `tokens::AutomationColor()`。
+不再写魔法数字。例如涟漪的时长从 `900` 改成 `design_tokens::kDurationRipple`，
+黄色的写法从 `QColor(0xFF, 0xD6, 0x0A)` 改成 `design_tokens::AutomationColor()`。
 
 ## 界面缩放
 

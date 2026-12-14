@@ -87,6 +87,24 @@ QPalette MakeDarkPalette(const AccentPalette& accent) {
     return palette;
 }
 
+QPalette MakeSchemePalette(const ThemePalette& palette) {
+    QPalette result;
+    result.setColor(QPalette::Window, palette.canvas);
+    result.setColor(QPalette::WindowText, palette.ink);
+    result.setColor(QPalette::Base, palette.surface);
+    result.setColor(QPalette::AlternateBase, palette.surface_alt);
+    result.setColor(QPalette::Text, palette.ink);
+    result.setColor(QPalette::Button, palette.surface_alt);
+    result.setColor(QPalette::ButtonText, TextOn(palette.surface_alt));
+    result.setColor(QPalette::Mid, palette.border);
+    result.setColor(QPalette::Highlight, palette.accent.accent);
+    result.setColor(QPalette::HighlightedText, palette.accent.text);
+    result.setColor(QPalette::ToolTipBase, palette.surface);
+    result.setColor(QPalette::ToolTipText, palette.ink);
+    result.setColor(QPalette::PlaceholderText, palette.ink_muted);
+    return result;
+}
+
 QPalette MakeLightPalette(const AccentPalette& accent) {
     QPalette palette;
     palette.setColor(QPalette::Window, QColor(0xf7, 0xf7, 0xf9));
@@ -122,6 +140,75 @@ QString DefaultAccentHex() {
     return AccentPresets().first().hex;
 }
 
+const QVector<ColorScheme>& ColorSchemes() {
+    // 内置方案：用户只能选，不能配。留空的字段按 ResolveThemePalette 的规则推导
+    static const QVector<ColorScheme> schemes = {
+        // 黑底 + 银灰 hover + 荧光绿高亮；银灰落在 accent_hover 上，
+        // 这样按钮/选中态的悬停背景换成银灰，文字仍是 accent_text（深色），对比度够
+        {QStringLiteral("night-neon"), QStringLiteral("霓虹夜色"), true, true, QColor(0x0F, 0x16, 0x18),
+         QColor(0x15, 0x1F, 0x21), QColor(), QColor(), QColor(), QColor(), QColor(0xCF, 0xFA, 0x48),
+         QColor(0xB0, 0xBB, 0xBC), QColor(), QColor()},
+    };
+    return schemes;
+}
+
+const ColorScheme* FindColorScheme(const QString& id) {
+    for (const ColorScheme& scheme : ColorSchemes()) {
+        if (scheme.id == id) {
+            return &scheme;
+        }
+    }
+    return nullptr;
+}
+
+ThemePalette ResolveThemePalette(const QString& theme_id, const QString& accent_hex, const QString& scheme_id) {
+    ThemePalette result;
+    const ColorScheme* scheme = FindColorScheme(scheme_id);
+    if (scheme != nullptr && scheme->explicit_roles) {
+        result.explicit_roles = true;
+        result.dark = scheme->dark_base;
+        result.canvas = scheme->canvas.isValid() ? scheme->canvas : QColor(0x1E, 0x1E, 0x1E);
+        result.surface =
+            scheme->surface.isValid() ? scheme->surface : ShiftLightness(result.canvas, result.dark ? 0.03 : -0.03);
+        result.surface_alt = scheme->surface_alt.isValid() ? scheme->surface_alt
+                                                           : ShiftLightness(result.surface, result.dark ? 0.04 : -0.04);
+        result.ink = scheme->ink.isValid() ? scheme->ink : TextOn(result.surface);
+        result.border = scheme->border.isValid() ? scheme->border : Blend(result.ink, result.surface, 0.18);
+        result.ink_muted = scheme->ink_muted.isValid() ? scheme->ink_muted : Blend(result.ink, result.surface, 0.62);
+
+        // 显式方案的强调色按原值用，不跟着深色主题再提亮一档
+        const QColor accent = scheme->accent.isValid() ? scheme->accent : QColor(DefaultAccentHex());
+        result.accent.accent = accent;
+        result.accent.hover = scheme->accent_hover.isValid() ? scheme->accent_hover : ShiftLightness(accent, 0.08);
+        result.accent.pressed =
+            scheme->accent_pressed.isValid() ? scheme->accent_pressed : ShiftLightness(accent, -0.10);
+        result.accent.selected = Blend(accent, result.surface, 0.35);
+        result.accent.soft = Blend(accent, result.surface, 0.14);
+        result.accent.text = scheme->accent_text.isValid() ? scheme->accent_text : TextOn(accent);
+        return result;
+    }
+
+    // auto：等价于旧行为，主题 + 强调色推导
+    const bool dark = theme_id == QLatin1String(kThemeDark);
+    result.dark = dark;
+    result.accent = MakeAccentPalette(accent_hex.isEmpty() ? DefaultAccentHex() : accent_hex, dark);
+    result.canvas = result.accent.accent;
+    if (dark) {
+        result.surface = QColor(0x1E, 0x1E, 0x1E);
+        result.surface_alt = QColor(0x25, 0x25, 0x26);
+        result.border = QColor(0x34, 0x36, 0x3A);
+        result.ink = QColor(0xE6, 0xED, 0xF3);
+        result.ink_muted = QColor(0x9A, 0xA4, 0xAE);
+    } else {
+        result.surface = QColor(0xFF, 0xFF, 0xFF);
+        result.surface_alt = QColor(0xF5, 0xF6, 0xF8);
+        result.border = QColor(0xE5, 0xE7, 0xEB);
+        result.ink = QColor(0x1F, 0x29, 0x33);
+        result.ink_muted = QColor(0x6B, 0x72, 0x80);
+    }
+    return result;
+}
+
 AccentPalette MakeAccentPalette(const QString& accent_hex, bool dark_theme) {
     QColor base(accent_hex);
     if (!base.isValid()) {
@@ -147,16 +234,23 @@ AccentPalette MakeAccentPalette(const QString& accent_hex, bool dark_theme) {
     return palette;
 }
 
-QString ApplyStyleTokens(const QString& qss, const AccentPalette& palette) {
+QString ApplyStyleTokens(const QString& qss, const ThemePalette& palette) {
     QString result = qss;
     // 长 token 必须排在短 token 前面
     const QPair<QString, QString> replacements[] = {
-        {QStringLiteral("@accent-selected"), palette.selected.name()},
-        {QStringLiteral("@accent-pressed"), palette.pressed.name()},
-        {QStringLiteral("@accent-hover"), palette.hover.name()},
-        {QStringLiteral("@accent-soft"), palette.soft.name()},
-        {QStringLiteral("@accent-text"), palette.text.name()},
-        {QStringLiteral("@accent"), palette.accent.name()},
+        {QStringLiteral("@accent-selected"), palette.accent.selected.name()},
+        {QStringLiteral("@accent-pressed"), palette.accent.pressed.name()},
+        {QStringLiteral("@accent-hover"), palette.accent.hover.name()},
+        {QStringLiteral("@accent-soft"), palette.accent.soft.name()},
+        {QStringLiteral("@accent-text"), palette.accent.text.name()},
+        {QStringLiteral("@accent"), palette.accent.accent.name()},
+        // 画布与表面：颜色方案接管这几个角色后，QSS 不再写死 hex
+        {QStringLiteral("@canvas"), palette.canvas.name()},
+        {QStringLiteral("@surface-alt"), palette.surface_alt.name()},
+        {QStringLiteral("@surface"), palette.surface.name()},
+        {QStringLiteral("@border"), palette.border.name()},
+        {QStringLiteral("@ink-muted"), palette.ink_muted.name()},
+        {QStringLiteral("@ink"), palette.ink.name()},
         // 尺度令牌：QSS 只能写裸值，这里补一层名字，改一处全局生效
         {QStringLiteral("@space-xs"), QString::number(design_tokens::kSpaceXs) + QStringLiteral("px")},
         {QStringLiteral("@space-sm"), QString::number(design_tokens::kSpaceSm) + QStringLiteral("px")},
@@ -210,6 +304,16 @@ bool IsDarkTheme() {
     return qApp != nullptr && qApp->property("appearanceTheme").toString() == QLatin1String(kThemeDark);
 }
 
+QString ResolveColorSchemeId() {
+    const QString from_env = qEnvironmentVariable("QWIDGET_COLOR_SCHEME").trimmed();
+    if (!from_env.isEmpty()) {
+        return from_env;
+    }
+    const QString configured = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigColorScheme),
+                                                                      QString::fromLatin1(kConfigColorSchemeDefault));
+    return configured.isEmpty() ? QString::fromLatin1(kConfigColorSchemeDefault) : configured;
+}
+
 QString CurrentAccentHex() {
     if (qApp != nullptr) {
         const QString accent = qApp->property("accentColor").toString();
@@ -220,20 +324,38 @@ QString CurrentAccentHex() {
     return DefaultAccentHex();
 }
 
-AccentPalette CurrentAccentPalette() {
-    return MakeAccentPalette(CurrentAccentHex(), IsDarkTheme());
+ThemePalette CurrentThemePalette() {
+    if (qApp == nullptr) {
+        return ResolveThemePalette(QString::fromLatin1(kThemeLight), DefaultAccentHex(),
+                                   QString::fromLatin1(kConfigColorSchemeDefault));
+    }
+    const QString theme = qApp->property("appearanceTheme").toString();
+    const QString accent = qApp->property("accentColor").toString();
+    const QString scheme = qApp->property("colorScheme").toString();
+    return ResolveThemePalette(theme.isEmpty() ? QString::fromLatin1(kThemeLight) : theme,
+                               accent.isEmpty() ? DefaultAccentHex() : accent, scheme);
 }
 
-void ApplyStyleSheet(QApplication& app, const QString& theme_id, const QString& style_root, const QString& accent_hex) {
-    const QString theme = IsKnownTheme(theme_id) ? theme_id : QString::fromLatin1(kThemeLight);
+AccentPalette CurrentAccentPalette() {
+    return CurrentThemePalette().accent;
+}
+
+void ApplyStyleSheet(QApplication& app, const QString& theme_id, const QString& style_root, const QString& accent_hex,
+                     const QString& scheme_id) {
+    const QString scheme_value = scheme_id.isEmpty() ? ResolveColorSchemeId() : scheme_id;
+    const QString requested_theme = IsKnownTheme(theme_id) ? theme_id : QString::fromLatin1(kThemeLight);
+    const ThemePalette palette = ResolveThemePalette(requested_theme, accent_hex, scheme_value);
+
+    // 显式方案自带底座主题；auto 跟随配置/系统主题
+    const QString theme = palette.dark ? QString::fromLatin1(kThemeDark) : QString::fromLatin1(kThemeLight);
     app.setProperty("appearanceTheme", theme);
-
-    const bool dark = theme == QLatin1String(kThemeDark);
-    const QString accent_value = accent_hex.isEmpty() ? DefaultAccentHex() : accent_hex;
-    app.setProperty("accentColor", accent_value);
-
-    const AccentPalette accent = MakeAccentPalette(accent_value, dark);
-    app.setPalette(dark ? MakeDarkPalette(accent) : MakeLightPalette(accent));
+    // auto 存配置里的原值：自绘控件会再按深色主题提亮一次，存解析后的值会提亮两遍
+    app.setProperty("accentColor", palette.explicit_roles ? palette.accent.accent.name()
+                                                          : (accent_hex.isEmpty() ? DefaultAccentHex() : accent_hex));
+    app.setProperty("colorScheme", scheme_value);
+    app.setPalette(palette.explicit_roles
+                       ? MakeSchemePalette(palette)
+                       : (palette.dark ? MakeDarkPalette(palette.accent) : MakeLightPalette(palette.accent)));
 
     // 全局字体走应用默认字体，不在 QSS 里用 `*` 铺 font-family
     QFont app_font = app.font();
@@ -269,5 +391,5 @@ void ApplyStyleSheet(QApplication& app, const QString& theme_id, const QString& 
         sheet += app_sheet;
     }
 
-    app.setStyleSheet(ApplyStyleTokens(sheet, accent));
+    app.setStyleSheet(ApplyStyleTokens(sheet, palette));
 }

@@ -20,6 +20,7 @@
 | --- | --- | --- |
 | `appearance/theme` | `light` | `light` / `dark`，重启生效 |
 | `appearance/accent` | `#0F766E` | 强调色 hex，设置页只能选内置预设，重启生效 |
+| `appearance/color_scheme` | `auto` | `auto` = 主题与强调色推导；其余为内置方案 id（如 `night-neon`），重启生效 |
 | `appearance/tab_position` | `top` | `top`（标签进标题栏，Chrome 风格）/ `left`（左侧可收起抽屉，悬停展开），即时生效 |
 | `appearance/tab_appearance` | `chrome` | `chrome`（圆角胶囊）/ `puzzle`（拼图块），即时生效 |
 | `appearance/custom_tooltip` | `true` | 自绘提示气泡；关掉回退到系统默认，即时生效 |

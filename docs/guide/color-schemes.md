@@ -1,0 +1,95 @@
+# 配色方案
+
+## 要解决的问题
+
+原来的颜色只有一条来源：一个强调色推导出 hover / pressed / selected / text，
+画布又是 `@accent`，内容卡片写死在 QSS 里。这种模型表达不了"黑底 + 银灰 + 荧光绿"
+这类独立搭配——它们不是同一个色相调出来的。
+
+现在分成两种来源：
+
+| 模式 | 谁来定颜色 | 谁在用 |
+| --- | --- | --- |
+| `auto` | 主题（浅/深）+ 强调色推导 | 现有界面，行为不变 |
+| 内置方案 | 一张内置表，显式给几个锚点，其余按规则推导 | 用户只能选，不能配 |
+
+配置键 `appearance/color_scheme`，默认 `auto`；也可以
+`QWIDGET_COLOR_SCHEME=night-neon` 临时覆盖。改方案重启生效——和主题、强调色
+同一节奏，因为要整套重抛样式表。
+
+## 数据模型
+
+`src/app/shared/style_sheet.h`：
+
+```cpp
+struct ColorScheme {
+    QString id, name;
+    bool explicit_roles;   // false = auto
+    bool dark_base;        // 底座层用深色还是浅色
+    QColor canvas;         // 窗口底色
+    QColor surface;        // 内容卡片
+    QColor surface_alt;    // 次要表面
+    QColor border, ink, ink_muted;
+    QColor accent, accent_hover, accent_pressed, accent_text;
+};
+```
+
+`ResolveThemePalette(theme, accent, scheme)` 把它解析成 `ThemePalette`：
+显式给的直接用，留空的按规则推：
+
+| 角色 | 留空时的推导 |
+| --- | --- |
+| `surface` | canvas 提亮 3%（深色底座）/ 压暗 3%（浅色） |
+| `surface_alt` | surface 再提亮/压暗 4% |
+| `ink` | surface 的对比色（`TextOn`） |
+| `ink_muted` | ink 与 surface 混合 62% |
+| `border` | ink 与 surface 混合 18% |
+| `accent_hover` | accent 提亮 8% |
+| `accent_pressed` | accent 压暗 10% |
+| `accent_text` | accent 的对比色 |
+
+解析结果同时喂给两个地方：`QPalette`（自绘控件读）与 QSS 的
+`@canvas` / `@surface` / `@surface-alt` / `@border` / `@ink` / `@ink-muted`
+token（`@accent-*` 照旧）。
+
+## 内置方案：霓虹夜色
+
+```cpp
+{"night-neon", "霓虹夜色", true, true,
+ QColor("#0F1618"),  // canvas
+ QColor("#151F21"),  // surface
+ QColor(),           // surface_alt 推导
+ QColor(), QColor(), QColor(),
+ QColor("#CFFA48"),  // accent
+ QColor("#B0BBBC"),  // accent_hover：银灰
+ QColor(), QColor()}
+```
+
+银灰放在 `accent_hover` 而不是 `surface_alt`，原因是文字对比度：一个 `ink`
+没法同时适配"深色画布"和"浅色次要表面"。放在 accent_hover 上，悬停背景变银灰，
+前景仍是 `accent_text`（荧光绿的对比色，深色），对比度成立；`surface_alt`
+则保持深色，卡片文字继续用浅色 ink。
+
+## 覆盖范围
+
+- **QPalette**：显式方案按角色填 Window/Base/AlternateBase/Text/Mid/Highlight…
+  首页卡片、提示气泡这类自绘控件自动跟随
+- **项目层 QSS**：主要表面、边框、文字已换成 token，方案能决定它们
+- **底座层 QSS 还没 token 化**：按钮、输入框、菜单这些控件仍按浅色/深色底座
+  出中性灰，只跟着方案选定的底色主题走。要让它们也完全跟随方案，需要把
+  `styles/<theme>/*.qss` 的硬编码逐条换 token（约 219 处，另开一个提交）
+- **横幅**：info/warning/action 仍是固定琥珀色，尚未接方案
+
+## 验证
+
+```bat
+run_qwidget_new_ui.bat --set appearance/color_scheme=night-neon
+```
+
+实机取像素：画布 `#0F1618`、卡片 `#151F21`、侧栏/标题栏 `#CFFA48`、卡片文字
+为浅色。auto 模式下同样三处仍是指定强调色与白色卡片，说明 token 化没有改变
+原有观感。
+
+`funq` 侧可以查设置页：`settings_color_scheme` 的 `currentIndex` 对应当前方案；
+选中内置方案后 `settings_theme` / `settings_accent` 的 `enabled` 为 false。
+注意禁用控件不会进入 active 状态，探针查它要用 `wait_active=False`。

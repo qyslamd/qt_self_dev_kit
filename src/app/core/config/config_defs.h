@@ -15,6 +15,12 @@ constexpr const char* kConfigAppearanceThemeDefault = kAppearanceThemeLight;
 constexpr const char* kConfigAppearanceAccent = "appearance/accent";
 constexpr const char* kConfigAppearanceAccentDefault = "#0F766E";
 
+// 配色方案：auto = 跟随主题与强调色；其余是内置方案的 id（只能选，不能配）。
+// 方案自带画布/表面/文字与强调色，重启生效
+constexpr const char* kConfigColorScheme = "appearance/color_scheme";
+constexpr const char* kConfigColorSchemeAuto = "auto";
+constexpr const char* kConfigColorSchemeDefault = kConfigColorSchemeAuto;
+
 // 标签条位置：top（顶部 Chrome 风格）/ left（左侧竖排），改完即时重建
 constexpr const char* kConfigTabPosition = "appearance/tab_position";
 constexpr const char* kAppearanceTabPositionTop = "top";
@@ -64,9 +70,10 @@ constexpr int kConfigFunqDefaultPort = 9001;
 // 改动后需要重启才生效的键：主窗口据此弹底部的重启提示条。
 // 外观三项都不在此列——主题与强调色重套样式表，标签位置重建布局。
 constexpr const char* kConfigRestartRequiredKeys[] = {
-    // 主题与强调色走重启：运行时重套样式表要给所有控件重新抛光，
+    // 主题、强调色与配色方案走重启：运行时重套样式表要给所有控件重新抛光，
     // 页面里藏着 QScintilla、九个滚动区这类重控件时，切换必卡
-    kConfigAppearanceTheme, kConfigAppearanceAccent, kConfigUiScaleIndex, kConfigFunqEnabled, kConfigFunqPort,
+    kConfigAppearanceTheme, kConfigAppearanceAccent, kConfigColorScheme,
+    kConfigUiScaleIndex,    kConfigFunqEnabled,      kConfigFunqPort,
 };
 
 #endif  // QWIDGET_NEW_UI_CORE_CONFIG_CONFIG_DEFS_H_

@@ -141,7 +141,7 @@ int main(int argc, char* argv[]) {
     ConfigManager::instance(ConfigFileFromArguments());
     ApplyCommandLineOverrides();
 
-    ApplyStyleSheet(app, ResolveThemeId(), QString(), ResolveAccentHex());
+    ApplyStyleSheet(app, ResolveThemeId(), QString(), ResolveAccentHex(), ResolveColorSchemeId());
 
     // UI 测试入口：环境变量优先，其次配置；只监听回环，默认关闭
     const QString funq_env = qEnvironmentVariable("QWIDGET_FUNQ").trimmed();
