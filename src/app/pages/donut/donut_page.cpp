@@ -154,6 +154,29 @@ QVector<donut::DonutItem> PresetItems(int preset) {
     if (preset == 2) {
         return {Item(QStringLiteral("merge"), QStringLiteral("合并 PDF"))};
     }
+    if (preset == 3) {
+        donut::DonutItem disabled = Item(QStringLiteral("gray"), QStringLiteral("灰度"), QStringLiteral("同格式"));
+        disabled.is_enabled = false;
+        disabled.disabled_reason = QStringLiteral("当前格式不支持灰度");
+        return {
+            GroupItem(QStringLiteral("docs"), QStringLiteral("文档"),
+                      {Item(QStringLiteral("docx"), QStringLiteral("DOCX")),
+                       Item(QStringLiteral("hwp"), QStringLiteral("HWP")),
+                       Item(QStringLiteral("epub"), QStringLiteral("EPUB"))}),
+            GroupItem(QStringLiteral("images"), QStringLiteral("图片"),
+                      {Item(QStringLiteral("jpg70"), QStringLiteral("JPG 70%"), QStringLiteral("同格式")),
+                       Item(QStringLiteral("gif"), QStringLiteral("GIF")),
+                       Item(QStringLiteral("avif"), QStringLiteral("AVIF"))}),
+            Item(QStringLiteral("zip"), QStringLiteral("压缩包 ZIP"), QStringLiteral("体积更小")),
+            Item(QStringLiteral("merge"), QStringLiteral("合并 PDF")),
+            Item(QStringLiteral("ocr"), QStringLiteral("OCR 文本"), QStringLiteral("提取文字")),
+            Item(QStringLiteral("scan"), QStringLiteral("扫描件"), QStringLiteral("增强对比")),
+            disabled,
+            Item(QStringLiteral("encrypt"), QStringLiteral("加密文档"), QStringLiteral("需密码")),
+            Item(QStringLiteral("stitch"), QStringLiteral("长图拼接")),
+            Item(QStringLiteral("print"), QStringLiteral("打印"), QStringLiteral("双面")),
+        };
+    }
 
     donut::DonutItem disabled = Item(QStringLiteral("gray"), QStringLiteral("灰度"), QStringLiteral("同格式"));
     disabled.is_enabled = false;
@@ -272,6 +295,7 @@ QWidget* DonutPage::BuildPanel(QWidget* parent) {
     preset_combo_->addItem(QStringLiteral("6 项（含分组、含禁用）"));
     preset_combo_->addItem(QStringLiteral("3 项"));
     preset_combo_->addItem(QStringLiteral("1 项"));
+    preset_combo_->addItem(QStringLiteral("10 项（两组、含禁用）"));
     layout->addWidget(preset_combo_);
 
     // --- 尺寸与透明度 ---

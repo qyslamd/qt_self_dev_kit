@@ -7,7 +7,7 @@ funq 的意图是像用户一样操作界面——点击、拖拽、按键——
   B. 按键输入 ×2    → CenterTitle / CenterSubtitle（Ctrl+A 全选后逐字键入）
   C. 中心点击       → CenterInvoked 回显
   D. 绕圈坐标点击   → 默认预设 SegmentInvoked 回显
-  E. 点开预设下拉、点列表行 → Items 切片数回显 + 单片 label 回显
+  E. 点开预设下拉、选多项预设 → Items 切片数回显 + 多条切片点击回显
   F. 开关点击 ×3    → IsEditMode / AllowContextEdit / ReserveSubRing
   G. 色块点击 → 取色对话框键入 hex 与 alpha spin → OK，×9 → 9 个 *Brush 颜色
 
@@ -169,9 +169,10 @@ check(text is not None,
       "默认预设绕圈点击未回显 SegmentInvoked，最后 status=%r" % status_text())
 print("  默认预设: %s" % text)
 
-# --- E. 预设下拉点选「1 项」+ 单片绕圈点击 ----------------------------------
-# Items 无法 funq 往返（见文件头），改经预设下拉驱动，用切片 label 验证内容
-print("E. 预设下拉选「1 项」")
+# --- E. 预设下拉切到多项预设 + 多条切片点击 ---------------------------------
+# Items 无法 funq 往返（见文件头），改经预设下拉驱动，用多片布局和点击 label 验证内容；
+# 不切到「1 项」：只有一片时布局、分组和禁用等效果都看不出来
+print("E. 预设下拉选「10 项（两组、含禁用）」")
 
 
 def select_preset(row):
@@ -181,13 +182,26 @@ def select_preset(row):
     select_combo_row(client, combo, row)
 
 
-select_preset(2)  # 「1 项」预设
-check(wait_for(lambda: "1 个切片" in status_text()),
-      "预设切换未回显切片数：%r" % status_text())
-text = sweep("合并 PDF")
-check(text is not None,
-      "1 片预设绕圈点击未回显「合并 PDF」，最后 status=%r" % status_text())
-print("  1 片预设: %s" % text)
+RICH_PRESET_ROW = 3
+RICH_PRESET_COUNT = 10
+select_preset(RICH_PRESET_ROW)
+check(wait_for(lambda: "%d 个切片" % RICH_PRESET_COUNT in status_text()),
+      "多片预设切换未回显切片数：%r" % status_text())
+
+# 按切片中心角点击几个普通切片，确认多项布局下索引和 label 都对得上
+for index, label in ((2, "压缩包 ZIP"), (3, "合并 PDF"), (7, "加密文档")):
+    p = menu.properties()
+    cx, cy = p.get("width") // 2, p.get("height") // 2
+    r_out = p.get("OuterRadius", 150.0)
+    r_in = r_out * p.get("HoleRatio", 0.42)
+    radius = int((r_out + r_in) / 2)
+    angle = 2.0 * math.pi * index / RICH_PRESET_COUNT
+    x = cx + int(radius * math.sin(angle))
+    y = cy - int(radius * math.cos(angle))
+    menu.drag_n_drop(src_pos=(x, y), dest_pos=(x, y))
+    check(wait_for(lambda: ("SegmentInvoked(%d)：%s" % (index, label)) in status_text()),
+          "多片预设第 %d 片应回显「%s」：%r" % (index, label, status_text()))
+print("  多片预设：切片数=%d，多个切片点击回显一致" % RICH_PRESET_COUNT)
 
 # --- F. 开关点击：布尔 3 项 -------------------------------------------------
 print("F. 交互开关点击")
