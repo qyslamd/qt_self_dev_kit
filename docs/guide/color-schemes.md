@@ -19,7 +19,7 @@
 
 ## 数据模型
 
-`src/app/shared/style_sheet.h`：
+`src/app/shared/theme_style.h`：
 
 ```cpp
 struct ColorScheme {

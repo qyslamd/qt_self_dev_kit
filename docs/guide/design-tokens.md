@@ -48,7 +48,7 @@
 ```
 
 Qt 的样式表没有变量语法，只能做字符串替换；替换表在
-`shared/style_sheet.cpp` 的 `ApplyStyleTokens` 里，新增令牌只需加一行。
+`shared/theme_style.cpp` 的 `ApplyStyleTokens` 里，新增令牌只需加一行。
 
 **代码**：自绘控件（开关、悬停按钮、Toast、涟漪、引导遮罩）直接读常量，
 不再写魔法数字。例如涟漪的时长从 `900` 改成 `design_tokens::kDurationRipple`，

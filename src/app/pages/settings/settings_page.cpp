@@ -4,7 +4,7 @@
 #include "core/config/config_manager.h"
 #include "pages/settings/funq_demo_panel.h"
 #include "shared/no_shadow_combobox.h"
-#include "shared/style_sheet.h"
+#include "shared/theme_style.h"
 #include "shared/theme_switch_button.h"
 
 #include <QCheckBox>
@@ -78,7 +78,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     auto* scheme_combo = new NoShadowQComboBox(card);
     scheme_combo->setObjectName(QStringLiteral("settings-color-scheme"));
     scheme_combo->addItem(QStringLiteral("自动 · 跟随主题与强调色"), QString::fromLatin1(kConfigColorSchemeAuto));
-    for (const ColorScheme& scheme : ColorSchemes()) {
+    for (const theme_style::ColorScheme& scheme : theme_style::ColorSchemes()) {
         scheme_combo->addItem(scheme.name, scheme.id);
     }
     const QString scheme_value = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigColorScheme),
@@ -107,7 +107,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     accent_row->addStretch(1);
     auto* accent_combo = new NoShadowQComboBox(card);
     accent_combo->setObjectName(QStringLiteral("settings-accent"));
-    for (const AccentPreset& preset : AccentPresets()) {
+    for (const theme_style::AccentPreset& preset : theme_style::AccentPresets()) {
         QPixmap swatch(14, 14);
         swatch.fill(QColor(preset.hex));
         accent_combo->addItem(QIcon(swatch), preset.name, preset.hex);

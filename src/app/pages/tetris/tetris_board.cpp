@@ -1,6 +1,6 @@
 #include "tetris_board.h"
 
-#include "shared/style_sheet.h"
+#include "shared/theme_style.h"
 
 #include <QColor>
 #include <QJsonArray>
@@ -314,7 +314,7 @@ void TetrisBoardWidget::DrawCell(QPainter& painter, int col, int row, const QCol
 }
 
 void TetrisBoardWidget::DrawOverlay(QPainter& painter, const QString& title, const QString& subtitle) const {
-    const bool dark = IsDarkTheme();
+    const bool dark = theme_style::IsDarkTheme();
     const QRectF board = BoardRect();
     QColor mask = dark ? QColor(15, 17, 21, 190) : QColor(248, 250, 252, 205);
     painter.setPen(Qt::NoPen);
@@ -341,7 +341,7 @@ void TetrisBoardWidget::DrawOverlay(QPainter& painter, const QString& title, con
 
 void TetrisBoardWidget::paintEvent(QPaintEvent* event) {
     Q_UNUSED(event);
-    const bool dark = IsDarkTheme();
+    const bool dark = theme_style::IsDarkTheme();
     const QRectF board = BoardRect();
     const qreal cell = CellSize();
 
@@ -350,7 +350,7 @@ void TetrisBoardWidget::paintEvent(QPaintEvent* event) {
 
     QColor border = BorderColor(dark);
     if (hasFocus()) {
-        border = CurrentAccentPalette().accent;
+        border = theme_style::CurrentAccentPalette().accent;
     }
     painter.setPen(QPen(border, hasFocus() ? 2.0 : 1.0));
     painter.setBrush(BoardColor(dark));

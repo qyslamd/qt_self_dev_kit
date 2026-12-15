@@ -1,7 +1,7 @@
 #include "style_gallery_page.h"
 
 #include "shared/design_tokens.h"
-#include "shared/style_sheet.h"
+#include "shared/theme_style.h"
 #include "shell/tabbar_style.h"
 
 #include <QCheckBox>
@@ -660,7 +660,7 @@ void StyleGalleryPage::ApplyTabPalette() {
     // 页内标签条不跟品牌色走，用中性的"轨道 + 卡片"配色。
     // TabBarStyle 取的就是这几列：Window 是轨道底，Base 是选中块，
     // AlternateBase 是悬停块，Text/HighlightedText 是文字。
-    const bool dark = IsDarkTheme();
+    const bool dark = theme_style::IsDarkTheme();
     QPalette palette = tabs_->palette();
     palette.setColor(QPalette::Window, dark ? QColor(0x20, 0x20, 0x23) : QColor(0xF5, 0xF6, 0xF8));
     palette.setColor(QPalette::Base, dark ? QColor(0x2C, 0x2C, 0x30) : QColor(0xFF, 0xFF, 0xFF));
@@ -676,7 +676,7 @@ void StyleGalleryPage::ApplySourceTheme() {
         return;
     }
     // 纸色和字色由 QSS（@surface / @ink）负责；这里只给语法高亮配两套颜色
-    const bool dark = IsDarkTheme();
+    const bool dark = theme_style::IsDarkTheme();
     const QColor comment = dark ? QColor(0x7E, 0xA8, 0x6A) : QColor(0x6A, 0x73, 0x7D);
     const QColor keyword = dark ? QColor(0x6C, 0xA8, 0xE0) : QColor(0x00, 0x5C, 0xC5);
     const QColor value = dark ? QColor(0xD9, 0x9A, 0x7A) : QColor(0xA3, 0x15, 0x15);

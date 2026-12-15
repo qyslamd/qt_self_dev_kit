@@ -1,11 +1,13 @@
-#ifndef QWIDGET_NEW_UI_STYLE_STYLE_SHEET_H_
-#define QWIDGET_NEW_UI_STYLE_STYLE_SHEET_H_
+#ifndef QWIDGET_NEW_UI_SHARED_THEME_STYLE_H_
+#define QWIDGET_NEW_UI_SHARED_THEME_STYLE_H_
 
 #include <QColor>
 #include <QString>
 #include <QVector>
 
 class QApplication;
+
+namespace theme_style {
 
 // 强调色的预设项：名称只用于界面展示，hex 是实际写入配置的值
 struct AccentPreset {
@@ -144,4 +146,6 @@ AccentPalette CurrentAccentPalette();
 void ApplyStyleSheet(QApplication& app, const QString& theme_id, const QString& style_root = QString(),
                      const QString& accent_hex = QString(), const QString& scheme_id = QString());
 
-#endif  // QWIDGET_NEW_UI_STYLE_STYLE_SHEET_H_
+}  // namespace theme_style
+
+#endif  // QWIDGET_NEW_UI_SHARED_THEME_STYLE_H_

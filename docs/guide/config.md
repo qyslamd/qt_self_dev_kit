@@ -93,7 +93,7 @@ objectName（`settingsRowBadge` / `restartHintBar` / `restartNowButton` /
 - 项目层：`qss/app.qss`，本仓标题栏、侧栏、设置页等规则，最后加载，
   objectName 选择器覆盖底座
 - 两层都只有一份文件，深浅主题的差异全部由令牌取值表达（`@accent-*`、
-  `@base-*`、`@canvas` / `@surface` / `@ink` 等），由 `style_sheet.cpp` 按
+  `@base-*`、`@canvas` / `@surface` / `@ink` 等），由 `theme_style.cpp` 按
   主题与配色方案替换；源文件在 `src/app/resources/styles/`，POST_BUILD 整体
   拷到 exe 旁的 `qss/` 下
 - **只改 QSS 不会触发拷贝**：拷贝挂在 exe 的 POST_BUILD 上，没有源码改动时

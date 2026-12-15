@@ -1,6 +1,6 @@
 #include "titlebar.h"
 
-#include "shared/style_sheet.h"
+#include "shared/theme_style.h"
 #include "systembutton.h"
 
 #include <QApplication>
@@ -153,9 +153,9 @@ void TitleBar::SetTitleVisible(bool visible) {
 void TitleBar::RefreshTitleColor() {
     // 底座 label.qss 给所有 QLabel 设了 color，QSS 优先级高于 palette，
     // 只改 palette 会被它盖掉，所以把反色写回样式表。
-    // 取值和标签条文字同源（AccentPalette::text，按主色亮度挑白或深色），
+    // 取值和标签条文字同源（theme_style::AccentPalette::text，按主色亮度挑白或深色），
     // 两处颜色才不会一个白一个黑。
-    const QColor color = CurrentAccentPalette().text;
+    const QColor color = theme_style::CurrentAccentPalette().text;
     title_label_->setStyleSheet(QStringLiteral("color: %1;").arg(color.name()));
 }
 
@@ -167,7 +167,7 @@ QToolButton* TitleBar::CreateButton(const QString& object_name) {
     button->setFixedWidth(kButtonWidth);
 
     // 图标跟标题文字同色：主色深时白、浅时深，换强调色或方案不用另配资源
-    const QColor color = CurrentAccentPalette().text;
+    const QColor color = theme_style::CurrentAccentPalette().text;
     int icon_size = 12;
     QString normal;
     QString checked;

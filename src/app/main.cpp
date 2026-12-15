@@ -1,7 +1,7 @@
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"
 #include "funq_embed/funq_embed.h"
-#include "shared/style_sheet.h"
+#include "shared/theme_style.h"
 #include "shell/mainwindow.h"
 
 #include <QApplication>
@@ -141,7 +141,8 @@ int main(int argc, char* argv[]) {
     ConfigManager::instance(ConfigFileFromArguments());
     ApplyCommandLineOverrides();
 
-    ApplyStyleSheet(app, ResolveThemeId(), QString(), ResolveAccentHex(), ResolveColorSchemeId());
+    theme_style::ApplyStyleSheet(app, theme_style::ResolveThemeId(), QString(), theme_style::ResolveAccentHex(),
+                                 theme_style::ResolveColorSchemeId());
 
     // UI 测试入口：环境变量优先，其次配置；只监听回环，默认关闭
     const QString funq_env = qEnvironmentVariable("QWIDGET_FUNQ").trimmed();

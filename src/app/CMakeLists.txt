@@ -53,10 +53,10 @@ add_executable(${TARGET_NAME} WIN32
     shared/quick_switch.h
     shared/tooltip_bubble.cpp
     shared/tooltip_bubble.h
-    shared/style_sheet.cpp
+    shared/theme_style.cpp
     shared/toast.cpp
     shared/toast.h
-    shared/style_sheet.h
+    shared/theme_style.h
     shared/theme_switch_button.cpp
     shared/theme_switch_button.h
     shell/mainwindow.cpp

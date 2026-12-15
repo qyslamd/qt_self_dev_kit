@@ -1,4 +1,4 @@
-#include "style_sheet.h"
+#include "theme_style.h"
 
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"
@@ -13,6 +13,8 @@
 #include <QPalette>
 #include <QWKCore/styleagent.h>
 #include <cmath>
+
+namespace theme_style {
 
 namespace {
 
@@ -593,3 +595,5 @@ void ApplyStyleSheet(QApplication& app, const QString& theme_id, const QString& 
 
     app.setStyleSheet(ApplyStyleTokens(sheet, palette));
 }
+
+}  // namespace theme_style

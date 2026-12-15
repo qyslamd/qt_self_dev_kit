@@ -3,7 +3,7 @@
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"
 #include "shared/design_tokens.h"
-#include "shared/style_sheet.h"
+#include "shared/theme_style.h"
 
 #include <QBrush>
 #include <QColor>
@@ -412,10 +412,10 @@ void ApplyTabBarPalette(QTabBar* bar) {
     if (bar == nullptr) {
         return;
     }
-    const bool dark = IsDarkTheme();
+    const bool dark = theme_style::IsDarkTheme();
 
     // 顶部与左侧共用一套主色配色：条底主色、未选白字、选中态用内容色胶囊
-    const AccentPalette accent = CurrentAccentPalette();
+    const theme_style::AccentPalette accent = theme_style::CurrentAccentPalette();
     QPalette palette = bar->palette();
     palette.setColor(QPalette::Window, accent.accent);
     palette.setColor(QPalette::Base, dark ? QColor(0x1e, 0x1e, 0x1e) : QColor(0xff, 0xff, 0xff));

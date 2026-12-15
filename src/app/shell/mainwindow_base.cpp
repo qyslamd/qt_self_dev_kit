@@ -4,7 +4,7 @@
 #include "core/config/config_manager.h"
 #include "shared/click_ripple.h"
 #include "shared/design_tokens.h"
-#include "shared/style_sheet.h"
+#include "shared/theme_style.h"
 #include "shared/tooltip_bubble.h"
 #include "shell/tab_scroll_frame.h"
 #include "shell/tabbar_style.h"
@@ -587,7 +587,7 @@ void MainWindowBase::UpdateSidePinIcon() {
         return;
     }
     // 侧栏底色是主色，图标按主色的反色染，换方案也不用备两套图
-    const QColor color = CurrentAccentPalette().text;
+    const QColor color = theme_style::CurrentAccentPalette().text;
     const QString path =
         side_pinned_ ? QStringLiteral(":/window-bar/pin.svg") : QStringLiteral(":/window-bar/un_pin.svg");
     side_pin_button_->setIcon(QIcon(TintPixmap(QIcon(path).pixmap(16, 16), color)));
@@ -861,7 +861,7 @@ void MainWindowBase::UpdateTabIcons(QTabBar* bar) {
     if (bar == nullptr) {
         return;
     }
-    const AccentPalette accent = CurrentAccentPalette();
+    const theme_style::AccentPalette accent = theme_style::CurrentAccentPalette();
     const int current = bar->currentIndex();
     for (int i = 0; i < bar->count() && i < pages_.size(); ++i) {
         const QIcon& icon = pages_.at(i).icon;
