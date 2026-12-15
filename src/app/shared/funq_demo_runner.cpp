@@ -30,7 +30,7 @@ QString TailLine(const QString& output, int code) {
 
 FunqDemoRunner::FunqDemoRunner(QObject* parent) : QObject(parent) {}
 
-void FunqDemoRunner::Start() {
+void FunqDemoRunner::Start(double action_delay) {
     if (process_ != nullptr) {
         return;
     }
@@ -63,7 +63,8 @@ void FunqDemoRunner::Start() {
 
     process_ = new QProcess(this);
     process_->setProgram(python);
-    process_->setArguments({script, QStringLiteral("--port"), QString::number(port), QStringLiteral("--slow")});
+    process_->setArguments({script, QStringLiteral("--port"), QString::number(port), QStringLiteral("--delay-action"),
+                            QString::number(action_delay, 'f', 2)});
     // 探针可能边跑边输出，合并两个通道省得漏掉报错
     process_->setProcessChannelMode(QProcess::MergedChannels);
     // Python 写管道时按系统代码页编码，不声明 UTF-8 的话中文全是乱码

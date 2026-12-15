@@ -72,10 +72,10 @@ $env:QWIDGET_FUNQ="1"; $env:QWIDGET_FUNQ_PORT="9001"; & "D:\trae_workspace\qwidg
 ```
 
 ```powershell
-$env:QWIDGET_FUNQ_PORT="9001"; python "D:\trae_workspace\qwidget-new-ui\scripts\funq\probe_demo.py" --port 9001 --slow
+$env:QWIDGET_FUNQ_PORT="9001"; python "D:\trae_workspace\qwidget-new-ui\scripts\funq\probe_demo.py" --port 9001 --delay-action 0.9
 ```
 
-`--slow` 是给眼睛看的节奏（每步 2.2 秒，涟漪本身 0.9 秒），不加就全速。窗口别被挡住，涟漪和标签
+`--delay-action` 是动作之间的停顿（默认 0.9 秒，约等于一次点击涟漪），调小就快进。窗口别被挡住，涟漪和标签
 切换都在程序窗口里；控制台会逐步打印走到第几步，最后一行 `DEMO OK`。
 
 单元测试统一用 `cmake/test_helpers.cmake` 的 `add_unit_test(NAME ... SOURCES ...)` 注册：产物进 `build/tests`，自动链接 gtest 并注入 Qt 运行环境，`ENV "KEY=VALUE"` 可追加环境变量。

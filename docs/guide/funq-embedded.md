@@ -141,7 +141,7 @@ client.widget(alias="tetris_start_button").click()
 设置页 → 调试服务卡片里有个「运行自动化演示」按钮。点下去之后：
 
 1. 服务端没在跑就地开一个（端口 9040），不用先改配置再重启
-2. 用 `QProcess` 拉起 `bin/funq/probe_demo.py --port <端口> --slow`
+2. 用 `QProcess` 拉起 `bin/funq/probe_demo.py --port <端口> --delay-action 0.9`
 3. 探针反过来用 funq 驱动应用：切页、点开关、点按钮、看 Toast、读棋盘状态
 4. 每一步通过 `reportStatus` 打到浮层，右下角的进度列表跟着往下走
 5. 探针的 stdout/stderr 实时汇进同一个框，结束时再看退出码写「通过/失败」
@@ -183,7 +183,7 @@ $env:QWIDGET_FUNQ="1"; $env:QWIDGET_FUNQ_PORT="9001"; & "D:\trae_workspace\qwidg
 ```
 
 ```powershell
-$env:QWIDGET_FUNQ_PORT="9001"; python "D:\trae_workspace\qwidget-new-ui\scripts\funq\probe_demo.py" --port 9001 --slow
+$env:QWIDGET_FUNQ_PORT="9001"; python "D:\trae_workspace\qwidget-new-ui\scripts\funq\probe_demo.py" --port 9001 --delay-action 0.9
 ```
 
 浮层只有在应用里点过「运行自动化演示」才存在；控制台直接跑时探针找不到它会退回

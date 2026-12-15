@@ -60,6 +60,8 @@ void MainWindow::InitHomePage() {
         {QStringLiteral("test_add_50_pages"), QStringLiteral("测试添加50个页面"),
          QStringLiteral("用于测试大量页面的情况。"), QIcon(QStringLiteral(":/icons/settings.svg")),
          [this]() { return new QWidget(this); }},
+        {QStringLiteral("add_all"), QStringLiteral("添加所有页面"), QStringLiteral("除了主页和50测试页面外全部添加"),
+         QIcon(QStringLiteral(":/icons/settings.svg")), [this]() { return new QWidget(this); }},
     };
 
     QList<HomePageEntry> entries;
@@ -149,6 +151,8 @@ QVariant MainWindow::OpenPage(const QVariant& id) {
 }
 
 void MainWindow::OpenPage(const QString& id) {
+#define Test
+#ifdef Test
     if (id == QStringLiteral("test_add_50_pages")) {
         static bool kPagesAdded = false;
         if (!kPagesAdded) {
@@ -166,7 +170,27 @@ void MainWindow::OpenPage(const QString& id) {
             ShowToast(this, QStringLiteral("50个测试页面已经添加，无需重复"), ToastKind::kWarning);
         }
         return;
+    } else if (id == QStringLiteral("add_all")) {
+        static bool kPagesAdded = false;
+        if (!kPagesAdded) {
+            for (auto const& pageId : QStringList{
+                     "guide",
+                     "toolbox",
+                     "toast",
+                     "tetris",
+                     "gallery",
+                     "about",
+                     "settings",
+                 }) {
+                OpenPage(pageId);
+            }
+            kPagesAdded = true;
+        } else {
+            ShowToast(this, QStringLiteral("所有测试页面已经添加，无需重复"), ToastKind::kWarning);
+        }
+        return;
     }
+#endif
 
     // 已经开着就切过去，不重复造
     if (QWidget* opened = open_pages_.value(id, nullptr)) {

@@ -14,11 +14,16 @@ class QTimer;
 class FunqDemoRunner : public QObject {
     Q_OBJECT
 public:
+    // 动作之间停顿的默认值：约等于一次外部点击涟漪（900ms）
+    static constexpr double kDefaultActionDelay = 0.9;
+
     explicit FunqDemoRunner(QObject* parent = nullptr);
 
     bool IsRunning() const { return process_ != nullptr; }
 
-    void Start();
+    // action_delay 透传给探针的 --delay-action，每个动作之后停这么久。
+    // 演示节奏只有这一个旋钮，不进配置、也不读环境变量
+    void Start(double action_delay = kDefaultActionDelay);
 
 signals:
     // 服务端就绪，端口给界面显示
