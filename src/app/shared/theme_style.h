@@ -125,8 +125,15 @@ AccentPalette MakeAccentPalette(const QString& accent_hex, bool dark_theme);
 QString ApplyStyleTokens(const QString& qss, const ThemePalette& palette);
 
 // 主题 id：只有 "light" / "dark"。
-// 解析顺序：环境变量 QWIDGET_THEME > 系统主题（QWK StyleAgent）> light。
+// 解析顺序：环境变量 QWIDGET_THEME > 配置值（system 跟系统、light/dark 手动指定）。
+// 未知值同样按系统走，见 theme_resolve.h
 QString ResolveThemeId();
+
+// 主题 id 是否可能由系统决定（system 与任何未知值都算）
+bool IsSystemThemeSetting(const QString& setting);
+
+// 系统当前是否为深色（QWK StyleAgent 查一次注册表；高对比度/未知按浅色）
+bool IsSystemThemeDark();
 
 // 强调色 hex：环境变量 QWIDGET_ACCENT > 默认值（蓝 #0078D4）
 QString ResolveAccentHex();

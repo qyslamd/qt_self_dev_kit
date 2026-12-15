@@ -40,6 +40,7 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 #include <QVariantAnimation>
+#include <QWKCore/styleagent.h>
 #include <QWKWidgets/widgetwindowagent.h>
 
 #ifdef Q_OS_WIN
@@ -166,6 +167,26 @@ MainWindowBase::MainWindowBase(QWidget* parent) : QMainWindow(parent) {
     ClickRipple::Install(this);
     // 自绘提示气泡：拦下 QEvent::ToolTip，配置关掉就回退到 Qt 默认
     TooltipBubble::Install();
+
+    // 主题、强调色与配色方案即时生效：重套样式表，再让按配色生成的标签图标重新染色。
+    // 延后一拍：别在设置页自己的信号栈里重抛光它正在用的控件
+    connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
+        if (key == QLatin1String(kConfigAppearanceTheme) || key == QLatin1String(kConfigAppearanceAccent) ||
+            key == QLatin1String(kConfigColorScheme)) {
+            QTimer::singleShot(0, this, &MainWindowBase::ApplyAppearance);
+        }
+    });
+    // 跟随系统：系统深浅色一变就重套一次；手动指定 light/dark 时不干预。
+    // 系统主题只在创建时查一次，要拿到变化必须留一个常驻的 StyleAgent
+    system_theme_agent_ = new QWK::StyleAgent(this);
+    connect(system_theme_agent_, &QWK::StyleAgent::systemThemeChanged, this, [this]() {
+        const QString setting = ConfigManager::instance().get<QString>(
+            QString::fromLatin1(kConfigAppearanceTheme), QString::fromLatin1(kConfigAppearanceThemeDefault));
+        if (!theme_style::IsSystemThemeSetting(setting)) {
+            return;
+        }
+        QTimer::singleShot(0, this, &MainWindowBase::ApplyAppearance);
+    });
 
     // 标签位置即时生效：配置一变就重建布局。延后一拍执行，
     // 避免在设置页自己的信号栈里把它删掉
@@ -852,6 +873,22 @@ QVariant MainWindowBase::RemovePage(const QVariant& page) {
     }
     RemovePage(target);
     return QVariant(true);
+}
+
+void MainWindowBase::ApplyAppearance() {
+    theme_style::ApplyStyleSheet(*qApp, theme_style::ResolveThemeId(), QString(), theme_style::ResolveAccentHex(),
+                                 theme_style::ResolveColorSchemeId());
+    if (title_bar_ != nullptr) {
+        title_bar_->RefreshTitleColor();
+    }
+    // 标签条装了自定义样式，QSS 管不到它，底色只能按新主题重算一遂；
+    // 标签图标是按配色染好的位图，不重染也还留着旧主题的颜色
+    ApplyTabBarPalette(tabs_);
+    UpdateTabIcons();
+    if (tab_scroll_ != nullptr) {
+        tab_scroll_->Refresh();
+    }
+    update();
 }
 
 void MainWindowBase::UpdateTabIcons(QTabBar* bar) {

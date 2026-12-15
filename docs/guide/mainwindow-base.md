@@ -26,7 +26,8 @@
 | 标签条与页面栈 | 基类 | 位置（顶部/左侧）读配置，随时重建布局 |
 | 标签溢出滚动 | 基类 | 外层 `TabScrollFrame` 提供两端箭头，见 [tabs-overflow.md](tabs-overflow.md) |
 | 侧栏抽屉的收起/悬停展开 | 基类 | 顶部模式不出现；面板顶部有 pin/un_pin 固定按钮，图标按主色反色染 |
-| 重启提示条 | 基类 | 监听 `kConfigRestartRequiredKeys`（只剩 funq 两个键） |
+| 重启提示条 | 基类 | 监听 `kConfigRestartRequiredKeys`（只剩界面缩放与 funq 两个键） |
+| 主题即时生效与系统跟随 | 基类 | 订阅 `configChanged` 重套样式表；持有常驻 `QWK::StyleAgent` 跟随系统深浅色 |
 | 有哪些页面、页面内容 | 业务 | `AddPage` 登记 |
 
 ## 公开接口

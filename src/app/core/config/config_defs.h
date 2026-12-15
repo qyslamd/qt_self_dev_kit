@@ -5,18 +5,20 @@
 constexpr int kConfigVersion = 1;
 
 // ===== 外观 =====
-// light / dark；QSS 位于 exe 旁的 qss/app.qss 与 qss/base/，重启生效
+// system：跟随系统深浅色；light / dark：手动指定。
+// QSS 位于 exe 旁的 qss/app.qss 与 qss/base/，改完即时重套样式表
 constexpr const char* kConfigAppearanceTheme = "appearance/theme";
+constexpr const char* kAppearanceThemeSystem = "system";
 constexpr const char* kAppearanceThemeLight = "light";
 constexpr const char* kAppearanceThemeDark = "dark";
-constexpr const char* kConfigAppearanceThemeDefault = kAppearanceThemeLight;
+constexpr const char* kConfigAppearanceThemeDefault = kAppearanceThemeSystem;
 
 // 强调色：存预设的 hex，设置页只允许选内置预设
 constexpr const char* kConfigAppearanceAccent = "appearance/accent";
 constexpr const char* kConfigAppearanceAccentDefault = "#0F766E";
 
 // 配色方案：auto = 跟随主题与强调色；其余是内置方案的 id（只能选，不能配）。
-// 方案自带画布/表面/文字与强调色，重启生效
+// 方案自带画布/表面/文字与强调色，改完即时生效
 constexpr const char* kConfigColorScheme = "appearance/color_scheme";
 constexpr const char* kConfigColorSchemeAuto = "auto";
 constexpr const char* kConfigColorSchemeDefault = kConfigColorSchemeAuto;
@@ -68,12 +70,12 @@ constexpr const char* kConfigFunqPort = "dev/funq_port";
 constexpr int kConfigFunqDefaultPort = 9001;
 
 // 改动后需要重启才生效的键：主窗口据此弹底部的重启提示条。
-// 外观三项都不在此列——主题与强调色重套样式表，标签位置重建布局。
+// 外观各项都不在此列——主题与强调色重套样式表，标签位置重建布局；
+// 只剩界面缩放与 funq 服务端这类进程启动期才能确定的东西
 constexpr const char* kConfigRestartRequiredKeys[] = {
-    // 主题、强调色与配色方案走重启：运行时重套样式表要给所有控件重新抛光，
-    // 页面里藏着编辑器、九个滚动区这类重控件时，切换必卡
-    kConfigAppearanceTheme, kConfigAppearanceAccent, kConfigColorScheme,
-    kConfigUiScaleIndex,    kConfigFunqEnabled,      kConfigFunqPort,
+    kConfigUiScaleIndex,
+    kConfigFunqEnabled,
+    kConfigFunqPort,
 };
 
 #endif  // QWIDGET_NEW_UI_CORE_CONFIG_CONFIG_DEFS_H_

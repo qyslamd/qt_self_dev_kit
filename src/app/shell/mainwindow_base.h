@@ -21,8 +21,9 @@ class TabScrollFrame;
 class TitleBar;
 
 namespace QWK {
+class StyleAgent;
 class WidgetWindowAgent;
-}
+}  // namespace QWK
 
 // 无边框主窗口基类：窗口代理、标题栏、标签页、侧栏抽屉与重启提示都由这里管，
 // 业务只负责用 AddPage 登记页面、需要时往标题栏塞控件
@@ -102,6 +103,8 @@ private:
     void ToggleTabPosition();
     void ToggleSidePanel();
     // 显式传标签条：重建期间成员 tabs_ 还指着旧对象/为空，不能依赖它
+    // 按当前配置重套样式表，并刷新依赖配色的位图
+    void ApplyAppearance();
     void UpdateTabIcons(QTabBar* bar = nullptr);
     // 首页在 pages_ 里的当前下标（拖动标签后不再是 0）
     int HomePageIndex() const;
@@ -111,6 +114,8 @@ private:
     void RepositionCloseButtons(QTabBar* bar);
 
     QWK::WidgetWindowAgent* window_agent_ = nullptr;
+    // 系统深浅色变化的监听：只有配置是 system 时才重套样式表
+    QWK::StyleAgent* system_theme_agent_ = nullptr;
     TitleBar* title_bar_ = nullptr;
     QWidget* central_ = nullptr;
     QStackedWidget* stack_ = nullptr;

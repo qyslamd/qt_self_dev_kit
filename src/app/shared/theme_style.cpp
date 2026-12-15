@@ -3,6 +3,7 @@
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"
 #include "shared/design_tokens.h"
+#include "shared/theme_resolve.h"
 
 #include <QApplication>
 #include <QCoreApplication>
@@ -474,22 +475,26 @@ QString ApplyStyleTokens(const QString& qss, const ThemePalette& palette) {
 }
 
 QString ResolveThemeId() {
-    QString theme = qEnvironmentVariable("QWIDGET_THEME").trimmed().toLower();
-    if (IsKnownTheme(theme)) {
-        return theme;
+    const QString from_env = qEnvironmentVariable("QWIDGET_THEME").trimmed().toLower();
+    if (IsKnownTheme(from_env)) {
+        return from_env;
     }
     const QString configured = ConfigManager::instance()
                                    .get<QString>(QString::fromLatin1(kConfigAppearanceTheme),
                                                  QString::fromLatin1(kConfigAppearanceThemeDefault))
                                    .trimmed()
                                    .toLower();
-    if (IsKnownTheme(configured)) {
-        return configured;
-    }
+    return ResolveThemeIdFrom(configured, IsSystemThemeDark());
+}
+
+bool IsSystemThemeDark() {
     // 系统主题在构造时同步查询一次；高对比度 / 未知一律按浅色处理
     QWK::StyleAgent style_agent;
-    return style_agent.systemTheme() == QWK::StyleAgent::Dark ? QString::fromLatin1(kThemeDark)
-                                                              : QString::fromLatin1(kThemeLight);
+    return style_agent.systemTheme() == QWK::StyleAgent::Dark;
+}
+
+bool IsSystemThemeSetting(const QString& setting) {
+    return !IsKnownTheme(setting.trimmed().toLower());
 }
 
 QString ResolveAccentHex() {

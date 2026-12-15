@@ -104,32 +104,38 @@ client.widget(alias="layout_button").click()
 time.sleep(0.9)
 print("标题栏按钮：布局切换与侧栏收起/展开正常")
 
-# 主题与强调色是重启生效：写进配置、弹重启提示条，「稍后」能收起来。
-# 这一段会改用户配置，失败也要还原，所以放 try/finally
+# 主题即时生效：勾上「跟随系统」时深浅开关是灰的；关掉跟随后手动切，
+# 当场变色且不弹重启提示条。这一段会改用户配置，失败也要还原，所以放 try/finally
+follow = client.widget(alias="settings_theme_follow", wait_active=False)
 theme = client.widget(alias="settings_theme", wait_active=False)
-original = bool(theme.properties().get("checked"))
-restored = False
+follow_before = bool(follow.properties().get("checked"))
+theme_before = bool(theme.properties().get("checked"))
 try:
-    theme.set_property("checked", not original)
+    # 系统主题与手动深浅互斥的界面保证：勾上跟随时开关必须是灰的
+    if not follow_before:
+        follow.set_property("checked", True)
+        time.sleep(0.4)
+    if theme.properties().get("enabled"):
+        raise SystemExit("跟随系统时深浅开关应当禁用")
+    follow.set_property("checked", False)
     time.sleep(0.4)
-    bar = client.widget(alias="restart_hint_bar")
-    if not bar.properties().get("visible"):
-        raise SystemExit("改主题后没有出现重启提示条")
-    print("主题改动已提示重启")
-    client.widget(alias="restart_later").click()
-    # 「稍后」是 RemoveBanner：横幅控件会被销毁，不能再持有旧对象查属性。
-    # 列表只走活控件，等它从树里消失即可
-    for _ in range(10):
-        paths_after_later = funq_common.flatten(client.widgets_list())
-        if not any(p.endswith("restartHintBar") for p in paths_after_later):
-            break
-        time.sleep(0.1)
-    else:
-        raise SystemExit("点「稍后」后提示条还在")
+    if not theme.properties().get("enabled"):
+        raise SystemExit("关掉跟随后深浅开关应当可用")
+    theme.set_property("checked", not theme_before)
+    time.sleep(0.6)
+    if bool(theme.properties().get("checked")) == theme_before:
+        raise SystemExit("主题没有切过去")
+    # 重启提示条本身会按需创建：没创建就是不弹，别用 alias 去查（查不到会抛错）
+    paths_after = funq_common.flatten(client.widgets_list())
+    if any(path.endswith("restartHintBar") for path in paths_after):
+        raise SystemExit("主题改动不该弹重启提示条")
+    print("主题即时生效，未弹重启提示条")
 finally:
-    theme.set_property("checked", original)
-    time.sleep(0.4)
-    client.widget(alias="restart_later", wait_active=False).click()
+    # 还原：先回到手动深浅，再按原样恢复是否跟随
+    theme.set_property("checked", theme_before)
+    time.sleep(0.3)
+    follow.set_property("checked", follow_before)
+    time.sleep(0.3)
 
 # 标签可拖动：顺序变了，页面要跟着索引走
 paths_now = funq_common.flatten(client.widgets_list())

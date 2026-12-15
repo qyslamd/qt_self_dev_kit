@@ -13,6 +13,8 @@
 #include <QIcon>
 #include <QLabel>
 #include <QPixmap>
+#include <QShowEvent>
+#include <QSignalBlocker>
 #include <QSpinBox>
 #include <QVBoxLayout>
 
@@ -73,7 +75,6 @@ QWidget* SettingsPage::BuildAppearanceCard() {
 
     auto* scheme_row = new QHBoxLayout();
     scheme_row->addWidget(MakeRowLabel(QStringLiteral("配色方案"), card));
-    scheme_row->addWidget(MakeRestartBadge(card));
     scheme_row->addStretch(1);
     auto* scheme_combo = new NoShadowQComboBox(card);
     scheme_combo->setObjectName(QStringLiteral("settings-color-scheme"));
@@ -84,26 +85,34 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     const QString scheme_value = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigColorScheme),
                                                                         QString::fromLatin1(kConfigColorSchemeDefault));
     scheme_combo->setCurrentIndex(qMax(0, scheme_combo->findData(scheme_value)));
+    scheme_combo_ = scheme_combo;
     scheme_row->addWidget(scheme_combo);
     layout->addLayout(scheme_row);
 
     auto* theme_row = new QHBoxLayout();
     theme_row->addWidget(MakeRowLabel(QStringLiteral("主题"), card));
-    theme_row->addWidget(MakeRestartBadge(card));
     theme_row->addStretch(1);
+    // 跟随系统与手动深浅色互斥：勾上之后开关置灰，保持"此刻生效的是哪一个"可见
+    auto* theme_follow = new QCheckBox(QStringLiteral("跟随系统"), card);
+    theme_follow->setObjectName(QStringLiteral("settings-theme-follow"));
+    theme_follow->setToolTip(QStringLiteral("勾选后由系统深浅色决定，深浅开关不可用"));
     auto* theme_button = new ThemeSwitchButton(card);
     theme_button->setObjectName(QStringLiteral("settings-theme"));
     theme_button->setToolTip(QStringLiteral("浅色 / 深色主题"));
     theme_button->setAccessibleName(QStringLiteral("深色主题"));
-    const QString theme = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigAppearanceTheme),
-                                                                 QString::fromLatin1(kConfigAppearanceThemeDefault));
-    theme_button->SetCheckedWithoutAnimation(theme == QLatin1String(kAppearanceThemeDark));
+    const QString theme_setting = ConfigManager::instance().get<QString>(
+        QString::fromLatin1(kConfigAppearanceTheme), QString::fromLatin1(kConfigAppearanceThemeDefault));
+    const bool follow_system = theme_setting.trimmed().toLower() == QLatin1String(kAppearanceThemeSystem);
+    theme_follow->setChecked(follow_system);
+    theme_button->SetCheckedWithoutAnimation(theme_style::ResolveThemeId() == QLatin1String(kAppearanceThemeDark));
+    theme_follow_ = theme_follow;
+    theme_button_ = theme_button;
+    theme_row->addWidget(theme_follow);
     theme_row->addWidget(theme_button);
     layout->addLayout(theme_row);
 
     auto* accent_row = new QHBoxLayout();
     accent_row->addWidget(MakeRowLabel(QStringLiteral("强调色"), card));
-    accent_row->addWidget(MakeRestartBadge(card));
     accent_row->addStretch(1);
     auto* accent_combo = new NoShadowQComboBox(card);
     accent_combo->setObjectName(QStringLiteral("settings-accent"));
@@ -120,7 +129,8 @@ QWidget* SettingsPage::BuildAppearanceCard() {
 
     // 内置方案自带底座与强调色：选中后主题/强调色没有意义，置灰避免两套配置打架
     const bool scheme_active = scheme_combo->currentData().toString() != QLatin1String(kConfigColorSchemeAuto);
-    theme_button->setEnabled(!scheme_active);
+    theme_follow->setEnabled(!scheme_active);
+    theme_button->setEnabled(!scheme_active && !theme_follow->isChecked());
     accent_combo->setEnabled(!scheme_active);
 
     auto* position_row = new QHBoxLayout();
@@ -203,19 +213,28 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     tooltip_row->addStretch(1);
     layout->addLayout(tooltip_row);
 
-    layout->addWidget(MakeNote(QStringLiteral("配色方案、主题与强调色重启后生效；其余项即时生效。"
-                                              "选中内置方案后，主题与强调色不再起作用。"),
+    layout->addWidget(MakeNote(QStringLiteral("主题、强调色与配色方案即时生效。选中内置方案后，"
+                                              "主题与强调色不再起作用；勾选「跟随系统」时深浅开关不可用。"),
                                card));
 
     connect(scheme_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
-            [scheme_combo, theme_button, accent_combo](int index) {
+            [scheme_combo, theme_follow, theme_button, accent_combo](int index) {
                 ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigColorScheme),
                                                        scheme_combo->itemData(index).toString());
                 ConfigManager::instance().sync();
                 const bool active = scheme_combo->itemData(index).toString() != QLatin1String(kConfigColorSchemeAuto);
-                theme_button->setEnabled(!active);
+                theme_follow->setEnabled(!active);
+                theme_button->setEnabled(!active && !theme_follow->isChecked());
                 accent_combo->setEnabled(!active);
             });
+    // 勾上跟随系统就写 system；取消时落到"此刻生效"的那一档，
+    // 否则界面会因为写入 light/dark 而跳一下
+    connect(theme_follow, &QCheckBox::toggled, this, [theme_button](bool checked) {
+        theme_button->setEnabled(!checked);
+        const QString value = checked ? QString::fromLatin1(kAppearanceThemeSystem) : theme_style::ResolveThemeId();
+        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceTheme), value);
+        ConfigManager::instance().sync();
+    });
     connect(theme_button, &QAbstractButton::toggled, this, [](bool checked) {
         ConfigManager::instance().set<QString>(
             QString::fromLatin1(kConfigAppearanceTheme),
@@ -392,4 +411,28 @@ QWidget* SettingsPage::BuildConfigCard() {
     layout->addWidget(
         MakeNote(QStringLiteral("运行时可用 --set key=value 或 --set=key=value 临时覆盖，不写入配置文件。"), card));
     return card;
+}
+
+void SettingsPage::SyncThemeControls() {
+    if (theme_follow_ == nullptr || theme_button_ == nullptr) {
+        return;
+    }
+    const QString setting = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigAppearanceTheme),
+                                                                   QString::fromLatin1(kConfigAppearanceThemeDefault));
+    const bool follow = setting.trimmed().toLower() == QLatin1String(kAppearanceThemeSystem);
+    const bool scheme_active =
+        scheme_combo_ != nullptr && scheme_combo_->currentData().toString() != QLatin1String(kConfigColorSchemeAuto);
+    // 系统深浅色变了，配置值不会跟着变：这两个控件得自己重新对齐。
+    // 屏蔽信号，否则对齐动作会被当成用户操作再写一次配置
+    const QSignalBlocker follow_blocker(theme_follow_);
+    const QSignalBlocker button_blocker(theme_button_);
+    theme_follow_->setChecked(follow);
+    theme_button_->SetCheckedWithoutAnimation(theme_style::ResolveThemeId() == QLatin1String(kAppearanceThemeDark));
+    theme_follow_->setEnabled(!scheme_active);
+    theme_button_->setEnabled(!scheme_active && !follow);
+}
+
+void SettingsPage::showEvent(QShowEvent* event) {
+    QWidget::showEvent(event);
+    SyncThemeControls();
 }

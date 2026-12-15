@@ -14,8 +14,8 @@
 | 内置方案 | 一张内置表，显式给几个锚点，其余按规则推导 | 用户只能选，不能配 |
 
 配置键 `appearance/color_scheme`，默认 `auto`；也可以
-`QWIDGET_COLOR_SCHEME=night-neon` 临时覆盖。改方案重启生效——和主题、强调色
-同一节奏，因为要整套重抛样式表。
+`QWIDGET_COLOR_SCHEME=night-neon` 临时覆盖。改方案即时生效，和主题、强调色
+同一节奏（重套一套样式表）。
 
 ## 数据模型
 

@@ -152,12 +152,18 @@ class Demo:
         # 外观三项演示：切过去停一拍让人看清，再切回来。
         # 用 try/finally 保证探针中途失败也不会把用户的配色和布局留在改过的状态
         theme = self.client.widget(alias="settings_theme", wait_active=False)
+        follow = self.client.widget(alias="settings_theme_follow", wait_active=False)
         accent = self.client.widget(alias="settings_accent", wait_active=False)
         position = self.client.widget(alias="settings_tab_position", wait_active=False)
+        follow_before = bool(follow.properties().get("checked"))
         theme_before = bool(theme.properties().get("checked"))
         accent_before = accent.properties().get("currentIndex")
         position_before = position.properties().get("currentIndex")
         try:
+            # 默认跟随系统时深浅开关是灰的：先关掉跟随，才点得动
+            if follow_before:
+                follow.set_property("checked", False)
+                time.sleep(0.45)
             theme.click()
             time.sleep(0.45)
             self.report("主题切到「%s」" % ("深色" if theme.properties().get("checked") else "浅色"))
@@ -193,6 +199,8 @@ class Demo:
             position.set_property("currentIndex", position_before)
             accent.set_property("currentIndex", accent_before)
             theme.set_property("checked", theme_before)
+            time.sleep(0.8)
+            follow.set_property("checked", follow_before)
             time.sleep(0.8)
 
         self.report("外观已还原成原样，演示结束")
