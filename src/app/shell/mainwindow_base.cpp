@@ -21,6 +21,7 @@
 #include <QHBoxLayout>
 #include <QHoverEvent>
 #include <QIcon>
+#include <QKeySequence>
 #include <QLabel>
 #include <QMessageBox>
 #include <QPainter>
@@ -32,6 +33,7 @@
 #include <QRect>
 #include <QScreen>
 #include <QScrollArea>
+#include <QShortcut>
 #include <QSpacerItem>
 #include <QStackedWidget>
 #include <QStringList>
@@ -162,6 +164,10 @@ MainWindowBase::MainWindowBase(QWidget* parent) : QMainWindow(parent) {
 
     InstallWindowAgent();
     BuildUi();
+
+    auto* full_screen_shortcut = new QShortcut(QKeySequence(Qt::Key_F11), this);
+    full_screen_shortcut->setContext(Qt::WindowShortcut);
+    connect(full_screen_shortcut, &QShortcut::activated, this, &MainWindowBase::ToggleFullScreen);
 
     // 外部驱动的点击可视化：装在窗口上，funq 点控件时出圈
     ClickRipple::Install(this);
@@ -922,6 +928,14 @@ void MainWindowBase::UpdateTabIcons(QTabBar* bar) {
     }
 }
 
+void MainWindowBase::changeEvent(QEvent* event) {
+    QMainWindow::changeEvent(event);
+    // 全屏隐藏标题栏（含系统菜单与窗口按钮），退出后恢复
+    if (event->type() == QEvent::WindowStateChange && title_bar_ != nullptr) {
+        title_bar_->setVisible(!isFullScreen());
+    }
+}
+
 bool MainWindowBase::eventFilter(QObject* watched, QEvent* event) {
     if (auto* bar = qobject_cast<QTabBar*>(watched)) {
         if (event->type() == QEvent::Resize || event->type() == QEvent::Show) {
@@ -997,4 +1011,18 @@ void MainWindowBase::InstallWindowAgent() {
         EmulateLeaveEvent(title_bar_->max_button());
     });
     connect(title_bar_, &TitleBar::CloseRequested, this, &QWidget::close);
+}
+
+void MainWindowBase::ToggleFullScreen() {
+    if (isFullScreen()) {
+        if (fullscreen_was_maximized_) {
+            showMaximized();
+        } else {
+            showNormal();
+        }
+        return;
+    }
+
+    fullscreen_was_maximized_ = isMaximized();
+    showFullScreen();
 }

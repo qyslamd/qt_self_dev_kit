@@ -38,6 +38,8 @@ set(_funq_launcher "${CMAKE_SOURCE_DIR}/scripts/funq/funq_app.py")
 
 funq_add_probe(NAME funq_smoke PORT 9021 TIMEOUT 120
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_smoke.py")
+funq_add_probe(NAME funq_fullscreen PORT 9029 TIMEOUT 60
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_fullscreen.py")
 funq_add_probe(NAME funq_banner PORT 9027 TIMEOUT 60
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_banner.py")
 funq_add_probe(NAME funq_pages PORT 9028 TIMEOUT 120

@@ -69,6 +69,7 @@ signals:
     void PageRemoved(QWidget* page);
 
 protected:
+    void changeEvent(QEvent* event) override;
     bool eventFilter(QObject* watched, QEvent* event) override;
     void resizeEvent(QResizeEvent* event) override;
     void showEvent(QShowEvent* event) override;
@@ -86,6 +87,7 @@ private:
     };
 
     void InstallWindowAgent();
+    void ToggleFullScreen();
     void BuildUi();
     void ShowRestartBar();
     void PerformRestart();
@@ -143,6 +145,8 @@ private:
     bool side_pinned_ = true;
     // 动画期间是否让布局占位跟着面板走：固定展开/收起时跟，悬停抽屉时不跟
     bool side_reserving_ = false;
+    // 进入全屏前是否最大化：退出全屏按原状态恢复
+    bool fullscreen_was_maximized_ = false;
 };
 
 #endif  // QWIDGET_NEW_UI_MAINWINDOW_BASE_H_
