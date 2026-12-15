@@ -19,6 +19,7 @@ CMakeUserPresets.json
 
 # ---- 每次都重写的生成物 ----
 /.clangd
+cleanup.bat
 
 # ---- 生成器自身（被拷进本目录跑的时候）----
 /create_cpp_base_env.py

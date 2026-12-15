@@ -1,0 +1,37 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+
+rem @PROJECT_NAME@ workspace cleanup - removes every file git ignores:
+rem build/, extracted 3rdparty dirs, dist/, temp/, .vs/, .clangd, ...
+rem Kept: tracked files (archives, patches), local.cmake (explicitly
+rem excluded), and untracked files that are not ignored (work in progress).
+rem Run with /y to skip the confirmation prompt.
+rem Generated from cmake/template/cleanup.bat.in by CMake - do not edit.
+
+where git >nul 2>&1
+if errorlevel 1 (
+    echo git not found on PATH.
+    exit /b 1
+)
+
+if /i "%~1"=="/y" goto :clean
+
+echo Ignored files will be removed; local.cmake kept. Preview:
+git clean -fdXn -- . ":(exclude)local.cmake" ":(exclude)cleanup.bat"
+echo.
+choice /C YN /N /M "Continue? [Y/N] "
+if errorlevel 2 (
+    echo Cancelled.
+    exit /b 1
+)
+
+:clean
+rem Excluded cleanup.bat above so this file survives until the self-delete
+git clean -fdX -- . ":(exclude)local.cmake" ":(exclude)cleanup.bat"
+if errorlevel 1 (
+    echo git clean failed.
+    exit /b 1
+)
+echo Cleanup done.
+rem del "%~f0"
