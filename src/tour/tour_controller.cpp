@@ -55,10 +55,9 @@ void TourController::applyTopicOptions(TourTopic* const topic) {
     if (topic == nullptr) {
         return;
     }
-    // 实操式主题忽略自动倒计时（等用户动手优先于自动翻页），但**别把请求本身
-    // 抹掉**：用 requested_auto_mode_ 现算，否则走过一个实操主题之后，后面即使
-    // 全是讲解主题也不会再自动翻了
-    auto_mode_ = requested_auto_mode_ && !topic->interactive();
+    // 自动演示对所有主题生效：实操主题仍然允许用户手动操作高亮控件，
+    // 但勾选自动后倒计时照常推进，到点自动切下一步
+    auto_mode_ = requested_auto_mode_;
 
     overlay_->setInteractive(topic->interactive());
     // 主题驱动时一定不是被动模式：那是"外部驱动"那套（不带按钮、停倒计时）的

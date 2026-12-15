@@ -119,4 +119,46 @@ for title, (expect_page, expect_steps) in EXPECTED_TOPICS.items():
     if find_card(title) is None:
         raise SystemExit("%s：结束引导后引导主页卡片丢失" % title)
 
+# 自动演示：勾选后进入实操主题，倒计时应可见并自动推进到下一步
+funq_common.ensure_page(client, "引导演示")
+time.sleep(0.5)
+paths = funq_common.flatten(client.widgets_list())
+auto_path = next(p for p in paths if p.endswith("tourHomePanel::tourAutoCheck"))
+auto_check = client.widget(path=auto_path)
+auto_check.click()
+time.sleep(0.2)
+if not auto_check.properties().get("checked"):
+    raise SystemExit("自动演示复选框没有勾上")
+card = find_card("控件工具箱")
+if card is None:
+    raise SystemExit("自动演示：找不到控件工具箱卡片")
+client.widget(path=card).click()
+time.sleep(0.8)
+bubble = find_bubble()
+if bubble is None:
+    raise SystemExit("自动演示：找不到气泡")
+countdown = client.widget(path=bubble + "::bubble_countdown")
+if not countdown.properties().get("visible"):
+    raise SystemExit("自动演示：倒计时没有显示")
+title = client.widget(path=bubble + "::bubble_title")
+deadline = time.time() + 7.0
+advanced = False
+while time.time() < deadline:
+    if "(2/3)" in (title.properties().get("text") or ""):
+        advanced = True
+        break
+    time.sleep(0.2)
+if not advanced:
+    raise SystemExit("自动演示没有自动推进，标题=%r" % title.properties().get("text"))
+client.widget(path=bubble + "::bubble_skip", wait_active=False).click()
+time.sleep(0.4)
+funq_common.ensure_page(client, "引导演示")
+time.sleep(0.4)
+paths = funq_common.flatten(client.widgets_list())
+auto_check = client.widget(path=next(p for p in paths if p.endswith("tourHomePanel::tourAutoCheck")))
+if auto_check.properties().get("checked"):
+    auto_check.click()
+    time.sleep(0.2)
+print("自动演示：倒计时与自动推进正常")
+
 print("GUIDE OK")
