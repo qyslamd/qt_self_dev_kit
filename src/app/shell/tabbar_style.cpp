@@ -414,14 +414,17 @@ void ApplyTabBarPalette(QTabBar* bar) {
     }
     const bool dark = theme_style::IsDarkTheme();
 
-    // 顶部与左侧共用一套主色配色：条底主色、未选白字、选中态用内容色胶囊
-    const theme_style::AccentPalette accent = theme_style::CurrentAccentPalette();
+    // 顶部与左侧共用一套 chrome 配色：条底用 chrome、未选文字 chrome_text、
+    // 选中态用内容色胶囊；手动主题下 chrome 就是 accent
+    const theme_style::ThemePalette theme = theme_style::CurrentThemePalette();
+    const theme_style::AccentPalette& accent = theme.accent;
+    const bool chrome_is_accent = theme.chrome == accent.accent;
     QPalette palette = bar->palette();
-    palette.setColor(QPalette::Window, accent.accent);
+    palette.setColor(QPalette::Window, theme.chrome);
     palette.setColor(QPalette::Base, dark ? QColor(0x1e, 0x1e, 0x1e) : QColor(0xff, 0xff, 0xff));
-    palette.setColor(QPalette::AlternateBase, accent.hover);
-    palette.setColor(QPalette::Mid, accent.pressed);
-    palette.setColor(QPalette::Text, accent.text);
+    palette.setColor(QPalette::AlternateBase, chrome_is_accent ? accent.hover : theme.border);
+    palette.setColor(QPalette::Mid, chrome_is_accent ? accent.pressed : theme.border);
+    palette.setColor(QPalette::Text, theme.chrome_text);
     palette.setColor(QPalette::HighlightedText, accent.accent);
     bar->setPalette(palette);
     bar->setDrawBase(false);

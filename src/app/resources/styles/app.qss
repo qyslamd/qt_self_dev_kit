@@ -188,7 +188,7 @@ BannerBar[bannerKind="action"] > QLabel {
 
 /* 左侧竖标签条的主色底板：标签条本身只占内容高度，底板铺满整列 */
 #tab-side-panel {
-    background-color: @accent;
+    background-color: @chrome;
 }
 
 /* 侧栏顶部的固定按钮：图标在代码里按主色的反色染 */
@@ -209,7 +209,7 @@ BannerBar[bannerKind="action"] > QLabel {
 
 /* 顶部模式：整条标题栏铺主色（标签条与系统按钮同一条） */
 #title-bar[fullAccent="true"] {
-    background-color: @accent;
+    background-color: @chrome;
     border-bottom: none;
 }
 

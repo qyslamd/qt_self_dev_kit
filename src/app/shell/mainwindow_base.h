@@ -21,7 +21,6 @@ class TabScrollFrame;
 class TitleBar;
 
 namespace QWK {
-class StyleAgent;
 class WidgetWindowAgent;
 }  // namespace QWK
 
@@ -117,7 +116,6 @@ private:
 private:
     QWK::WidgetWindowAgent* window_agent_ = nullptr;
     // 系统深浅色变化的监听：只有配置是 system 时才重套样式表
-    QWK::StyleAgent* system_theme_agent_ = nullptr;
     TitleBar* title_bar_ = nullptr;
     QWidget* central_ = nullptr;
     QStackedWidget* stack_ = nullptr;

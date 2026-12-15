@@ -38,6 +38,37 @@ QPixmap TintedPixmap(const QString& path, const QColor& color, int size) {
     return result;
 }
 
+void ConfigureSystemButtonIcons(QToolButton* button_ptr, const QColor& color) {
+    if (button_ptr == nullptr) {
+        return;
+    }
+    auto* button = static_cast<SystemButton*>(button_ptr);
+    const QString object_name = button->objectName();
+    int icon_size = 12;
+    QString normal;
+    QString checked;
+    if (object_name == QLatin1String("pin-button")) {
+        icon_size = 15;
+        normal = QStringLiteral("pin");
+        checked = QStringLiteral("pin-fill");
+    } else if (object_name == QLatin1String("min-button")) {
+        normal = QStringLiteral("minimize");
+    } else if (object_name == QLatin1String("max-button")) {
+        normal = QStringLiteral("maximize");
+        checked = QStringLiteral("restore");
+    } else if (object_name == QLatin1String("close-button")) {
+        normal = QStringLiteral("close");
+    }
+    button->setIconSize(QSize(icon_size, icon_size));
+    if (!normal.isEmpty()) {
+        button->SetIconNormal(QIcon(TintedPixmap(QStringLiteral(":/window-bar/%1.svg").arg(normal), color, icon_size)));
+    }
+    if (!checked.isEmpty()) {
+        button->SetIconChecked(
+            QIcon(TintedPixmap(QStringLiteral(":/window-bar/%1.svg").arg(checked), color, icon_size)));
+    }
+}
+
 }  // namespace
 
 TitleBar::TitleBar(QWidget* host, QWidget* parent) : QFrame(parent), host_(host) {
@@ -155,8 +186,11 @@ void TitleBar::RefreshTitleColor() {
     // 只改 palette 会被它盖掉，所以把反色写回样式表。
     // 取值和标签条文字同源（theme_style::AccentPalette::text，按主色亮度挑白或深色），
     // 两处颜色才不会一个白一个黑。
-    const QColor color = theme_style::CurrentAccentPalette().text;
+    const QColor color = theme_style::CurrentThemePalette().chrome_text;
     title_label_->setStyleSheet(QStringLiteral("color: %1;").arg(color.name()));
+    for (QToolButton* button : {pin_button_, min_button_, max_button_, close_button_}) {
+        ConfigureSystemButtonIcons(button, color);
+    }
 }
 
 QToolButton* TitleBar::CreateButton(const QString& object_name) {
@@ -166,31 +200,8 @@ QToolButton* TitleBar::CreateButton(const QString& object_name) {
     button->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Preferred);
     button->setFixedWidth(kButtonWidth);
 
-    // 图标跟标题文字同色：主色深时白、浅时深，换强调色或方案不用另配资源
-    const QColor color = theme_style::CurrentAccentPalette().text;
-    int icon_size = 12;
-    QString normal;
-    QString checked;
-    if (object_name == QLatin1String("pin-button")) {
-        icon_size = 15;
-        normal = QStringLiteral("pin");
-        checked = QStringLiteral("pin-fill");
-    } else if (object_name == QLatin1String("min-button")) {
-        normal = QStringLiteral("minimize");
-    } else if (object_name == QLatin1String("max-button")) {
-        normal = QStringLiteral("maximize");
-        checked = QStringLiteral("restore");
-    } else if (object_name == QLatin1String("close-button")) {
-        normal = QStringLiteral("close");
-    }
-    button->setIconSize(QSize(icon_size, icon_size));
-    if (!normal.isEmpty()) {
-        button->SetIconNormal(QIcon(TintedPixmap(QStringLiteral(":/window-bar/%1.svg").arg(normal), color, icon_size)));
-    }
-    if (!checked.isEmpty()) {
-        button->SetIconChecked(
-            QIcon(TintedPixmap(QStringLiteral(":/window-bar/%1.svg").arg(checked), color, icon_size)));
-    }
+    // 图标跟标题栏文字同色：按 chrome_text 染色，换主题或方案不用另配资源
+    ConfigureSystemButtonIcons(button, theme_style::CurrentThemePalette().chrome_text);
     return button;
 }
 

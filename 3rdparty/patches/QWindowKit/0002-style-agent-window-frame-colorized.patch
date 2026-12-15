@@ -1,0 +1,96 @@
+--- a/src/core/style/styleagent.h
++++ b/src/core/style/styleagent.h
+@@ -34,10 +34,13 @@
+     public:
+         SystemTheme systemTheme() const;
+         QColor systemAccentColor() const;
++        // Windows：是否在标题栏/窗口边框显示强调色（DWM ColorPrevalence）
++        bool isWindowFrameColorized() const;
+ 
+     Q_SIGNALS:
+         void systemThemeChanged();
+         void systemAccentColorChanged();
++        void systemWindowFrameColorizedChanged();
+ 
+     protected:
+         StyleAgent(StyleAgentPrivate &d, QObject *parent = nullptr);
+--- a/src/core/style/styleagent_p.h
++++ b/src/core/style/styleagent_p.h
+@@ -30,12 +30,14 @@
+ 
+         StyleAgent::SystemTheme systemTheme = StyleAgent::Unknown;
+         QColor systemAccentColor;
++        bool windowFrameColorized = false;
+ 
+         void setupSystemThemeHook();
+         void removeSystemThemeHook();
+ 
+         void notifyThemeChanged(StyleAgent::SystemTheme theme);
+         void notifyAccentColorChanged(const QColor &color);
++        void notifyWindowFrameColorizedChanged(bool colorized);
+     };
+ 
+ }
+--- a/src/core/style/styleagent.cpp
++++ b/src/core/style/styleagent.cpp
+@@ -46,6 +46,15 @@
+         Q_EMIT q->systemAccentColorChanged();
+     }
+ 
++    void StyleAgentPrivate::notifyWindowFrameColorizedChanged(bool colorized) {
++        if (colorized == windowFrameColorized)
++            return;
++        windowFrameColorized = colorized;
++
++        Q_Q(StyleAgent);
++        Q_EMIT q->systemWindowFrameColorizedChanged();
++    }
++
+     /*!
+         Constructor. Since it is not related to a concrete window instance, it is better to be used
+         as a singleton.
+@@ -75,6 +84,11 @@
+         return d->systemAccentColor;
+     }
+ 
++    bool StyleAgent::isWindowFrameColorized() const {
++        Q_D(const StyleAgent);
++        return d->windowFrameColorized;
++    }
++
+     /*!
+         \internal
+     */
+@@ -96,4 +110,10 @@
+         This signal is emitted when the system accent color changes.
+     */
+ 
++    /*!
++        \fn void StyleAgent::systemWindowFrameColorizedChanged()
++
++        This signal is emitted when the system window frame accent colorization changes.
++    */
++
+ }
+--- a/src/core/style/styleagent_win.cpp
++++ b/src/core/style/styleagent_win.cpp
+@@ -27,9 +27,11 @@
+     static void notifyAllStyleAgents() {
+         auto theme = getSystemTheme();
+         auto color = getAccentColor();
++        const bool colorized = isWindowFrameBorderColorized();
+         for (auto &&ap : std::as_const(*g_styleAgentSet())) {
+             ap->notifyThemeChanged(theme);
+             ap->notifyAccentColorChanged(color);
++            ap->notifyWindowFrameColorizedChanged(colorized);
+         }
+     }
+ 
+@@ -85,6 +87,7 @@
+     void StyleAgentPrivate::setupSystemThemeHook() {
+         systemTheme = getSystemTheme();
+         systemAccentColor = getAccentColor();
++        windowFrameColorized = isWindowFrameBorderColorized();
+ 
+         g_styleAgentSet->insert(this);
+         SystemSettingEventFilter::install();

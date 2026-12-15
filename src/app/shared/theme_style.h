@@ -50,6 +50,10 @@ struct ThemePalette {
     bool dark = false;
     bool explicit_roles = false;
     QColor canvas;
+    // 标题栏/侧栏/窗口 chrome 背景与文字：手动模式 = accent，系统模式跟随
+    // Windows 标题栏是否使用强调色（ColorPrevalence）
+    QColor chrome;
+    QColor chrome_text;
     QColor surface;
     QColor surface_alt;
     QColor border;

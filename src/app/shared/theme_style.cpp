@@ -3,6 +3,7 @@
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"
 #include "shared/design_tokens.h"
+#include "shared/system_theme.h"
 #include "shared/theme_resolve.h"
 
 #include <QApplication>
@@ -12,7 +13,6 @@
 #include <QFile>
 #include <QFont>
 #include <QPalette>
-#include <QWKCore/styleagent.h>
 #include <cmath>
 #include <utility>
 
@@ -139,111 +139,61 @@ QPalette MakeLightPalette(const AccentPalette& accent) {
     return palette;
 }
 
-// --- 系统主题：缓存应用初始 palette，并做最小深色适配 ---
-// 我们的手动主题会调用 app.setPalette(...)，所以在第一次覆盖前把平台给的
-// 系统 palette 存下来；system 模式恢复它，不再自己拼一套浅/深色调色板。
-QPalette& SystemBasePaletteStorage() {
-    static QPalette palette;
-    return palette;
-}
-
-bool& SystemBasePaletteCaptured() {
-    static bool captured = false;
-    return captured;
-}
-
-void CaptureSystemPalette(QApplication& app) {
-    if (!SystemBasePaletteCaptured()) {
-        SystemBasePaletteStorage() = app.palette();
-        SystemBasePaletteCaptured() = true;
-    }
-}
-
-const QPalette& SystemBasePalette() {
-    if (!SystemBasePaletteCaptured() && qApp != nullptr) {
-        SystemBasePaletteStorage() = qApp->palette();
-        SystemBasePaletteCaptured() = true;
-    }
-    return SystemBasePaletteStorage();
-}
-
-// Qt5 在 Windows 上系统 palette 不一定跟着系统深色模式走：如果检测到系统深浅色
-// 需要深色，但平台 palette 还是亮的，就在保留系统 Highlight 的前提下做一份
-// 中性的深色适配；平台自己已经给出深色 palette 时原样使用
-QPalette SystemPaletteFor(bool dark) {
-    const QPalette base = SystemBasePalette();
-    if (!dark) {
-        return base;
-    }
-    if (RelativeLuminance(base.color(QPalette::Window)) < 0.35) {
-        return base;
-    }
-    QPalette result = base;
-    result.setColor(QPalette::Window, QColor(0x1E, 0x1E, 0x1E));
-    result.setColor(QPalette::WindowText, QColor(0xE6, 0xED, 0xF3));
-    result.setColor(QPalette::Base, QColor(0x1E, 0x1E, 0x1E));
-    result.setColor(QPalette::AlternateBase, QColor(0x25, 0x25, 0x26));
-    result.setColor(QPalette::Text, QColor(0xC9, 0xD1, 0xD9));
-    result.setColor(QPalette::Button, QColor(0x2D, 0x2D, 0x30));
-    result.setColor(QPalette::ButtonText, QColor(0xC9, 0xD1, 0xD9));
-    result.setColor(QPalette::Mid, QColor(0x3A, 0x3A, 0x3E));
-    result.setColor(QPalette::ToolTipBase, QColor(0x25, 0x25, 0x26));
-    result.setColor(QPalette::ToolTipText, QColor(0xC9, 0xD1, 0xD9));
-    result.setColor(QPalette::PlaceholderText, QColor(0x8B, 0x94, 0x9E));
-    return result;
-}
-
 QColor PaletteColorOr(const QPalette& palette, QPalette::ColorRole role, const QColor& fallback) {
     const QColor color = palette.color(role);
     return color.isValid() ? color : fallback;
 }
 
-// 把系统 QPalette 的角色简单映射成 ThemePalette：强调色直接取系统 Highlight，
-// 其余表面/文字/边框也取系统角色，只对缺失角色和派生令牌做兜底混合
-ThemePalette ResolveSystemThemePalette(const QPalette& palette, bool dark) {
+// 把系统 QPalette 的角色简单映射成 ThemePalette：强调色直接取系统 Highlight/系统
+// accent，其余表面/文字/边框也取系统角色，只对缺失角色和派生令牌做兜底混合
+ThemePalette ResolveSystemThemePalette(const QPalette& palette, const system_theme::Info& info) {
     ThemePalette result;
-    result.dark = dark;
+    result.dark = info.dark;
     result.explicit_roles = false;
 
     const QColor window =
-        PaletteColorOr(palette, QPalette::Window, dark ? QColor(0x1E, 0x1E, 0x1E) : QColor(0xF0, 0xF0, 0xF0));
+        PaletteColorOr(palette, QPalette::Window, info.dark ? QColor(0x1E, 0x1E, 0x1E) : QColor(0xF0, 0xF0, 0xF0));
     const QColor base =
-        PaletteColorOr(palette, QPalette::Base, dark ? QColor(0x1E, 0x1E, 0x1E) : QColor(0xFF, 0xFF, 0xFF));
+        PaletteColorOr(palette, QPalette::Base, info.dark ? QColor(0x1E, 0x1E, 0x1E) : QColor(0xFF, 0xFF, 0xFF));
     QColor alt = PaletteColorOr(palette, QPalette::AlternateBase, Blend(base, window, 0.5));
     if (alt == base) {
         alt = Blend(base, window, 0.5);
     }
     const QColor text =
-        PaletteColorOr(palette, QPalette::Text, dark ? QColor(0xE6, 0xED, 0xF3) : QColor(0x1F, 0x29, 0x33));
+        PaletteColorOr(palette, QPalette::Text, info.dark ? QColor(0xE6, 0xED, 0xF3) : QColor(0x1F, 0x29, 0x33));
     const QColor button =
-        PaletteColorOr(palette, QPalette::Button, dark ? QColor(0x2D, 0x2D, 0x30) : QColor(0xF0, 0xF0, 0xF0));
+        PaletteColorOr(palette, QPalette::Button, info.dark ? QColor(0x2D, 0x2D, 0x30) : QColor(0xF0, 0xF0, 0xF0));
     const QColor mid = PaletteColorOr(palette, QPalette::Mid, Blend(text, base, 0.2));
     const QColor highlight = PaletteColorOr(palette, QPalette::Highlight, QColor(DefaultAccentHex()));
-    const QColor highlighted_text = PaletteColorOr(palette, QPalette::HighlightedText, TextOn(highlight));
+    const QColor accent = info.accent.isValid() ? info.accent : highlight;
     const QColor placeholder = PaletteColorOr(palette, QPalette::PlaceholderText, Blend(text, base, 0.55));
+    // Windows 标题栏是否使用强调色由 ColorPrevalence 决定；不开时用系统中性窗口色。
+    // Linux 等平台没有对应概念，chrome 用系统 palette 的窗口色。
+    const QColor chrome = info.window_frame_colorized ? accent : window;
 
-    // 画布保留“主色铺底”的布局语义，主色取系统 Highlight
-    result.canvas = highlight;
+    result.canvas = chrome;
+    result.chrome = chrome;
+    result.chrome_text = TextOn(chrome);
     result.surface = base;
     result.surface_alt = alt;
     result.border = mid;
     result.ink = text;
     result.ink_muted = placeholder;
 
-    result.accent.accent = highlight;
-    result.accent.hover = ShiftLightness(highlight, 0.08);
-    result.accent.pressed = ShiftLightness(highlight, -0.10);
-    result.accent.selected = ShiftLightness(highlight, -0.20);
-    result.accent.soft = Blend(highlight, result.surface, 0.16);
-    result.accent.text = highlighted_text;
+    result.accent.accent = accent;
+    result.accent.hover = ShiftLightness(accent, 0.08);
+    result.accent.pressed = ShiftLightness(accent, -0.10);
+    result.accent.selected = ShiftLightness(accent, -0.20);
+    result.accent.soft = Blend(accent, result.surface, 0.16);
+    result.accent.text = TextOn(accent);
 
-    result.titlebar_bg = window;
-    result.titlebar_border = ShiftLightness(window, -0.05);
+    result.titlebar_bg = chrome;
+    result.titlebar_border = ShiftLightness(chrome, -0.05);
     result.card = base;
     result.ink_soft = Blend(result.ink, result.surface, 0.72);
     result.ink_faint = Blend(result.ink, result.surface, 0.40);
-    result.info_card_bg = Blend(highlight, result.surface, 0.14);
-    result.info_card_border = Blend(highlight, result.surface, 0.30);
+    result.info_card_bg = Blend(accent, result.surface, 0.14);
+    result.info_card_border = Blend(accent, result.surface, 0.30);
     const QColor warning = QColor(0xD9, 0x77, 0x06);
     result.badge_restart_bg = Blend(warning, result.surface, 0.20);
     result.badge_restart_ink = TextOn(result.badge_restart_bg);
@@ -254,7 +204,7 @@ ThemePalette ResolveSystemThemePalette(const QPalette& palette, bool dark) {
     result.base_surface_alt = alt;
     result.base_control = button;
     result.base_card = Blend(base, window, 0.5);
-    result.base_surface_disabled = Blend(text, base, dark ? 0.15 : 0.12);
+    result.base_surface_disabled = Blend(text, base, info.dark ? 0.15 : 0.12);
     result.base_border = mid;
     result.base_border_soft = Blend(mid, base, 0.55);
     result.base_ink = text;
@@ -263,14 +213,14 @@ ThemePalette ResolveSystemThemePalette(const QPalette& palette, bool dark) {
     result.base_ink_disabled = Blend(text, base, 0.35);
     result.base_input_bg = base;
     result.base_input_bg.setAlphaF(0.85);
-    result.base_hover = dark ? button : result.base_surface_disabled;
+    result.base_hover = info.dark ? button : result.base_surface_disabled;
     result.base_control_pressed =
-        dark ? result.base_surface_disabled : ShiftLightness(result.base_surface_disabled, -0.02);
-    result.danger = dark ? QColor(0xF8, 0x51, 0x49) : QColor(0xD1, 0x34, 0x38);
-    result.danger_soft = dark ? QColor(0x3A, 0x20, 0x24) : QColor(0xFA, 0xE3, 0xE4);
-    result.success = dark ? QColor(0x56, 0xD3, 0x64) : QColor(0x1E, 0x7B, 0x34);
+        info.dark ? result.base_surface_disabled : ShiftLightness(result.base_surface_disabled, -0.02);
+    result.danger = info.dark ? QColor(0xF8, 0x51, 0x49) : QColor(0xD1, 0x34, 0x38);
+    result.danger_soft = info.dark ? QColor(0x3A, 0x20, 0x24) : QColor(0xFA, 0xE3, 0xE4);
+    result.success = info.dark ? QColor(0x56, 0xD3, 0x64) : QColor(0x1E, 0x7B, 0x34);
 
-    result.banner_info_bg = Blend(highlight, result.surface, 0.16);
+    result.banner_info_bg = Blend(accent, result.surface, 0.16);
     result.banner_info_ink = TextOn(result.banner_info_bg);
     result.banner_warning_bg = Blend(warning, result.surface, 0.20);
     result.banner_warning_ink = TextOn(result.banner_warning_bg);
@@ -353,6 +303,8 @@ ThemePalette ResolveThemePalette(const QString& theme_id, const QString& accent_
         result.accent.selected = ShiftLightness(accent, -0.20);
         result.accent.soft = Blend(accent, result.surface, 0.14);
         result.accent.text = scheme->accent_text.isValid() ? scheme->accent_text : TextOn(accent);
+        result.chrome = result.accent.accent;
+        result.chrome_text = result.accent.text;
 
         // 底座层角色：从同一套锚点推，深浅方向跟 dark_base
         const qreal up = result.dark ? 1.0 : -1.0;
@@ -411,6 +363,8 @@ ThemePalette ResolveThemePalette(const QString& theme_id, const QString& accent_
     result.dark = dark;
     result.accent = MakeAccentPalette(accent_hex.isEmpty() ? DefaultAccentHex() : accent_hex, dark);
     result.canvas = result.accent.accent;
+    result.chrome = result.accent.accent;
+    result.chrome_text = result.accent.text;
     if (dark) {
         result.surface = QColor(0x1E, 0x1E, 0x1E);
         result.surface_alt = QColor(0x25, 0x25, 0x26);
@@ -550,6 +504,8 @@ QString ApplyStyleTokens(const QString& qss, const ThemePalette& palette) {
         {QStringLiteral("@accent-soft"), palette.accent.soft.name()},
         {QStringLiteral("@accent-text"), palette.accent.text.name()},
         {QStringLiteral("@accent"), palette.accent.accent.name()},
+        {QStringLiteral("@chrome-text"), palette.chrome_text.name()},
+        {QStringLiteral("@chrome"), palette.chrome.name()},
         // 画布与表面：颜色方案接管这几个角色后，QSS 不再写死 hex
         {QStringLiteral("@titlebar-border"), palette.titlebar_border.name()},
         {QStringLiteral("@titlebar-bg"), palette.titlebar_bg.name()},
@@ -651,9 +607,7 @@ QString ResolveThemeId() {
 }
 
 bool IsSystemThemeDark() {
-    // 系统主题在构造时同步查询一次；高对比度 / 未知一律按浅色处理
-    QWK::StyleAgent style_agent;
-    return style_agent.systemTheme() == QWK::StyleAgent::Dark;
+    return qApp != nullptr && system_theme::CurrentInfo().dark;
 }
 
 bool IsSystemThemeSetting(const QString& setting) {
@@ -700,9 +654,9 @@ ThemePalette CurrentThemePalette() {
                                    QString::fromLatin1(kConfigColorSchemeDefault));
     }
     const QString theme = qApp->property("appearanceTheme").toString();
-    const bool dark = theme == QLatin1String(kThemeDark);
     if (qApp->property("themeSource").toString() == QLatin1String("system")) {
-        return ResolveSystemThemePalette(SystemPaletteFor(dark), dark);
+        const system_theme::Info info = system_theme::CurrentInfo();
+        return ResolveSystemThemePalette(system_theme::PaletteFor(info), info);
     }
     const QString accent = qApp->property("accentColor").toString();
     const QString scheme = qApp->property("colorScheme").toString();
@@ -716,7 +670,7 @@ AccentPalette CurrentAccentPalette() {
 
 void ApplyStyleSheet(QApplication& app, const QString& theme_setting, const QString& style_root,
                      const QString& accent_hex, const QString& scheme_id) {
-    CaptureSystemPalette(app);
+    system_theme::CaptureBasePalette(app);
     const QString setting = theme_setting.trimmed().toLower();
     const bool system_mode = !IsKnownTheme(setting);
 
@@ -727,10 +681,10 @@ void ApplyStyleSheet(QApplication& app, const QString& theme_setting, const QStr
     QString effective_scheme;
     if (system_mode) {
         // 系统主题：保留系统 QPalette，不切配色方案/强调色；只做深色最小适配
-        const bool dark = IsSystemThemeDark();
-        app_palette = SystemPaletteFor(dark);
-        palette = ResolveSystemThemePalette(app_palette, dark);
-        theme = dark ? QString::fromLatin1(kThemeDark) : QString::fromLatin1(kThemeLight);
+        const system_theme::Info info = system_theme::CurrentInfo();
+        app_palette = system_theme::PaletteFor(info);
+        palette = ResolveSystemThemePalette(app_palette, info);
+        theme = info.dark ? QString::fromLatin1(kThemeDark) : QString::fromLatin1(kThemeLight);
         effective_accent = palette.accent.accent.name();
         effective_scheme = QStringLiteral("system");
     } else {
@@ -750,7 +704,9 @@ void ApplyStyleSheet(QApplication& app, const QString& theme_setting, const QStr
     app.setProperty("appearanceTheme", theme);
     app.setProperty("accentColor", effective_accent);
     app.setProperty("colorScheme", effective_scheme);
+    system_theme::SetApplyingStyleSheet(true);
     app.setPalette(app_palette);
+    system_theme::SetApplyingStyleSheet(false);
 
     // 全局字体走应用默认字体，不在 QSS 里用 `*` 铺 font-family
     QFont app_font = app.font();

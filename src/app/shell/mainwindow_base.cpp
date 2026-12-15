@@ -4,6 +4,7 @@
 #include "core/config/config_manager.h"
 #include "shared/click_ripple.h"
 #include "shared/design_tokens.h"
+#include "shared/system_theme.h"
 #include "shared/theme_style.h"
 #include "shared/tooltip_bubble.h"
 #include "shell/tab_scroll_frame.h"
@@ -40,7 +41,6 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 #include <QVariantAnimation>
-#include <QWKCore/styleagent.h>
 #include <QWKWidgets/widgetwindowagent.h>
 
 #ifdef Q_OS_WIN
@@ -176,13 +176,10 @@ MainWindowBase::MainWindowBase(QWidget* parent) : QMainWindow(parent) {
             QTimer::singleShot(0, this, &MainWindowBase::ApplyAppearance);
         }
     });
-    // 跟随系统：系统深浅色一变就重套一次；手动指定 light/dark 时不干预。
-    // 系统主题只在创建时查一次，要拿到变化必须留一个常驻的 StyleAgent
-    system_theme_agent_ = new QWK::StyleAgent(this);
-    connect(system_theme_agent_, &QWK::StyleAgent::systemThemeChanged, this, [this]() {
-        const QString setting = ConfigManager::instance().get<QString>(
-            QString::fromLatin1(kConfigAppearanceTheme), QString::fromLatin1(kConfigAppearanceThemeDefault));
-        if (!theme_style::IsSystemThemeSetting(setting)) {
+    // 跟随系统：系统深浅色/强调色/标题栏着色变化时重套一次样式表；
+    // 手动指定 light/dark 时不干预。共享的 system_theme::Watcher 统一持有 QWK::StyleAgent
+    connect(&system_theme::Watcher::Instance(), &system_theme::Watcher::SystemInfoChanged, this, [this]() {
+        if (theme_style::ResolveThemeSetting() != QLatin1String(kAppearanceThemeSystem)) {
             return;
         }
         QTimer::singleShot(0, this, &MainWindowBase::ApplyAppearance);
@@ -611,7 +608,7 @@ void MainWindowBase::UpdateSidePinIcon() {
         return;
     }
     // 侧栏底色是主色，图标按主色的反色染，换方案也不用备两套图
-    const QColor color = theme_style::CurrentAccentPalette().text;
+    const QColor color = theme_style::CurrentThemePalette().chrome_text;
     const QString path =
         side_pinned_ ? QStringLiteral(":/window-bar/pin.svg") : QStringLiteral(":/window-bar/un_pin.svg");
     side_pin_button_->setIcon(QIcon(TintPixmap(QIcon(path).pixmap(16, 16), color)));
@@ -913,14 +910,14 @@ void MainWindowBase::UpdateTabIcons(QTabBar* bar) {
     if (bar == nullptr) {
         return;
     }
-    const theme_style::AccentPalette accent = theme_style::CurrentAccentPalette();
+    const theme_style::ThemePalette theme = theme_style::CurrentThemePalette();
     const int current = bar->currentIndex();
     for (int i = 0; i < bar->count() && i < pages_.size(); ++i) {
         const QIcon& icon = pages_.at(i).icon;
         if (icon.isNull()) {
             continue;
         }
-        const QColor color = (i == current) ? accent.accent : accent.text;
+        const QColor color = (i == current) ? theme.accent.accent : theme.chrome_text;
         bar->setTabIcon(i, QIcon(TintPixmap(icon.pixmap(16, 16), color)));
     }
 }

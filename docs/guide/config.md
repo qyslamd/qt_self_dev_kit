@@ -71,11 +71,22 @@ run_qwidget_new_ui.bat --config D:\tmp\my.ini
 `dark` 时不受系统影响。设置页用一个自绘三态分段控件「系统 | 亮色 | 暗色」直接写
 `appearance/theme` 的三个值。
 
-**系统主题沿用系统 QPalette**：应用启动时先保存平台给的系统调色板，`system`
+**系统主题沿用系统调色板**：应用启动时先保存平台给的系统调色板，`system`
 模式下直接恢复它（Qt5 Windows 平台 palette 不跟系统深色时，只做一份保留系统
-Highlight 的中性深色适配），ThemePalette 的各个角色也从系统调色板简单映射，
-强调色取系统的 `Highlight`。因此 `system` 模式下「配色方案」和「强调色」下拉框
-置灰并忽略配置；切到手动「亮色/暗色」后才启用（配置值会保留，切回手动时恢复）。
+Highlight 的中性深色适配），ThemePalette 的各个角色也从系统调色板简单映射。
+因此 `system` 模式下「配色方案」和「强调色」下拉框置灰并忽略配置；切到手动
+「亮色/暗色」后才启用（配置值会保留，切回手动时恢复）。
+
+- **Windows**：共享的 `system_theme::Watcher` 持有唯一的 `QWK::StyleAgent`，
+  复用 QWK 的 `systemTheme()` / `systemAccentColor()` 及变化信号；QWK 的 0002
+  补丁额外公开 `isWindowFrameColorized()` / `systemWindowFrameColorizedChanged()`（DWM
+  `ColorPrevalence`）。标题栏/侧栏/画布使用 `@chrome` 角色：Windows 开启“在标题栏
+  显示强调色”时取系统强调色，关闭时取中性系统窗口色；其余控件仍用系统强调色
+  `@accent`。DWM 颜色/开关变化通过 QWK 的原生事件过滤器和补丁信号即时刷新。
+- **Linux**：QWK `StyleAgent` 在 Linux 上没有主题变化钩子且 `systemTheme` 为
+  Unknown，应用用捕获的系统 `QPalette` 兜底：深浅按窗口色亮度判断、强调色取
+  `Highlight`，并监听 `ThemeChange` / `ApplicationPaletteChange` 去抖刷新；
+  chrome 使用系统窗口色。macOS 暂不在本仓适配范围。
 
 仍即时生效的其余两项：
 
