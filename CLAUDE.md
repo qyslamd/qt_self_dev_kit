@@ -79,6 +79,10 @@
   尤其是 `windows.h` 相关；否则 clang-format 重排顺序会改坏。
 - **默认不跑 clang-tidy**：开发机上太慢，除非我明确要求。PATH 里没有时用本机
   `D:\Qt22\Tools\QtCreator\bin\clang\bin\clang-tidy.exe`。
+- **编译与回归默认用 `.\build.bat -a x86 -t relwithdebinfo`**：改完代码先跑这条
+  编译，再到 `build\msvc2019-ninja-x86-relwithdebinfo` 下跑
+  `ctest --output-on-failure` 过一遍单元测试与 funq 探针。`build.bat x64 debug`
+  只在需要调试符号、或排查 x64 专有问题时临时加跑。
 
 ## 3. 脚本与换行符
 
