@@ -13,6 +13,10 @@ add_executable(${TARGET_NAME} WIN32
     pages/gallery/style_gallery_page.h
     pages/about/big_text.cpp
     pages/about/big_text.h
+    pages/donut/donut_menu.cpp
+    pages/donut/donut_menu.h
+    pages/donut/donut_page.cpp
+    pages/donut/donut_page.h
     pages/guide/guide_page.cpp
     pages/guide/guide_page.h
     pages/guide/tour_bubble.cpp

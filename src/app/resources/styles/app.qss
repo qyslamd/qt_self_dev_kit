@@ -281,6 +281,48 @@ BannerBar[bannerKind="action"] > QLabel {
     font-size: 11px;
 }
 
+/* ---------- 环形菜单 ---------- */
+
+#donut-stage {
+    background-color: @surface;
+    border: 1px solid @border;
+    border-radius: @radius-lg;
+}
+
+#donut-panel {
+    background-color: @card;
+    border: 1px solid @border;
+    border-radius: @radius-lg;
+}
+
+#donut-section-title {
+    color: @ink;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+#donut-field-label {
+    color: @ink-muted;
+    font-size: @font-caption;
+}
+
+#donut-value-label {
+    color: @ink;
+    font-size: @font-caption;
+    font-weight: 600;
+}
+
+#donut-status {
+    color: @ink-muted;
+    font-size: 11px;
+}
+
+#donut-color-button {
+    text-align: left;
+    font-family: Consolas, monospace;
+    font-size: 11px;
+}
+
 /* 标题栏左侧工具按钮：切换标签布局、收起/展开侧栏 */
 #title-bar > QToolButton#layout-button,
 #title-bar > QToolButton#side-rail-button {
