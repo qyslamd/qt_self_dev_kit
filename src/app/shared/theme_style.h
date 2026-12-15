@@ -4,6 +4,7 @@
 #include <QColor>
 #include <QString>
 #include <QVector>
+#include <functional>
 
 class QApplication;
 
@@ -152,6 +153,11 @@ AccentPalette CurrentAccentPalette();
 // 样式放盘上而不是 qrc：改样式不用重编。
 void ApplyStyleSheet(QApplication& app, const QString& theme_id, const QString& style_root = QString(),
                      const QString& accent_hex = QString(), const QString& scheme_id = QString());
+
+// 额外样式表提供者：在项目层之后追加（原始 QSS，同样参与令牌替换）。
+// 用于项目级库自带样式（如 tour），主题重套时也会一并刷新。
+using StyleSheetProvider = std::function<QString()>;
+void RegisterStyleSheetProvider(StyleSheetProvider provider);
 
 }  // namespace theme_style
 

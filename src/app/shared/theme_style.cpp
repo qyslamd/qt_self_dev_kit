@@ -14,6 +14,7 @@
 #include <QPalette>
 #include <QWKCore/styleagent.h>
 #include <cmath>
+#include <utility>
 
 namespace theme_style {
 
@@ -136,6 +137,11 @@ QPalette MakeLightPalette(const AccentPalette& accent) {
     palette.setColor(QPalette::ToolTipText, QColor(0x20, 0x21, 0x24));
     palette.setColor(QPalette::PlaceholderText, QColor(0x80, 0x83, 0x8a));
     return palette;
+}
+
+QVector<StyleSheetProvider>& StyleSheetProviders() {
+    static QVector<StyleSheetProvider> providers;
+    return providers;
 }
 
 }  // namespace
@@ -598,7 +604,25 @@ void ApplyStyleSheet(QApplication& app, const QString& theme_id, const QString& 
         sheet += app_sheet;
     }
 
+    for (const StyleSheetProvider& provider : StyleSheetProviders()) {
+        if (!provider) {
+            continue;
+        }
+        const QString extra = provider();
+        if (extra.isEmpty()) {
+            continue;
+        }
+        if (!sheet.isEmpty()) {
+            sheet += QLatin1Char('\n');
+        }
+        sheet += extra;
+    }
+
     app.setStyleSheet(ApplyStyleTokens(sheet, palette));
+}
+
+void RegisterStyleSheetProvider(StyleSheetProvider provider) {
+    StyleSheetProviders().append(std::move(provider));
 }
 
 }  // namespace theme_style

@@ -1,24 +1,16 @@
-#include "guide_page.h"
+#include "pages/guide/guide_page.h"
 
-#include "tour_geometry.h"
-#include "tour_overlay.h"
+#include "tour/tour_catalog.h"
+#include "tour/tour_controller.h"
 
-#include <QEvent>
 #include <QFrame>
 #include <QHBoxLayout>
-#include <QHideEvent>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
-#include <QScreen>
-#include <QShowEvent>
 #include <QVBoxLayout>
-#include <QWindow>
 
 namespace {
-
-constexpr int kMaskMinWidth = 760;
-constexpr int kMaskMinHeight = 520;
 
 QLabel* MakeLabel(const QString& text, const QString& object_name, QWidget* parent) {
     auto* label = new QLabel(text, parent);
@@ -28,7 +20,19 @@ QLabel* MakeLabel(const QString& text, const QString& object_name, QWidget* pare
 
 }  // namespace
 
-GuidePage::GuidePage(QWidget* parent) : QWidget(parent) {
+GuidePage::GuidePage(TourController* controller, QWidget* parent) : QWidget(parent), controller_(controller) {
+    InitUi();
+    InitSignals();
+}
+
+GuidePage::~GuidePage() {
+    if (controller_ != nullptr) {
+        controller_->stop();
+        controller_->clearTopics();
+    }
+}
+
+void GuidePage::InitUi() {
     setObjectName(QStringLiteral("guide-page"));
     setAttribute(Qt::WA_StyledBackground, true);
 
@@ -86,116 +90,41 @@ GuidePage::GuidePage(QWidget* parent) : QWidget(parent) {
     root->addWidget(card);
     root->addStretch(1);
 
+    if (controller_ != nullptr) {
+        auto* topic = new TourTopic(QStringLiteral("引导演示"), QStringLiteral("聚光灯遮罩与气泡提示"));
+        auto add_step = [topic](QWidget* target, const QString& title, const QString& desc) {
+            auto* step = new TourStep(StepContent{WidgetTarget{target}});
+            step->withTitle(title)->withDescription(desc);
+            topic->addStep(step);
+        };
+        add_step(target_button_, QStringLiteral("第一步 · 示例按钮"),
+                 QStringLiteral("遮罩挖出的洞就是目标控件；点空白可以随时退出引导。"));
+        add_step(target_input_, QStringLiteral("第二步 · 输入框"),
+                 QStringLiteral("气泡按四向剩余空间挑一侧摆放，空间不够时会被钳回遮罩内。"));
+        add_step(target_card_, QStringLiteral("第三步 · 示例卡片"),
+                 QStringLiteral("最后一步：点“完成”结束。遮罩是独立顶层窗口，不会裁剪在页面里。"));
+        topic_ = controller_->addTopic(topic);
+    }
+}
+
+void GuidePage::InitSignals() {
     connect(start_button_, &QPushButton::clicked, this, &GuidePage::StartTour);
 }
 
-GuidePage::~GuidePage() {
-    FinishTour();
-    delete overlay_;
-}
-
 void GuidePage::StartTour() {
-    host_ = window();
-    if (host_ == nullptr) {
+    if (controller_ == nullptr || topic_ == nullptr) {
         return;
     }
-
-    steps_ = {
-        {target_button_, QStringLiteral("第一步 · 示例按钮"),
-         QStringLiteral("遮罩挖出的洞就是目标控件；点空白可以随时退出引导。")},
-        {target_input_, QStringLiteral("第二步 · 输入框"),
-         QStringLiteral("气泡按四向剩余空间挑一侧摆放，空间不够时会被钳回遮罩内。")},
-        {target_card_, QStringLiteral("第三步 · 示例卡片"),
-         QStringLiteral("最后一步：点“完成”结束。遮罩是独立顶层窗口，不会裁剪在页面里。")},
-    };
-    index_ = 0;
-
-    if (overlay_ == nullptr) {
-        overlay_ = new TourOverlay(host_);
-        connect(overlay_, &TourOverlay::NextRequested, this, [this]() {
-            if (index_ + 1 >= steps_.size()) {
-                FinishTour();
-                return;
-            }
-            ++index_;
-            ShowStep();
-        });
-        connect(overlay_, &TourOverlay::PrevRequested, this, [this]() {
-            if (index_ > 0) {
-                --index_;
-                ShowStep();
-            }
-        });
-        connect(overlay_, &TourOverlay::CloseRequested, this, &GuidePage::FinishTour);
-    }
-
-    host_->installEventFilter(this);
-    ShowStep();
+    controller_->startOne(topic_, false);
 }
 
-void GuidePage::FinishTour() {
-    if (overlay_ != nullptr) {
-        overlay_->Clear();
-        overlay_->hide();
+void GuidePage::StopTour() {
+    if (controller_ != nullptr) {
+        controller_->stop();
     }
-    if (host_ != nullptr) {
-        host_->removeEventFilter(this);
-    }
-}
-
-QList<QRect> GuidePage::LocalAnchors() const {
-    QList<QRect> anchors;
-    if (overlay_ == nullptr || index_ < 0 || index_ >= steps_.size()) {
-        return anchors;
-    }
-    QWidget* target = steps_.at(index_).target;
-    if (target == nullptr || !target->isVisible()) {
-        return anchors;
-    }
-    const QPoint offset = overlay_->geometry().topLeft();
-    const QRect global_rect(target->mapToGlobal(QPoint(0, 0)), target->size());
-    anchors.append(global_rect.translated(-offset));
-    return anchors;
-}
-
-void GuidePage::SyncOverlayGeometry() {
-    if (overlay_ == nullptr || host_ == nullptr) {
-        return;
-    }
-    const QRect host_rect(host_->mapToGlobal(QPoint(0, 0)), host_->size());
-    QRect screen_rect;
-    if (host_->screen() != nullptr) {
-        screen_rect = host_->screen()->availableGeometry();
-    }
-    overlay_->setGeometry(PlaceMask(host_rect, QSize(kMaskMinWidth, kMaskMinHeight), screen_rect));
-}
-
-void GuidePage::ShowStep() {
-    if (overlay_ == nullptr || index_ < 0 || index_ >= steps_.size()) {
-        return;
-    }
-    SyncOverlayGeometry();
-    overlay_->show();
-    overlay_->raise();
-
-    const Step& step = steps_.at(index_);
-    overlay_->SetAnchors(LocalAnchors());
-    overlay_->SetContent(step.title, step.text, index_, steps_.size(), index_ > 0, index_ + 1 == steps_.size());
-}
-
-bool GuidePage::eventFilter(QObject* watched, QEvent* event) {
-    if (overlay_ != nullptr && overlay_->isVisible() && watched == host_) {
-        if (event->type() == QEvent::Move || event->type() == QEvent::Resize) {
-            SyncOverlayGeometry();
-            overlay_->SetAnchors(LocalAnchors());
-        } else if (event->type() == QEvent::Hide) {
-            FinishTour();
-        }
-    }
-    return QWidget::eventFilter(watched, event);
 }
 
 void GuidePage::hideEvent(QHideEvent* event) {
     QWidget::hideEvent(event);
-    FinishTour();
+    StopTour();
 }

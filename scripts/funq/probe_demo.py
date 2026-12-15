@@ -4,7 +4,7 @@
 
     python probe_demo.py --port 9040 [--delay-action 0.9]
 
-每做一个动作（点控件、切标签）就通过 funq 调浮层（funq-demo-hud）的 reportStatus
+每做一个动作（点控件、切标签）就通过 funq 调浮层（funq-probe-hud）的 reportStatus
 报一行进度，然后停 --delay-action 秒再走下一个动作。脚本只动内存里的控件状态，
 不写配置文件，演示失败也不会留下痕迹。
 """
@@ -17,6 +17,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import funq_common
+from funq_kit.widgets import select_combo_row  # noqa: E402
 
 
 class Demo:
@@ -58,17 +59,8 @@ class Demo:
         return int(digits) if digits else -1
 
     def pick_combo(self, alias, index):
-        # 真的点两下：先点开下拉框，再点列表里那一项。
-        # 下拉列表是独立顶层窗口，路径挂在该 combo 下面
-        combo = self.client.widget(alias=alias)
-        combo.click()
-        time.sleep(0.45)
-        view = self.client.widget(path=combo.path + "::QComboBoxPrivateContainer::QComboBoxListView",
-                                  wait_active=False, timeout=3.0)
-        entries = view.model().items().items
-        target = next(e for e in entries if e.row == index)
-        view.click_item(target)
-        time.sleep(0.45)
+        # 真的点两下：先点开下拉框，再点列表里那一项（通用逻辑在 funq_kit）
+        select_combo_row(self.client, self.client.widget(alias=alias), index)
 
     def tab_position_name(self):
         # 标签位置以界面为准：标题栏里挂的就是顶部，侧栏里挂的就是左侧。
@@ -95,10 +87,16 @@ class Demo:
         self.pause()
 
     def run(self):
+        # 页面是按需创建的：先从首页打开演示要切到的页，标签条里才会有这些标签；
+        # 正常用户点首页卡片也是这个路径。最后回到设置页作为演示起点
+        for title in ("控件工具箱", "Toast 浮层", "俄罗斯方块"):
+            funq_common.ensure_page(self.client, title)
+        funq_common.ensure_page(self.client, "设置")
+
         # 浮层只有在应用里点过「运行自动化演示」才存在。控制台直接跑没有它，
         # 找不到就退回纯控制台输出，不该因此失败
         try:
-            self.bridge = self.client.widget(alias="funq_demo_hud", wait_active=False, timeout=2.0)
+            self.bridge = self.client.widget(alias="funq_probe_hud", wait_active=False, timeout=2.0)
         except Exception:
             self.bridge = None
             print("没找到演示浮层，进度只打在这个控制台里", flush=True)

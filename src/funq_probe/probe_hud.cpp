@@ -1,16 +1,16 @@
-#include "funq_demo_hud.h"
+#include "funq_probe/probe_hud.h"
 
-#include "shared/funq_demo_runner.h"
+#include "funq_probe/probe_runner.h"
 
 #include <QEvent>
-#include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QScreen>
-#include <QShowEvent>
 #include <QVBoxLayout>
+
+namespace funq_probe {
 
 namespace {
 
@@ -20,10 +20,9 @@ constexpr int kLogHeight = 210;
 
 }  // namespace
 
-FunqDemoHud::FunqDemoHud(QWidget* host) : QWidget(host), host_(host) {
-    setObjectName(QStringLiteral("funq-demo-hud"));
-    // 顶层小窗：Tool 让它压在所属主窗口之上，但不会盖过别的程序——
-    // 加 WindowStaysOnTop 会连 Alt+Tab 切走之后还挂在所有窗口前面
+Hud::Hud(QWidget* host, QWidget* parent) : QWidget(parent), host_(host) {
+    setObjectName(QStringLiteral("funq-probe-hud"));
+    // 顶层小窗：Tool 让它压在所属主窗口之上，但不会盖过别的程序
     setWindowFlags(Qt::Tool | Qt::FramelessWindowHint);
     setAttribute(Qt::WA_StyledBackground, true);
     setFixedWidth(kWidth);
@@ -36,11 +35,11 @@ FunqDemoHud::FunqDemoHud(QWidget* host) : QWidget(host), host_(host) {
     header->setContentsMargins(0, 0, 0, 0);
     header->setSpacing(8);
     auto* title = new QLabel(QStringLiteral("自动化演示"), this);
-    title->setObjectName(QStringLiteral("funq-demo-hud-title"));
+    title->setObjectName(QStringLiteral("funq-probe-hud-title"));
     status_ = new QLabel(QStringLiteral("未运行"), this);
-    status_->setObjectName(QStringLiteral("funq-demo-status"));
+    status_->setObjectName(QStringLiteral("funq-probe-status"));
     auto* close = new QPushButton(QStringLiteral("关闭"), this);
-    close->setObjectName(QStringLiteral("funq-demo-close"));
+    close->setObjectName(QStringLiteral("funq-probe-close"));
     close->setCursor(Qt::PointingHandCursor);
     header->addWidget(title);
     header->addWidget(status_);
@@ -49,17 +48,16 @@ FunqDemoHud::FunqDemoHud(QWidget* host) : QWidget(host), host_(host) {
     layout->addLayout(header);
 
     log_ = new QPlainTextEdit(this);
-    log_->setObjectName(QStringLiteral("funq-demo-log"));
+    log_->setObjectName(QStringLiteral("funq-probe-log"));
     log_->setReadOnly(true);
     log_->setFrameShape(QFrame::NoFrame);
     log_->setFixedHeight(kLogHeight);
     layout->addWidget(log_);
 
-    runner_ = new FunqDemoRunner(this);
-    connect(runner_, &FunqDemoRunner::Started, this,
-            [this](int port) { status_->setText(QStringLiteral("运行中，端口 %1").arg(port)); });
-    connect(runner_, &FunqDemoRunner::Output, this, &FunqDemoHud::AppendOutput);
-    connect(runner_, &FunqDemoRunner::Finished, this, &FunqDemoHud::Finish);
+    runner_ = new Runner(this);
+    connect(runner_, &Runner::Started, this, [this]() { status_->setText(QStringLiteral("运行中")); });
+    connect(runner_, &Runner::Output, this, &Hud::AppendOutput);
+    connect(runner_, &Runner::Finished, this, &Hud::Finish);
     connect(close, &QPushButton::clicked, this, &QWidget::hide);
 
     if (host_ != nullptr) {
@@ -68,7 +66,7 @@ FunqDemoHud::FunqDemoHud(QWidget* host) : QWidget(host), host_(host) {
     hide();
 }
 
-void FunqDemoHud::Run() {
+void Hud::Run(const Spec& spec) {
     if (runner_->IsRunning()) {
         return;
     }
@@ -78,14 +76,14 @@ void FunqDemoHud::Run() {
     show();
     raise();
     emit RunningChanged(true);
-    runner_->Start();
+    runner_->Start(spec);
 }
 
-bool FunqDemoHud::IsRunning() const {
+bool Hud::IsRunning() const {
     return runner_->IsRunning();
 }
 
-QVariant FunqDemoHud::reportStatus(const QVariant& params) {
+QVariant Hud::reportStatus(const QVariant& params) {
     const QVariantMap args = params.toMap();
     AppendStatus(args.value(QStringLiteral("index")).toInt(), args.value(QStringLiteral("text")).toString());
 
@@ -94,13 +92,11 @@ QVariant FunqDemoHud::reportStatus(const QVariant& params) {
     return result;
 }
 
-void FunqDemoHud::AppendStatus(int index, const QString& text) {
-    // appendPlainText 会把光标带到末尾并滚过去；setPlainText 每次重置内容，
-    // 视图会弹回顶部，日志越长越难看
+void Hud::AppendStatus(int index, const QString& text) {
     log_->appendPlainText(QStringLiteral("%1. %2").arg(index).arg(text));
 }
 
-void FunqDemoHud::AppendOutput(const QString& text) {
+void Hud::AppendOutput(const QString& text) {
     const QString trimmed = text.trimmed();
     if (trimmed.isEmpty()) {
         return;
@@ -108,13 +104,13 @@ void FunqDemoHud::AppendOutput(const QString& text) {
     log_->appendPlainText(QStringLiteral("> %1").arg(trimmed));
 }
 
-void FunqDemoHud::Finish(bool ok, const QString& detail) {
+void Hud::Finish(bool ok, const QString& detail) {
     status_->setText(ok ? QStringLiteral("通过") : QStringLiteral("失败"));
     log_->appendPlainText(detail);
     emit RunningChanged(false);
 }
 
-bool FunqDemoHud::eventFilter(QObject* watched, QEvent* event) {
+bool Hud::eventFilter(QObject* watched, QEvent* event) {
     if (watched == host_ && (event->type() == QEvent::Move || event->type() == QEvent::Resize)) {
         if (isVisible()) {
             Reposition();
@@ -123,7 +119,7 @@ bool FunqDemoHud::eventFilter(QObject* watched, QEvent* event) {
     return QWidget::eventFilter(watched, event);
 }
 
-void FunqDemoHud::Reposition() {
+void Hud::Reposition() {
     if (host_ == nullptr) {
         return;
     }
@@ -139,3 +135,5 @@ void FunqDemoHud::Reposition() {
     }
     move(top_left);
 }
+
+}  // namespace funq_probe

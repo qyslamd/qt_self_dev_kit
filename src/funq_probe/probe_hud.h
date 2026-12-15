@@ -1,24 +1,26 @@
-#ifndef QWIDGET_NEW_UI_PAGES_SETTINGS_FUNQ_DEMO_HUD_H_
-#define QWIDGET_NEW_UI_PAGES_SETTINGS_FUNQ_DEMO_HUD_H_
+#ifndef QWIDGET_NEW_UI_FUNQ_PROBE_PROBE_HUD_H_
+#define QWIDGET_NEW_UI_FUNQ_PROBE_PROBE_HUD_H_
+
+#include "funq_probe/probe_spec.h"
 
 #include <QVariant>
 #include <QWidget>
 
 class QLabel;
 class QPlainTextEdit;
-class FunqDemoRunner;
 
-// 演示浮层：钉在主窗口右下角的顶层小窗。
-//
-// 演示一开始探针就会切到别的页面，进度放在页面里必然被藏起来，所以它做成
-// 独立顶层窗口：切到哪一页都看得见，同时兼任 funq 的回传口（探针调
-// reportStatus 把每一步打上来）。
-class FunqDemoHud : public QWidget {
+namespace funq_probe {
+
+class Runner;
+
+// 探针浮层：钉在宿主窗口右下角的顶层小窗，显示进度与输出，同时兼任
+// 外部脚本的回传口（探针调 reportStatus 把每一步打上来）。
+class Hud : public QWidget {
     Q_OBJECT
 public:
-    explicit FunqDemoHud(QWidget* host);
+    explicit Hud(QWidget* host, QWidget* parent = nullptr);
 
-    void Run();
+    void Run(const Spec& spec);
     bool IsRunning() const;
 
     // 入参 {"index", "text"}，返回 {"ok": true}
@@ -37,9 +39,11 @@ private:
     void Reposition();
 
     QWidget* host_ = nullptr;
-    FunqDemoRunner* runner_ = nullptr;
+    Runner* runner_ = nullptr;
     QLabel* status_ = nullptr;
     QPlainTextEdit* log_ = nullptr;
 };
 
-#endif  // QWIDGET_NEW_UI_PAGES_SETTINGS_FUNQ_DEMO_HUD_H_
+}  // namespace funq_probe
+
+#endif  // QWIDGET_NEW_UI_FUNQ_PROBE_PROBE_HUD_H_

@@ -23,18 +23,22 @@ if not overlay.properties().get("visible"):
     raise SystemExit("开始引导后遮罩没有显示")
 
 paths = funq_common.flatten(client.widgets_list())
-title_widget = client.widget(path=next(p for p in paths if p.endswith("guide-bubble-title")))
-if "第一步" not in title_widget.properties().get("text"):
-    raise SystemExit("第一步标题不对: %s" % title_widget.properties().get("text"))
+bubble = client.widget(alias="guide_bubble")
+title = client.widget(path=bubble.path + "::bubble_title")
+text_label = client.widget(path=bubble.path + "::bubble_text")
+if "(1/3)" not in (title.properties().get("text") or ""):
+    raise SystemExit("第一步标题不对: %s" % title.properties().get("text"))
+if "遮罩挖出的洞" not in (text_label.properties().get("text") or ""):
+    raise SystemExit("第一步文案不对: %s" % text_label.properties().get("text"))
 
-for expect in ("第二步", "第三步"):
+for expect in ("(2/3)", "(3/3)"):
     client.widget(alias="guide_next").click()
     time.sleep(0.5)
-    text = title_widget.properties().get("text")
+    text = title.properties().get("text") or ""
     if expect not in text:
         raise SystemExit("%s 标题不对: %s" % (expect, text))
 
-# 最后一步的按钮应该是“完成”，点掉后遮罩隐藏
+# 最后一步的按钮应该是“完成！”，点掉后遮罩隐藏
 client.widget(alias="guide_next").click()
 time.sleep(0.5)
 overlay = client.widget(alias="tour_overlay", wait_active=False)

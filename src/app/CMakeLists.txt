@@ -19,18 +19,8 @@ add_executable(${TARGET_NAME} WIN32
     pages/donut/donut_page.h
     pages/guide/guide_page.cpp
     pages/guide/guide_page.h
-    pages/guide/tour_bubble.cpp
-    pages/guide/tour_bubble.h
-    pages/guide/tour_bridge.cpp
-    pages/guide/tour_bridge.h
-    pages/guide/tour_geometry.cpp
-    pages/guide/tour_geometry.h
-    pages/guide/tour_overlay.cpp
-    pages/guide/tour_overlay.h
     pages/home/home_page.cpp
     pages/home/home_page.h
-    pages/settings/funq_demo_hud.cpp
-    pages/settings/funq_demo_hud.h
     pages/settings/funq_demo_panel.cpp
     pages/settings/funq_demo_panel.h
     pages/settings/settings_page.cpp
@@ -47,8 +37,6 @@ add_executable(${TARGET_NAME} WIN32
     pages/toast/toast_page.h
     shared/click_ripple.cpp
     shared/click_ripple.h
-    shared/funq_demo_runner.cpp
-    shared/funq_demo_runner.h
     shared/hover_button.cpp
     shared/hover_button.h
     shared/no_shadow_combobox.cpp
@@ -61,6 +49,8 @@ add_executable(${TARGET_NAME} WIN32
     shared/toast.cpp
     shared/toast.h
     shared/theme_style.h
+    shared/tour_theme_bridge.cpp
+    shared/tour_theme_bridge.h
     shared/theme_switch_button.cpp
     shared/theme_switch_button.h
     shell/mainwindow.cpp
@@ -82,15 +72,15 @@ add_executable(${TARGET_NAME} WIN32
 target_include_directories(${TARGET_NAME} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     "${CMAKE_SOURCE_DIR}/src")
-target_link_libraries(${TARGET_NAME} PRIVATE Qt5::Widgets QWindowKit::Widgets)
+target_link_libraries(${TARGET_NAME} PRIVATE Qt5::Widgets QWindowKit::Widgets tour funq_probe)
 
 # 应用版本号：关于页与 QCoreApplication::applicationVersion 用
 target_compile_definitions(${TARGET_NAME} PRIVATE APP_VERSION="${PROJECT_VERSION}")
 
 # 一键演示要用的解释器路径：构建期就定下来，运行期不用猜
-include("${CMAKE_SOURCE_DIR}/cmake/funq_python.cmake")
-resolve_funq_python(FUNQ_DEMO_PYTHON)
-target_compile_definitions(${TARGET_NAME} PRIVATE FUNQ_DEMO_PYTHON="${FUNQ_DEMO_PYTHON}")
+include("${CMAKE_SOURCE_DIR}/src/funq_probe/cmake/FunqProbe.cmake")
+funq_probe_resolve_python(APP_FUNQ_PYTHON)
+target_compile_definitions(${TARGET_NAME} PRIVATE APP_FUNQ_PYTHON="${APP_FUNQ_PYTHON}")
 
 # 内嵌 funq 服务端：始终编进程序，运行时 QWIDGET_FUNQ=1 打开（默认关闭）
 target_link_libraries(${TARGET_NAME} PRIVATE funq_embed)
@@ -102,19 +92,10 @@ add_custom_command(TARGET ${TARGET_NAME} POST_BUILD
         "$<TARGET_FILE_DIR:${TARGET_NAME}>/qss"
     COMMENT "复制样式表到 qss/（base/ 与 app.qss）")
 
-# 一键演示的探针随 exe 走：脚本、funq 客户端包、别名表都放到
-# applicationDirPath()/funq/ 下，运行期不再依赖源码树
-add_custom_command(TARGET ${TARGET_NAME} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "${CMAKE_SOURCE_DIR}/scripts/funq"
-        "$<TARGET_FILE_DIR:${TARGET_NAME}>/funq"
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "${CMAKE_SOURCE_DIR}/3rdparty/funq-master/client/funq"
-        "$<TARGET_FILE_DIR:${TARGET_NAME}>/funq/funq"
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${CMAKE_SOURCE_DIR}/src/funq_target.alias"
-        "$<TARGET_FILE_DIR:${TARGET_NAME}>/funq/funq_target.alias"
-    COMMENT "复制 funq 探针、客户端与别名表到 exe 旁的 funq/")
+# 一键演示的探针随 exe 走：脚本、funq_kit、客户端包、别名表放到 exe 旁的 funq/
+funq_probe_copy_runtime(TARGET ${TARGET_NAME}
+    PROBE_SCRIPTS_DIR "${CMAKE_SOURCE_DIR}/scripts/funq"
+    ALIAS_FILE "${CMAKE_SOURCE_DIR}/src/funq_target.alias")
 
 if(WIN32)
     # .rc 里带应用图标、清单与版本信息；exe 的图标、版本页都从这里来

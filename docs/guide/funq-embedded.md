@@ -25,18 +25,29 @@ funq 的服务端直接编进 `qwidget_new_ui.exe`，测试通过 TCP 连上后�
 
 0. 解释器优先用 3rdparty 自带的 embed Python，按目标架构选：x64 构建配
    `python-3.8.8-embed-amd64`，x86 构建配 `python-3.8.8-embed-win32`
-   （`src/tests/CMakeLists.txt` 里按 `CMAKE_SIZEOF_VOID_P` 判断），
-   都没有才退回系统 Python（交给 `find_package(Python3)` 找）。
+   （`src/funq_probe/cmake/FunqProbe.cmake` 的 `funq_probe_resolve_python`
+   按 `CMAKE_SIZEOF_VOID_P` 判断），都没有才退回系统 Python。
    TCP 客户端本身不挑位数，选同位数是为了兼容 32 位 Windows：Qt5.15.2 仍支持
    Win7，而 32 位 Win7 跑不了 64 位解释器。
 1. `cmake/extract_dependencies.cmake` 登记归档；
    `cmake/patch_dependencies.cmake` 登记 `"funq=funq-master"`。
 2. `src/funq_embed/CMakeLists.txt` 把 `server/libFunq` 的核心源码编成静态库
-   `funq_embed`，链 Qt Core/Gui/Widgets/Network/Test。
+   `funq_embed`（别名 `funq::embed`），链 Qt Core/Gui/Widgets/Network/Test；
+   对外的 `funq_embed::Server` 是 QObject，提供 `Start(port)`、`Port()` 和
+   `ServerStarted` / `ClientCountChanged` 信号，不读配置、不碰界面。
 3. 主程序链 `funq_embed`，`main.cpp` 在 `QApplication` 之后按环境变量启动：
-   `QWIDGET_FUNQ=1`、`QWIDGET_FUNQ_PORT=<port>`，只监听 127.0.0.1，默认关闭。
-4. `scripts/funq/funq_app.py` 负责拉起程序、等端口、跑探针；
-   `funq_common.py` 负责把 funq 的 Python client 挂进 `sys.path` 并连接。
+   `funq_embed::Server::Instance().Start(port)`；环境变量 `QWIDGET_FUNQ=1`、
+   `QWIDGET_FUNQ_PORT=<port>` 由应用自己解析，只监听 127.0.0.1，默认关闭。
+4. 项目级库分成三层，目录与 `src/funq_embed` 同级：
+   - `src/funq_embed`：内嵌服务端；
+   - `src/funq_probe`：C++ 探针运行器 `ProbeRunner` 与浮层 `ProbeHud`，以及
+     `cmake/FunqProbe.cmake`（`funq_add_probe` 注册 ctest、
+     `funq_probe_resolve_python` 选解释器、`funq_probe_copy_runtime` 拷贝运行期
+     文件）；
+   - `src/funq_kit/python/funq_kit`：Python 通用辅助包（连接、`wait_for`、
+     `scroll_into_view`、下拉选择）与通用 launcher（`launcher.py`）。
+   应用侧只留薄配置：`scripts/funq/funq_app.py` 传 `AppConfig`，
+   `funq_common.py` 只补本仓页面导航和别名表，探针脚本原样保留。
 
 ## 怎么用
 
@@ -126,15 +137,14 @@ client.widget(alias="tetris_start_button").click()
 6. **探针失败也要收尾。** `funq_app.py` 的 `--stop-after-probe` 放在
    `try/finally` 里执行；否则探针抛异常会留下后台实例，后续运行全卡在
    「端口已被占用」，看起来像另一个 bug。
-7. **`funq_embed::Start()` 必须在 `QApplication` 构造之后、GUI 线程调用。**
-   服务端自己要跑 Qt 事件循环和 QTest。
+7. **`funq_embed::Server::Instance().Start(port)` 必须在 `QApplication`
+   构造之后、GUI 线程调用。** 服务端自己要跑 Qt 事件循环和 QTest。
 8. 内嵌模式不需要 Python 位数与被测程序一致——那是注入模式的要求；这里只是
    TCP + JSON。
-9. **`funq_app.py` 不带 `--build` 时会挑到 x64 的旧二进制。** 它按
-   `build/msvc2019-ninja-*/bin/run_*.bat` 做 glob 再取第一个，`x64` 排在
-   `x86` 前面。只编 x86 的时候，探针跑的是几个月前那个 x64 程序，症状是
-   "代码明明改了却没生效"。对策：显式传绝对路径
-   `--build D:/trae_workspace/qwidget-new-ui/build/msvc2019-ninja-x86-debug`。
+9. **`funq_app.py` 不带 `--build` 时按最近构建时间挑 run_*.bat。** 多个构建
+   目录共存时仍建议显式传绝对路径
+   `--build D:/trae_workspace/qwidget-new-ui/build/msvc2019-ninja-x86-relwithdebinfo`，
+   避免误跑到旧的调试二进制。
 
 ## 一键演示（应用内）
 
@@ -159,19 +169,22 @@ client.widget(alias="tetris_start_button").click()
 
 | 部件 | 位置 | 职责 |
 | --- | --- | --- |
-| `FunqDemoRunner` | `shared/funq_demo_runner.*` | 起服务端、找解释器、管进程与超时、流式转发输出 |
-| `FunqDemoHud` | `pages/settings/funq_demo_hud.*` | 顶层浮层：进度、输出、状态，暴露 `reportStatus` 槽 |
-| `FunqDemoPanel` | `pages/settings/funq_demo_panel.*` | 设置页里只有一个按钮，点一次创建浮层 |
+| `funq_embed::Server` | `src/funq_embed` | 内嵌服务端与连接信号 |
+| `ProbeRunner` | `src/funq_probe/probe_runner.*` | 通用探针进程：启动、流式输出、超时收尾 |
+| `ProbeHud` | `src/funq_probe/probe_hud.*` | 顶层浮层：进度、输出、状态，暴露 `reportStatus` 槽 |
+| `FunqDemoPanel` | `pages/settings/funq_demo_panel.*` | 应用薄配置：拼 `Spec`（解释器、脚本、端口、节奏）并调用 `ProbeHud::Run` |
 
 两个约束值得知道：
 
-- **解释器路径是构建期写死的**（`cmake/funq_python.cmake` 统一挑：优先 3rdparty
-  自带的 embed 版），运行期可用 `QWIDGET_FUNQ_PYTHON` 覆盖
-- **探针随 exe 走**：POST_BUILD 把 `scripts/funq/`、funq 客户端包、别名表一起
+- **解释器路径是构建期写死的**（`FunqProbe.cmake` 的 `funq_probe_resolve_python`
+  统一挑：优先 3rdparty 自带的 embed 版），应用用编译宏 `APP_FUNQ_PYTHON` 接住；
+  运行期可用 `QWIDGET_FUNQ_PYTHON` 覆盖
+- **探针随 exe 走**：`funq_probe_copy_runtime` 在 POST_BUILD 把
+  `scripts/funq/`、`src/funq_kit/python/funq_kit`、funq 客户端包、别名表一起
   拷到 `bin/funq/`，运行期只认这个目录，不再依赖源码树
 
 演示过程只动内存里的控件状态，不写配置文件。界面上用来观察的别名是
-`funq_demo_hud`（顶层窗口，路径就是 `funq-demo-hud`）与
+`funq_probe_hud`（顶层窗口，路径就是 `funq-probe-hud`）与
 `funq_demo_start_button`。
 
 ## 手动跑一遍演示
@@ -212,8 +225,8 @@ $env:QWIDGET_FUNQ_PORT="9001"; python "D:\trae_workspace\qwidget-new-ui\scripts\
 funq 自己不发连接事件，这个信号是补出来的：
 `3rdparty/patches/funq/0012-client-connection-signal.patch` 给 `Funq` 加了
 `instance()` 和 `clientsChanged(int count)`——连上和断开都发，带着当前客户端数。
-`funq_embed` 把它包成 `SetServerStartedCallback` / `SetClientCountChangedCallback`
-两个回调给界面用。
+`funq_embed::Server` 把它转成 `ClientCountChanged` / `ServerStarted` 信号，界面
+用 `connect` 订阅。
 
 计数而不是"连过没有"是踩过才知道的：第一版用了个粘住的布尔值，客户端断开后
 横幅一直挂着"正在被控制"，回不到"调试服务已开启"。

@@ -1,44 +1,33 @@
 #ifndef QWIDGET_NEW_UI_GUIDE_PAGE_H_
 #define QWIDGET_NEW_UI_GUIDE_PAGE_H_
 
-#include <QList>
-#include <QRect>
-#include <QString>
 #include <QWidget>
 
 class QLineEdit;
 class QPushButton;
-class TourOverlay;
+class TourController;
+class TourTopic;
 
-// 引导演示页：三个靶控件 + 一个“开始引导”按钮。
-// 遮罩与气泡挂在窗口级顶层浮层上，页面只负责算矩形、推进步骤。
+// 引导演示页：只提供示例靶控件与一个示例主题，引导流程交给 tour 库的
+// TourController 驱动；遮罩与气泡由库负责，页面不再自己算几何、接事件。
 class GuidePage : public QWidget {
     Q_OBJECT
 public:
-    explicit GuidePage(QWidget* parent = nullptr);
+    explicit GuidePage(TourController* controller, QWidget* parent = nullptr);
     ~GuidePage() override;
 
 protected:
-    bool eventFilter(QObject* watched, QEvent* event) override;
     void hideEvent(QHideEvent* event) override;
 
 private:
-    struct Step {
-        QWidget* target = nullptr;
-        QString title;
-        QString text;
-    };
+    void InitUi();
+    void InitSignals();
 
     void StartTour();
-    void FinishTour();
-    void ShowStep();
-    QList<QRect> LocalAnchors() const;
-    void SyncOverlayGeometry();
+    void StopTour();
 
-    TourOverlay* overlay_ = nullptr;
-    QWidget* host_ = nullptr;
-    QList<Step> steps_;
-    int index_ = 0;
+    TourController* controller_ = nullptr;
+    TourTopic* topic_ = nullptr;
 
     QPushButton* start_button_ = nullptr;
     QWidget* target_button_ = nullptr;

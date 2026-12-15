@@ -5,13 +5,17 @@
 #include "pages/donut/donut_page.h"
 #include "pages/gallery/style_gallery_page.h"
 #include "pages/guide/guide_page.h"
-#include "pages/guide/tour_bridge.h"
 #include "pages/home/home_page.h"
 #include "pages/settings/settings_page.h"
 #include "pages/tetris/tetris_page.h"
 #include "pages/toast/toast_page.h"
 #include "pages/toolbox/toolbox_page.h"
 #include "shared/toast.h"
+#include "tour/tour_bridge.h"
+#include "tour/tour_controller.h"
+#include "tour/tour_overlay.h"
+#include "tour/tour_overlay_presenter.h"
+#include "tour/tour_widget_resolver.h"
 
 #include <QLabel>
 #include <QList>
@@ -29,11 +33,13 @@ void MainWindow::InitUi() {
     setWindowTitle(QStringLiteral("qwidget_new_ui"));
     resize(1180, 760);
 
-    // 外部驱动桥常驻：脚本可以高亮任意控件，和引导页开没开无关
-    new TourBridge(this);
+    // 引导控制器与外部高亮桥常驻：脚本可以高亮任意控件，和引导页开没开无关
+    tour_controller_ = new TourController(this);
+    tour_controller_->setViewport(this);
+    tour_bridge_ = std::make_unique<TourBridge>(std::make_unique<TourWidgetResolver>(this),
+                                                std::make_unique<TourOverlayPresenter>(tour_controller_->overlay()));
 
     InitHomePage();
-    InitFunqServer();
 }
 
 void MainWindow::InitHomePage() {
@@ -41,7 +47,7 @@ void MainWindow::InitHomePage() {
     specs_ = {
         {QStringLiteral("guide"), QStringLiteral("引导演示"),
          QStringLiteral("聚光灯遮罩加气泡提示；几何是纯函数，可以单独测。"), QIcon(QStringLiteral(":/icons/guide.svg")),
-         [this]() { return new GuidePage(this); }},
+         [this]() { return new GuidePage(tour_controller_, this); }},
         {QStringLiteral("toolbox"), QStringLiteral("控件工具箱"),
          QStringLiteral("自绘开关、悬停按钮、无阴影下拉，配色全部取自 QPalette。"),
          QIcon(QStringLiteral(":/icons/toolbox.svg")), [this]() { return new ToolboxPage(this); }},
@@ -88,7 +94,9 @@ void MainWindow::InitHomePage() {
     });
 }
 
-void MainWindow::InitSignals() {}
+void MainWindow::InitSignals() {
+    InitFunqSignals();
+}
 
 QVariant MainWindow::AddTestPages(const QVariant& count) {
     const int total = qBound(0, count.toInt(), 200);
@@ -104,25 +112,18 @@ QVariant MainWindow::AddTestPages(const QVariant& count) {
     return QVariant(names);
 }
 
-void MainWindow::InitFunqServer() {
-    // 调试服务的状态横幅：壳层只提供横幅接口，文案和时机留在应用层。
-    // funq 在窗口构造前就可能已经启动，所以注册完回调再主动查一次
-    QPointer<MainWindow> self(this);
-    funq_embed::SetServerStartedCallback([self](int) {
-        if (self != nullptr) {
-            self->UpdateFunqBanner();
-        }
-    });
-    funq_embed::SetClientCountChangedCallback([self](int count) {
-        if (self != nullptr) {
-            self->automation_client_count_ = count;
-            self->UpdateFunqBanner();
-        }
+void MainWindow::InitFunqSignals() {
+    // 调试服务的状态横幅：壳层只提供横幅接口，文案和时机留在应用层
+    funq_embed::Server& server = funq_embed::Server::Instance();
+    connect(&server, &funq_embed::Server::ServerStarted, this, [this](int) { UpdateFunqBanner(); });
+    connect(&server, &funq_embed::Server::ClientCountChanged, this, [this](int count) {
+        automation_client_count_ = count;
+        UpdateFunqBanner();
     });
 }
 
 void MainWindow::UpdateFunqBanner() {
-    const int port = funq_embed::RunningPort();
+    const int port = funq_embed::Server::Instance().Port();
     if (port <= 0) {
         RemoveBanner(QStringLiteral("funq-notice"));
         return;

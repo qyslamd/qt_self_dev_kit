@@ -24,6 +24,9 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import funq_common  # noqa: E402
+from funq_kit.session import wait_for  # noqa: E402
+from funq_kit.widgets import scroll_into_view as kit_scroll_into_view  # noqa: E402
+from funq_kit.widgets import select_combo_row  # noqa: E402
 
 COLOR_PROPS = [
     "SliceBrush",
@@ -57,21 +60,6 @@ def check(cond, msg):
         raise SystemExit("FAIL: %s" % msg)
 
 
-def wait_for(probe, timeout=4.0, step=0.1):
-    """轮询 probe() 直到返回真值，超时返回 None。
-
-    funq 的事件命令是投递式的，回显要等应用的事件循环消化完，统一靠它取齐。
-    """
-    deadline = time.time() + timeout
-    while True:
-        value = probe()
-        if value:
-            return value
-        if time.time() >= deadline:
-            return None
-        time.sleep(step)
-
-
 client = funq_common.connect()
 funq_common.ensure_page(client, "环形菜单")
 time.sleep(0.8)
@@ -92,52 +80,9 @@ def status_text():
     return status.properties().get("text") or ""
 
 
-def global_rect(w):
-    pr = w.properties()
-    x, y = w.map_position_to(0, 0, None)
-    return x, y, pr.get("width", 0), pr.get("height", 0)
-
-
-def inside_viewport(w):
-    tx, ty, tw, th = global_rect(w)
-    vx, vy, vw, vh = global_rect(scroll_viewport)
-    return (tx >= vx and tx + tw <= vx + vw
-            and ty >= vy and ty + th <= vy + vh)
-
-
 def scroll_into_view(w):
     """像用户那样拖面板右侧滚动条的滑块，把控件滚到视口中间再操作它。"""
-    if inside_viewport(w):
-        return
-    bar_props = scroll_vbar.properties()
-    value, minimum, maximum = bar_props.get("value"), bar_props.get("minimum"), bar_props.get("maximum")
-    page, height, width = bar_props.get("pageStep"), bar_props.get("height"), bar_props.get("width")
-    check(maximum > minimum, "面板内容不超过视口，但控件仍不可见")
-
-    _, ty, _, th = global_rect(w)
-    _, vy, _, vh = global_rect(scroll_viewport)
-    content_top = ty - vy + value  # 换算成面板内容坐标，与当前滚动值无关
-    desired = content_top + th // 2 - vh // 2
-    desired = max(minimum, min(maximum, desired))
-    if desired == value:
-        check(wait_for(lambda: inside_viewport(w)), "滚动条已在目标位置但控件仍不可见")
-        return
-
-    # 与 app.qss 的 pageScroll 滚动条一致：垂直 margin 6px；滑块长度按
-    # pageStep / (maximum + pageStep) 估算，把滑块中心从当前值拖到目标值
-    margin = 6.0
-    groove = height - 2 * margin
-    handle = max(30.0, page / float(maximum + page) * groove)
-    travel = groove - handle
-
-    def handle_y(v):
-        return margin + handle / 2.0 + (v - minimum) / float(maximum - minimum) * travel
-
-    x = width // 2
-    scroll_vbar.drag_n_drop(src_pos=(x, int(handle_y(value))), dest_pos=(x, int(handle_y(desired))))
-    check(wait_for(lambda: inside_viewport(w)),
-          "拖动滚动条后控件仍不可见：rect=%r" % (global_rect(w),))
-    check(wait_for(lambda: scroll_vbar.properties().get("value") != value), "滚动条值未变化")
+    kit_scroll_into_view(w, scroll_vbar, scroll_viewport)
 
 
 # --- A. 滑块拖拽：数值 3 项 -------------------------------------------------
@@ -230,36 +175,10 @@ print("E. 预设下拉选「1 项」")
 
 
 def select_preset(row):
-    """点开预设下拉并点选指定行；弹层布局未定型时 click_item 可能点错行，重试兜底。"""
+    """点开预设下拉并点选指定行；弹层布局未定时由 funq_kit 重试兜底。"""
     combo = client.widget(alias="donut_preset_combo")
     scroll_into_view(combo)
-    for _ in range(3):
-        combo.click()  # 点开下拉，列表是挂在 combo 下的独立容器
-        view_path = wait_for(lambda: next(
-            (p for p in funq_common.flatten(client.widgets_list())
-             if p == combo.path + "::QComboBoxPrivateContainer::QComboBoxListView"), None))
-        check(view_path, "预设下拉未打开")
-        view = client.widget(path=view_path, wait_active=False, timeout=3.0)
-        check(wait_for(lambda: view.properties().get("visible")), "下拉列表未显示")
-        # 等几何连续两次一致、再静置一小会，让 click_item 的 visualRect 算准
-        prev = None
-        for _ in range(30):
-            pr = view.properties()
-            geo = (pr.get("x"), pr.get("y"), pr.get("width"), pr.get("height"))
-            if geo == prev and pr.get("visible"):
-                break
-            prev = geo
-            time.sleep(0.1)
-        time.sleep(0.3)
-        entries = view.model().items().items
-        target = next((e for e in entries if e.row == row), None)
-        check(target is not None, "下拉列表没有第 %d 行：%r" % (row, [e.row for e in entries]))
-        view.click_item(target)
-        if wait_for(lambda: combo.properties().get("currentIndex") == row, timeout=1.5):
-            return
-        time.sleep(0.2)
-    check(False, "点选预设第 %d 行失败：currentIndex=%r status=%r"
-          % (row, combo.properties().get("currentIndex"), status_text()))
+    select_combo_row(client, combo, row)
 
 
 select_preset(2)  # 「1 项」预设

@@ -2,7 +2,9 @@
 #include "core/config/config_manager.h"
 #include "funq_embed/funq_embed.h"
 #include "shared/theme_style.h"
+#include "shared/tour_theme_bridge.h"
 #include "shell/mainwindow.h"
+#include "tour/tour_style.h"
 
 #include <QApplication>
 #include <QCoreApplication>
@@ -47,6 +49,8 @@ int main(int argc, char* argv[]) {
     ConfigManager::instance(config_cmdline::ConfigFileFromArguments());
     config_cmdline::ApplyCommandLineOverrides();
 
+    InstallTourTheme();
+    theme_style::RegisterStyleSheetProvider([]() { return TourStyle::styleSheet(); });
     theme_style::ApplyStyleSheet(app, theme_style::ResolveThemeId(), QString(), theme_style::ResolveAccentHex(),
                                  theme_style::ResolveColorSchemeId());
 
@@ -62,7 +66,7 @@ int main(int argc, char* argv[]) {
             funq_port =
                 ConfigManager::instance().get<int>(QString::fromLatin1(kConfigFunqPort), kConfigFunqDefaultPort);
         }
-        funq_embed::Start(funq_port);
+        funq_embed::Server::Instance().Start(funq_port);
     }
 
     MainWindow window;

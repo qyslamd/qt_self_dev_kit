@@ -463,21 +463,21 @@ BannerBar[bannerKind="action"] > QLabel {
 }
 
 /* ---------- 一键演示浮层 ---------- */
-#funq-demo-hud {
+#funq-probe-hud {
     background-color: @surface;
     border: 1px solid @border;
     border-radius: @radius-md;
 }
-#funq-demo-hud-title {
+#funq-probe-hud-title {
     color: @ink;
     font-weight: 600;
 }
-#funq-demo-status,
+#funq-probe-status,
 #funq-demo-hint {
     color: @ink-muted;
     font-size: @font-caption;
 }
-#funq-demo-log {
+#funq-probe-log {
     background: transparent;
     color: @ink;
     font-size: @font-caption;

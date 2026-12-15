@@ -8,9 +8,13 @@
 #include <QString>
 #include <QVector>
 #include <functional>
+#include <memory>
 
 // 本应用的窗口：首页常驻，其余页面由首页卡片按需创建，标签上的叉可以关掉。
 // 做业务时照这个写法派生 MainWindowBase 即可
+class TourBridge;
+class TourController;
+
 class MainWindow : public MainWindowBase {
     Q_OBJECT
 public:
@@ -38,13 +42,15 @@ private:
 
     void InitUi();
     void InitHomePage();
-    void InitFunqServer();
+    void InitFunqSignals();
 
     void InitSignals();
 
 private:
     QVector<PageSpec> specs_;
     QHash<QString, QWidget*> open_pages_;
+    TourController* tour_controller_ = nullptr;
+    std::unique_ptr<TourBridge> tour_bridge_;
     int automation_client_count_ = 0;
     // AddTestPages 的页名序列：重复调用也不会撞名
     int test_page_serial_ = 0;

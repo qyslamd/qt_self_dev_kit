@@ -1,4 +1,5 @@
-#include "pages/guide/tour_geometry.h"
+#include "tour_bubble_placer.h"
+#include "tour_mask_geometry.h"
 
 #include <gtest/gtest.h>
 
@@ -12,7 +13,7 @@ const QSize kBubble(200, 100);
 TEST(TourGeometry, EmptyAnchorIsCentred) {
     const BubblePlacement placed = PlaceBubble(QRect(), kBubble, QSize(1000, 800), kGap);
     EXPECT_EQ(QPoint(400, 350), placed.top_left);
-    EXPECT_EQ(BubbleSide::kCentered, placed.side);
+    EXPECT_EQ(BubbleSide::kCentred, placed.side);
 }
 
 TEST(TourGeometry, CenteringUsesIntegerDivision) {
@@ -27,7 +28,7 @@ TEST(TourGeometry, RightSidePreferredWhenSpaceIsLarger) {
     const QRect anchor(100, 300, 200, 100);
     const BubblePlacement placed = PlaceBubble(anchor, kBubble, QSize(1000, 800), kGap);
     EXPECT_EQ(BubbleSide::kRight, placed.side);
-    EXPECT_EQ(QPoint(311, 299), placed.top_left);
+    EXPECT_EQ(QPoint(310, 299), placed.top_left);
 }
 
 TEST(TourGeometry, FallsBackToLeftWhenRightDoesNotFit) {

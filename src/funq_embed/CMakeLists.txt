@@ -30,6 +30,7 @@ set(FUNQ_EMBED_SOURCES
 )
 
 add_library(funq_embed STATIC ${FUNQ_EMBED_SOURCES})
+add_library(funq::embed ALIAS funq_embed)
 
 set_target_properties(funq_embed PROPERTIES AUTOMOC ON)
 target_include_directories(funq_embed PUBLIC ${FUNQ_SERVER_DIR})

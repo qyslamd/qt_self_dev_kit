@@ -1,0 +1,80 @@
+/* ==================== 新手引导（跟随项目主题令牌） ==================== */
+QWidget#tourHomeClose {
+    color: @ink-muted;
+    font-size: @font-title;
+}
+QWidget#tourHomePanel {
+    background-color: @card;
+    border: 1px solid @border;
+    border-radius: @radius-lg;
+}
+QLabel#tourHomeTitle {
+    color: @ink;
+    font-size: @font-heading;
+    font-weight: 600;
+}
+QLabel#tourHomeSub {
+    color: @ink-muted;
+    font-size: @font-body;
+}
+/* 卡片：底色/边框/圆角是本体，hover 走伪状态，选中与占位走动态属性。
+   顺序有意义：同等特异性下靠后的赢，所以 :hover → [placeholder] → [selected] 由弱到强 */
+QWidget#tourCard {
+    background-color: @card;
+    border: 1px solid @border;
+    border-radius: @radius-md;
+}
+QWidget#tourCard:hover {
+    background-color: @surface-alt;
+}
+QWidget#tourCard[placeholder="true"] {
+    border: 1px solid @ink-faint;
+}
+QWidget#tourCard[selected="true"] {
+    background-color: @accent-soft;
+    border: 2px solid @accent;
+}
+QLabel#tourCardTitle {
+    color: @ink;
+    font-size: @font-body;
+    font-weight: 600;
+}
+QLabel#tourCardDesc {
+    color: @ink-muted;
+    font-size: @font-caption;
+}
+QLabel#bubble_title {
+    color: @ink;
+    font-size: @font-title;
+    font-weight: 600;
+}
+QLabel#bubble_text {
+    color: @ink;
+    font-size: @font-caption;
+}
+QLabel#bubble_countdown {
+    color: @ink-muted;
+    font-size: @font-caption;
+}
+QPushButton#bubble_skip {
+    color: @accent;
+    background: transparent;
+    border: none;
+    font-size: @font-caption;
+}
+QPushButton#bubble_prev {
+    border: 1px solid @border;
+    border-radius: @radius-sm;
+    padding: 6px 16px;
+    font-size: @font-caption;
+    color: @ink;
+    background-color: @card;
+}
+QPushButton#bubble_next {
+    border: 1px solid @accent;
+    border-radius: @radius-sm;
+    padding: 6px 16px;
+    font-size: @font-caption;
+    color: @accent-text;
+    background-color: @accent;
+}

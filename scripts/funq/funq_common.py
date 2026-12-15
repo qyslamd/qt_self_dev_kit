@@ -1,25 +1,21 @@
-"""funq 探针的公共前戏：把 funq 的 client 挂进 sys.path，并连上内嵌服务端。
-
-内嵌模式下没有注入，Python 位数也不需要和被测程序一致——纯 TCP + JSON。
-"""
+"""本仓探针的公共前戏：加载 funq_kit 通用库并补齐页面导航。"""
 
 import os
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(os.path.dirname(HERE))
 
-
-# 两种跑法：仓库里直接跑（此时从 3rdparty 拿 funq 客户端）；
-# 或者随 exe 拷到 build/.../bin/funq/ 下由一键演示拉起（此时 funq 包
-# 与别名表就躺在脚本旁边）
-for _sub in ("client", "server"):
-    _dir = os.path.join(REPO_ROOT, "3rdparty", "funq-master", _sub)
-    if os.path.isdir(_dir) and _dir not in sys.path:
-        sys.path.insert(0, _dir)
+# 源码树直接跑时从 src/funq_kit/python 导入；随 exe 拷贝时 funq_kit 就在脚本旁
+_KIT_DIR = os.path.join(REPO_ROOT, "src", "funq_kit", "python")
+if os.path.isdir(_KIT_DIR) and _KIT_DIR not in sys.path:
+    sys.path.insert(0, _KIT_DIR)
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
+from funq_kit.session import check, flatten, wait_for  # noqa: E402,F401
+import funq_kit.session as _session  # noqa: E402
 
 # 默认别名表：随源码维护，新增页面/控件时同步补一条
 ALIAS_FILE = os.path.join(REPO_ROOT, "src", "funq_target.alias")
@@ -29,32 +25,10 @@ if not os.path.isfile(ALIAS_FILE) and os.path.isfile(_LOCAL_ALIAS):
 
 
 def connect(port=None, aliases=None):
-    """连上正在跑的被测程序。
+    """连上本仓被测程序；端口默认读 QWIDGET_FUNQ_PORT。"""
+    return _session.connect(port=port, aliases=aliases, alias_file=ALIAS_FILE,
+                            port_env="QWIDGET_FUNQ_PORT")
 
-    端口默认 9001；funq_app.py --probe 会通过 QWIDGET_FUNQ_PORT 告诉探针
-    实际端口，所以探针里直接写 funq_common.connect() 就能跟着启动参数走。
-
-    默认加载 src/funq_target.alias，探针可以用
-    client.widget(alias="tetris_board") 这种方式定位控件。
-    """
-    from funq.client import FunqClient
-
-    if port is None:
-        port = int(os.environ.get("QWIDGET_FUNQ_PORT", "9001"))
-    alias_path = aliases if aliases is not None else ALIAS_FILE
-    if alias_path and os.path.isfile(alias_path):
-        return FunqClient(host="localhost", port=port, aliases=alias_path)
-    return FunqClient(host="localhost", port=port)
-
-
-def flatten(tree, prefix=""):
-    """widgets_list() 的嵌套树摊成路径列表。"""
-    paths = []
-    for name, node in tree.items():
-        path = "%s::%s" % (prefix, name) if prefix else name
-        paths.append(path)
-        paths.extend(flatten(node.get("children", {}), path))
-    return paths
 
 # 页面是按需创建的：先在标签条里找，找不到就去首页点对应卡片
 PAGE_IDS = {
@@ -77,8 +51,6 @@ def main_tabs(client):
 
 def ensure_page(client, title):
     """切到某个页面；没开过就先回首页点它的卡片。"""
-    import time
-
     tabs = main_tabs(client)
     if title in tabs.tab_texts():
         tabs.set_current_tab(title)
