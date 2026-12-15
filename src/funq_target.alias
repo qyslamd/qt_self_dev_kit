@@ -118,3 +118,13 @@ donut_stage = MainWindow::central-area::content-area::content-stack::donut-page-
 donut_menu = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page::donut-stage::donut-menu
 donut_status = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page::donut-stage::donut-status
 donut_preset_combo = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page::donut-scroll::qt_scrollarea_viewport::donut-panel::donut-preset-combo
+# 面板里的行容器是匿名 QWidget，按创建顺序编号（QWidget、QWidget-1 …）；
+# 行内的控件 objectName 唯一，靠它对上号
+donut_outer_slider = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page::donut-scroll::qt_scrollarea_viewport::donut-panel::QWidget::donut-outer-slider
+donut_hole_slider = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page::donut-scroll::qt_scrollarea_viewport::donut-panel::QWidget-1::donut-hole-slider
+donut_opacity_slider = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page::donut-scroll::qt_scrollarea_viewport::donut-panel::QWidget-2::donut-opacity-slider
+donut_title_edit = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page::donut-scroll::qt_scrollarea_viewport::donut-panel::QWidget-3::donut-title-edit
+donut_subtitle_edit = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page::donut-scroll::qt_scrollarea_viewport::donut-panel::QWidget-4::donut-subtitle-edit
+donut_edit_switch = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page::donut-scroll::qt_scrollarea_viewport::donut-panel::QWidget-5::donut-edit-switch
+donut_context_switch = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page::donut-scroll::qt_scrollarea_viewport::donut-panel::QWidget-6::donut-context-switch
+donut_subring_switch = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page::donut-scroll::qt_scrollarea_viewport::donut-panel::QWidget-7::donut-subring-switch

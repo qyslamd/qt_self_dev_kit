@@ -16,7 +16,6 @@
 #include <QTimer>
 #include <QToolButton>
 #include <QVBoxLayout>
-
 #include <algorithm>
 
 namespace {
@@ -125,7 +124,6 @@ QWidget* ColorField(QWidget* parent, const QString& title, QToolButton** button)
     layout->addWidget(MakeFieldLabel(title, row));
     layout->addStretch(1);
     *button = new QToolButton(row);
-    (*button)->setObjectName(QStringLiteral("donut-color-button"));
     (*button)->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     (*button)->setCursor(Qt::PointingHandCursor);
     layout->addWidget(*button);
@@ -150,7 +148,8 @@ donut::DonutItem GroupItem(const QString& id, const QString& label, const QVecto
 QVector<donut::DonutItem> PresetItems(int preset) {
     if (preset == 1) {
         return {Item(QStringLiteral("jpg70"), QStringLiteral("JPG 70%"), QStringLiteral("同格式")),
-                Item(QStringLiteral("gif"), QStringLiteral("GIF")), Item(QStringLiteral("avif"), QStringLiteral("AVIF"))};
+                Item(QStringLiteral("gif"), QStringLiteral("GIF")),
+                Item(QStringLiteral("avif"), QStringLiteral("AVIF"))};
     }
     if (preset == 2) {
         return {Item(QStringLiteral("merge"), QStringLiteral("合并 PDF"))};
@@ -160,13 +159,14 @@ QVector<donut::DonutItem> PresetItems(int preset) {
     disabled.is_enabled = false;
     disabled.disabled_reason = QStringLiteral("当前格式不支持灰度");
     return {
-        GroupItem(QStringLiteral("docs"),
-                  QStringLiteral("文档"),
-                  {Item(QStringLiteral("docx"), QStringLiteral("DOCX")), Item(QStringLiteral("hwp"), QStringLiteral("HWP")),
-                   Item(QStringLiteral("epub"), QStringLiteral("EPUB"))}),
+        GroupItem(
+            QStringLiteral("docs"), QStringLiteral("文档"),
+            {Item(QStringLiteral("docx"), QStringLiteral("DOCX")), Item(QStringLiteral("hwp"), QStringLiteral("HWP")),
+             Item(QStringLiteral("epub"), QStringLiteral("EPUB"))}),
         Item(QStringLiteral("jpg70"), QStringLiteral("JPG 70%"), QStringLiteral("同格式")),
         Item(QStringLiteral("gif"), QStringLiteral("GIF")),
-        Item(QStringLiteral("avif"), QStringLiteral("AVIF")), disabled,
+        Item(QStringLiteral("avif"), QStringLiteral("AVIF")),
+        disabled,
         Item(QStringLiteral("merge"), QStringLiteral("合并 PDF")),
     };
 }
@@ -189,8 +189,7 @@ const ColorProperty kColorProperties[] = {
     {"主文字 Foreground", &donut::DonutMenu::Foreground, &donut::DonutMenu::SetForeground, QColor(0x1F, 0x1E, 0x1D)},
     {"次文字 SecondaryForeground", &donut::DonutMenu::SecondaryForeground, &donut::DonutMenu::SetSecondaryForeground,
      QColor(0x6B, 0x6A, 0x66)},
-    {"危险色 DangerBrush", &donut::DonutMenu::DangerBrush, &donut::DonutMenu::SetDangerBrush,
-     QColor(0xCD, 0x5C, 0x5C)},
+    {"危险色 DangerBrush", &donut::DonutMenu::DangerBrush, &donut::DonutMenu::SetDangerBrush, QColor(0xCD, 0x5C, 0x5C)},
     {"成功色 SuccessBrush", &donut::DonutMenu::SuccessBrush, &donut::DonutMenu::SetSuccessBrush,
      QColor(0x2E, 0x8B, 0x57)},
 };
@@ -277,23 +276,31 @@ QWidget* DonutPage::BuildPanel(QWidget* parent) {
 
     // --- 尺寸与透明度 ---
     layout->addWidget(MakeSectionTitle(QStringLiteral("尺寸与透明度"), panel));
-    layout->addWidget(
-        SliderField(panel, QStringLiteral("外半径 OuterRadius"), 100, 240, &outer_radius_slider_, &outer_radius_value_));
+    layout->addWidget(SliderField(panel, QStringLiteral("外半径 OuterRadius"), 100, 240, &outer_radius_slider_,
+                                  &outer_radius_value_));
+    outer_radius_slider_->setObjectName(QStringLiteral("donut-outer-slider"));
     layout->addWidget(
         SliderField(panel, QStringLiteral("中心洞比例 HoleRatio"), 200, 750, &hole_ratio_slider_, &hole_ratio_value_));
+    hole_ratio_slider_->setObjectName(QStringLiteral("donut-hole-slider"));
     layout->addWidget(SliderField(panel, QStringLiteral("切片不透明度 SliceOpacity"), 200, 1000, &slice_opacity_slider_,
                                   &slice_opacity_value_));
+    slice_opacity_slider_->setObjectName(QStringLiteral("donut-opacity-slider"));
 
     // --- 中心文案 ---
     layout->addWidget(MakeSectionTitle(QStringLiteral("中心文案"), panel));
     layout->addWidget(TextField(panel, QStringLiteral("标题 CenterTitle"), &center_title_edit_));
+    center_title_edit_->setObjectName(QStringLiteral("donut-title-edit"));
     layout->addWidget(TextField(panel, QStringLiteral("副标题 CenterSubtitle"), &center_subtitle_edit_));
+    center_subtitle_edit_->setObjectName(QStringLiteral("donut-subtitle-edit"));
 
     // --- 交互开关 ---
     layout->addWidget(MakeSectionTitle(QStringLiteral("交互开关"), panel));
     layout->addWidget(SwitchRow(panel, QStringLiteral("编辑模式 IsEditMode"), &edit_mode_switch_));
+    edit_mode_switch_->setObjectName(QStringLiteral("donut-edit-switch"));
     layout->addWidget(SwitchRow(panel, QStringLiteral("允许右键编辑 AllowContextEdit"), &context_edit_switch_));
+    context_edit_switch_->setObjectName(QStringLiteral("donut-context-switch"));
     layout->addWidget(SwitchRow(panel, QStringLiteral("预留子环 ReserveSubRing"), &sub_ring_switch_));
+    sub_ring_switch_->setObjectName(QStringLiteral("donut-subring-switch"));
 
     // --- 配色 ---
     layout->addWidget(MakeSectionTitle(QStringLiteral("配色（点击取色）"), panel));
@@ -303,6 +310,7 @@ QWidget* DonutPage::BuildPanel(QWidget* parent) {
         layout->addWidget(ColorField(panel, QString::fromUtf8(kColorProperties[i].title), &button));
         button->setMinimumWidth(126);
         color_buttons_.append(button);
+        button->setObjectName(QStringLiteral("donut-color-%1").arg(i));
         connect(button, &QToolButton::clicked, this, [this, i]() { PickColor(i); });
     }
 
@@ -388,7 +396,8 @@ void DonutPage::WireMenuSignals() {
     connect(menu_, &donut::DonutMenu::SubSegmentInvoked, this, [this](int group, int sub) {
         const QVector<donut::DonutItem>& items = menu_->Items();
         QString label = QStringLiteral("越界");
-        if (group >= 0 && group < items.size() && items[group].children && sub >= 0 && sub < items[group].children->size())
+        if (group >= 0 && group < items.size() && items[group].children && sub >= 0 &&
+            sub < items[group].children->size())
             label = items[group].children->at(sub).label;
         SetStatus(QStringLiteral("SubSegmentInvoked(%1, %2)：%3/%4")
                       .arg(group)
@@ -498,7 +507,8 @@ void DonutPage::FinishProgress(donut::DonutMenu::DonutProgressOutcome outcome, c
         return;
     }
 
-    menu_->CompleteProgress(outcome, [this, text]() { SetStatus(QStringLiteral("CompleteProgress 回调：%1").arg(text)); });
+    menu_->CompleteProgress(outcome,
+                            [this, text]() { SetStatus(QStringLiteral("CompleteProgress 回调：%1").arg(text)); });
     SetStatus(QStringLiteral("CompleteProgress：%1").arg(text));
 }
 
