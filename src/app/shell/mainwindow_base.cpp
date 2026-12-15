@@ -891,7 +891,7 @@ QVariant MainWindowBase::RemovePage(const QVariant& page) {
 }
 
 void MainWindowBase::ApplyAppearance() {
-    theme_style::ApplyStyleSheet(*qApp, theme_style::ResolveThemeId(), QString(), theme_style::ResolveAccentHex(),
+    theme_style::ApplyStyleSheet(*qApp, theme_style::ResolveThemeSetting(), QString(), theme_style::ResolveAccentHex(),
                                  theme_style::ResolveColorSchemeId());
     if (title_bar_ != nullptr) {
         title_bar_->RefreshTitleColor();

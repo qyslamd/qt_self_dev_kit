@@ -19,7 +19,7 @@
 
 | 键 | 默认值 | 说明 |
 | --- | --- | --- |
-| `appearance/theme` | `system` | `system` 跟随系统深浅色 / `light` / `dark`；即时生效 |
+| `appearance/theme` | `system` | `system` 使用系统调色板与系统深浅色（配色方案/强调色不生效） / `light` / `dark`；即时生效 |
 | `appearance/accent` | `#0F766E` | 强调色 hex，设置页只能选内置预设；即时生效 |
 | `appearance/color_scheme` | `auto` | `auto` = 主题与强调色推导；其余为内置方案 id（如 `night-neon`）；即时生效 |
 | `appearance/tab_position` | `top` | `top`（标签进标题栏，Chrome 风格）/ `left`（左侧可收起抽屉，悬停展开），即时生效 |
@@ -69,7 +69,13 @@ run_qwidget_new_ui.bat --config D:\tmp\my.ini
 **跟随系统是实时的。** 配置值为 `system` 时，主窗口持有一个常驻 `QWK::StyleAgent`，
 订阅它的 `systemThemeChanged()`，系统深浅色一变就重套一次样式表；配置为 `light` /
 `dark` 时不受系统影响。设置页用一个自绘三态分段控件「系统 | 亮色 | 暗色」直接写
-`appearance/theme` 的三个值；选中内置配色方案时整个控件置灰。
+`appearance/theme` 的三个值。
+
+**系统主题沿用系统 QPalette**：应用启动时先保存平台给的系统调色板，`system`
+模式下直接恢复它（Qt5 Windows 平台 palette 不跟系统深色时，只做一份保留系统
+Highlight 的中性深色适配），ThemePalette 的各个角色也从系统调色板简单映射，
+强调色取系统的 `Highlight`。因此 `system` 模式下「配色方案」和「强调色」下拉框
+置灰并忽略配置；切到手动「亮色/暗色」后才启用（配置值会保留，切回手动时恢复）。
 
 仍即时生效的其余两项：
 

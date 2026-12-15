@@ -5,8 +5,8 @@
 constexpr int kConfigVersion = 1;
 
 // ===== 外观 =====
-// system：跟随系统深浅色；light / dark：手动指定。
-// QSS 位于 exe 旁的 qss/app.qss 与 qss/base/，改完即时重套样式表
+// system：沿用系统调色板与系统深浅色，配色方案/强调色不生效；
+// light / dark：手动指定并启用配色方案/强调色。QSS 位于 exe 旁的 qss/app.qss 与 qss/base/，改完即时重套样式表
 constexpr const char* kConfigAppearanceTheme = "appearance/theme";
 constexpr const char* kAppearanceThemeSystem = "system";
 constexpr const char* kAppearanceThemeLight = "light";

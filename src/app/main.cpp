@@ -51,7 +51,7 @@ int main(int argc, char* argv[]) {
 
     InstallTourTheme();
     theme_style::RegisterStyleSheetProvider([]() { return TourStyle::styleSheet(); });
-    theme_style::ApplyStyleSheet(app, theme_style::ResolveThemeId(), QString(), theme_style::ResolveAccentHex(),
+    theme_style::ApplyStyleSheet(app, theme_style::ResolveThemeSetting(), QString(), theme_style::ResolveAccentHex(),
                                  theme_style::ResolveColorSchemeId());
 
     // UI 测试入口：环境变量优先，其次配置；只监听回环，默认关闭

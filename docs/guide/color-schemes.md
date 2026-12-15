@@ -13,7 +13,7 @@
 | `auto` | 主题（浅/深）+ 强调色推导 | 现有界面，行为不变 |
 | 内置方案 | 一张内置表，显式给几个锚点，其余按规则推导 | 用户只能选，不能配 |
 
-配置键 `appearance/color_scheme`，默认 `auto`；也可以
+配置键 `appearance/color_scheme`，默认 `auto`；`system` 主题下配色方案不生效（设置页置灰），仅在手动 `light` / `dark` 时可用；也可以
 `QWIDGET_COLOR_SCHEME=night-neon` 临时覆盖。改方案即时生效，和主题、强调色
 同一节奏（重套一套样式表）。
 

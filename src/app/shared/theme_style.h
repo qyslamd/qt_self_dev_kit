@@ -125,9 +125,12 @@ AccentPalette MakeAccentPalette(const QString& accent_hex, bool dark_theme);
 // （长 token 必须先替换）
 QString ApplyStyleTokens(const QString& qss, const ThemePalette& palette);
 
+// 原始主题设置："system" / "light" / "dark"。
+// 解析顺序：环境变量 QWIDGET_THEME > 配置值；system、空值与未知值统一归一成 "system"
+QString ResolveThemeSetting();
+
 // 主题 id：只有 "light" / "dark"。
-// 解析顺序：环境变量 QWIDGET_THEME > 配置值（system 跟系统、light/dark 手动指定）。
-// 未知值同样按系统走，见 theme_resolve.h
+// 按 ResolveThemeSetting() 与系统深浅色解析；system 时走系统主题
 QString ResolveThemeId();
 
 // 主题 id 是否可能由系统决定（system 与任何未知值都算）
@@ -148,10 +151,11 @@ QString CurrentAccentHex();
 AccentPalette CurrentAccentPalette();
 
 // 装载 <style_root>/base/*.qss 与 <style_root>/app.qss，替换 token，
-// 并把应用 palette 切到解析出的配色；style_root 缺省为 exe 旁的 qss/。
-// 深浅主题与配色方案的差异全部由 ThemePalette 的令牌取值表达，样式表只有一份。
+// 并把应用 palette 与 ThemePalette 切到解析出的配色；style_root 缺省为 exe 旁的 qss/。
+// theme_setting 传 "system" 时沿用系统 QPalette（仅做深色最小适配），忽略
+// accent_hex / scheme_id；传 light / dark 时按主题 + 强调色 / 配色方案构造调色板。
 // 样式放盘上而不是 qrc：改样式不用重编。
-void ApplyStyleSheet(QApplication& app, const QString& theme_id, const QString& style_root = QString(),
+void ApplyStyleSheet(QApplication& app, const QString& theme_setting, const QString& style_root = QString(),
                      const QString& accent_hex = QString(), const QString& scheme_id = QString());
 
 // 额外样式表提供者：在项目层之后追加（原始 QSS，同样参与令牌替换）。

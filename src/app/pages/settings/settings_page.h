@@ -25,10 +25,12 @@ private:
     QWidget* BuildDebugCard();
     QWidget* BuildConfigCard();
     void SyncThemeControls();
+    void UpdateThemeControls();
 
     QSpinBox* funq_port_ = nullptr;
     ThemeSwitchButton* theme_button_ = nullptr;
     QComboBox* scheme_combo_ = nullptr;
+    QComboBox* accent_combo_ = nullptr;
 };
 
 #endif  // QWIDGET_NEW_UI_PAGES_SETTINGS_PAGE_H_

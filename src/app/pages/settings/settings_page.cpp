@@ -138,13 +138,10 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     const QString accent = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigAppearanceAccent),
                                                                   QString::fromLatin1(kConfigAppearanceAccentDefault));
     accent_combo->setCurrentIndex(qMax(0, accent_combo->findData(accent)));
+    accent_combo_ = accent_combo;
     accent_row->addWidget(accent_combo);
     layout->addLayout(accent_row);
-
-    // 内置方案自带底座与强调色：选中后主题/强调色没有意义，置灰避免两套配置打架
-    const bool scheme_active = scheme_combo->currentData().toString() != QLatin1String(kConfigColorSchemeAuto);
-    theme_button->setEnabled(!scheme_active);
-    accent_combo->setEnabled(!scheme_active);
+    UpdateThemeControls();
 
     auto* position_row = new QHBoxLayout();
     position_row->addWidget(MakeRowLabel(QStringLiteral("标签位置"), card));
@@ -226,23 +223,21 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     tooltip_row->addStretch(1);
     layout->addLayout(tooltip_row);
 
-    layout->addWidget(MakeNote(QStringLiteral("主题、强调色与配色方案即时生效。选中内置方案后，"
-                                              "主题与强调色不再起作用。"),
+    layout->addWidget(MakeNote(QStringLiteral("主题、强调色与配色方案即时生效。系统主题使用系统配色，"
+                                              "配色方案与强调色仅在手动亮色/暗色下可用。"),
                                card));
 
-    connect(scheme_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
-            [scheme_combo, theme_button, accent_combo](int index) {
-                ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigColorScheme),
-                                                       scheme_combo->itemData(index).toString());
-                ConfigManager::instance().sync();
-                const bool active = scheme_combo->itemData(index).toString() != QLatin1String(kConfigColorSchemeAuto);
-                theme_button->setEnabled(!active);
-                accent_combo->setEnabled(!active);
-            });
-    connect(theme_button, &ThemeSwitchButton::CurrentIndexChanged, this, [](int index) {
+    connect(scheme_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this, scheme_combo](int index) {
+        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigColorScheme),
+                                               scheme_combo->itemData(index).toString());
+        ConfigManager::instance().sync();
+        UpdateThemeControls();
+    });
+    connect(theme_button, &ThemeSwitchButton::CurrentIndexChanged, this, [this](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceTheme),
                                                ThemeSettingFromIndex(index));
         ConfigManager::instance().sync();
+        UpdateThemeControls();
     });
     connect(accent_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [accent_combo](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceAccent),
@@ -422,12 +417,22 @@ void SettingsPage::SyncThemeControls() {
     }
     const QString setting = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigAppearanceTheme),
                                                                    QString::fromLatin1(kConfigAppearanceThemeDefault));
-    const bool scheme_active =
-        scheme_combo_ != nullptr && scheme_combo_->currentData().toString() != QLatin1String(kConfigColorSchemeAuto);
     // 配置可能被外部改动（如命令行覆盖）：页面重新可见时对齐，屏蔽信号避免回写
     const QSignalBlocker blocker(theme_button_);
     theme_button_->SetCurrentIndex(ThemeIndexFromSetting(setting), false);
-    theme_button_->setEnabled(!scheme_active);
+    UpdateThemeControls();
+}
+
+void SettingsPage::UpdateThemeControls() {
+    if (theme_button_ == nullptr || scheme_combo_ == nullptr || accent_combo_ == nullptr) {
+        return;
+    }
+    const bool system_mode = theme_button_->CurrentIndex() == ThemeSwitchButton::kSystem;
+    const bool scheme_active = scheme_combo_->currentData().toString() != QLatin1String(kConfigColorSchemeAuto);
+    // 系统主题直接用系统配色：方案与强调色置灰；手动亮/暗下方案可用，方案激活时强调色置灰
+    theme_button_->setEnabled(true);
+    scheme_combo_->setEnabled(!system_mode);
+    accent_combo_->setEnabled(!system_mode && !scheme_active);
 }
 
 void SettingsPage::showEvent(QShowEvent* event) {
