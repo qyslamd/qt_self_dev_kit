@@ -125,10 +125,10 @@ def send_keys(board, keys):
 def main():
     client = funq_common.connect()
     paths = funq_common.flatten(client.widgets_list())
-    tabs = funq_common.main_tabs(client)
+    # 页面是懒创建的：新实例只有首页，先 ensure_page 点卡片开页，再确认开出来了
+    tabs = funq_common.ensure_page(client, "俄罗斯方块")
     if "俄罗斯方块" not in tabs.tab_texts():
         raise SystemExit("标签页里没有俄罗斯方块")
-    funq_common.ensure_page(client, "俄罗斯方块")
     time.sleep(0.4)
 
     board = client.widget(alias="tetris_board")
