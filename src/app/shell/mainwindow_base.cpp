@@ -412,11 +412,10 @@ void MainWindowBase::BuildUi() {
     title_bar_->setProperty("fullAccent", true);
 
     if (tabs_at_left) {
-        stack_->setContentsMargins(0, 8, 10, 10);
-        stack_top_inset_ = 8;
-        stack_bottom_inset_ = 10;
+        // 只记模式：qv 边留白由 UpdateStackInsets 统一写，避免重建时写两遂
+        stack_canvas_inset_ = QMargins(0, 4, 4, 4);
         // 横幅和卡片共用右侧留白，右边才能对齐
-        banner_margins_ = QMargins(0, 0, 10, 0);
+        banner_margins_ = QMargins(0, 0, 4, 0);
         // 竖标签做成可收起的抽屉：布局里只占一条窄活动栏，面板从窗口顶边
         // 悬在标题栏和内容之上，展开时只动它自己的宽度。
         // 标签不在标题栏里，标题栏空着，正好把应用标题显示出来
@@ -488,9 +487,7 @@ void MainWindowBase::BuildUi() {
         content_layout_->addWidget(stack_, 1);
         central_area_layout->addWidget(content, 1);
     } else {
-        stack_->setContentsMargins(0, 0, 0, 0);
-        stack_top_inset_ = 0;
-        stack_bottom_inset_ = 0;
+        stack_canvas_inset_ = QMargins(4, 0, 4, 4);
         banner_margins_ = QMargins();
         // 水平标签直接进标题栏：隐藏标题文字，标签占标题栏左侧
         title_bar_->SetTitleVisible(false);
@@ -574,8 +571,14 @@ void MainWindowBase::UpdateContentInset(int width) {
     if (content_layout_ == nullptr) {
         return;
     }
-    const QMargins margins = content_layout_->contentsMargins();
-    content_layout_->setContentsMargins(width, margins.top(), margins.right(), margins.bottom());
+    // 内容列只有左边给侧栏让位，其余三边固定 0（两种标签模式都是如此），
+    // 不再回读现有 margins：侧栏动画每帧都会调进来，回读等于把旧值再写一遍
+    const QMargins margins(width, 0, 0, 0);
+    // 宽度没变就别重设：设一次就要让内容列重排一遍
+    if (margins == content_layout_->contentsMargins()) {
+        return;
+    }
+    content_layout_->setContentsMargins(margins);
 }
 
 void MainWindowBase::ApplyBannerPlacement() {
@@ -615,17 +618,29 @@ void MainWindowBase::UpdateSidePinIcon() {
     side_pin_button_->setToolTip(side_pinned_ ? QStringLiteral("取消固定侧栏") : QStringLiteral("固定侧栏"));
 }
 
+bool MainWindowBase::HasBanner() const {
+    return banner_host_ != nullptr && banner_host_->HasBanners();
+}
+
 void MainWindowBase::UpdateStackInsets() {
     if (stack_ == nullptr) {
         return;
     }
     // 有横幅的一侧，横幅自己就隔开了画布，卡片再留一条会变成两道缝
-    const bool has_banner = banner_host_ != nullptr && banner_host_->HasBanners();
-    const bool top = has_banner && banner_anchor_ == BannerAnchor::kTop;
-    const bool bottom = has_banner && banner_anchor_ == BannerAnchor::kBottom;
-    const QMargins margins = stack_->contentsMargins();
-    stack_->setContentsMargins(margins.left(), top ? 0 : stack_top_inset_, margins.right(),
-                               bottom ? 0 : stack_bottom_inset_);
+    const bool has_banner = HasBanner();
+    QMargins margins = stack_canvas_inset_;
+    if (has_banner && banner_anchor_ == BannerAnchor::kTop) {
+        margins.setTop(0);
+    }
+    if (has_banner && banner_anchor_ == BannerAnchor::kBottom) {
+        margins.setBottom(0);
+    }
+    // 值没变就不要重设：BannerHost 只改文案时也会发 changed，
+    // 给 QStackedWidget 设 margins 会让内容区整列重排一遍
+    if (margins == stack_->contentsMargins()) {
+        return;
+    }
+    stack_->setContentsMargins(margins);
 }
 
 void MainWindowBase::AddBanner(const BannerSpec& spec) {

@@ -54,7 +54,9 @@ if stack.properties().get("currentIndex") != settings_index:
 print("已切到设置页（currentIndex=%s）" % settings_index)
 
 paths_after = funq_common.flatten(client.widgets_list())
-for alias in ("settings_theme", "settings_accent", "settings_tab_position"):
+# 主题开关在「跟随系统」时是灰的，不能按默认的"等到 enabled"去找它
+client.widget(alias="settings_theme", wait_active=False)
+for alias in ("settings_accent", "settings_tab_position"):
     client.widget(alias=alias)
 # funq 开关在有 QWIDGET_FUNQ 环境变量时会被置灰（环境变量优先），不能用默认的
 # "等到 enabled" 去找它

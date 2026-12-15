@@ -112,7 +112,9 @@ private:
     void UpdateCloseButtons(QTabBar* bar);
     // 关闭按钮自己管几何：贴标签右边、垂直居中
     void RepositionCloseButtons(QTabBar* bar);
+    bool HasBanner() const;
 
+private:
     QWK::WidgetWindowAgent* window_agent_ = nullptr;
     // 系统深浅色变化的监听：只有配置是 system 时才重套样式表
     QWK::StyleAgent* system_theme_agent_ = nullptr;
@@ -135,9 +137,8 @@ private:
     QToolButton* side_pin_button_ = nullptr;
     // 内容列的布局：横幅和页面栈都在里面，左侧内边距用来避开侧栏浮层
     QVBoxLayout* content_layout_ = nullptr;
-    // 没有横幅时，卡片上下要留出的画布宽度
-    int stack_top_inset_ = 0;
-    int stack_bottom_inset_ = 0;
+    // 卡片四周的画布留白：由标签位置决定，横幅占住的那一侧再抹成 0
+    QMargins stack_canvas_inset_;
     // 横幅内容自身的边距：竖标签时和卡片的右留白对齐
     QMargins banner_margins_;
     QVariantAnimation* side_animation_ = nullptr;
