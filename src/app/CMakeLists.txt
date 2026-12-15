@@ -17,8 +17,8 @@ add_executable(${TARGET_NAME} WIN32
     pages/donut/donut_menu.h
     pages/donut/donut_page.cpp
     pages/donut/donut_page.h
-    pages/guide/guide_page.cpp
-    pages/guide/guide_page.h
+    pages/guide/tour_topics.cpp
+    pages/guide/tour_topics.h
     pages/home/home_page.cpp
     pages/home/home_page.h
     pages/settings/funq_demo_panel.cpp

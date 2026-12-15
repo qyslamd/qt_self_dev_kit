@@ -21,6 +21,10 @@ public:
     explicit MainWindow(QWidget* parent = nullptr);
     ~MainWindow() override;
 
+    // 引导演示用：切到指定页面并返回页面实例（页面不存在就按工厂创建）；
+    // id 为 "home" 时切回首页。目标控件都按 objectName 定位，不持有页面指针
+    QWidget* EnsurePageForTour(const QString& id);
+
 private:
     // 一个可打开的页面：id 给首页卡片用，create 负责真正构造
     struct PageSpec {

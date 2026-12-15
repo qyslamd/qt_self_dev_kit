@@ -19,6 +19,7 @@
 #include <QPainterPath>
 #include <QPalette>
 #include <QPushButton>
+#include <QResizeEvent>
 #include <QShowEvent>
 #include <QStyle>
 #include <QToolButton>
@@ -106,10 +107,11 @@ void TourCard::mouseReleaseEvent(QMouseEvent* event) {
 // TourHomePage
 // ---------------------------------------------------------------------------
 
-TourHomePage::TourHomePage(TourController* controller, QWidget* parent) : QWidget(parent), controller_(controller) {
-    // 覆盖层统一挂到顶层窗口：避免被侧边栏等中间父对象的边界裁剪，
-    // 同时保证遮罩能盖住整个宿主窗口
-    if (parent && parent->window() && parent->window() != parent) {
+TourHomePage::TourHomePage(TourController* controller, QWidget* parent, bool embedded)
+    : QWidget(parent), controller_(controller), embedded_(embedded) {
+    // 覆盖层用法统一挂到顶层窗口：避免被侧边栏等中间父对象的边界裁剪，
+    // 同时保证遮罩能盖住整个宿主窗口；嵌入页面栈时保持普通子控件
+    if (!embedded_ && parent && parent->window() && parent->window() != parent) {
         setParent(parent->window());
     }
 
@@ -196,6 +198,9 @@ void TourHomePage::InitUi() {
     close_btn_->setIconSize(QSize(16, 16));
     close_btn_->setCursor(Qt::PointingHandCursor);
     header_layout->addWidget(close_btn_);
+    if (embedded_) {
+        close_btn_->hide();
+    }
 
     panel_layout->addLayout(header_layout);
 
@@ -255,7 +260,9 @@ void TourHomePage::startTopic(TourTopic* topic) {
     if (topic == nullptr || topic->stepCount() == 0) {
         return;
     }
-    hideHomePage();
+    if (!embedded_) {
+        hideHomePage();
+    }
     if (controller_ != nullptr) {
         controller_->startOne(topic, auto_check_->isChecked());
     }
@@ -273,18 +280,29 @@ void TourHomePage::showEvent(QShowEvent* event) {
     // 每次显示前重建卡片（topics 可能已变）
     rebuildCards();
 
-    // 铺满父窗口客户区并置顶（父窗口 resize 后下次 show 会重算）
-    if (QWidget* p = parentWidget()) {
-        setGeometry(p->rect());
+    // 覆盖层用法铺满父窗口客户区并置顶；嵌入页面栈时由父布局/滚动区定尺寸
+    if (!embedded_) {
+        if (QWidget* p = parentWidget()) {
+            setGeometry(p->rect());
+        }
+        raise();
     }
-    raise();
-
-    if (panel_ != nullptr) {
-        panel_->move((width() - panel_->width()) / 2, (height() - panel_->height()) / 2);
-        panel_->raise();
-    }
+    centerPanel();
 
     QWidget::showEvent(event);
+}
+
+void TourHomePage::resizeEvent(QResizeEvent* event) {
+    QWidget::resizeEvent(event);
+    centerPanel();
+}
+
+void TourHomePage::centerPanel() {
+    if (panel_ == nullptr) {
+        return;
+    }
+    panel_->move((width() - panel_->width()) / 2, (height() - panel_->height()) / 2);
+    panel_->raise();
 }
 
 void TourHomePage::paintEvent(QPaintEvent* event) {

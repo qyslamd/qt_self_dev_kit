@@ -56,7 +56,9 @@ class TourHomePage : public QWidget {
     Q_OBJECT
 
 public:
-    explicit TourHomePage(TourController* controller, QWidget* parent = nullptr);
+    // embedded=true：作为普通页面嵌进宿主页面栈，不再自动挂到顶层窗口；
+    // 点主题不隐藏自己（让遮罩盖在页面上，结束后卡片直接还在），关闭按钮隐藏
+    explicit TourHomePage(TourController* controller, QWidget* parent = nullptr, bool embedded = false);
 
     // 兼容 QDialog::exec() 用法：显示并阻塞到**页面自己关掉**（closeRequested），
     // 返回 0。等的不是"隐藏"——父窗口一藏、页面被 reparent、退出应用时子控件被
@@ -74,6 +76,7 @@ signals:
 
 protected:
     void showEvent(QShowEvent* event) override;
+    void resizeEvent(QResizeEvent* event) override;
     void paintEvent(QPaintEvent* event) override;
 
 private:
@@ -82,6 +85,7 @@ private:
     void rebuildCards();
     void hideHomePage();
     void startTopic(TourTopic* topic);
+    void centerPanel();
 
 private:
     QFrame* panel_ = nullptr;
@@ -92,5 +96,6 @@ private:
     QCheckBox* auto_check_ = nullptr;
     QHBoxLayout* cards_layout_ = nullptr;
     TourController* controller_ = nullptr;
+    bool embedded_ = false;
 };
 #endif  // QWIDGET_NEW_UI_TOUR_TOUR_HOMEPAGE_H_

@@ -30,20 +30,17 @@ restart_later = MainWindow::central-area::content-area::banner-host::restartHint
 # 页面
 home_page = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page
 guide_page = MainWindow::central-area::content-area::content-stack::guide-page-scroll::qt_scrollarea_viewport::guide-page
-guide_start_button = MainWindow::central-area::content-area::content-stack::guide-page-scroll::qt_scrollarea_viewport::guide-page::guide-start-button
-guide_target_button = MainWindow::central-area::content-area::content-stack::guide-page-scroll::qt_scrollarea_viewport::guide-page::guide-card::guide-target-button
-guide_target_input = MainWindow::central-area::content-area::content-stack::guide-page-scroll::qt_scrollarea_viewport::guide-page::guide-card::guide-target-input
-guide_target_card = MainWindow::central-area::content-area::content-stack::guide-page-scroll::qt_scrollarea_viewport::guide-page::guide-card::guide-target-card
 
 # 外部驱动桥：脚本直接调 showHighlight/hideHighlight（顶层控件，objectName 固定）
 tour_bridge = tourBridge
 
 # 引导遮罩是窗口级浮层，带 MainWindow 前缀
 tour_overlay = tourOverlay
-guide_bubble = tourOverlay::bubble_self
-guide_next = tourOverlay::bubble_self::bubble_next
-guide_prev = tourOverlay::bubble_self::bubble_prev
-guide_skip = tourOverlay::bubble_self::bubble_skip
+# 本仓引导主题都是实操模式：气泡提成独立的顶层窗口 bubble_self
+guide_bubble = bubble_self
+guide_next = bubble_self::bubble_next
+guide_prev = bubble_self::bubble_prev
+guide_skip = bubble_self::bubble_skip
 style_gallery_page = MainWindow::central-area::content-area::content-stack::style-gallery-page-scroll::qt_scrollarea_viewport::style-gallery-page
 gallery_nav = MainWindow::central-area::content-area::content-stack::style-gallery-page-scroll::qt_scrollarea_viewport::style-gallery-page::gallery-splitter::gallery-nav
 gallery_tabs = MainWindow::central-area::content-area::content-stack::style-gallery-page-scroll::qt_scrollarea_viewport::style-gallery-page::gallery-splitter::gallery-nav::gallery-tabs

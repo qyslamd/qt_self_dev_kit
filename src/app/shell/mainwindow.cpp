@@ -4,7 +4,7 @@
 #include "pages/about/about_page.h"
 #include "pages/donut/donut_page.h"
 #include "pages/gallery/style_gallery_page.h"
-#include "pages/guide/guide_page.h"
+#include "pages/guide/tour_topics.h"
 #include "pages/home/home_page.h"
 #include "pages/settings/settings_page.h"
 #include "pages/tetris/tetris_page.h"
@@ -13,6 +13,7 @@
 #include "shared/toast.h"
 #include "tour/tour_bridge.h"
 #include "tour/tour_controller.h"
+#include "tour/tour_homepage.h"
 #include "tour/tour_overlay.h"
 #include "tour/tour_overlay_presenter.h"
 #include "tour/tour_widget_resolver.h"
@@ -29,6 +30,21 @@ MainWindow::MainWindow(QWidget* parent) : MainWindowBase(parent) {
 
 MainWindow::~MainWindow() {}
 
+QWidget* MainWindow::EnsurePageForTour(const QString& id) {
+    if (id == QLatin1String("home")) {
+        QWidget* home = findChild<QWidget*>(QStringLiteral("home-page"));
+        for (int i = 0; home != nullptr && i < PageCount(); ++i) {
+            if (PageAt(i) == home) {
+                SetCurrentPage(i);
+                return home;
+            }
+        }
+        return home;
+    }
+    OpenPage(id);
+    return open_pages_.value(id, nullptr);
+}
+
 void MainWindow::InitUi() {
     setWindowTitle(QStringLiteral("qwidget_new_ui"));
     resize(1180, 760);
@@ -36,6 +52,7 @@ void MainWindow::InitUi() {
     // 引导控制器与外部高亮桥常驻：脚本可以高亮任意控件，和引导页开没开无关
     tour_controller_ = new TourController(this);
     tour_controller_->setViewport(this);
+    RegisterAppTourTopics(this, tour_controller_);
     tour_bridge_ = std::make_unique<TourBridge>(std::make_unique<TourWidgetResolver>(this),
                                                 std::make_unique<TourOverlayPresenter>(tour_controller_->overlay()));
 
@@ -46,8 +63,14 @@ void MainWindow::InitHomePage() {
     // 页面清单只管"怎么造"；建出来的实例由 open_pages_ 记账，关掉时删掉
     specs_ = {
         {QStringLiteral("guide"), QStringLiteral("引导演示"),
-         QStringLiteral("聚光灯遮罩加气泡提示；几何是纯函数，可以单独测。"), QIcon(QStringLiteral(":/icons/guide.svg")),
-         [this]() { return new GuidePage(tour_controller_, this); }},
+         QStringLiteral("功能引导主页：选一个主题，直接在真实界面上高亮并操作。"),
+         QIcon(QStringLiteral(":/icons/guide.svg")),
+         [this]() {
+             auto* page = new TourHomePage(tour_controller_, this, true);
+             page->setObjectName(QStringLiteral("guide-page"));
+             page->setHeading(QStringLiteral("功能引导"), QStringLiteral("选择一个主题，直接操作当前界面"));
+             return page;
+         }},
         {QStringLiteral("toolbox"), QStringLiteral("控件工具箱"),
          QStringLiteral("自绘开关、悬停按钮、无阴影下拉，配色全部取自 QPalette。"),
          QIcon(QStringLiteral(":/icons/toolbox.svg")), [this]() { return new ToolboxPage(this); }},
@@ -83,13 +106,17 @@ void MainWindow::InitHomePage() {
     // 用 lambda 转一层：OpenPage 有 QString 和 QVariant 两个重载，直接取函数指针会歧义
     connect(home, &HomePage::PageRequested, this, [this](const QString& id) { OpenPage(id); });
 
-    // 页面被叉掉时把账本里的记录清掉，下次点卡片重新构造
+    // 页面被叉掉时把账本里的记录清掉，下次点卡片重新构造；
+    // 引导页被关掉时顺手停掉正在播放的引导浮层
     connect(this, &MainWindowBase::PageRemoved, this, [this](QWidget* page) {
         for (auto it = open_pages_.begin(); it != open_pages_.end(); ++it) {
             if (it.value() == page) {
                 open_pages_.erase(it);
                 break;
             }
+        }
+        if (page != nullptr && page->objectName() == QLatin1String("guide-page") && tour_controller_ != nullptr) {
+            tour_controller_->stop();
         }
     });
 }

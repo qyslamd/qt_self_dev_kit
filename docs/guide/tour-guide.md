@@ -12,8 +12,10 @@
 - `TourHomePage` / `TourMenu`：主题卡片首页与菜单入口（宿主可选）
 - `TourBridge`：外部高亮桥接，按 SOLID 拆成独立组件
 
-本仓的 `GuidePage` 只负责放三个示例靶控件和一个示例 `TourTopic`，不再自己算
-矩形、接事件或持有遮罩；点击“开始引导”后交给 `TourController::startOne`。
+本仓的「引导演示」标签页直接放库自带的 `TourHomePage`（embedded 模式）：
+主题卡片页面本身就是页面栈里的一页，点击卡片后在真实应用界面上开始演示。
+不再做示例靶控件；主题定义在 `src/app/pages/guide/tour_topics.*`，步骤目标按
+“页面 id + objectName”在进入步骤时动态解析，配合本仓懒创建的页面。
 
 ## 结构
 
@@ -34,7 +36,7 @@ src/tour/
   resources/styles/tour_default.qss
   tour_highlight_* / tour_target_resolver.* / tour_widget_resolver.* /
   tour_overlay_presenter.* / tour_bridge.*   外部高亮桥（见下）
-src/app/pages/guide/guide_page.*   只定义示例主题与靶控件
+src/app/pages/guide/tour_topics.*  本仓真实界面的引导主题（目标运行时解析）
 src/app/shared/tour_theme_bridge.* 把本仓 theme_style 接到 tour
 src/tests/tour_geometry_test.cpp   几何单测
 ```
@@ -102,20 +104,34 @@ QVariant hideHighlight(const QVariant& params);
 - 目标必须可见且尺寸非空；额外靶还必须与锚点同窗口
 - 被动模式下气泡只留标题/说明，不显示步骤号与按钮
 - 别名：`tour_bridge`（顶层 `tourBridge`）、`tour_overlay`（顶层 `tourOverlay`）、
-  `guide_bubble` / `guide_next` / `guide_prev` / `guide_skip` 指向
-  `tourOverlay::bubble_self` 子树；`funq_guide_bridge` 用例直接用 `call_slot`
-  高亮工具箱页控件（路径和 `name` 两种方式都测）
+  `guide_bubble` / `guide_next` / `guide_prev` / `guide_skip` 指向气泡
+  `bubble_self`（本仓主题是实操模式，气泡会提成独立顶层窗口）；`funq_guide_bridge`
+  用例直接用 `call_slot` 高亮工具箱页控件（路径和 `name` 两种方式都测）
 
 ## funq 探针
 
-`funq_target.alias` 里保留引导页靶控件与演示层别名：
+`funq_target.alias` 里保留引导页与演示层别名：
 
-- `guide_start_button` / `guide_target_button` / `guide_target_input` / `guide_target_card`
+- `guide_page`（嵌入的 `TourHomePage` 页面）
 - `tour_overlay` / `guide_bubble` / `guide_next` / `guide_prev` / `guide_skip`
 - `tour_bridge`
 
-`funq_guide` 点开始后按步推进，检查标题 `(1/3)…(3/3)` 与气泡文案；`funq_guide_bridge`
-验证外部 `showHighlight(Name)`、`hideHighlight` 与返回几何。
+本仓主题（`tour_topics.cpp`）：
+
+| 主题 | 页面 | 高亮的真实控件 |
+| --- | --- | --- |
+| 窗口导航 | 首页 | 首页卡片、`main-tabs`、标题栏布局按钮 |
+| 控件工具箱 | 控件工具箱 | `toolbox-switch`、`toolbox-primary`、`toolbox-combo` |
+| 设置与主题 | 设置 | 配色方案、主题开关、强调色、标签位置 |
+| 环形菜单 | 环形菜单 | `donut-menu`、`donut-status`、`donut-preset-combo` |
+
+主题都是实操式（`TourTopic::setInteractive(true)`）：遮罩对鼠标穿透，气泡提成
+顶层窗口保持可点，用户可以边看边操作真实控件。点击卡片时 `embedded` 模式不会
+隐藏 `TourHomePage` 自身，演示结束后切回「引导演示」标签页卡片仍然在。
+
+`funq_guide` 打开引导页后逐一点击四张主题卡片，按标题 `(1/N)…(N/N)` 走完每一步，
+每步断言遮罩可见且 `highlightCount == 1`（确实框到了真实控件）、当前页正确；
+`funq_guide_bridge` 验证外部 `showHighlight/path/name`、`hideHighlight` 与返回几何。
 
 ## 坑
 
@@ -127,10 +143,11 @@ QVariant hideHighlight(const QVariant& params);
    本身已是全局坐标，类型名保证口径不混。
 4. **点空白退出、点洞口不算。** 遮罩逐个矩形判命中，不合并并集，否则多靶之间
    的空白也会算“在目标上”，引导关不掉。
-5. **切换页签/隐藏窗口要收尾。** `GuidePage::hideEvent` 调 `TourController::stop()`，
-   避免浮层留在别的页面上。
-6. **页面懒创建时主题要跟着生命周期走。** 本仓页面关闭会销毁靶控件，
-   `GuidePage` 析构时清理自己注册的主题，重新打开页面时重建。
+5. **关闭引导页要收尾。** `MainWindow` 收到 `PageRemoved` 且被关的是
+   `guide-page` 时调 `TourController::stop()`，避免浮层留在别的页面上。
+6. **主题目标动态解析。** 页面懒创建/关闭会销毁控件，`tour_topics` 的步骤在
+   `enterFunc` 里按页面 id + `objectName` 现找目标再 `setContent`，不长期持有
+   页面控件指针。
 7. **桥接控件必须可见。** `TourBridge` 是 0 尺寸、鼠标穿透的 `Qt::Tool` 顶层控件
    并显式 `show()`，funq 才能按顶层名 `tourBridge` 找到并 `call_slot`。
 8. **返回值不要塞 `QRect`。** funq 的 JSON 编码不认识，桥接统一把矩形格式化成
