@@ -150,21 +150,25 @@ class Demo:
         # 外观三项演示：切过去停一拍让人看清，再切回来。
         # 用 try/finally 保证探针中途失败也不会把用户的配色和布局留在改过的状态
         theme = self.client.widget(alias="settings_theme", wait_active=False)
-        follow = self.client.widget(alias="settings_theme_follow", wait_active=False)
         accent = self.client.widget(alias="settings_accent", wait_active=False)
         position = self.client.widget(alias="settings_tab_position", wait_active=False)
-        follow_before = bool(follow.properties().get("checked"))
-        theme_before = bool(theme.properties().get("checked"))
+        theme_before = int(theme.properties().get("currentIndex"))
         accent_before = accent.properties().get("currentIndex")
         position_before = position.properties().get("currentIndex")
         try:
-            # 默认跟随系统时深浅开关是灰的：先关掉跟随，才点得动
-            if follow_before:
-                follow.set_property("checked", False)
-                time.sleep(0.45)
-            theme.click()
-            time.sleep(0.45)
-            self.report("主题切到「%s」" % ("深色" if theme.properties().get("checked") else "浅色"))
+            # 主题三态：点对应分段（系统 / 亮色 / 暗色），从当前态切到另一种
+            theme_target = 1 if theme_before != 1 else 2
+            w = self.client.widget(alias="settings_theme", wait_active=False)
+            tw, th = w.properties().get("width"), w.properties().get("height")
+            tx = int(tw * (theme_target + 0.5) / 3)
+            ty = th // 2
+            w.drag_n_drop(src_pos=(tx, ty), dest_pos=(tx, ty))
+            time.sleep(0.5)
+            names = ("系统", "亮色", "暗色")
+            now_index = int(theme.properties().get("currentIndex"))
+            if now_index != theme_target:
+                raise SystemExit("点主题分段后 currentIndex=%r，期望 %d" % (now_index, theme_target))
+            self.report("主题切到「%s」" % names[now_index])
             self.pause()
 
             accent_count = accent.properties().get("count") or 1
@@ -196,9 +200,7 @@ class Demo:
         finally:
             position.set_property("currentIndex", position_before)
             accent.set_property("currentIndex", accent_before)
-            theme.set_property("checked", theme_before)
-            time.sleep(0.8)
-            follow.set_property("checked", follow_before)
+            theme.set_property("currentIndex", theme_before)
             time.sleep(0.8)
 
         self.report("外观已还原成原样，演示结束")

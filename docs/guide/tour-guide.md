@@ -122,7 +122,7 @@ QVariant hideHighlight(const QVariant& params);
 | --- | --- | --- |
 | 窗口导航 | 首页 | 首页卡片、`main-tabs`、标题栏布局按钮 |
 | 控件工具箱 | 控件工具箱 | `toolbox-switch`、`toolbox-primary`、`toolbox-combo` |
-| 设置与主题 | 设置 | 配色方案、主题开关、强调色、标签位置 |
+| 设置与主题 | 设置 | 配色方案、主题三态控件、强调色、标签位置 |
 | 环形菜单 | 环形菜单 | `donut-menu`、`donut-status`、`donut-preset-combo` |
 
 主题都是实操式（`TourTopic::setInteractive(true)`）：遮罩对鼠标穿透，气泡提成

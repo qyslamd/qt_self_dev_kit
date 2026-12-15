@@ -3,7 +3,6 @@
 
 #include <QWidget>
 
-class QCheckBox;
 class QComboBox;
 class QShowEvent;
 class QSpinBox;
@@ -18,7 +17,7 @@ public:
     explicit SettingsPage(QWidget* parent = nullptr);
 
 protected:
-    // 跟随系统时配置值不随系统变化而变，页面重新可见时得自己把控件对齐
+    // 配置可能被命令行等外部来源改动，页面重新可见时把主题三态控件对齐
     void showEvent(QShowEvent* event) override;
 
 private:
@@ -28,7 +27,6 @@ private:
     void SyncThemeControls();
 
     QSpinBox* funq_port_ = nullptr;
-    QCheckBox* theme_follow_ = nullptr;
     ThemeSwitchButton* theme_button_ = nullptr;
     QComboBox* scheme_combo_ = nullptr;
 };

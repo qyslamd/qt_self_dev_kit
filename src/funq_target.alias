@@ -69,7 +69,6 @@ tetris_page = MainWindow::central-area::content-area::content-stack::tetris-page
 # 设置页控件
 settings_color_scheme = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card::settings-color-scheme
 settings_theme = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card::settings-theme
-settings_theme_follow = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card::settings-theme-follow
 settings_accent = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card::settings-accent
 settings_tab_position = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card::settings-tab-position
 settings_custom_tooltip = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card::settings-custom-tooltip
