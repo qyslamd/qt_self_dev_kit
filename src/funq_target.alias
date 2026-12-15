@@ -107,6 +107,14 @@ home_card_guide = MainWindow::central-area::content-area::content-stack::home-pa
 home_card_toolbox = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-card-toolbox
 home_card_toast = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-card-toast
 home_card_tetris = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-card-tetris
+home_card_donut = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-card-donut
 home_card_gallery = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-card-gallery
 home_card_about = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-card-about
 home_card_settings = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-card-settings
+
+# 环形菜单页：手绘 DonutMenu 本体在舞台框里，状态栏回显信号
+donut_page = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page
+donut_stage = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page::donut-stage
+donut_menu = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page::donut-stage::donut-menu
+donut_status = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page::donut-stage::donut-status
+donut_preset_combo = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page::donut-scroll::qt_scrollarea_viewport::donut-panel::donut-preset-combo

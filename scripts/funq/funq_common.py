@@ -62,6 +62,7 @@ PAGE_IDS = {
     "控件工具箱": "toolbox",
     "Toast 浮层": "toast",
     "俄罗斯方块": "tetris",
+    "环形菜单": "donut",
     "样式墙": "gallery",
     "关于": "about",
     "设置": "settings",
