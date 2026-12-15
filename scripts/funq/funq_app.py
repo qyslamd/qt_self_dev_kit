@@ -5,7 +5,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(os.path.dirname(HERE))
-_KIT_DIR = os.path.join(REPO_ROOT, "src", "funq_kit", "python")
+_KIT_DIR = os.path.join(REPO_ROOT, "src")
 if os.path.isdir(_KIT_DIR) and _KIT_DIR not in sys.path:
     sys.path.insert(0, _KIT_DIR)
 if HERE not in sys.path:

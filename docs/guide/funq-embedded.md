@@ -44,7 +44,7 @@ funq 的服务端直接编进 `qwidget_new_ui.exe`，测试通过 TCP 连上后�
      `cmake/FunqProbe.cmake`（`funq_add_probe` 注册 ctest、
      `funq_probe_resolve_python` 选解释器、`funq_probe_copy_runtime` 拷贝运行期
      文件）；
-   - `src/funq_kit/python/funq_kit`：Python 通用辅助包（连接、`wait_for`、
+   - `src/funq_kit`：Python 通用辅助包（连接、`wait_for`、
      `scroll_into_view`、下拉选择）与通用 launcher（`launcher.py`）。
    应用侧只留薄配置：`scripts/funq/funq_app.py` 传 `AppConfig`，
    `funq_common.py` 只补本仓页面导航和别名表，探针脚本原样保留。
@@ -180,7 +180,7 @@ client.widget(alias="tetris_start_button").click()
   统一挑：优先 3rdparty 自带的 embed 版），应用用编译宏 `APP_FUNQ_PYTHON` 接住；
   运行期可用 `QWIDGET_FUNQ_PYTHON` 覆盖
 - **探针随 exe 走**：`funq_probe_copy_runtime` 在 POST_BUILD 把
-  `scripts/funq/`、`src/funq_kit/python/funq_kit`、funq 客户端包、别名表一起
+  `scripts/funq/`、`src/funq_kit`、funq 客户端包、别名表一起
   拷到 `bin/funq/`，运行期只认这个目录，不再依赖源码树
 
 演示过程只动内存里的控件状态，不写配置文件。界面上用来观察的别名是

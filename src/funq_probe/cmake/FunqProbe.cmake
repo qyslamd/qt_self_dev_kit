@@ -6,12 +6,12 @@
 #   funq_probe_copy_runtime(TARGET ... PROBE_SCRIPTS_DIR ... ALIAS_FILE ...)
 #
 # 路径约定：本文件位于 <repo>/src/funq_probe/cmake；Python 辅助包在
-# <repo>/src/funq_kit/python；第三方 funq 客户端在 <repo>/3rdparty/funq-master。
+# <repo>/src/funq_kit（Python 包本体）；第三方 funq 客户端在 <repo>/3rdparty/funq-master。
 
 get_filename_component(FUNQ_PROBE_LIB_DIR "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 get_filename_component(FUNQ_PROBE_SRC_DIR "${FUNQ_PROBE_LIB_DIR}/.." ABSOLUTE)
 get_filename_component(FUNQ_PROBE_REPO_DIR "${FUNQ_PROBE_SRC_DIR}/.." ABSOLUTE)
-set(FUNQ_PROBE_PYTHON_DIR "${FUNQ_PROBE_SRC_DIR}/funq_kit/python" CACHE INTERNAL "")
+set(FUNQ_PROBE_PYTHON_DIR "${FUNQ_PROBE_SRC_DIR}/funq_kit" CACHE INTERNAL "" FORCE)
 set(FUNQ_PROBE_CLIENT_DIR "${FUNQ_PROBE_REPO_DIR}/3rdparty/funq-master/client/funq" CACHE INTERNAL "")
 
 # 优先 3rdparty 自带的 embed 版：按目标架构选 win32 / amd64；都没有才退回
@@ -82,7 +82,7 @@ function(funq_probe_copy_runtime)
             "${FP_PROBE_SCRIPTS_DIR}"
             "$<TARGET_FILE_DIR:${FP_TARGET}>/funq"
         COMMAND ${CMAKE_COMMAND} -E copy_directory
-            "${FUNQ_PROBE_PYTHON_DIR}/funq_kit"
+            "${FUNQ_PROBE_PYTHON_DIR}"
             "$<TARGET_FILE_DIR:${FP_TARGET}>/funq/funq_kit"
         COMMAND ${CMAKE_COMMAND} -E copy_directory
             "${FUNQ_PROBE_CLIENT_DIR}"

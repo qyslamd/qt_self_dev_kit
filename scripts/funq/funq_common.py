@@ -7,8 +7,8 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(os.path.dirname(HERE))
 
-# 源码树直接跑时从 src/funq_kit/python 导入；随 exe 拷贝时 funq_kit 就在脚本旁
-_KIT_DIR = os.path.join(REPO_ROOT, "src", "funq_kit", "python")
+# 源码树直接跑时把 src 挂进 sys.path 导入 funq_kit；随 exe 拷贝时 funq_kit 就在脚本旁
+_KIT_DIR = os.path.join(REPO_ROOT, "src")
 if os.path.isdir(_KIT_DIR) and _KIT_DIR not in sys.path:
     sys.path.insert(0, _KIT_DIR)
 if HERE not in sys.path:
