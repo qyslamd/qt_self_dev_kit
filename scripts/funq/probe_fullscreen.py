@@ -91,6 +91,11 @@ funq_common.ensure_page(client, "设置")
 time.sleep(0.4)
 check(len(funq_common.main_tabs(client).tab_texts()) >= 2, "切页测试需要至少两个标签")
 normalize_window()
+# 上一轮探针若在垂直标签状态下中断，配置会把应用直接拉成垂直启动；
+# 先自愈切回水平再断言初始布局（与收尾处的还原是同一套动作）
+if has_path("::tab-side-panel"):
+    client.widget(alias="layout_button").click()
+    check(wait_for(lambda: not has_path("::tab-side-panel")), "启动时未能把垂直标签切回水平")
 check(props().get("fullScreen") is False, "初始不应是全屏")
 check(props().get("maximized") is False, "测试前应还原为普通窗口")
 before = (props().get("x"), props().get("y"), props().get("width"), props().get("height"))
