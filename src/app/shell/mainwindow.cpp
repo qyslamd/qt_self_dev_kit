@@ -44,10 +44,13 @@ QSize LoadWindowSize() {
 }
 
 // 退出前把窗口尺寸写回配置，下次启动按它恢复
-void SaveWindowSize(const QWidget& window) {
+void SaveWindowSize(const QSize& size) {
+    if (!size.isValid() || size.isEmpty()) {
+        return;
+    }
     auto& cfg = ConfigManager::instance();
-    cfg.set<int>(QString::fromLatin1(kConfigWindowWidth), window.width());
-    cfg.set<int>(QString::fromLatin1(kConfigWindowHeight), window.height());
+    cfg.set<int>(QString::fromLatin1(kConfigWindowWidth), size.width());
+    cfg.set<int>(QString::fromLatin1(kConfigWindowHeight), size.height());
     cfg.sync();
 }
 
@@ -79,7 +82,9 @@ QWidget* MainWindow::EnsurePageForTour(const QString& id) {
 void MainWindow::InitUi() {
     setWindowTitle(QStringLiteral("qwidget_new_ui"));
     // 上次退出时的窗口尺寸（设置页的预设与手动拖拽都会写回去）
-    resize(LoadWindowSize());
+    const QSize saved_size = LoadWindowSize();
+    window_size_tracker_.Set(saved_size);
+    resize(saved_size);
 
     // 引导控制器与外部高亮桥常驻：脚本可以高亮任意控件，和引导页开没开无关
     tour_controller_ = new TourController(this);
@@ -156,7 +161,10 @@ void MainWindow::InitHomePage() {
 void MainWindow::InitSignals() {
     InitFunqSignals();
     // 退出前保存窗口尺寸；析构晚于 aboutToQuit，此刻窗口还活着
-    connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, this, [this]() { SaveWindowSize(*this); });
+    connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, this, [this]() {
+        const QSize normal_size = window_size_tracker_.NormalSize();
+        SaveWindowSize(normal_size.isEmpty() ? size() : normal_size);
+    });
 }
 
 void MainWindow::SetWindowSize(const QSize& size) {
@@ -166,11 +174,16 @@ void MainWindow::SetWindowSize(const QSize& size) {
     ConfigManager::instance().set<int>(QString::fromLatin1(kConfigWindowWidth), size.width());
     ConfigManager::instance().set<int>(QString::fromLatin1(kConfigWindowHeight), size.height());
     ConfigManager::instance().sync();
+    if (isMaximized() || isFullScreen()) {
+        showNormal();
+    }
+    window_size_tracker_.Set(size);
     resize(size);
 }
 
 void MainWindow::resizeEvent(QResizeEvent* event) {
     MainWindowBase::resizeEvent(event);
+    window_size_tracker_.OnResize(event->size(), !isMaximized() && !isFullScreen() && !isMinimized());
     Q_EMIT WindowSizeChanged(size());
 }
 

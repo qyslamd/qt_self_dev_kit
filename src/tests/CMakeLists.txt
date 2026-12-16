@@ -27,6 +27,15 @@ add_unit_test(NAME tour_overlay_zorder_test
     QT_MODULES
         Widgets Test)
 
+# 窗口尺寸跟踪：最大化/全屏时的 resize 不能覆盖普通尺寸
+add_unit_test(NAME window_size_tracker_test
+    SOURCES
+        window_size_tracker_test.cpp
+    INCLUDES
+        "${CMAKE_SOURCE_DIR}/src/app"
+    QT_MODULES
+        Core)
+
 # 主题解析：配置值到 light/dark 的纯函数映射，只依赖 Qt Core 的 QString
 add_unit_test(NAME theme_resolve_test
     SOURCES
@@ -74,5 +83,5 @@ funq_add_probe(NAME funq_toast PORT 9025 TIMEOUT 60
 funq_add_probe(NAME funq_donut PORT 9022 TIMEOUT 90
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_donut.py")
 # 能力探针：grab 成位图后按像素断言（自绘、悬停弹出、扇出子环、进度环）
-funq_add_probe(NAME funq_donut_capability PORT 9028 TIMEOUT 150
+funq_add_probe(NAME funq_donut_capability PORT 9030 TIMEOUT 150
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_donut_capability.py")

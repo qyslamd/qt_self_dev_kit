@@ -2,6 +2,7 @@
 #define QWIDGET_NEW_UI_MAINWINDOW_H_
 
 #include "mainwindow_base.h"
+#include "shared/window_size_tracker.h"
 
 #include <QHash>
 #include <QIcon>
@@ -66,6 +67,7 @@ private:
     QHash<QString, QWidget*> open_pages_;
     TourController* tour_controller_ = nullptr;
     std::unique_ptr<TourBridge> tour_bridge_;
+    WindowSizeTracker window_size_tracker_;
     int automation_client_count_ = 0;
     // AddTestPages 的页名序列：重复调用也不会撞名
     int test_page_serial_ = 0;

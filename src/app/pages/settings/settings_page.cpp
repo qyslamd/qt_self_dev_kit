@@ -4,11 +4,11 @@
 #include "core/config/config_manager.h"
 #include "pages/settings/funq_demo_panel.h"
 #include "shared/no_shadow_combobox.h"
+#include "shared/quick_switch.h"
 #include "shared/theme_style.h"
 #include "shared/theme_switch_button.h"
 #include "shell/mainwindow.h"
 
-#include <QCheckBox>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QIcon>
@@ -82,9 +82,8 @@ QString WindowSizeText(const QSize& size) {
 // 常见分辨率固定列到 1920x1080（含）为止；再往上的窗口尺寸按分辨率当
 // 宽高没有实际意义，且与高 DPI 的逻辑像素叠加后容易超出屏幕
 QVector<QSize> CommonWindowSizes() {
-    return {QSize(800, 600),   QSize(1024, 768), QSize(1280, 720),
-            QSize(1366, 768),  QSize(1440, 900), QSize(1600, 900),
-            QSize(1680, 1050), QSize(1920, 1080)};
+    return {QSize(800, 600),  QSize(1024, 768), QSize(1280, 720),  QSize(1366, 768),
+            QSize(1440, 900), QSize(1600, 900), QSize(1680, 1050), QSize(1920, 1080)};
 }
 
 }  // namespace
@@ -306,24 +305,26 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     layout->addLayout(banner_growth_row);
 
     auto* tooltip_row = new QHBoxLayout();
-    auto* tooltip = new QCheckBox(QStringLiteral("自绘提示气泡"), card);
+    tooltip_row->addWidget(MakeRowLabel(QStringLiteral("自绘提示气泡"), card));
+    tooltip_row->addStretch(1);
+    auto* tooltip = new QuickSwitch(card);
     tooltip->setObjectName(QStringLiteral("settings-custom-tooltip"));
     tooltip->setToolTip(QStringLiteral("关掉之后回退到系统默认的提示样式"));
     tooltip->setChecked(
         ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigCustomTooltip), kConfigCustomTooltipDefault));
     tooltip_row->addWidget(tooltip);
-    tooltip_row->addStretch(1);
     layout->addLayout(tooltip_row);
 
     // 自定义光标：开关与位图尺寸都即时生效（CursorThemeManager 监听配置变更），不需要重启
     auto* cursor_row = new QHBoxLayout();
-    auto* cursor = new QCheckBox(QStringLiteral("自定义鼠标指针"), card);
+    cursor_row->addWidget(MakeRowLabel(QStringLiteral("自定义鼠标指针"), card));
+    cursor_row->addStretch(1);
+    auto* cursor = new QuickSwitch(card);
     cursor->setObjectName(QStringLiteral("settings-cursor-enabled"));
     cursor->setToolTip(QStringLiteral("启用 Naiwa 点阵指针；关闭后恢复系统指针"));
     cursor->setChecked(
         ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigCursorEnabled), kConfigCursorDefaultEnabled));
     cursor_row->addWidget(cursor);
-    cursor_row->addStretch(1);
     layout->addLayout(cursor_row);
 
     auto* cursor_size_row = new QHBoxLayout();
@@ -383,7 +384,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
                                                position_combo->itemData(index).toString());
         ConfigManager::instance().sync();
     });
-    connect(tooltip, &QCheckBox::toggled, this, [](bool checked) {
+    connect(tooltip, &QAbstractButton::toggled, this, [](bool checked) {
         ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigCustomTooltip), checked);
         ConfigManager::instance().sync();
     });
@@ -409,11 +410,11 @@ QWidget* SettingsPage::BuildAppearanceCard() {
                                                        banner_growth_combo->itemData(index).toString());
                 ConfigManager::instance().sync();
             });
-    connect(cursor, &QCheckBox::toggled, this, [](bool checked) {
+    connect(cursor, &QAbstractButton::toggled, this, [](bool checked) {
         ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigCursorEnabled), checked);
         ConfigManager::instance().sync();
     });
-    connect(cursor, &QCheckBox::toggled, cursor_size, &QWidget::setEnabled);
+    connect(cursor, &QAbstractButton::toggled, cursor_size, &QWidget::setEnabled);
     connect(cursor_size, QOverload<int>::of(&QSpinBox::valueChanged), this, [cursor_size](int value) {
         ConfigManager::instance().set<int>(QString::fromLatin1(kConfigCursorSize), value);
         ConfigManager::instance().sync();
@@ -448,11 +449,11 @@ QWidget* SettingsPage::BuildDebugCard() {
     layout->addWidget(MakeCardTitle(QStringLiteral("调试服务"), card));
 
     auto* enable_row = new QHBoxLayout();
-    auto* enable = new QCheckBox(QStringLiteral("启用内嵌 funq 测试服务端"), card);
+    auto* enable = new QuickSwitch(card);
     enable->setObjectName(QStringLiteral("settings-funq-enabled"));
 
     // 环境变量 QWIDGET_FUNQ 的优先级高于配置，而且会被"重启"原样继承。
-    // 这时勾选框必须显示真实状态并置灰，否则会出现"关着却还开着服务端"的错觉
+    // 这时开关必须显示真实状态并置灰，否则会出现"关着却还开着服务端"的错觉
     const QString funq_env = qEnvironmentVariable("QWIDGET_FUNQ").trimmed();
     const bool funq_from_env = !funq_env.isEmpty();
     if (funq_from_env) {
@@ -463,9 +464,10 @@ QWidget* SettingsPage::BuildDebugCard() {
         enable->setChecked(
             ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigFunqEnabled), kConfigFunqDefaultEnabled));
     }
-    enable_row->addWidget(enable);
+    enable_row->addWidget(MakeRowLabel(QStringLiteral("启用内嵌 funq 测试服务端"), card));
     enable_row->addWidget(MakeRestartBadge(card));
     enable_row->addStretch(1);
+    enable_row->addWidget(enable);
     layout->addLayout(enable_row);
 
     auto* port_row = new QHBoxLayout();
@@ -510,15 +512,16 @@ QWidget* SettingsPage::BuildDebugCard() {
     layout->addWidget(MakeNote(note, card));
 
     auto* ripple_row = new QHBoxLayout();
-    auto* ripple = new QCheckBox(QStringLiteral("外部点击涟漪"), card);
+    ripple_row->addWidget(MakeRowLabel(QStringLiteral("外部点击涟漪"), card));
+    ripple_row->addStretch(1);
+    auto* ripple = new QuickSwitch(card);
     ripple->setObjectName(QStringLiteral("settings-click-ripple"));
     ripple->setChecked(
         ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigClickRipple), kConfigClickRippleDefault));
     ripple_row->addWidget(ripple);
-    ripple_row->addStretch(1);
     layout->addLayout(ripple_row);
 
-    connect(ripple, &QCheckBox::toggled, this, [](bool checked) {
+    connect(ripple, &QAbstractButton::toggled, this, [](bool checked) {
         ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigClickRipple), checked);
         ConfigManager::instance().sync();
     });
@@ -526,7 +529,7 @@ QWidget* SettingsPage::BuildDebugCard() {
     // 一键演示：不用改上面的开关，点了会就地开服务端
     layout->addWidget(new FunqDemoPanel(card));
 
-    connect(enable, &QCheckBox::toggled, this, [this, port_from_env](bool checked) {
+    connect(enable, &QAbstractButton::toggled, this, [this, port_from_env](bool checked) {
         ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigFunqEnabled), checked);
         ConfigManager::instance().sync();
         funq_port_->setEnabled(checked && !port_from_env);

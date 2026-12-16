@@ -58,6 +58,7 @@ add_executable(${TARGET_NAME} WIN32
     shared/tour_theme_bridge.h
     shared/theme_switch_button.cpp
     shared/theme_switch_button.h
+    shared/window_size_tracker.h
     shell/mainwindow.cpp
     shell/mainwindow.h
     shell/banner.cpp
