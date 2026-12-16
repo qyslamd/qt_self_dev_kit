@@ -269,6 +269,10 @@ void TourHomePage::startTopic(TourTopic* topic) {
 }
 
 void TourHomePage::hideHomePage() {
+    // 嵌入页面栈时页面不能自己隐藏，否则切回标签页只剩空白
+    if (embedded_) {
+        return;
+    }
     // 先发信号再 hide：exec() 的局部事件循环随之退出。**不能在 hideEvent 里发**
     // ——父窗口隐藏、页面被 reparent、退出应用时子控件被隐藏都会走那条路，
     // exec() 会在用户根本没选的时刻返回

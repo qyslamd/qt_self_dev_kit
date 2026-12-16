@@ -161,4 +161,33 @@ if auto_check.properties().get("checked"):
     time.sleep(0.2)
 print("自动演示：倒计时与自动推进正常")
 
+# 全部演示：嵌入引导页点「全部演示」后不应被隐藏，跳过演示再切回仍可见
+funq_common.ensure_page(client, "引导演示")
+time.sleep(0.4)
+paths = funq_common.flatten(client.widgets_list())
+auto_check = client.widget(path=next(p for p in paths if p.endswith("tourHomePanel::tourAutoCheck")))
+if not auto_check.properties().get("checked"):
+    auto_check.click()
+    time.sleep(0.2)
+client.widget(path=next(p for p in paths if p.endswith("tourAllBtn"))).click()
+time.sleep(0.8)
+overlay = client.widget(alias="tour_overlay", wait_active=False)
+if not overlay.properties().get("visible"):
+    raise SystemExit("全部演示：点按钮后遮罩没有显示")
+bubble = find_bubble()
+if bubble is None:
+    raise SystemExit("全部演示：找不到气泡")
+client.widget(path=bubble + "::bubble_skip", wait_active=False).click()
+time.sleep(0.5)
+funq_common.ensure_page(client, "引导演示")
+time.sleep(0.5)
+paths = funq_common.flatten(client.widgets_list())
+guide_path = next((p for p in paths if p.endswith("::guide-page")), None)
+if guide_path is None or not client.widget(path=guide_path, wait_active=False).properties().get("visible"):
+    raise SystemExit("全部演示结束后切回引导演示页，页面被隐藏")
+panel_path = next((p for p in paths if p.endswith("::tourHomePanel")), None)
+if panel_path is None or not client.widget(path=panel_path, wait_active=False).properties().get("visible"):
+    raise SystemExit("全部演示结束后切回引导演示页，引导面板不可见")
+print("全部演示：嵌入引导页保持可见")
+
 print("GUIDE OK")
