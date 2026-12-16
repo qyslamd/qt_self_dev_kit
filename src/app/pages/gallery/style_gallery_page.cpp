@@ -251,7 +251,7 @@ QFrame* WideCard(const QString& title, const QString& caption, QWidget* content)
 QWidget* BuildButtonPage() {
     auto* page = new QWidget();
     auto* layout = new QVBoxLayout(page);
-    layout->setContentsMargins(24, 20, 24, 24);
+    layout->setContentsMargins(24, 16, 24, 24);
     layout->setSpacing(16);
 
     auto* push_grid = MakeCaseGrid();
@@ -291,7 +291,7 @@ QWidget* BuildButtonPage() {
 QWidget* BuildInputPage() {
     auto* page = new QWidget();
     auto* layout = new QVBoxLayout(page);
-    layout->setContentsMargins(24, 20, 24, 24);
+    layout->setContentsMargins(24, 16, 24, 24);
     layout->setSpacing(16);
 
     auto* line_grid = MakeCaseGrid();
@@ -333,7 +333,7 @@ QWidget* BuildInputPage() {
 QWidget* BuildItemViewPage() {
     auto* page = new QWidget();
     auto* layout = new QVBoxLayout(page);
-    layout->setContentsMargins(24, 20, 24, 24);
+    layout->setContentsMargins(24, 16, 24, 24);
     layout->setSpacing(16);
 
     auto* list = new QListWidget(page);
@@ -372,7 +372,7 @@ QWidget* BuildItemViewPage() {
 QWidget* BuildScrollbarPage() {
     auto* page = new QWidget();
     auto* layout = new QVBoxLayout(page);
-    layout->setContentsMargins(24, 20, 24, 24);
+    layout->setContentsMargins(24, 16, 24, 24);
     layout->setSpacing(16);
 
     auto* text = new QTextEdit(page);
@@ -408,7 +408,7 @@ QWidget* BuildScrollbarPage() {
 QWidget* BuildContainerPage() {
     auto* page = new QWidget();
     auto* layout = new QVBoxLayout(page);
-    layout->setContentsMargins(24, 20, 24, 24);
+    layout->setContentsMargins(24, 16, 24, 24);
     layout->setSpacing(16);
 
     auto* group = new QGroupBox(QStringLiteral("QGroupBox 标题"), page);
@@ -439,7 +439,7 @@ QWidget* BuildContainerPage() {
 QWidget* BuildMenuPage() {
     auto* page = new QWidget();
     auto* layout = new QVBoxLayout(page);
-    layout->setContentsMargins(24, 20, 24, 24);
+    layout->setContentsMargins(24, 16, 24, 24);
     layout->setSpacing(16);
 
     auto* button = new QPushButton(QStringLiteral("点我弹出菜单"), page);
@@ -470,7 +470,7 @@ QWidget* BuildMenuPage() {
 QWidget* BuildProgressPage() {
     auto* page = new QWidget();
     auto* layout = new QVBoxLayout(page);
-    layout->setContentsMargins(24, 20, 24, 24);
+    layout->setContentsMargins(24, 16, 24, 24);
     layout->setSpacing(16);
 
     auto* determinate = new QProgressBar(page);
@@ -489,7 +489,7 @@ QWidget* BuildProgressPage() {
 QWidget* BuildLabelPage() {
     auto* page = new QWidget();
     auto* layout = new QVBoxLayout(page);
-    layout->setContentsMargins(24, 20, 24, 24);
+    layout->setContentsMargins(24, 16, 24, 24);
     layout->setSpacing(16);
 
     auto* grid = MakeCaseGrid();
@@ -514,7 +514,7 @@ QWidget* BuildLabelPage() {
 QWidget* BuildTabPage() {
     auto* page = new QWidget();
     auto* layout = new QVBoxLayout(page);
-    layout->setContentsMargins(24, 20, 24, 24);
+    layout->setContentsMargins(24, 16, 24, 24);
     layout->setSpacing(16);
 
     auto* tabs = new QTabWidget(page);
@@ -556,8 +556,8 @@ StyleGalleryPage::StyleGalleryPage(QWidget* parent) : QWidget(parent) {
     setObjectName(QStringLiteral("style-gallery-page"));
 
     auto* root = new QVBoxLayout(this);
-    root->setContentsMargins(24, 20, 24, 24);
-    root->setSpacing(12);
+    root->setContentsMargins(24, 24, 24, 24);
+    root->setSpacing(14);
 
     auto* title = new QLabel(QStringLiteral("样式墙"), this);
     title->setObjectName(QStringLiteral("gallery-title"));
@@ -568,7 +568,6 @@ StyleGalleryPage::StyleGalleryPage(QWidget* parent) : QWidget(parent) {
     desc->setObjectName(QStringLiteral("gallery-desc"));
     desc->setWordWrap(true);
     root->addWidget(desc);
-    root->addSpacing(4);
 
     auto* splitter = new QSplitter(Qt::Horizontal, this);
     splitter->setObjectName(QStringLiteral("gallery-splitter"));
@@ -578,7 +577,9 @@ StyleGalleryPage::StyleGalleryPage(QWidget* parent) : QWidget(parent) {
     auto* nav = new QFrame(splitter);
     nav->setObjectName(QStringLiteral("gallery-nav"));
     auto* nav_layout = new QVBoxLayout(nav);
-    nav_layout->setContentsMargins(8, 12, 8, 12);
+    // 顶16 与中栏卡片、右栏源码标题的顶内边距一致：三栏首元素顶边对齐。
+    // QSS 给 nav 加了 1px 边框，contentsRect 内缩 1，故上边距写 15 抵掉
+    nav_layout->setContentsMargins(8, 15, 8, 16);
     nav_layout->setSpacing(0);
 
     tabs_ = new QTabBar(nav);
@@ -605,7 +606,8 @@ StyleGalleryPage::StyleGalleryPage(QWidget* parent) : QWidget(parent) {
     auto* source_panel = new QFrame(splitter);
     source_panel->setObjectName(QStringLiteral("gallery-source-panel"));
     auto* source_layout = new QVBoxLayout(source_panel);
-    source_layout->setContentsMargins(16, 14, 16, 16);
+    // 顶 15 + 1px QSS 边框 = 16，与导航栏、中栏首元素顶边齐平
+    source_layout->setContentsMargins(16, 15, 16, 16);
     source_layout->setSpacing(10);
     source_title_ = new QLabel(source_panel);
     source_title_->setObjectName(QStringLiteral("gallery-source-title"));

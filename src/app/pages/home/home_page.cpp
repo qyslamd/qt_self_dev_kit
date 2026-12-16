@@ -40,6 +40,8 @@ public:
         setCursor(Qt::PointingHandCursor);
         setFocusPolicy(Qt::TabFocus);
         setAttribute(Qt::WA_Hover, true);
+        // 撑满网格单元格：三列等分页宽，卡片右缘才和标题/描述对齐
+        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         setText(entry.title);
         setToolTip(entry.description);
         setAccessibleName(entry.title);
@@ -107,8 +109,8 @@ HomePage::HomePage(const QList<HomePageEntry>& entries, QWidget* parent) : QWidg
     setObjectName(QStringLiteral("home-page"));
 
     auto* layout = new QVBoxLayout(this);
-    layout->setContentsMargins(32, 28, 32, 28);
-    layout->setSpacing(6);
+    layout->setContentsMargins(24, 24, 24, 24);
+    layout->setSpacing(14);
 
     auto* title = new QLabel(QStringLiteral("qwidget_new_ui"), this);
     title->setObjectName(QStringLiteral("home-title"));
@@ -117,7 +119,6 @@ HomePage::HomePage(const QList<HomePageEntry>& entries, QWidget* parent) : QWidg
     auto* desc = new QLabel(QStringLiteral("选一个页面开始。打开的页面会出现在标签条上，右上角的叉可以关掉它。"), this);
     desc->setObjectName(QStringLiteral("home-desc"));
     layout->addWidget(desc);
-    layout->addSpacing(18);
 
     auto* grid = new QGridLayout();
     grid->setContentsMargins(0, 0, 0, 0);
@@ -128,9 +129,12 @@ HomePage::HomePage(const QList<HomePageEntry>& entries, QWidget* parent) : QWidg
         const HomePageEntry& entry = entries.at(i);
         auto* card = new HomeCard(entry, this);
         connect(card, &QAbstractButton::clicked, this, [this, id = entry.id]() { emit PageRequested(id); });
-        grid->addWidget(card, i / kColumns, i % kColumns, Qt::AlignLeft | Qt::AlignTop);
+        grid->addWidget(card, i / kColumns, i % kColumns, Qt::AlignTop);
     }
-    grid->setColumnStretch(kColumns, 1);
+    // 三列等分页宽（原来把 stretch 给了没有卡片的第 4 列，网格右侧空出一大块）
+    for (int column = 0; column < kColumns; ++column) {
+        grid->setColumnStretch(column, 1);
+    }
     layout->addLayout(grid);
     layout->addStretch(1);
 }

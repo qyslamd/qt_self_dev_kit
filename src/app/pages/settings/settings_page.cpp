@@ -91,7 +91,8 @@ SettingsPage::SettingsPage(QWidget* parent) : QWidget(parent) {
     nav_pane->setObjectName(QStringLiteral("settings-nav-pane"));
     nav_pane->setFixedWidth(220);
     auto* nav_layout = new QVBoxLayout(nav_pane);
-    nav_layout->setContentsMargins(16, 18, 14, 14);
+    // 与右侧内容卡同一套 24 内边距：「设置」标题顶边和内容卡顶边齐平
+    nav_layout->setContentsMargins(24, 24, 24, 24);
     nav_layout->setSpacing(10);
 
     auto* heading = new QLabel(QStringLiteral("设置"), nav_pane);
