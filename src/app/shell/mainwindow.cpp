@@ -1,5 +1,7 @@
 #include "mainwindow.h"
 
+#include "core/config/config_defs.h"
+#include "core/config/config_manager.h"
 #include "funq_embed/funq_embed.h"
 #include "pages/about/about_page.h"
 #include "pages/donut/donut_page.h"
@@ -18,9 +20,38 @@
 #include "tour/tour_overlay_presenter.h"
 #include "tour/tour_widget_resolver.h"
 
+#include <QGuiApplication>
 #include <QLabel>
 #include <QList>
 #include <QPointer>
+#include <QResizeEvent>
+#include <QScreen>
+
+namespace {
+
+// 启动时读回上次的窗口尺寸；越界的值夹回可用范围，
+// 再夹到当前屏幕可用区域内，避免窗口落在屏幕外
+QSize LoadWindowSize() {
+    const int saved_width =
+        ConfigManager::instance().get<int>(QString::fromLatin1(kConfigWindowWidth), kConfigWindowDefaultWidth);
+    const int saved_height =
+        ConfigManager::instance().get<int>(QString::fromLatin1(kConfigWindowHeight), kConfigWindowDefaultHeight);
+    QSize size(qBound(640, saved_width, 4096), qBound(480, saved_height, 2160));
+    if (const QScreen* screen = QGuiApplication::primaryScreen()) {
+        size = size.boundedTo(screen->availableGeometry().size());
+    }
+    return size;
+}
+
+// 退出前把窗口尺寸写回配置，下次启动按它恢复
+void SaveWindowSize(const QWidget& window) {
+    auto& cfg = ConfigManager::instance();
+    cfg.set<int>(QString::fromLatin1(kConfigWindowWidth), window.width());
+    cfg.set<int>(QString::fromLatin1(kConfigWindowHeight), window.height());
+    cfg.sync();
+}
+
+}  // namespace
 
 MainWindow::MainWindow(QWidget* parent) : MainWindowBase(parent) {
     InitUi();
@@ -47,7 +78,8 @@ QWidget* MainWindow::EnsurePageForTour(const QString& id) {
 
 void MainWindow::InitUi() {
     setWindowTitle(QStringLiteral("qwidget_new_ui"));
-    resize(1180, 760);
+    // 上次退出时的窗口尺寸（设置页的预设与手动拖拽都会写回去）
+    resize(LoadWindowSize());
 
     // 引导控制器与外部高亮桥常驻：脚本可以高亮任意控件，和引导页开没开无关
     tour_controller_ = new TourController(this);
@@ -123,6 +155,23 @@ void MainWindow::InitHomePage() {
 
 void MainWindow::InitSignals() {
     InitFunqSignals();
+    // 退出前保存窗口尺寸；析构晚于 aboutToQuit，此刻窗口还活着
+    connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, this, [this]() { SaveWindowSize(*this); });
+}
+
+void MainWindow::SetWindowSize(const QSize& size) {
+    if (size.isEmpty()) {
+        return;
+    }
+    ConfigManager::instance().set<int>(QString::fromLatin1(kConfigWindowWidth), size.width());
+    ConfigManager::instance().set<int>(QString::fromLatin1(kConfigWindowHeight), size.height());
+    ConfigManager::instance().sync();
+    resize(size);
+}
+
+void MainWindow::resizeEvent(QResizeEvent* event) {
+    MainWindowBase::resizeEvent(event);
+    Q_EMIT WindowSizeChanged(size());
 }
 
 QVariant MainWindow::AddTestPages(const QVariant& count) {

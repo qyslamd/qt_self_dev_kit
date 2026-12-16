@@ -51,6 +51,23 @@ constexpr const char* kAppearanceBannerGrowthDown = "down";
 constexpr const char* kAppearanceBannerGrowthUp = "up";
 constexpr const char* kConfigBannerGrowthDefault = kAppearanceBannerGrowthDown;
 
+// ===== 窗口尺寸 =====
+// 启动时读回来 resize；设置页的「窗口大小」预设与手动拖拽都会写回去
+constexpr const char* kConfigWindowWidth = "window/width";
+constexpr const char* kConfigWindowHeight = "window/height";
+constexpr int kConfigWindowDefaultWidth = 1180;
+constexpr int kConfigWindowDefaultHeight = 760;
+
+// ===== 自定义鼠标指针 =====
+// Naiwa 点阵指针：开关与位图尺寸都即时生效（CursorThemeManager 监听 configChanged），
+// 不需要重启
+constexpr const char* kConfigCursorEnabled = "ui/custom_cursor_enabled";
+constexpr const char* kConfigCursorSize = "ui/custom_cursor_size";
+constexpr bool kConfigCursorDefaultEnabled = true;
+constexpr int kConfigCursorDefaultSize = 48;
+constexpr int kConfigCursorMinSize = 24;
+constexpr int kConfigCursorMaxSize = 128;
+
 // ===== 界面缩放 =====
 // 0 跟随系统，1..4 依次 125%/150%/175%/200%；QT_SCALE_FACTOR 在 main 里
 // 早于 QApplication 注入，所以重启生效

@@ -5,6 +5,7 @@
 
 #include <QHash>
 #include <QIcon>
+#include <QSize>
 #include <QString>
 #include <QVector>
 #include <functional>
@@ -24,6 +25,16 @@ public:
     // 引导演示用：切到指定页面并返回页面实例（页面不存在就按工厂创建）；
     // id 为 "home" 时切回首页。目标控件都按 objectName 定位，不持有页面指针
     QWidget* EnsurePageForTour(const QString& id);
+
+    // 设置页「窗口大小」预设：写配置并立即调整窗口
+    void SetWindowSize(const QSize& size);
+
+Q_SIGNALS:
+    // 窗口被手动拖拽或按预设调整时发出，设置页据此同步「窗口大小」下拉
+    void WindowSizeChanged(const QSize& size);
+
+protected:
+    void resizeEvent(QResizeEvent* event) override;
 
 private:
     // 一个可打开的页面：id 给首页卡片用，create 负责真正构造

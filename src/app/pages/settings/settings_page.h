@@ -7,6 +7,7 @@
 class QComboBox;
 class QShowEvent;
 class QSpinBox;
+class QSize;
 class QStackedWidget;
 class QToolButton;
 class QVBoxLayout;
@@ -34,10 +35,13 @@ private:
     void AddCategoryPage(const QString& title, const QString& object_name, QWidget* card);
     void SyncThemeControls();
     void UpdateThemeControls();
+    // 「窗口大小」下拉同步当前窗口尺寸：匹配预设就选中，否则第 0 项显示「自定义 WxH」
+    void SyncWindowSize(const QSize& size);
 
     QVBoxLayout* nav_layout_ = nullptr;
     QStackedWidget* page_stack_ = nullptr;
     QVector<QToolButton*> nav_buttons_;
+    QComboBox* window_size_combo_ = nullptr;
     QSpinBox* funq_port_ = nullptr;
     ThemeSwitchButton* theme_button_ = nullptr;
     QComboBox* scheme_combo_ = nullptr;

@@ -6,6 +6,7 @@
 #include "shared/no_shadow_combobox.h"
 #include "shared/theme_style.h"
 #include "shared/theme_switch_button.h"
+#include "shell/mainwindow.h"
 
 #include <QCheckBox>
 #include <QFrame>
@@ -72,6 +73,18 @@ QString ThemeSettingFromIndex(int index) {
     default:
         return QString::fromLatin1(kAppearanceThemeSystem);
     }
+}
+
+QString WindowSizeText(const QSize& size) {
+    return QStringLiteral("%1x%2").arg(size.width()).arg(size.height());
+}
+
+// 常见分辨率固定列到 1920x1080（含）为止；再往上的窗口尺寸按分辨率当
+// 宽高没有实际意义，且与高 DPI 的逻辑像素叠加后容易超出屏幕
+QVector<QSize> CommonWindowSizes() {
+    return {QSize(800, 600),   QSize(1024, 768), QSize(1280, 720),
+            QSize(1366, 768),  QSize(1440, 900), QSize(1600, 900),
+            QSize(1680, 1050), QSize(1920, 1080)};
 }
 
 }  // namespace
@@ -302,6 +315,48 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     tooltip_row->addStretch(1);
     layout->addLayout(tooltip_row);
 
+    // 自定义光标：开关与位图尺寸都即时生效（CursorThemeManager 监听配置变更），不需要重启
+    auto* cursor_row = new QHBoxLayout();
+    auto* cursor = new QCheckBox(QStringLiteral("自定义鼠标指针"), card);
+    cursor->setObjectName(QStringLiteral("settings-cursor-enabled"));
+    cursor->setToolTip(QStringLiteral("启用 Naiwa 点阵指针；关闭后恢复系统指针"));
+    cursor->setChecked(
+        ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigCursorEnabled), kConfigCursorDefaultEnabled));
+    cursor_row->addWidget(cursor);
+    cursor_row->addStretch(1);
+    layout->addLayout(cursor_row);
+
+    auto* cursor_size_row = new QHBoxLayout();
+    cursor_size_row->addWidget(MakeRowLabel(QStringLiteral("指针大小"), card));
+    cursor_size_row->addStretch(1);
+    auto* cursor_size = new QSpinBox(card);
+    cursor_size->setObjectName(QStringLiteral("settings-cursor-size"));
+    cursor_size->setToolTip(QStringLiteral("位图像素边长，启用后立即生效"));
+    cursor_size->setRange(kConfigCursorMinSize, kConfigCursorMaxSize);
+    cursor_size->setSingleStep(8);
+    cursor_size->setSuffix(QStringLiteral(" px"));
+    cursor_size->setValue(
+        ConfigManager::instance().get<int>(QString::fromLatin1(kConfigCursorSize), kConfigCursorDefaultSize));
+    // 关着自定义指针时尺寸无意义，置灰避免"改了却没生效"的错觉
+    cursor_size->setEnabled(cursor->isChecked());
+    cursor_size_row->addWidget(cursor_size);
+    layout->addLayout(cursor_size_row);
+
+    // 窗口大小：把常见分辨率当作窗口宽高，选完立即调整并写配置。
+    // 第 0 项是「自定义」，只在窗口尺寸不等于任何预设时显示具体数值
+    auto* size_row = new QHBoxLayout();
+    size_row->addWidget(MakeRowLabel(QStringLiteral("窗口大小"), card));
+    size_row->addStretch(1);
+    window_size_combo_ = new NoShadowQComboBox(card);
+    window_size_combo_->setObjectName(QStringLiteral("settings-window-size"));
+    window_size_combo_->setToolTip(QStringLiteral("以常见分辨率作为窗口宽高（最大 1920x1080），选择后立即生效"));
+    window_size_combo_->addItem(QStringLiteral("自定义"));
+    for (const QSize& preset : CommonWindowSizes()) {
+        window_size_combo_->addItem(WindowSizeText(preset));
+    }
+    size_row->addWidget(window_size_combo_);
+    layout->addLayout(size_row);
+
     layout->addWidget(MakeNote(QStringLiteral("主题、强调色与配色方案即时生效。系统主题使用系统配色，"
                                               "配色方案与强调色仅在手动亮色/暗色下可用。"),
                                card));
@@ -354,6 +409,32 @@ QWidget* SettingsPage::BuildAppearanceCard() {
                                                        banner_growth_combo->itemData(index).toString());
                 ConfigManager::instance().sync();
             });
+    connect(cursor, &QCheckBox::toggled, this, [](bool checked) {
+        ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigCursorEnabled), checked);
+        ConfigManager::instance().sync();
+    });
+    connect(cursor, &QCheckBox::toggled, cursor_size, &QWidget::setEnabled);
+    connect(cursor_size, QOverload<int>::of(&QSpinBox::valueChanged), this, [cursor_size](int value) {
+        ConfigManager::instance().set<int>(QString::fromLatin1(kConfigCursorSize), value);
+        ConfigManager::instance().sync();
+    });
+    connect(window_size_combo_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int index) {
+        if (index <= 0) {
+            return;  // 「自定义」只是当前尺寸的展示，不改窗口
+        }
+        const QStringList parts = window_size_combo_->itemText(index).split(QLatin1Char('x'));
+        if (parts.size() != 2) {
+            return;
+        }
+        if (auto* main_window = qobject_cast<MainWindow*>(window())) {
+            main_window->SetWindowSize(QSize(parts.at(0).toInt(), parts.at(1).toInt()));
+        }
+    });
+    // 手动拖拽窗口时 MainWindow 发信号回来，下拉跟着同步
+    if (auto* main_window = qobject_cast<MainWindow*>(window())) {
+        connect(main_window, &MainWindow::WindowSizeChanged, this, &SettingsPage::SyncWindowSize);
+    }
+    SyncWindowSize(window() != nullptr ? window()->size() : QSize());
     return card;
 }
 
@@ -512,6 +593,23 @@ void SettingsPage::UpdateThemeControls() {
     theme_button_->setEnabled(true);
     scheme_combo_->setEnabled(!system_mode);
     accent_combo_->setEnabled(!system_mode && !scheme_active);
+}
+
+void SettingsPage::SyncWindowSize(const QSize& size) {
+    if (window_size_combo_ == nullptr || size.isEmpty()) {
+        return;
+    }
+    const QString text = WindowSizeText(size);
+    const int index = window_size_combo_->findText(text);
+    // 屏蔽信号：同步是程序行为，不能绕回 SetWindowSize 再 resize 一次
+    const QSignalBlocker blocker(window_size_combo_);
+    if (index > 0) {
+        window_size_combo_->setItemText(0, QStringLiteral("自定义"));
+        window_size_combo_->setCurrentIndex(index);
+    } else {
+        window_size_combo_->setItemText(0, QStringLiteral("自定义 %1").arg(text));
+        window_size_combo_->setCurrentIndex(0);
+    }
 }
 
 void SettingsPage::showEvent(QShowEvent* event) {

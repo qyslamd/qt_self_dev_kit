@@ -1,6 +1,7 @@
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"
 #include "funq_embed/funq_embed.h"
+#include "shared/cursor_theme_manager.h"
 #include "shared/theme_style.h"
 #include "shared/tour_theme_bridge.h"
 #include "shell/mainwindow.h"
@@ -48,6 +49,11 @@ int main(int argc, char* argv[]) {
     // 配置必须在样式之前就绪：主题/强调色从这里读，--set 覆盖也在这时注入
     ConfigManager::instance(config_cmdline::ConfigFileFromArguments());
     config_cmdline::ApplyCommandLineOverrides();
+
+    // 自定义光标：读配置并挂全局事件过滤器（Polish/Show/CursorChange 时换肤），
+    // 之后新建的控件也会被替换；析构时恢复系统光标
+    CursorThemeManager cursor_theme;
+    cursor_theme.Start();
 
     InstallTourTheme();
     theme_style::RegisterStyleSheetProvider([]() { return TourStyle::styleSheet(); });

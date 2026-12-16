@@ -37,6 +37,8 @@ add_executable(${TARGET_NAME} WIN32
     pages/toast/toast_page.h
     shared/click_ripple.cpp
     shared/click_ripple.h
+    shared/cursor_theme_manager.cpp
+    shared/cursor_theme_manager.h
     shared/hover_button.cpp
     shared/hover_button.h
     shared/no_shadow_combobox.cpp
