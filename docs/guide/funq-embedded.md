@@ -18,7 +18,7 @@ funq 的服务端直接编进 `qwidget_new_ui.exe`，测试通过 TCP 连上后�
 | `3rdparty/funq-master.tar.gz` | funq 源码（client 是纯 Python，server 是 C++） |
 | `3rdparty/python-3.8.8-embed-amd64.zip` | 随仓库带的 64 位 embed Python，跑客户端用，免装系统 Python |
 | `3rdparty/python-3.8.8-embed-win32.zip` | 同上，32 位。32 位 Windows 只能跑 32 位程序，所以两种都带 |
-| `3rdparty/patches/funq/*.patch` | 11 个补丁：作为子工程构建、锁 Qt5、MSVC 告警、去 nose/QtQuick、修拖拽等 |
+| `3rdparty/patches/funq/*.patch` | 14 个补丁：作为子工程构建、锁 Qt5、MSVC 告警、去 nose/QtQuick、修拖拽、连接计数、点击反馈钩子等 |
 | `3rdparty/googletest-1.17.0.tar.gz` | 单元测试库 |
 
 接法：
@@ -51,9 +51,40 @@ funq 的服务端直接编进 `qwidget_new_ui.exe`，测试通过 TCP 连上后�
 
 ## 怎么用
 
-ctest 里已注册（找到 Python 时）：funq_smoke / funq_guide / funq_guide_bridge /
-funq_toolbox / funq_toast。俄罗斯方块的自动对局探针能跑，但一局 30 秒以上，
-没有注册进 ctest，需要时手动执行。
+ctest 里已注册（找到 Python 时）：funq_smoke / funq_click_pacing / funq_fullscreen /
+funq_banner / funq_pages / funq_tetris / funq_guide / funq_guide_bridge /
+funq_toolbox / funq_toast / funq_donut / funq_donut_capability / funq_settings /
+funq_tooltip / funq_gallery / funq_shell / funq_home / funq_demo / funq_close。
+
+各探针覆盖的能力：
+
+| 探针 | 覆盖内容 |
+| --- | --- |
+| `probe_smoke.py` | 打开所有页面、标签条切页与拖拽重排、设置页基础控件可访问 |
+| `probe_click_pacing.py` | 服务端前置点击反馈：点击返回时实心圆已显示完并清理 |
+| `probe_settings.py` | 设置分类翻页、配色方案/主题/强调色联动、标签外观即时重绘、自定义指针开关与尺寸、窗口大小预设、界面缩放重启提示条、调试开关环境变量接管、点击反馈开关、外部控制提示与客户端计数 |
+| `probe_tooltip.py` | 自绘提示气泡拦截真实 ToolTip 事件、点击收起、关闭配置后回退 Qt 默认 |
+| `probe_gallery.py` | 样式墙分类切换后页面栈与 QSS 原文同步 |
+| `probe_shell.py` | 标题栏置顶、最小化与恢复、左侧栏固定/收起/悬停抽屉 |
+| `probe_home.py` | 首页「添加所有页面」「测试添加50个页面」及重复添加警告 Toast |
+| `probe_funq_demo.py` | 设置页一键演示拉起 `probe_demo.py`，HUD 显示进度、通过并恢复外观 |
+| `probe_close.py` | 标题栏关闭按钮退出应用并释放 funq 端口 |
+| `probe_pages.py` | 50 个标签、关闭按钮、标签溢出滚动箭头与自动滚到末尾 |
+| `probe_toast.py` | 信息/成功/警告/错误四种 Toast 文案与自动消失 |
+| `probe_tetris.py` | 固定种子自动对局：通过 funq 键盘事件读状态、消行与得分 |
+| `probe_fullscreen.py` | F11 全屏在水平/垂直标签布局下的标题栏与系统按钮规则 |
+| `probe_banner.py` | 横幅增删、锚点与增长方向 |
+| `probe_guide.py` / `probe_guide_bridge.py` | 引导演示与外部高亮桥 |
+| `probe_donut.py` / `probe_donut_capability.py` | 环形菜单属性面板与像素级自绘能力 |
+
+为方便外部断言，外壳与共享组件补了少量只读属性或带参槽：
+
+- `MainWindowBase` 的只读属性：`darkTheme`、`chromeColor`、`alwaysOnTop`、
+  `customCursorActive`、`customCursorSize`
+- `MainWindow` 的只读属性 `automationClientCount` 与槽 `ApplyWindowSize`（按宽高恢复自定义尺寸）
+- `MainWindowBase::HoverSidePanel`（funq 无法投递 Enter/Leave）与
+  `MainWindowBase::RestoreWindow`（funq 的 `call_slot` 只能传一个 QVariant，调不了无参 `showNormal`）
+- `TooltipBubble::TriggerFor`：向指定 objectName 的控件投递真实 ToolTip 事件
 
 ```bat
 ctest --test-dir build/msvc2019-ninja-x86-debug --output-on-failure

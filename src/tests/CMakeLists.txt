@@ -83,8 +83,8 @@ funq_add_probe(NAME funq_banner PORT 9027 TIMEOUT 60
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_banner.py")
 funq_add_probe(NAME funq_pages PORT 9028 TIMEOUT 120
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_pages.py")
-# 俄罗斯方块自动对局默认不注册：一局 20 块要 30 秒以上，手动跑
-# python scripts/funq/funq_app.py --probe scripts/funq/probe_tetris.py
+funq_add_probe(NAME funq_tetris PORT 9038 TIMEOUT 240
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_tetris.py")
 funq_add_probe(NAME funq_guide PORT 9023 TIMEOUT 120
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_guide.py")
 funq_add_probe(NAME funq_guide_bridge PORT 9026 TIMEOUT 60
@@ -98,3 +98,17 @@ funq_add_probe(NAME funq_donut PORT 9022 TIMEOUT 150
 # 能力探针：grab 成位图后按像素断言（自绘、悬停弹出、扇出子环、进度环）
 funq_add_probe(NAME funq_donut_capability PORT 9030 TIMEOUT 180
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_donut_capability.py")
+funq_add_probe(NAME funq_settings PORT 9032 TIMEOUT 150
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_settings.py")
+funq_add_probe(NAME funq_tooltip PORT 9034 TIMEOUT 60
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_tooltip.py")
+funq_add_probe(NAME funq_gallery PORT 9035 TIMEOUT 60
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_gallery.py")
+funq_add_probe(NAME funq_shell PORT 9036 TIMEOUT 90
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_shell.py")
+funq_add_probe(NAME funq_home PORT 9037 TIMEOUT 90
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_home.py")
+funq_add_probe(NAME funq_demo PORT 9033 TIMEOUT 240
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_funq_demo.py")
+funq_add_probe(NAME funq_close PORT 9039 TIMEOUT 40
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_close.py")

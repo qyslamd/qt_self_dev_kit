@@ -1,0 +1,321 @@
+"""设置页探针：分类翻页、主题配色、标签外观、自定义光标、窗口大小与调试服务。
+
+覆盖设置页里所有在标准 Qt 之上新增的交互，并在结束时把改动还原，
+不把用户配置留在中间状态。
+"""
+
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import funq_common  # noqa: E402
+from funq_kit.session import check, wait_for  # noqa: E402
+from funq_kit.widgets import select_combo_row  # noqa: E402
+
+
+client = funq_common.connect()
+window = client.widget(alias="window", wait_active=False)
+funq_common.ensure_page(client, "设置")
+time.sleep(0.4)
+
+
+def all_paths():
+    return funq_common.flatten(client.widgets_list())
+
+
+def suffix_widget(suffix, wait_active=False):
+    hit = next((p for p in all_paths() if p.endswith(suffix)), None)
+    check(hit is not None, "找不到控件: %s" % suffix)
+    return client.widget(path=hit, wait_active=wait_active)
+
+
+def restart_bar_props():
+    path = next((p for p in all_paths() if p.endswith("::restartHintBar")), None)
+    if path is None:
+        return {}
+    return client.widget(path=path, wait_active=False).properties()
+
+
+def set_switch(widget, want):
+    if bool(widget.properties().get("checked")) != want:
+        widget.click()
+    check(wait_for(lambda: bool(widget.properties().get("checked")) == want, timeout=3.0),
+          "开关状态没有变成 %r" % want)
+
+
+# --- 1. 外部控制提示条与客户端计数 -----------------------------------------
+notice = client.widget(alias="funq_notice", wait_active=False)
+check(wait_for(lambda: bool(notice.properties().get("visible"))), "外部控制提示条没有显示")
+notice_text = client.widget(alias="funq_notice_text", wait_active=False).properties().get("text", "")
+check("外部自动化工具控制" in notice_text, "提示条文案不对: %s" % notice_text)
+
+initial_clients = int(window.properties().get("automationClientCount") or 0)
+check(initial_clients >= 1, "客户端计数应至少为 1: %r" % initial_clients)
+extra = None
+try:
+    extra = funq_common.connect(pace=False)
+    check(wait_for(lambda: int(window.properties().get("automationClientCount") or 0) == initial_clients + 1,
+                   timeout=3.0), "第二个客户端连上后计数没有增加")
+    extra.close()
+    extra = None
+    check(wait_for(lambda: int(window.properties().get("automationClientCount") or 0) == initial_clients,
+                   timeout=3.0), "客户端断开后计数没有回落")
+finally:
+    if extra is not None:
+        try:
+            extra.close()
+        except Exception:
+            pass
+print("外部控制提示条与客户端计数正常")
+
+# --- 2. 分类导航与分页 -----------------------------------------------------
+check(client.widget(alias="settings_stack").properties().get("currentIndex") == 0,
+      "设置页默认应停在外观分类")
+for alias, index, scroll_suffix in (
+        ("settings_nav_debug", 1, "::settings-nav-debug-content-scroll"),
+        ("settings_nav_config", 2, "::settings-nav-config-content-scroll"),
+        ("settings_nav_appearance", 0, "::settings-nav-appearance-content-scroll"),
+):
+    client.widget(alias=alias).click()
+    check(wait_for(lambda: client.widget(alias="settings_stack").properties().get("currentIndex") == index,
+                   timeout=3.0), "点击 %s 后没有切到第 %d 页" % (alias, index))
+    check(wait_for(lambda: bool(suffix_widget(scroll_suffix).properties().get("visible")), timeout=3.0),
+          "第 %d 页内容区不可见" % index)
+    time.sleep(0.2)
+print("分类导航与分页正常")
+
+# --- 3. 配置来源卡片 -------------------------------------------------------
+client.widget(alias="settings_nav_config").click()
+check(wait_for(lambda: client.widget(alias="settings_stack").properties().get("currentIndex") == 2),
+      "没有切到配置分类")
+time.sleep(0.25)
+path_text = client.widget(alias="config_path_label").properties().get("text", "")
+check("配置文件：" in path_text and path_text.endswith("qwidget_new_ui.ini"),
+      "配置路径标签不对: %s" % path_text)
+config_path = path_text.split("：", 1)[1].strip()
+check(os.path.isfile(config_path), "配置文件不存在: %s" % config_path)
+override_text = client.widget(alias="override_label").properties().get("text", "")
+check(override_text.startswith("命令行覆盖（--set）："), "覆盖说明标签不对: %s" % override_text)
+print("配置来源卡片正常")
+
+# --- 4. 外观：主题、配色方案、强调色、标签外观 ------------------------------
+client.widget(alias="settings_nav_appearance").click()
+check(wait_for(lambda: client.widget(alias="settings_stack").properties().get("currentIndex") == 0),
+      "没有切回外观分类")
+time.sleep(0.25)
+
+theme = client.widget(alias="settings_theme", wait_active=False)
+scheme = client.widget(alias="settings_color_scheme", wait_active=False)
+accent = client.widget(alias="settings_accent", wait_active=False)
+tab_appearance = client.widget(alias="settings_tab_appearance", wait_active=False)
+ui_scale = client.widget(alias="settings_ui_scale", wait_active=False)
+
+theme_orig = int(theme.properties().get("currentIndex"))
+scheme_orig = int(scheme.properties().get("currentIndex"))
+accent_orig = int(accent.properties().get("currentIndex"))
+tab_orig = int(tab_appearance.properties().get("currentIndex"))
+scale_orig = int(ui_scale.properties().get("currentIndex"))
+scheme_count = int(scheme.properties().get("count") or 0)
+accent_count = int(accent.properties().get("count") or 0)
+check(scheme_count >= 1 and accent_count >= 1, "配色或强调色下拉为空")
+
+try:
+    scheme.set_property("currentIndex", 0)
+    theme.set_property("currentIndex", 2)  # 暗色
+    check(wait_for(lambda: bool(window.properties().get("darkTheme")), timeout=4.0),
+          "切到暗色主题后 darkTheme 仍为 false")
+    check(wait_for(lambda: bool(scheme.properties().get("enabled"))),
+          "手动主题下配色方案应可用")
+    check(wait_for(lambda: bool(accent.properties().get("enabled"))),
+          "选自动方案时强调色应可用")
+
+    if scheme_count > 1:
+        scheme.set_property("currentIndex", 1)
+        check(wait_for(lambda: int(scheme.properties().get("currentIndex")) == 1),
+              "配色方案没有切到第 1 项")
+        check(wait_for(lambda: not bool(accent.properties().get("enabled"))),
+              "选中内置配色方案后强调色应置灰")
+        scheme.set_property("currentIndex", 0)
+        check(wait_for(lambda: bool(accent.properties().get("enabled"))),
+              "切回自动方案后强调色应恢复可用")
+
+    if accent_count > 1:
+        chrome_before = window.properties().get("chromeColor")
+        target_accent = (accent_orig + 1) % accent_count
+        accent.set_property("currentIndex", target_accent)
+        check(wait_for(lambda: int(accent.properties().get("currentIndex")) == target_accent),
+              "强调色没有切到第 %d 项" % target_accent)
+        check(wait_for(lambda: window.properties().get("chromeColor") != chrome_before, timeout=4.0),
+              "切换强调色后标题栏颜色没有变化")
+
+    theme.set_property("currentIndex", 1)  # 亮色
+    check(wait_for(lambda: window.properties().get("darkTheme") is False, timeout=4.0),
+          "切到亮色主题后 darkTheme 仍为 true")
+
+    theme.set_property("currentIndex", 0)  # 系统
+    check(wait_for(lambda: not bool(scheme.properties().get("enabled"))),
+          "系统主题下配色方案应置灰")
+    check(wait_for(lambda: not bool(accent.properties().get("enabled"))),
+          "系统主题下强调色应置灰")
+finally:
+    scheme.set_property("currentIndex", scheme_orig)
+    accent.set_property("currentIndex", accent_orig)
+    theme.set_property("currentIndex", theme_orig)
+    time.sleep(0.4)
+print("主题、配色方案与强调色联动正常")
+
+# --- 5. 标签外观即时换绘制实现 ---------------------------------------------
+tabs = funq_common.main_tabs(client)
+try:
+    before_grab = tabs.grab()
+    target_tab = 1 if tab_orig == 0 else 0
+    tab_appearance.set_property("currentIndex", target_tab)
+    check(wait_for(lambda: int(tab_appearance.properties().get("currentIndex")) == target_tab),
+          "标签外观下拉没有切换")
+    time.sleep(0.4)
+    after_grab = tabs.grab()
+    check(before_grab != after_grab, "切换标签外观后标签条位图没有变化")
+finally:
+    tab_appearance.set_property("currentIndex", tab_orig)
+    time.sleep(0.4)
+print("标签外观切换正常")
+
+# --- 6. 自定义指针开关与尺寸 -------------------------------------------------
+cursor_switch = client.widget(alias="settings_cursor_enabled", wait_active=False)
+cursor_size = client.widget(alias="settings_cursor_size", wait_active=False)
+cursor_orig = bool(cursor_switch.properties().get("checked"))
+size_orig = int(cursor_size.properties().get("value"))
+try:
+    set_switch(cursor_switch, False)
+    check(wait_for(lambda: window.properties().get("customCursorActive") is False, timeout=3.0),
+          "关闭自定义指针后仍处于位图光标状态")
+    check(wait_for(lambda: not bool(cursor_size.properties().get("enabled"))),
+          "关闭自定义指针后尺寸框应置灰")
+
+    set_switch(cursor_switch, True)
+    check(wait_for(lambda: bool(window.properties().get("customCursorActive")), timeout=3.0),
+          "开启自定义指针后没有应用位图光标")
+    check(wait_for(lambda: bool(cursor_size.properties().get("enabled"))),
+          "开启自定义指针后尺寸框应可用")
+
+    target_size = 64 if size_orig != 64 else 32
+    cursor_size.set_property("value", target_size)
+    check(wait_for(lambda: int(window.properties().get("customCursorSize") or 0) == target_size, timeout=3.0),
+          "修改指针尺寸后位图光标尺寸没有跟随")
+finally:
+    cursor_size.set_property("value", size_orig)
+    set_switch(cursor_switch, cursor_orig)
+    time.sleep(0.3)
+print("自定义指针开关与尺寸正常")
+
+# --- 7. 窗口大小预设与还原 ---------------------------------------------------
+window_size = client.widget(alias="settings_window_size", wait_active=False)
+size_orig_index = int(window_size.properties().get("currentIndex"))
+width_orig = int(window.properties().get("width"))
+height_orig = int(window.properties().get("height"))
+try:
+    select_combo_row(client, window_size, 1)  # 800x600
+    check(wait_for(lambda: (int(window.properties().get("width")) == 800
+                            and int(window.properties().get("height")) == 600), timeout=5.0),
+          "选择 800x600 后窗口尺寸没有变化: %rx%r"
+          % (window.properties().get("width"), window.properties().get("height")))
+    check(wait_for(lambda: int(window_size.properties().get("currentIndex")) == 1, timeout=3.0),
+          "窗口大小下拉没有停在选中预设")
+    check(window_size.properties().get("currentText") == "800x600",
+          "窗口大小下拉文字不对: %r" % window_size.properties().get("currentText"))
+finally:
+    window.call_slot("ApplyWindowSize", {"width": width_orig, "height": height_orig})
+    check(wait_for(lambda: (int(window.properties().get("width")) == width_orig
+                            and int(window.properties().get("height")) == height_orig), timeout=5.0),
+          "窗口尺寸没有还原")
+    check(wait_for(lambda: int(window_size.properties().get("currentIndex")) == size_orig_index, timeout=3.0),
+          "窗口大小下拉没有随尺寸还原")
+    time.sleep(0.3)
+print("窗口大小预设正常")
+
+# --- 8. 界面缩放与重启提示条 -------------------------------------------------
+target_scale = 1 if scale_orig != 1 else 0
+try:
+    ui_scale.set_property("currentIndex", target_scale)
+    check(wait_for(lambda: int(ui_scale.properties().get("currentIndex")) == target_scale),
+          "界面缩放下拉没有切换")
+    check(wait_for(lambda: bool(restart_bar_props().get("visible")), timeout=3.0),
+          "修改需要重启的项后没有弹出重启提示条")
+    restart_text = suffix_widget("::restartHintBar-text").properties().get("text", "")
+    check("重启" in restart_text, "重启提示文案不对: %r" % restart_text)
+    client.widget(alias="restart_later").click()
+    check(wait_for(lambda: not bool(restart_bar_props().get("visible")), timeout=3.0),
+          "点稍后没有收起重启提示条")
+finally:
+    ui_scale.set_property("currentIndex", scale_orig)
+    if wait_for(lambda: bool(restart_bar_props().get("visible")), timeout=2.0):
+        client.widget(alias="restart_later").click()
+        wait_for(lambda: not bool(restart_bar_props().get("visible")), timeout=3.0)
+    time.sleep(0.3)
+print("界面缩放重启提示正常")
+
+# --- 9. 调试卡片：环境变量接管、点击反馈开关 ---------------------------------
+client.widget(alias="settings_nav_debug").click()
+check(wait_for(lambda: client.widget(alias="settings_stack").properties().get("currentIndex") == 1),
+      "没有切到调试分类")
+time.sleep(0.25)
+
+funq_switch = client.widget(alias="settings_funq_enabled", wait_active=False)
+port_spin = client.widget(alias="settings_funq_port", wait_active=False)
+check(funq_switch.properties().get("enabled") is False,
+      "QWIDGET_FUNQ 接管时调试开关应置灰")
+check(funq_switch.properties().get("checked") is True,
+      "QWIDGET_FUNQ=1 时调试开关应显示为选中")
+check("QWIDGET_FUNQ" in funq_switch.properties().get("toolTip", ""),
+      "调试开关提示未说明环境变量接管")
+env_port = int(os.environ.get("QWIDGET_FUNQ_PORT", "0") or 0)
+if env_port > 0:
+    check(port_spin.properties().get("enabled") is False, "环境变量指定端口时端口框应置灰")
+    check(int(port_spin.properties().get("value")) == env_port,
+          "端口框没有显示环境变量端口: %r != %d" % (port_spin.properties().get("value"), env_port))
+
+feedback_switch = client.widget(alias="settings_click_feedback", wait_active=False)
+feedback = client.widget(alias="click_feedback", wait_active=False)
+nav_debug = client.widget(alias="settings_nav_debug")
+feedback_orig = bool(feedback_switch.properties().get("checked"))
+
+
+def click_elapsed():
+    start = time.time()
+    nav_debug.click()
+    return time.time() - start
+
+
+try:
+    if feedback_orig:
+        feedback_switch.click()
+    check(wait_for(lambda: not bool(feedback_switch.properties().get("checked"))),
+          "点击反馈开关没有关闭")
+    check(wait_for(lambda: feedback.properties().get("feedbackEnabled") is False, timeout=3.0),
+          "关闭开关后点击反馈未停用")
+    elapsed_off = click_elapsed()
+    check(feedback.properties().get("activeCount") == 0 and not feedback.properties().get("visible"),
+          "关闭反馈后仍显示了反馈圆")
+    check(elapsed_off < 0.08, "关闭反馈后点击仍被等待: %.3fs" % elapsed_off)
+
+    feedback_switch.click()
+    check(wait_for(lambda: bool(feedback_switch.properties().get("checked"))),
+          "点击反馈开关没有打开")
+    check(wait_for(lambda: feedback.properties().get("feedbackEnabled") is True, timeout=3.0),
+          "打开开关后点击反馈未启用")
+    elapsed_on = click_elapsed()
+    check(elapsed_on >= 0.075, "打开反馈后点击没有等待反馈结束: %.3fs" % elapsed_on)
+    check(elapsed_on - elapsed_off >= 0.04,
+          "点击反馈开关前后耗时差异不明显: %.3fs -> %.3fs" % (elapsed_off, elapsed_on))
+    check(feedback.properties().get("activeCount") == 0 and not feedback.properties().get("visible"),
+          "点击返回后反馈圆未清理")
+finally:
+    if bool(feedback_switch.properties().get("checked")) != feedback_orig:
+        feedback_switch.click()
+        wait_for(lambda: bool(feedback_switch.properties().get("checked")) == feedback_orig)
+    time.sleep(0.25)
+print("调试卡片环境变量与点击反馈开关正常")
+
+print("SETTINGS OK")

@@ -13,6 +13,7 @@
 # 窗口与框架
 window = MainWindow
 click_feedback = click-feedback-layer
+tooltip_bubble = tooltip-bubble
 title_bar = MainWindow::title-bar
 layout_button = MainWindow::title-bar::layout-button
 side_pin_button = MainWindow::central-area::tab-side-panel::side-pin-button
@@ -45,10 +46,12 @@ guide_skip = bubble_self::bubble_skip
 style_gallery_page = MainWindow::central-area::content-area::content-stack::style-gallery-page-scroll::qt_scrollarea_viewport::style-gallery-page
 gallery_nav = MainWindow::central-area::content-area::content-stack::style-gallery-page-scroll::qt_scrollarea_viewport::style-gallery-page::gallery-splitter::gallery-nav
 gallery_tabs = MainWindow::central-area::content-area::content-stack::style-gallery-page-scroll::qt_scrollarea_viewport::style-gallery-page::gallery-splitter::gallery-nav::gallery-tabs
+gallery_stack = MainWindow::central-area::content-area::content-stack::style-gallery-page-scroll::qt_scrollarea_viewport::style-gallery-page::gallery-splitter::gallery-stack
 gallery_source = MainWindow::central-area::content-area::content-stack::style-gallery-page-scroll::qt_scrollarea_viewport::style-gallery-page::gallery-splitter::gallery-source-panel::gallery-source
 about_page = MainWindow::central-area::content-area::content-stack::about-page-scroll::qt_scrollarea_viewport::about-page
 about_banner = MainWindow::central-area::content-area::content-stack::about-page-scroll::qt_scrollarea_viewport::about-page::about-card::about-banner
 settings_page = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page
+settings_stack = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack
 settings_nav_appearance = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-nav-pane::settings-nav-buttons::settings-nav-appearance
 settings_nav_debug = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-nav-pane::settings-nav-buttons::settings-nav-debug
 settings_nav_config = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-nav-pane::settings-nav-buttons::settings-nav-config
@@ -75,6 +78,7 @@ settings_color_scheme = MainWindow::central-area::content-area::content-stack::s
 settings_theme = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-appearance-content-scroll::qt_scrollarea_viewport::settings-nav-appearance-content::settings-card::settings-theme
 settings_accent = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-appearance-content-scroll::qt_scrollarea_viewport::settings-nav-appearance-content::settings-card::settings-accent
 settings_tab_position = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-appearance-content-scroll::qt_scrollarea_viewport::settings-nav-appearance-content::settings-card::settings-tab-position
+settings_ui_scale = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-appearance-content-scroll::qt_scrollarea_viewport::settings-nav-appearance-content::settings-card::settings-ui-scale
 settings_custom_tooltip = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-appearance-content-scroll::qt_scrollarea_viewport::settings-nav-appearance-content::settings-card::settings-custom-tooltip
 settings_tab_appearance = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-appearance-content-scroll::qt_scrollarea_viewport::settings-nav-appearance-content::settings-card::settings-tab-appearance
 settings_banner_anchor = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-appearance-content-scroll::qt_scrollarea_viewport::settings-nav-appearance-content::settings-card::settings-banner-anchor
@@ -84,6 +88,9 @@ settings_cursor_size = MainWindow::central-area::content-area::content-stack::se
 settings_window_size = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-appearance-content-scroll::qt_scrollarea_viewport::settings-nav-appearance-content::settings-card::settings-window-size
 settings_funq_enabled = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-debug-content-scroll::qt_scrollarea_viewport::settings-nav-debug-content::settings-card::settings-funq-enabled
 settings_funq_port = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-debug-content-scroll::qt_scrollarea_viewport::settings-nav-debug-content::settings-card::settings-funq-port
+settings_click_feedback = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-debug-content-scroll::qt_scrollarea_viewport::settings-nav-debug-content::settings-card::settings-click-feedback
+config_path_label = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-config-content-scroll::qt_scrollarea_viewport::settings-nav-config-content::settings-card::config-path-label
+override_label = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-config-content-scroll::qt_scrollarea_viewport::settings-nav-config-content::settings-card::override-label
 
 # 俄罗斯方块
 tetris_board = MainWindow::central-area::content-area::content-stack::tetris-page-scroll::qt_scrollarea_viewport::tetris-page::tetris-board

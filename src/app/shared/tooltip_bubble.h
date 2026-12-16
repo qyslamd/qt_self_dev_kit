@@ -22,6 +22,9 @@ public:
 
     QString Text() const { return text_; }
 
+    // funq 用：向指定 objectName 的控件投递真实 ToolTip 事件，走完整拦截/回退路径
+    Q_INVOKABLE QVariant TriggerFor(const QVariant& target_name);
+
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
     void paintEvent(QPaintEvent* event) override;

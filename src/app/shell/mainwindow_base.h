@@ -28,9 +28,21 @@ class WidgetWindowAgent;
 // 业务只负责用 AddPage 登记页面、需要时往标题栏塞控件
 class MainWindowBase : public QMainWindow {
     Q_OBJECT
+    // 只读状态快照：供 funq 断言主题、置顶与自定义光标是否真正生效
+    Q_PROPERTY(bool darkTheme READ DarkTheme)
+    Q_PROPERTY(QString chromeColor READ ChromeColor)
+    Q_PROPERTY(bool alwaysOnTop READ AlwaysOnTop)
+    Q_PROPERTY(bool customCursorActive READ CustomCursorActive)
+    Q_PROPERTY(int customCursorSize READ CustomCursorSize)
 public:
     explicit MainWindowBase(QWidget* parent = nullptr);
     ~MainWindowBase() override;
+
+    bool DarkTheme() const;
+    QString ChromeColor() const;
+    bool AlwaysOnTop() const;
+    bool CustomCursorActive() const;
+    int CustomCursorSize() const;
 
     // 业务页面：按调用顺序进标签条；page 交给本窗口管理。
     // 第一个页面是首页，始终存在且不可关闭（拖动标签后仍按对象识别）
@@ -63,6 +75,10 @@ public:
     Q_INVOKABLE QVariant RemoveBanner(const QVariant& id);
     // funq 用：params 是 {id, text, kind} 的 map，kind 取 info/warning/action
     Q_INVOKABLE QVariant AddBanner(const QVariant& params);
+    // funq 用：funq 无法投递 Enter/Leave，测试侧栏悬停抽屉时由这里补事件
+    Q_INVOKABLE QVariant HoverSidePanel(const QVariant& hovered);
+    // funq 用：call_slot 只支持单个 QVariant 入参，调不了无参的 showNormal
+    Q_INVOKABLE QVariant RestoreWindow(const QVariant& unused);
 
 signals:
     // 页面被关闭（已经脱离标签与页面栈，随后会被销毁）

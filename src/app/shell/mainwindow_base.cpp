@@ -198,6 +198,15 @@ MainWindowBase::MainWindowBase(QWidget* parent) : QMainWindow(parent) {
             QTimer::singleShot(0, this, &MainWindowBase::RebuildUi);
         }
     });
+    // 标签外观只换共享绘制实现，现有标签条重绘一次即可
+    connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
+        if (key == QLatin1String(kConfigTabAppearance)) {
+            ReloadTabAppearance();
+            if (tabs_ != nullptr) {
+                tabs_->update();
+            }
+        }
+    });
     // 横幅位置与方向即时生效：只重排横幅组，不重建界面
     connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
         if (key == QLatin1String(kConfigBannerAnchor) || key == QLatin1String(kConfigBannerGrowth)) {
@@ -216,6 +225,29 @@ MainWindowBase::MainWindowBase(QWidget* parent) : QMainWindow(parent) {
 }
 
 MainWindowBase::~MainWindowBase() = default;
+
+bool MainWindowBase::DarkTheme() const {
+    return theme_style::IsDarkTheme();
+}
+
+QString MainWindowBase::ChromeColor() const {
+    return theme_style::CurrentThemePalette().chrome.name();
+}
+
+bool MainWindowBase::AlwaysOnTop() const {
+    return windowFlags().testFlag(Qt::WindowStaysOnTopHint);
+}
+
+bool MainWindowBase::CustomCursorActive() const {
+    return cursor().shape() == Qt::BitmapCursor;
+}
+
+int MainWindowBase::CustomCursorSize() const {
+    if (!CustomCursorActive()) {
+        return 0;
+    }
+    return cursor().pixmap().width();
+}
 
 void MainWindowBase::AddPage(const QString& title, QWidget* page, const QIcon& icon) {
     if (page == nullptr) {
@@ -320,6 +352,25 @@ QVariant MainWindowBase::TabRect(const QVariant& index) const {
 
 QStackedWidget* MainWindowBase::PageStack() const {
     return stack_;
+}
+
+QVariant MainWindowBase::HoverSidePanel(const QVariant& hovered) {
+    if (side_panel_ == nullptr) {
+        return false;
+    }
+    const QEvent::Type type = hovered.toBool() ? QEvent::Enter : QEvent::Leave;
+    QEvent event(type);
+    QCoreApplication::sendEvent(side_panel_, &event);
+    return true;
+}
+
+QVariant MainWindowBase::RestoreWindow(const QVariant& unused) {
+    Q_UNUSED(unused);
+    if (!isMinimized()) {
+        return false;
+    }
+    showNormal();
+    return true;
 }
 
 void MainWindowBase::BuildUi() {

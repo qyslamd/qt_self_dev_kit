@@ -187,6 +187,17 @@ void MainWindow::resizeEvent(QResizeEvent* event) {
     Q_EMIT WindowSizeChanged(size());
 }
 
+QVariant MainWindow::ApplyWindowSize(const QVariant& params) {
+    const QVariantMap args = params.toMap();
+    const int width = args.value(QStringLiteral("width")).toInt();
+    const int height = args.value(QStringLiteral("height")).toInt();
+    if (width <= 0 || height <= 0) {
+        return false;
+    }
+    SetWindowSize(QSize(width, height));
+    return true;
+}
+
 QVariant MainWindow::AddTestPages(const QVariant& count) {
     const int total = qBound(0, count.toInt(), 200);
     const int serial = ++test_page_serial_;

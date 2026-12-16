@@ -5,12 +5,14 @@
 #include "shared/design_tokens.h"
 
 #include <QApplication>
+#include <QCoreApplication>
 #include <QCursor>
 #include <QFontMetrics>
 #include <QHelpEvent>
 #include <QPainter>
 #include <QPainterPath>
 #include <QScreen>
+#include <QToolTip>
 
 namespace {
 
@@ -107,6 +109,31 @@ bool TooltipBubble::eventFilter(QObject* watched, QEvent* event) {
     ShowFor(widget, text);
     // 吃掉事件：原生 QToolTip 不再弹
     return true;
+}
+
+QVariant TooltipBubble::TriggerFor(const QVariant& target_name) {
+    const QString name = target_name.toString();
+    QWidget* target = nullptr;
+    for (QWidget* widget : QApplication::allWidgets()) {
+        if (widget->objectName() == name && widget->isVisible()) {
+            target = widget;
+            break;
+        }
+    }
+    if (target == nullptr) {
+        return QVariant();
+    }
+    const QPoint local = target->rect().center();
+    QHelpEvent help(QEvent::ToolTip, local, target->mapToGlobal(local));
+    QCoreApplication::sendEvent(target, &help);
+    if (!isVisible()) {
+        // 配置关掉时事件交给 Qt 默认处理，清掉可能弹出的原生提示
+        QToolTip::hideText();
+    }
+    QVariantMap result;
+    result[QStringLiteral("visible")] = isVisible();
+    result[QStringLiteral("text")] = isVisible() ? text_ : QString();
+    return result;
 }
 
 void TooltipBubble::ShowFor(QWidget* anchor, const QString& text) {
