@@ -24,11 +24,62 @@ def _ensure_funq_importable():
             sys.path.insert(0, path)
 
 
-def connect(port=None, aliases=None, alias_file=None, port_env=None):
+_CLICK_ACTIONS = frozenset(("widget_click", "drag_n_drop", "headerview_click", "quick_item_click"))
+_CLICK_ITEM_ACTIONS = frozenset(("click", "doubleclick", "rightclick", "middleclick"))
+
+
+def _causes_click_feedback(action, kwargs):
+    if action in _CLICK_ACTIONS:
+        return True
+    if action == "model_item_action":
+        return kwargs.get("itemaction") in _CLICK_ITEM_ACTIONS
+    return False
+
+
+def _wait_ripple_idle(ripple, activation_timeout=0.3, total_timeout=2.5, poll=0.03):
+    """等本次点击的涟漪出现并播放完；没有涟漪（点在窗口外/已关闭）时短暂等待后放行。"""
+    start = time.time()
+    seen = False
+    while True:
+        try:
+            props = ripple.properties()
+        except Exception:
+            return
+        if not props.get("rippleEnabled", True):
+            return
+        active = int(props.get("activeCount", 0) or 0)
+        if active > 0:
+            seen = True
+        elif seen:
+            return
+        now = time.time()
+        if (not seen and now - start >= activation_timeout) or now - start >= total_timeout:
+            return
+        time.sleep(poll)
+
+
+def _install_click_pacing(client):
+    try:
+        ripple = client.widget(alias="click_ripple", wait_active=False, timeout=1.0)
+    except Exception:
+        return
+    raw_send = client.send_command
+
+    def send_command(action, **kwargs):
+        result = raw_send(action, **kwargs)
+        if _causes_click_feedback(action, kwargs):
+            _wait_ripple_idle(ripple)
+        return result
+
+    client.send_command = send_command
+
+
+def connect(port=None, aliases=None, alias_file=None, port_env=None, pace=True):
     """连上正在跑的被测程序。
 
     port 为空时读环境变量 port_env（再退回 QWIDGET_FUNQ_PORT / FUNQ_PORT / 9001）。
     aliases 直接传别名表路径（兼容旧写法）；alias_file 也可传。
+    pace=True 时点击/拖拽命令会等点击涟漪播放完再返回，避免下一步操作盖住动画。
     """
     _ensure_funq_importable()
     from funq.client import FunqClient
@@ -40,8 +91,12 @@ def connect(port=None, aliases=None, alias_file=None, port_env=None):
         port = int(raw)
     alias_path = aliases if aliases is not None else alias_file
     if alias_path and os.path.isfile(alias_path):
-        return FunqClient(host="localhost", port=port, aliases=alias_path)
-    return FunqClient(host="localhost", port=port)
+        client = FunqClient(host="localhost", port=port, aliases=alias_path)
+    else:
+        client = FunqClient(host="localhost", port=port)
+    if pace:
+        _install_click_pacing(client)
+    return client
 
 
 def flatten(tree, prefix=""):

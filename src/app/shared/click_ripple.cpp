@@ -5,6 +5,7 @@
 #include "shared/design_tokens.h"
 
 #include <QApplication>
+#include <QEvent>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QTimer>
@@ -26,15 +27,18 @@ bool g_enabled = true;
 
 }  // namespace
 
-ClickRipple* ClickRipple::Install(QWidget* host) {
-    if (g_ripple == nullptr && host != nullptr) {
-        g_ripple = new ClickRipple(host);
+ClickRipple* ClickRipple::Install() {
+    if (g_ripple == nullptr) {
+        g_ripple = new ClickRipple();
         g_enabled =
             ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigClickRipple), kConfigClickRippleDefault);
         QObject::connect(&ConfigManager::instance(), &ConfigManager::configChanged, g_ripple, [](const QString& key) {
             if (key == QLatin1String(kConfigClickRipple)) {
                 g_enabled = ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigClickRipple),
                                                                 kConfigClickRippleDefault);
+                if (!g_enabled && g_ripple != nullptr) {
+                    g_ripple->ClearRipples();
+                }
             }
         });
     }
@@ -47,14 +51,29 @@ bool ClickRipple::IsEnabled() {
 
 void ClickRipple::SetEnabled(bool enabled) {
     g_enabled = enabled;
+    if (!g_enabled && g_ripple != nullptr) {
+        g_ripple->ClearRipples();
+    }
 }
 
-ClickRipple::ClickRipple(QWidget* host) : QWidget(host) {
+bool ClickRipple::RippleEnabled() const {
+    return g_enabled;
+}
+
+int ClickRipple::ActiveCount() const {
+    return ripples_.size();
+}
+
+ClickRipple::ClickRipple(QWidget* parent) : QWidget(parent) {
     setObjectName(QStringLiteral("click-ripple-layer"));
-    // 覆盖整个宿主窗口，只画不接事件：点到哪一层都和没它一样
+    // 独立无边框浮层：不抢焦点、不接收输入，只负责盖在宿主窗口和对话框上绘制
+    setWindowFlags(Qt::Tool | Qt::FramelessWindowHint | Qt::WindowTransparentForInput | Qt::WindowDoesNotAcceptFocus);
+    setAttribute(Qt::WA_TranslucentBackground);
     setAttribute(Qt::WA_TransparentForMouseEvents);
+    setAttribute(Qt::WA_ShowWithoutActivating);
     setAttribute(Qt::WA_NoSystemBackground);
-    setGeometry(host->rect());
+    setAutoFillBackground(false);
+    setFocusPolicy(Qt::NoFocus);
     hide();
 
     clock_.start();
@@ -62,18 +81,64 @@ ClickRipple::ClickRipple(QWidget* host) : QWidget(host) {
     tick_->setInterval(kTickMs);
     connect(tick_, &QTimer::timeout, this, &ClickRipple::Tick);
 
-    host->installEventFilter(this);
-    // 应用级过滤器：funq 的点击是 postEvent 到目标控件的，这里能收到
+    // 应用级过滤器：funq 的点击是 postEvent 到目标控件的，这里能收到，
+    // 同时观察当前宿主窗口的显隐/移动/销毁
     qApp->installEventFilter(this);
 }
 
-bool ClickRipple::eventFilter(QObject* watched, QEvent* event) {
-    if (watched == parentWidget() && event->type() == QEvent::Resize) {
-        setGeometry(parentWidget()->rect());
-        return false;
+void ClickRipple::HandleHostEvent(QEvent* event) {
+    switch (event->type()) {
+    case QEvent::Move:
+    case QEvent::Resize:
+        SyncHostGeometry();
+        if (!ripples_.isEmpty() && host_ != nullptr && host_->isVisible() && !host_->isMinimized()) {
+            if (!isVisible()) {
+                show();
+            }
+            RaiseOverHost();
+        }
+        break;
+    case QEvent::Show:
+        SyncHostGeometry();
+        if (!ripples_.isEmpty() && host_ != nullptr && !host_->isMinimized()) {
+            show();
+            RaiseOverHost();
+        }
+        break;
+    case QEvent::WindowStateChange:
+        SyncHostGeometry();
+        if (host_ == nullptr) {
+            break;
+        }
+        if (host_->isMinimized() || !host_->isVisible()) {
+            hide();
+        } else if (!ripples_.isEmpty()) {
+            show();
+            RaiseOverHost();
+        }
+        break;
+    case QEvent::Hide:
+    case QEvent::Close:
+        ClearRipples();
+        break;
+    case QEvent::Destroy:
+        ClearRipples();
+        host_ = nullptr;
+        break;
+    case QEvent::WindowActivate:
+        if (!ripples_.isEmpty()) {
+            RaiseOverHost();
+        }
+        break;
+    default:
+        break;
     }
-    // 事件过滤器收到的是"谁接收这个事件"，不是装在哪；装在 qApp 上就能看到
-    // 全应用的事件，这里按类型筛，不看 watched
+}
+
+bool ClickRipple::eventFilter(QObject* watched, QEvent* event) {
+    if (host_ != nullptr && watched == host_) {
+        HandleHostEvent(event);
+    }
     if (!g_enabled) {
         return false;
     }
@@ -93,12 +158,55 @@ bool ClickRipple::eventFilter(QObject* watched, QEvent* event) {
         last_spontaneous_pos_ == mouse->globalPos()) {
         return false;
     }
-    const QPoint local = parentWidget()->mapFromGlobal(mouse->globalPos());
-    // 点在窗口外（别的顶层窗口上）就不画，涟漪层只覆盖本窗口
-    if (parentWidget()->rect().contains(local)) {
+    auto* target = qobject_cast<QWidget*>(watched);
+    if (target == nullptr) {
+        return false;
+    }
+    QWidget* host_window = target->window();
+    if (host_window == nullptr || host_window == this || !host_window->isVisible()) {
+        return false;
+    }
+    RetargetHost(host_window);
+    // 用宿主 frame 左上角换算，不依赖浮层自身的原生窗口位置（隐藏期间 setGeometry 未同步到原生层）
+    const QPoint local = mouse->globalPos() - host_window->frameGeometry().topLeft();
+    if (rect().contains(local)) {
         AddRipple(local);
     }
     return false;
+}
+
+void ClickRipple::RetargetHost(QWidget* window) {
+    if (host_ == window) {
+        SyncHostGeometry();
+        return;
+    }
+    // 换到另一个顶层窗口（比如对话框）时，旧窗口上的涟漪不再有意义
+    ClearRipples();
+    host_ = window;
+    SyncHostGeometry();
+}
+
+void ClickRipple::SyncHostGeometry() {
+    if (host_ == nullptr) {
+        return;
+    }
+    const QRect frame = host_->frameGeometry();
+    if (geometry() != frame) {
+        setGeometry(frame);
+    }
+}
+
+void ClickRipple::RaiseOverHost() {
+    if (host_ == nullptr || host_->isHidden() || host_->isMinimized()) {
+        return;
+    }
+    raise();
+    // 弹起/点击处理结束后宿主可能再次置顶，下一轮事件循环再抬一次
+    QTimer::singleShot(0, this, [this]() {
+        if (isVisible() && host_ != nullptr && !host_->isHidden() && !host_->isMinimized()) {
+            raise();
+        }
+    });
 }
 
 void ClickRipple::AddRipple(const QPoint& local_position) {
@@ -106,8 +214,17 @@ void ClickRipple::AddRipple(const QPoint& local_position) {
     if (!tick_->isActive()) {
         tick_->start();
     }
-    raise();
+    SyncHostGeometry();
     show();
+    RaiseOverHost();
+}
+
+void ClickRipple::ClearRipples() {
+    ripples_.clear();
+    if (tick_ != nullptr) {
+        tick_->stop();
+    }
+    hide();
 }
 
 void ClickRipple::Tick() {

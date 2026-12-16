@@ -27,6 +27,17 @@ add_unit_test(NAME tour_overlay_zorder_test
     QT_MODULES
         Widgets Test)
 
+# 点击涟漪：独立顶层浮层盖在宿主窗口和对话框上，点击穿透、随宿主隐藏
+add_unit_test(NAME click_ripple_test
+    SOURCES
+        click_ripple_test.cpp
+        "${CMAKE_SOURCE_DIR}/src/app/shared/click_ripple.cpp"
+        "${CMAKE_SOURCE_DIR}/src/app/core/config/config_manager.cpp"
+    INCLUDES
+        "${CMAKE_SOURCE_DIR}/src/app"
+    QT_MODULES
+        Widgets Test)
+
 # 窗口尺寸跟踪：最大化/全屏时的 resize 不能覆盖普通尺寸
 add_unit_test(NAME window_size_tracker_test
     SOURCES
@@ -62,8 +73,10 @@ endif()
 
 set(_funq_launcher "${CMAKE_SOURCE_DIR}/scripts/funq/funq_app.py")
 
-funq_add_probe(NAME funq_smoke PORT 9021 TIMEOUT 120
+funq_add_probe(NAME funq_smoke PORT 9021 TIMEOUT 180
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_smoke.py")
+funq_add_probe(NAME funq_click_pacing PORT 9031 TIMEOUT 30
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_click_pacing.py")
 funq_add_probe(NAME funq_fullscreen PORT 9029 TIMEOUT 60
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_fullscreen.py")
 funq_add_probe(NAME funq_banner PORT 9027 TIMEOUT 60
@@ -72,7 +85,7 @@ funq_add_probe(NAME funq_pages PORT 9028 TIMEOUT 120
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_pages.py")
 # 俄罗斯方块自动对局默认不注册：一局 20 块要 30 秒以上，手动跑
 # python scripts/funq/funq_app.py --probe scripts/funq/probe_tetris.py
-funq_add_probe(NAME funq_guide PORT 9023 TIMEOUT 60
+funq_add_probe(NAME funq_guide PORT 9023 TIMEOUT 120
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_guide.py")
 funq_add_probe(NAME funq_guide_bridge PORT 9026 TIMEOUT 60
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_guide_bridge.py")
@@ -80,8 +93,8 @@ funq_add_probe(NAME funq_toolbox PORT 9024 TIMEOUT 60
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_toolbox.py")
 funq_add_probe(NAME funq_toast PORT 9025 TIMEOUT 60
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_toast.py")
-funq_add_probe(NAME funq_donut PORT 9022 TIMEOUT 90
+funq_add_probe(NAME funq_donut PORT 9022 TIMEOUT 150
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_donut.py")
 # 能力探针：grab 成位图后按像素断言（自绘、悬停弹出、扇出子环、进度环）
-funq_add_probe(NAME funq_donut_capability PORT 9030 TIMEOUT 150
+funq_add_probe(NAME funq_donut_capability PORT 9030 TIMEOUT 180
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_donut_capability.py")

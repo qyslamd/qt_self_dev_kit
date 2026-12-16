@@ -22,7 +22,8 @@ from funq_kit.widgets import select_combo_row  # noqa: E402
 
 class Demo:
     def __init__(self, port, delay_action):
-        self.client = funq_common.connect(port)
+        # 演示已有 --delay-action 控制节奏，不再叠加点击涟漪的自动等待
+        self.client = funq_common.connect(port, pace=False)
         # 动作之间的停顿：默认 0.9 秒，约等于一次点击涟漪，
         # 先看完这一下再走下一个动作，否则动作连成一片
         self.delay = delay_action

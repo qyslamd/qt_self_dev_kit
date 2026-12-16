@@ -12,6 +12,7 @@
 
 # 窗口与框架
 window = MainWindow
+click_ripple = click-ripple-layer
 title_bar = MainWindow::title-bar
 layout_button = MainWindow::title-bar::layout-button
 side_pin_button = MainWindow::central-area::tab-side-panel::side-pin-button

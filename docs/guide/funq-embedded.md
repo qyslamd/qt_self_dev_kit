@@ -238,3 +238,26 @@ funq 自己不发连接事件，这个信号是补出来的：
 竖标签时侧栏是浮层，内容列用一个左内边距（`UpdateContentInset`）把横幅和页面栈
 一起推开。早期这里是一个只给页面栈占位的空控件，横幅没在它后面，左半边就压在
 侧栏下面——从界面上看是提示文字被切掉了开头。
+
+## 点击反馈节奏
+
+funq 探针默认在每次点击/拖拽命令返回前等待点击涟漪播放完，避免连续操作把上一步的动画盖掉。实现分两端：
+
+- 应用端 `ClickRipple` 暴露只读属性 `rippleEnabled` 与 `activeCount`，funq 别名是 `click_ripple`
+- 客户端 `funq_kit.session.connect(..., pace=True)` 包装 `send_command`：点击类命令（`widget_click`、`drag_n_drop`、列表项/表头点击）返回后轮询 `activeCount`，等涟漪出现并回到 0 才返回给脚本
+
+细节：
+
+- 被测程序没有 `click_ripple` 别名或关闭了涟漪开关时不等待，老项目不受影响
+- 点在窗口外或弹层上没有产生涟漪时最多等 0.3 秒放行
+- 一键演示已有 `--delay-action` 控制节奏，连接时传 `pace=False`，避免与自动等待叠加
+- 代价是带点击的探针每次多约 0.9 秒，`funq_*` 超时已相应放宽；`probe_click_pacing.py` 断言一次点击返回时涟漪已结束
+
+### 涟漪浮层的窗口形态
+
+`ClickRipple` 是不依附主窗口的独立无边框顶层窗口（`Qt::Tool | FramelessWindowHint | WindowTransparentForInput | WindowDoesNotAcceptFocus`，半透明、`WA_TransparentForMouseEvents`、`WA_ShowWithoutActivating`）：
+
+- 点击事件落在哪个顶层窗口（主窗口、模态/非模态对话框），浮层就换到那个窗口的 `frameGeometry()` 并 `raise()` 盖住它；旧窗口的涟漪清掉
+- 应用级事件过滤器同时观察当前宿主的 `Move/Resize/Show/Hide/Close/WindowStateChange/WindowActivate/Destroy`，随宿主显隐、最小化隐藏和收尾
+- 命中换算用 `globalPos - host->frameGeometry().topLeft()`，不要用浮层自己的 `mapFromGlobal`：顶层窗口隐藏期间 `setGeometry` 还没同步到原生窗口位置，连续换宿主时会算偏
+- `click_ripple_test` 用 Windows `GW_HWNDPREV` 断言浮层在宿主/对话框之上，用 `WindowFromPoint` 断言点击穿透；模态对话框和非模态对话框都覆盖

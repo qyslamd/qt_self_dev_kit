@@ -122,7 +122,7 @@ def start_app(run_script, port, config):
 def connect_and_report(port, config):
     from .session import connect, flatten
 
-    client = connect(port=port, port_env=config.port_env)
+    client = connect(port=port, port_env=config.port_env, pace=False)
     paths = flatten(client.widgets_list())
     print("已连接 127.0.0.1:%d，当前控件 %d 个" % (port, len(paths)))
     return client
