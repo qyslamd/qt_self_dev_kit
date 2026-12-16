@@ -48,6 +48,9 @@ gallery_source = MainWindow::central-area::content-area::content-stack::style-ga
 about_page = MainWindow::central-area::content-area::content-stack::about-page-scroll::qt_scrollarea_viewport::about-page
 about_banner = MainWindow::central-area::content-area::content-stack::about-page-scroll::qt_scrollarea_viewport::about-page::about-card::about-banner
 settings_page = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page
+settings_nav_appearance = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-nav-pane::settings-nav-buttons::settings-nav-appearance
+settings_nav_debug = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-nav-pane::settings-nav-buttons::settings-nav-debug
+settings_nav_config = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-nav-pane::settings-nav-buttons::settings-nav-config
 toolbox_page = MainWindow::central-area::content-area::content-stack::toolbox-page-scroll::qt_scrollarea_viewport::toolbox-page
 toolbox_switch = MainWindow::central-area::content-area::content-stack::toolbox-page-scroll::qt_scrollarea_viewport::toolbox-page::toolbox-card::toolbox-switch
 toolbox_primary = MainWindow::central-area::content-area::content-stack::toolbox-page-scroll::qt_scrollarea_viewport::toolbox-page::toolbox-card-1::toolbox-primary
@@ -67,16 +70,16 @@ toast_overlay = MainWindow::toast-overlay
 tetris_page = MainWindow::central-area::content-area::content-stack::tetris-page-scroll::qt_scrollarea_viewport::tetris-page
 
 # 设置页控件
-settings_color_scheme = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card::settings-color-scheme
-settings_theme = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card::settings-theme
-settings_accent = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card::settings-accent
-settings_tab_position = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card::settings-tab-position
-settings_custom_tooltip = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card::settings-custom-tooltip
-settings_tab_appearance = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card::settings-tab-appearance
-settings_banner_anchor = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card::settings-banner-anchor
-settings_banner_growth = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card::settings-banner-growth
-settings_funq_enabled = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card-1::settings-funq-enabled
-settings_funq_port = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card-1::settings-funq-port
+settings_color_scheme = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-appearance-content-scroll::qt_scrollarea_viewport::settings-nav-appearance-content::settings-card::settings-color-scheme
+settings_theme = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-appearance-content-scroll::qt_scrollarea_viewport::settings-nav-appearance-content::settings-card::settings-theme
+settings_accent = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-appearance-content-scroll::qt_scrollarea_viewport::settings-nav-appearance-content::settings-card::settings-accent
+settings_tab_position = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-appearance-content-scroll::qt_scrollarea_viewport::settings-nav-appearance-content::settings-card::settings-tab-position
+settings_custom_tooltip = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-appearance-content-scroll::qt_scrollarea_viewport::settings-nav-appearance-content::settings-card::settings-custom-tooltip
+settings_tab_appearance = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-appearance-content-scroll::qt_scrollarea_viewport::settings-nav-appearance-content::settings-card::settings-tab-appearance
+settings_banner_anchor = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-appearance-content-scroll::qt_scrollarea_viewport::settings-nav-appearance-content::settings-card::settings-banner-anchor
+settings_banner_growth = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-appearance-content-scroll::qt_scrollarea_viewport::settings-nav-appearance-content::settings-card::settings-banner-growth
+settings_funq_enabled = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-debug-content-scroll::qt_scrollarea_viewport::settings-nav-debug-content::settings-card::settings-funq-enabled
+settings_funq_port = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-debug-content-scroll::qt_scrollarea_viewport::settings-nav-debug-content::settings-card::settings-funq-port
 
 # 俄罗斯方块
 tetris_board = MainWindow::central-area::content-area::content-stack::tetris-page-scroll::qt_scrollarea_viewport::tetris-page::tetris-board
@@ -93,8 +96,8 @@ tabs_top = MainWindow::title-bar::title-extra::TabScrollFrame::tab-scroll-view::
 tabs_left = MainWindow::central-area::tab-side-panel::TabScrollFrame::tab-scroll-view::main-tabs
 
 # 一键演示：按钮在设置页的调试服务卡片里，进度浮层是独立顶层窗口
-funq_demo_panel = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card-1::funq-demo-panel
-funq_demo_start_button = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-card-1::funq-demo-panel::funq-demo-start
+funq_demo_panel = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-debug-content-scroll::qt_scrollarea_viewport::settings-nav-debug-content::settings-card::funq-demo-panel
+funq_demo_start_button = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-debug-content-scroll::qt_scrollarea_viewport::settings-nav-debug-content::settings-card::funq-demo-panel::funq-demo-start
 funq_probe_hud = funq-probe-hud
 
 # 首页卡片：页面按需创建，探针先点卡片再操作

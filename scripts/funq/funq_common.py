@@ -1,5 +1,6 @@
 """本仓探针的公共前戏：加载 funq_kit 通用库并补齐页面导航。"""
 
+import contextlib
 import os
 import sys
 import time
@@ -62,6 +63,33 @@ def ensure_page(client, title):
     client.widget(alias="home_card_" + PAGE_IDS[title]).click()
     time.sleep(0.5)
     return main_tabs(client)
+
+
+@contextlib.contextmanager
+def preserved_combo(client, alias):
+    """记下一个下拉框的 currentIndex，退出时（包括异常与 Ctrl+C）写回去。
+
+    tab_position 这类即时生效项一改就落盘，探针中途断言失败会把用户配置留在中间态；
+    用 with 包住就不用每处手写还原。读不到原值时只告警并跳过还原，
+    不要让还原本身把探针弄挂。
+    """
+    original = None
+    try:
+        original = int(client.widget(alias=alias, wait_active=False).properties().get("currentIndex"))
+    except Exception as exc:  # noqa: BLE001 - 页可能没开、别名可能失效
+        print("警告：读不到 %s 的当前值，跳过还原（%s）" % (alias, exc))
+
+    try:
+        yield original
+    finally:
+        if original is None:
+            return
+        try:
+            client.widget(alias=alias, wait_active=False).set_property("currentIndex", original)
+            time.sleep(0.4)
+            print("已还原 %s → currentIndex=%d" % (alias, original))
+        except Exception as exc:  # noqa: BLE001 - 还原失败只告警，不掩盖原始异常
+            print("警告：还原 %s 失败（%s）" % (alias, exc))
 
 
 def close_page(client, page_object_name):

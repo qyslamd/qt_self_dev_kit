@@ -88,6 +88,48 @@ QMainWindow {
     font-size: 11px;
 }
 
+/* 左侧分类导航：一排互斥按钮装在浅底卡片里，选中态用强调色软底 */
+#settings-nav-pane {
+    background-color: transparent;
+}
+
+#settings-nav-heading {
+    color: @ink;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+#settings-nav-buttons {
+    background-color: @surface-alt;
+    border: 1px solid @border;
+    border-radius: @radius-lg;
+}
+
+#settings-nav-buttons QToolButton {
+    color: @ink-muted;
+    background-color: transparent;
+    border: none;
+    border-radius: @radius-sm;
+    padding-left: 10px;
+    text-align: left;
+}
+
+#settings-nav-buttons QToolButton:hover {
+    background-color: @accent-hover;
+    color: @ink;
+}
+
+#settings-nav-buttons QToolButton:checked {
+    background-color: @accent-soft;
+    color: @ink;
+    font-weight: 600;
+}
+
+#settings-nav-foot {
+    color: @ink-muted;
+    font-size: 11px;
+}
+
 #saved-label {
     color: @accent;
     font-size: @font-caption;

@@ -60,52 +60,58 @@ client.widget(alias="settings_theme", wait_active=False)
 for alias in ("settings_accent", "settings_tab_position"):
     client.widget(alias=alias, wait_active=False)
 # funq 开关在有 QWIDGET_FUNQ 环境变量时会被置灰（环境变量优先），不能用默认的
-# "等到 enabled" 去找它
+# "等到 enabled" 去找它；它在「调试」分类，先切过去再切回外观，后面用例都在外观页
+client.widget(alias="settings_nav_debug").click()
+time.sleep(0.3)
 client.widget(alias="settings_funq_enabled", wait_active=False)
+client.widget(alias="settings_nav_appearance").click()
+time.sleep(0.3)
 
-# 标签位置即时生效：切换后中央区重建，左侧底板出现/消失
-position = client.widget(alias="settings_tab_position")
-original_pos = position.properties().get("currentIndex")
-position.set_property("currentIndex", 1 - original_pos)
-paths_pos = wait_stable()
-switched_left = any(path.endswith("tab-side-panel") for path in paths_pos)
-if switched_left != ((1 - original_pos) == 1):
-    raise SystemExit("标签位置没有即时生效")
-tabs_now = client.widget(path=find_path(paths_pos, "main-tabs"))
-if not tabs_now.properties().get("visible"):
-    raise SystemExit("切换位置后标签条不可见")
-print("标签位置即时生效：%s（无需重启）" % ("左侧" if switched_left else "顶部"))
+# 标签位置 / 标题栏布局按钮这一段会写真实配置（即时生效并落盘），
+# 统一包在 preserved_combo 里：途中断言失败或 Ctrl+C 也会把 tab_position 还原
+with funq_common.preserved_combo(client, "settings_tab_position") as original_pos:
+    # 标签位置即时生效：切换后中央区重建，左侧底板出现/消失
+    position = client.widget(alias="settings_tab_position")
+    position.set_property("currentIndex", 1 - original_pos)
+    paths_pos = wait_stable()
+    switched_left = any(path.endswith("tab-side-panel") for path in paths_pos)
+    if switched_left != ((1 - original_pos) == 1):
+        raise SystemExit("标签位置没有即时生效")
+    tabs_now = client.widget(path=find_path(paths_pos, "main-tabs"))
+    if not tabs_now.properties().get("visible"):
+        raise SystemExit("切换位置后标签条不可见")
+    print("标签位置即时生效：%s（无需重启）" % ("左侧" if switched_left else "顶部"))
 
-# 还原标签位置
-position = client.widget(alias="settings_tab_position")
-position.set_property("currentIndex", original_pos)
-paths_after = wait_stable()
-tabs_back = client.widget(path=find_path(paths_after, "main-tabs"))
-if not tabs_back.properties().get("visible"):
-    raise SystemExit("切回原位置后标签条不可见")
+    # 还原标签位置
+    position = client.widget(alias="settings_tab_position")
+    position.set_property("currentIndex", original_pos)
+    paths_after = wait_stable()
+    tabs_back = client.widget(path=find_path(paths_after, "main-tabs"))
+    if not tabs_back.properties().get("visible"):
+        raise SystemExit("切回原位置后标签条不可见")
 
-# 标题栏按钮：切换标签位置；左侧模式下再验证侧栏收起/展开
-at_left_before = any(p.endswith("tab-side-panel") for p in paths_after)
-client.widget(alias="layout_button").click()
-paths_btn = wait_stable()
-at_left_after = any(p.endswith("tab-side-panel") for p in paths_btn)
-if at_left_after == at_left_before:
-    raise SystemExit("标题栏布局按钮没有切换标签位置")
-if at_left_after:
-    pin = client.widget(alias="side_pin_button", wait_active=False)
-    pin.click()
-    time.sleep(0.6)
-    if client.widget(alias="side_panel").properties().get("width") > 100:
-        raise SystemExit("侧栏固定按钮没有收起侧栏")
-    client.widget(alias="side_pin_button", wait_active=False).click()
-    time.sleep(0.6)
-    if client.widget(alias="side_panel").properties().get("width") < 100:
-        raise SystemExit("侧栏固定按钮没有展开侧栏")
-elif any(path.endswith("side-pin-button") for path in paths_btn):
-    raise SystemExit("顶部模式不应有侧栏固定按钮")
-client.widget(alias="layout_button").click()
-time.sleep(0.9)
-print("标题栏按钮：布局切换与侧栏收起/展开正常")
+    # 标题栏按钮：切换标签位置；左侧模式下再验证侧栏收起/展开
+    at_left_before = any(p.endswith("tab-side-panel") for p in paths_after)
+    client.widget(alias="layout_button").click()
+    paths_btn = wait_stable()
+    at_left_after = any(p.endswith("tab-side-panel") for p in paths_btn)
+    if at_left_after == at_left_before:
+        raise SystemExit("标题栏布局按钮没有切换标签位置")
+    if at_left_after:
+        pin = client.widget(alias="side_pin_button", wait_active=False)
+        pin.click()
+        time.sleep(0.6)
+        if client.widget(alias="side_panel").properties().get("width") > 100:
+            raise SystemExit("侧栏固定按钮没有收起侧栏")
+        client.widget(alias="side_pin_button", wait_active=False).click()
+        time.sleep(0.6)
+        if client.widget(alias="side_panel").properties().get("width") < 100:
+            raise SystemExit("侧栏固定按钮没有展开侧栏")
+    elif any(path.endswith("side-pin-button") for path in paths_btn):
+        raise SystemExit("顶部模式不应有侧栏固定按钮")
+    client.widget(alias="layout_button").click()
+    time.sleep(0.9)
+    print("标题栏按钮：布局切换与侧栏收起/展开正常")
 
 # 主题三态即时生效：系统 / 亮色 / 暗色，点分段就切换，不弹重启提示条。
 # 这一段会改用户配置，失败也要还原，所以放 try/finally

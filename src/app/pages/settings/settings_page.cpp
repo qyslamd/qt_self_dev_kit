@@ -13,9 +13,13 @@
 #include <QIcon>
 #include <QLabel>
 #include <QPixmap>
+#include <QScrollArea>
 #include <QShowEvent>
 #include <QSignalBlocker>
+#include <QSizePolicy>
 #include <QSpinBox>
+#include <QStackedWidget>
+#include <QToolButton>
 #include <QVBoxLayout>
 
 namespace {
@@ -74,15 +78,89 @@ QString ThemeSettingFromIndex(int index) {
 
 SettingsPage::SettingsPage(QWidget* parent) : QWidget(parent) {
     setObjectName(QStringLiteral("settings-page"));
+    // QWidget 子类默认不画 QSS 背景，导航底板要上底色就得显式开
+    setAttribute(Qt::WA_StyledBackground, true);
 
-    auto* root = new QVBoxLayout(this);
-    root->setContentsMargins(24, 24, 24, 24);
-    root->setSpacing(16);
+    auto* root = new QHBoxLayout(this);
+    root->setContentsMargins(0, 0, 0, 0);
+    root->setSpacing(0);
 
-    root->addWidget(BuildAppearanceCard());
-    root->addWidget(BuildDebugCard());
-    root->addWidget(BuildConfigCard());
-    root->addStretch(1);
+    // 左侧常驻分类导航：分类不多，一排互斥的 QToolButton 足够，
+    // 选中态交给 autoExclusive + :checked，不用再自己记账
+    auto* nav_pane = new QFrame(this);
+    nav_pane->setObjectName(QStringLiteral("settings-nav-pane"));
+    nav_pane->setFixedWidth(220);
+    auto* nav_layout = new QVBoxLayout(nav_pane);
+    nav_layout->setContentsMargins(16, 18, 14, 14);
+    nav_layout->setSpacing(10);
+
+    auto* heading = new QLabel(QStringLiteral("设置"), nav_pane);
+    heading->setObjectName(QStringLiteral("settings-nav-heading"));
+    nav_layout->addWidget(heading);
+
+    auto* nav_buttons = new QWidget(nav_pane);
+    nav_buttons->setObjectName(QStringLiteral("settings-nav-buttons"));
+    nav_buttons->setAttribute(Qt::WA_StyledBackground, true);
+    nav_layout_ = new QVBoxLayout(nav_buttons);
+    nav_layout_->setContentsMargins(4, 4, 4, 4);
+    nav_layout_->setSpacing(4);
+    nav_layout->addWidget(nav_buttons);
+    nav_layout->addStretch(1);
+
+    // 没有确定/取消：每项改完即写盘，底部只负责提醒重启语义
+    auto* foot = new QLabel(QStringLiteral("设置即时保存\n重启生效项会标记并提示重启"), nav_pane);
+    foot->setObjectName(QStringLiteral("settings-nav-foot"));
+    foot->setWordWrap(true);
+    nav_layout->addWidget(foot);
+    root->addWidget(nav_pane);
+
+    page_stack_ = new QStackedWidget(this);
+    page_stack_->setObjectName(QStringLiteral("settings-stack"));
+    root->addWidget(page_stack_, 1);
+
+    AddCategoryPage(QStringLiteral("外观"), QStringLiteral("settings-nav-appearance"), BuildAppearanceCard());
+    AddCategoryPage(QStringLiteral("调试"), QStringLiteral("settings-nav-debug"), BuildDebugCard());
+    AddCategoryPage(QStringLiteral("配置"), QStringLiteral("settings-nav-config"), BuildConfigCard());
+
+    if (!nav_buttons_.isEmpty()) {
+        nav_buttons_.first()->setChecked(true);
+        page_stack_->setCurrentIndex(0);
+    }
+}
+
+void SettingsPage::AddCategoryPage(const QString& title, const QString& object_name, QWidget* card) {
+    auto* button = new QToolButton(this);
+    button->setObjectName(object_name);
+    button->setText(title);
+    button->setCheckable(true);
+    button->setAutoExclusive(true);
+    button->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    button->setFixedHeight(36);
+    button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    button->setCursor(Qt::PointingHandCursor);
+    nav_layout_->addWidget(button);
+    nav_buttons_.append(button);
+
+    auto* content = new QWidget(page_stack_);
+    content->setObjectName(object_name + QStringLiteral("-content"));
+    auto* layout = new QVBoxLayout(content);
+    layout->setContentsMargins(24, 24, 24, 24);
+    layout->setSpacing(16);
+    layout->addWidget(card);
+    layout->addStretch(1);
+    // 内容区最大 810 并居中：宽屏下说明在左、控件在右，中间不再拉出一大片空白。
+    // 不额外包一层容器，funq 的控件路径保持原样
+    content->setMaximumWidth(810);
+
+    auto* scroll = new QScrollArea(page_stack_);
+    scroll->setObjectName(content->objectName() + QStringLiteral("-scroll"));
+    scroll->setWidgetResizable(true);
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setAlignment(Qt::AlignHCenter | Qt::AlignTop);
+    scroll->setWidget(content);
+    const int index = page_stack_->addWidget(scroll);
+
+    connect(button, &QToolButton::clicked, this, [this, index]() { page_stack_->setCurrentIndex(index); });
 }
 
 QWidget* SettingsPage::BuildAppearanceCard() {

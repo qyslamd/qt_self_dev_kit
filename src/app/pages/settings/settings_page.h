@@ -1,14 +1,20 @@
 #ifndef QWIDGET_NEW_UI_PAGES_SETTINGS_PAGE_H_
 #define QWIDGET_NEW_UI_PAGES_SETTINGS_PAGE_H_
 
+#include <QVector>
 #include <QWidget>
 
 class QComboBox;
 class QShowEvent;
 class QSpinBox;
+class QStackedWidget;
+class QToolButton;
+class QVBoxLayout;
 class ThemeSwitchButton;
 
-// 设置页：外观（主题 / 强调色 / 标签位置）、内嵌 funq 调试服务、配置来源。
+// 设置页：左侧分类导航，右侧分页内容（外观 / 调试 / 配置）。
+// 设置项只会越加越多，一条长滚动条不好找，分类翻页更稳；
+// 每页内容最大 810 宽并居中，宽屏下不会被拉散。
 // 所有项直接写 ConfigManager；重启生效的项挂「重启生效」徽章，
 // 改动后由主窗口弹底部的重启提示条。
 class SettingsPage : public QWidget {
@@ -24,9 +30,14 @@ private:
     QWidget* BuildAppearanceCard();
     QWidget* BuildDebugCard();
     QWidget* BuildConfigCard();
+    // 一个分类 = 左侧按钮 + 滚动区里居中的 810 宽内容
+    void AddCategoryPage(const QString& title, const QString& object_name, QWidget* card);
     void SyncThemeControls();
     void UpdateThemeControls();
 
+    QVBoxLayout* nav_layout_ = nullptr;
+    QStackedWidget* page_stack_ = nullptr;
+    QVector<QToolButton*> nav_buttons_;
     QSpinBox* funq_port_ = nullptr;
     ThemeSwitchButton* theme_button_ = nullptr;
     QComboBox* scheme_combo_ = nullptr;
