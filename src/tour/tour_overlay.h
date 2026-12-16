@@ -94,6 +94,9 @@ private:
     // 摆气泡。算法在 tour_bubble_placer，坐标原点由气泡自己换算
     void changeBubblePosition();
 
+    // 遮罩置顶后，独立顶层的实操气泡也要跟着置顶
+    void RaiseOverlay();
+
     // 两个 showHighlight* 的收尾：摆气泡、刷出来、显示并置顶
     void finishShowHighlight(const QString& title, const QString& text);
 

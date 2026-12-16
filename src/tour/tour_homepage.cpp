@@ -307,7 +307,11 @@ void TourHomePage::centerPanel() {
 
 void TourHomePage::paintEvent(QPaintEvent* event) {
     Q_UNUSED(event);
-    // 半透明黑自绘；不调基类，免得底色盖住子控件
+    // 嵌入页面栈时由内容区底色打底，不再铺整页遮罩
+    if (embedded_) {
+        return;
+    }
+    // 覆盖层模式铺半透明黑；不调基类，免得底色盖住子控件
     QPainter p(this);
     p.setRenderHint(QPainter::Antialiasing);
     p.fillRect(rect(), QColor(0, 0, 0, 128));

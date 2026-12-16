@@ -18,6 +18,15 @@ add_unit_test(NAME tetris_model_test
     INCLUDES
         "${CMAKE_SOURCE_DIR}/src/app")
 
+# 引导演示层：跨主题切换后气泡仍保持在遮罩上方
+add_unit_test(NAME tour_overlay_zorder_test
+    SOURCES
+        tour_overlay_zorder_test.cpp
+    LIBS
+        tour
+    QT_MODULES
+        Widgets Test)
+
 # 主题解析：配置值到 light/dark 的纯函数映射，只依赖 Qt Core 的 QString
 add_unit_test(NAME theme_resolve_test
     SOURCES
@@ -25,6 +34,14 @@ add_unit_test(NAME theme_resolve_test
     INCLUDES
         "${CMAKE_SOURCE_DIR}/src/app"
     QT_MODULES Core)
+
+# 标签条选中底色解析：纯颜色计算，系统深色标题栏不着色时也要和条底拉开对比
+add_unit_test(NAME tab_palette_test
+    SOURCES
+        tab_palette_test.cpp
+    INCLUDES
+        "${CMAKE_SOURCE_DIR}/src/app"
+    QT_MODULES Gui)
 
 # funq UI 测试：拉起应用并连内嵌服务端，全程不碰真实鼠标
 # 已有实例在跑时 launcher 以 77 退出，ctest 记为 SKIP。

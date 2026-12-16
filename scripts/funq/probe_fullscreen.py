@@ -1,4 +1,8 @@
-"""全屏探针：F11 进入退出全屏，并恢复进入前的最大化/普通状态。"""
+"""全屏探针：F11 进入退出全屏，验证两种标签布局的标题栏显隐规则与状态恢复。
+
+水平标签全屏：保留标题栏与标签条，只隐藏系统菜单入口和窗口按钮。
+垂直标签全屏：隐藏整条标题栏，侧栏标签保持可见。
+"""
 
 import os
 import sys
@@ -13,12 +17,16 @@ from funq_kit.session import check, wait_for  # noqa: E402
 client = funq_common.connect()
 window = client.widget(alias="window", wait_active=False)
 
+SYSTEM_CONTROLS = ("::title-icon", "::pin-button", "::min-button",
+                   "::max-button", "::close-button")
+
 
 def props():
     return window.properties()
 
 
 def press_f11():
+    window.activate_focus()
     window.shortcut("F11")
 
 
@@ -43,17 +51,14 @@ def suffix_visible(suffix):
     return bool(client.widget(path=hit, wait_active=False).properties().get("visible"))
 
 
-def check_fullscreen_chrome_hidden(context):
-    for suffix in ("::title-bar", "::title-icon", "::pin-button",
-                   "::min-button", "::max-button", "::close-button"):
-        check(wait_for(lambda s=suffix: not suffix_visible(s), timeout=3.0),
-              "%s：全屏时 %s 仍然可见" % (context, suffix))
+def expect_visible(suffix, visible, context):
+    check(wait_for(lambda: suffix_visible(suffix) == visible, timeout=3.0),
+          "%s：%s 可见性应为 %r" % (context, suffix, visible))
 
 
-def check_chrome_visible(context):
-    for suffix in ("::title-bar", "::max-button", "::close-button"):
-        check(wait_for(lambda s=suffix: suffix_visible(s), timeout=3.0),
-              "%s：退出全屏后 %s 没有恢复可见" % (context, suffix))
+def check_system_controls(visible, context):
+    for suffix in SYSTEM_CONTROLS:
+        expect_visible(suffix, visible, context)
 
 
 def normalize_window():
@@ -69,23 +74,46 @@ def normalize_window():
     time.sleep(0.4)
 
 
+def has_path(suffix):
+    return any(p.endswith(suffix) for p in funq_common.flatten(client.widgets_list()))
+
+
+def switch_tab(title):
+    tabs = funq_common.main_tabs(client)
+    check(tabs.properties().get("visible"), "全屏下标签条不可见，无法切页")
+    tabs.set_current_tab(title)
+    check(wait_for(lambda: funq_common.main_tabs(client).tab_texts()[
+        funq_common.main_tabs(client).properties().get("currentIndex")] == title),
+        "全屏下切到标签 %s 失败" % title)
+
+
+funq_common.ensure_page(client, "设置")
+time.sleep(0.4)
+check(len(funq_common.main_tabs(client).tab_texts()) >= 2, "切页测试需要至少两个标签")
 normalize_window()
 check(props().get("fullScreen") is False, "初始不应是全屏")
 check(props().get("maximized") is False, "测试前应还原为普通窗口")
 before = (props().get("x"), props().get("y"), props().get("width"), props().get("height"))
 
-# A. 普通窗口 F11 进入全屏，再按 F11 回到普通窗口，位置和尺寸恢复
+# A. 水平标签：普通窗口 F11 进入全屏，标题栏与标签条保留，只隐藏系统按钮
+check(not has_path("::tab-side-panel"), "初始应为水平标签布局")
 press_f11()
 check(wait_state(True, False), "普通窗口按 F11 没有进入全屏：%r" % props())
-check_fullscreen_chrome_hidden("普通窗口进入全屏")
+expect_visible("::title-bar", True, "水平标签全屏")
+expect_visible("::main-tabs", True, "水平标签全屏")
+check_system_controls(False, "水平标签全屏")
 check(max_checked() is False, "全屏时最大化按钮不应保持选中")
+switch_tab("首页")
+switch_tab("设置")
 press_f11()
 check(wait_state(False, False), "全屏按 F11 没有回到普通窗口：%r" % props())
-check_chrome_visible("普通窗口退出全屏")
+expect_visible("::title-bar", True, "水平标签退出全屏")
+expect_visible("::main-tabs", True, "水平标签退出全屏")
+check_system_controls(True, "水平标签退出全屏")
 time.sleep(0.4)
 after = (props().get("x"), props().get("y"), props().get("width"), props().get("height"))
 check(after == before, "退出全屏后普通窗口几何未恢复：%r -> %r" % (before, after))
-print("普通窗口 F11 进入/退出全屏正常，几何已恢复")
+print("水平标签：全屏保留标题栏与标签，隐藏系统按钮，切页正常")
 
 # B. 最大化窗口 F11 进入全屏，退出后恢复最大化状态
 max_button = client.widget(path=next(
@@ -96,14 +124,47 @@ check(wait_state(False, True), "最大化按钮没有让窗口最大化：%r" % 
 time.sleep(0.5)
 press_f11()
 check(wait_state(True, False), "最大化窗口按 F11 没有进入全屏：%r" % props())
-check_fullscreen_chrome_hidden("最大化窗口进入全屏")
+expect_visible("::title-bar", True, "最大化进入全屏")
+expect_visible("::main-tabs", True, "最大化进入全屏")
+check_system_controls(False, "最大化进入全屏")
 press_f11()
 check(wait_state(False, True), "全屏退出后没有恢复最大化：%r" % props())
-check_chrome_visible("最大化窗口退出全屏")
+expect_visible("::title-bar", True, "最大化退出全屏")
+check_system_controls(True, "最大化退出全屏")
 check(wait_for(lambda: max_checked() is True), "恢复最大化后最大化按钮未选中")
 print("最大化窗口 F11 进入/退出全屏后保持最大化")
 
-# 收尾：还原普通窗口，避免影响后续探针
+# C. 垂直标签：全屏隐藏整条标题栏，侧栏标签保持可见并可切页
+normalize_window()
+layout_button = client.widget(alias="layout_button")
+layout_button.click()
+check(wait_for(lambda: has_path("::tab-side-panel")), "切换到垂直标签失败")
+time.sleep(0.5)
+expect_visible("::title-bar", True, "垂直标签普通状态")
+expect_visible("::tab-side-panel", True, "垂直标签普通状态")
+expect_visible("::main-tabs", True, "垂直标签普通状态")
+check_system_controls(True, "垂直标签普通状态")
+press_f11()
+check(wait_state(True, False), "垂直标签按 F11 没有进入全屏：%r" % props())
+expect_visible("::title-bar", False, "垂直标签全屏")
+expect_visible("::tab-side-panel", True, "垂直标签全屏")
+expect_visible("::main-tabs", True, "垂直标签全屏")
+check_system_controls(False, "垂直标签全屏")
+switch_tab("首页")
+switch_tab("设置")
+press_f11()
+check(wait_state(False, False), "垂直标签全屏按 F11 没有退出：%r" % props())
+expect_visible("::title-bar", True, "垂直标签退出全屏")
+expect_visible("::tab-side-panel", True, "垂直标签退出全屏")
+expect_visible("::main-tabs", True, "垂直标签退出全屏")
+check_system_controls(True, "垂直标签退出全屏")
+print("垂直标签：全屏隐藏整条标题栏，侧栏标签可见且切页正常")
+
+# 收尾：切回水平标签并还原普通窗口
+layout_button = client.widget(alias="layout_button")
+layout_button.click()
+check(wait_for(lambda: has_path("::main-tabs") and not has_path("::tab-side-panel")),
+      "还原水平标签布局失败")
 normalize_window()
 check(props().get("fullScreen") is False and props().get("maximized") is False,
       "收尾还原普通窗口失败：%r" % props())

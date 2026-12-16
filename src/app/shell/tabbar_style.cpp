@@ -3,6 +3,7 @@
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"
 #include "shared/design_tokens.h"
+#include "shared/tab_palette.h"
 #include "shared/theme_style.h"
 
 #include <QBrush>
@@ -412,8 +413,6 @@ void ApplyTabBarPalette(QTabBar* bar) {
     if (bar == nullptr) {
         return;
     }
-    const bool dark = theme_style::IsDarkTheme();
-
     // 顶部与左侧共用一套 chrome 配色：条底用 chrome、未选文字 chrome_text、
     // 选中态用内容色胶囊；手动主题下 chrome 就是 accent
     const theme_style::ThemePalette theme = theme_style::CurrentThemePalette();
@@ -421,7 +420,7 @@ void ApplyTabBarPalette(QTabBar* bar) {
     const bool chrome_is_accent = theme.chrome == accent.accent;
     QPalette palette = bar->palette();
     palette.setColor(QPalette::Window, theme.chrome);
-    palette.setColor(QPalette::Base, dark ? QColor(0x1e, 0x1e, 0x1e) : QColor(0xff, 0xff, 0xff));
+    palette.setColor(QPalette::Base, tab_palette::SelectedFill(theme));
     palette.setColor(QPalette::AlternateBase, chrome_is_accent ? accent.hover : theme.border);
     palette.setColor(QPalette::Mid, chrome_is_accent ? accent.pressed : theme.border);
     palette.setColor(QPalette::Text, theme.chrome_text);

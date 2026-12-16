@@ -51,6 +51,7 @@ add_executable(${TARGET_NAME} WIN32
     shared/theme_style.h
     shared/system_theme.cpp
     shared/system_theme.h
+    shared/tab_palette.h
     shared/tour_theme_bridge.cpp
     shared/tour_theme_bridge.h
     shared/theme_switch_button.cpp

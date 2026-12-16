@@ -534,6 +534,7 @@ void MainWindowBase::BuildUi() {
     central->installEventFilter(this);
     // 横幅组换个新中央区挂载，位置按配置决定
     ApplyBannerPlacement();
+    UpdateFullScreenChrome();
 }
 
 void MainWindowBase::resizeEvent(QResizeEvent* event) {
@@ -930,10 +931,21 @@ void MainWindowBase::UpdateTabIcons(QTabBar* bar) {
 
 void MainWindowBase::changeEvent(QEvent* event) {
     QMainWindow::changeEvent(event);
-    // 全屏隐藏标题栏（含系统菜单与窗口按钮），退出后恢复
-    if (event->type() == QEvent::WindowStateChange && title_bar_ != nullptr) {
-        title_bar_->setVisible(!isFullScreen());
+    if (event->type() == QEvent::WindowStateChange) {
+        UpdateFullScreenChrome();
     }
+}
+
+void MainWindowBase::UpdateFullScreenChrome() {
+    if (title_bar_ == nullptr) {
+        return;
+    }
+    const bool full_screen = isFullScreen();
+    const bool tabs_at_left = side_panel_ != nullptr;
+    // 水平标签只隐藏系统菜单与窗口按钮，保留标题栏和标签；
+    // 垂直标签的标签在侧栏里，整条标题栏都可以隐藏
+    title_bar_->SetSystemControlsVisible(!full_screen);
+    title_bar_->setVisible(!full_screen || !tabs_at_left);
 }
 
 bool MainWindowBase::eventFilter(QObject* watched, QEvent* event) {

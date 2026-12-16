@@ -174,6 +174,14 @@ QWidget* TitleBar::icon_widget() const {
     return icon_label_;
 }
 
+void TitleBar::SetSystemControlsVisible(bool visible) {
+    icon_label_->setVisible(visible);
+    pin_button_->setVisible(visible);
+    min_button_->setVisible(visible);
+    max_button_->setVisible(visible);
+    close_button_->setVisible(visible);
+}
+
 void TitleBar::SetTitleVisible(bool visible) {
     if (visible) {
         RefreshTitleColor();

@@ -4,6 +4,7 @@
 #include "core/config/config_manager.h"
 #include "shared/design_tokens.h"
 #include "shared/system_theme.h"
+#include "shared/tab_palette.h"
 #include "shared/theme_resolve.h"
 
 #include <QApplication>
@@ -174,7 +175,7 @@ ThemePalette ResolveSystemThemePalette(const QPalette& palette, const system_the
     result.canvas = chrome;
     result.chrome = chrome;
     result.chrome_text = TextOn(chrome);
-    result.surface = base;
+    result.surface = tab_palette::ContentSurface(base, chrome, info.dark);
     result.surface_alt = alt;
     result.border = mid;
     result.ink = text;

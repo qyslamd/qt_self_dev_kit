@@ -88,6 +88,7 @@ private:
 
     void InstallWindowAgent();
     void ToggleFullScreen();
+    void UpdateFullScreenChrome();
     void BuildUi();
     void ShowRestartBar();
     void PerformRestart();

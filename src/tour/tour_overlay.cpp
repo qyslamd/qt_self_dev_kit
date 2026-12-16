@@ -201,7 +201,7 @@ void TourOverlay::setHost(QWidget* host, bool inflate) {
     area = PlaceMask(area, min_viewport, screen == nullptr ? QRect() : screen->availableGeometry());
 
     setGeometry(area);
-    raise();
+    RaiseOverlay();
 }
 
 void TourOverlay::setPassiveMode(bool passive) {
@@ -276,7 +276,7 @@ void TourOverlay::finishShowHighlight(const QString& title, const QString& text)
     update();
 
     show();
-    raise();
+    RaiseOverlay();
 }
 
 void TourOverlay::showCountdown(int seconds) {
@@ -331,6 +331,14 @@ void TourOverlay::mousePressEvent(QMouseEvent* event) {
 void TourOverlay::changeBubblePosition() {
     // 定位算法与坐标原点都在气泡那边（见 followAnchor）；靶由这里按次递过去
     bubble_->followAnchor(mask_->anchor(), size());
+}
+
+void TourOverlay::RaiseOverlay() {
+    raise();
+    // 实操模式气泡是独立顶层窗口，遮罩重新置顶后必须把它再抬回来
+    if (bubble_ != nullptr && bubble_->isWindow()) {
+        bubble_->raise();
+    }
 }
 
 void TourOverlay::paintEvent(QPaintEvent* event) {

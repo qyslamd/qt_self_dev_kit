@@ -20,6 +20,8 @@ public:
     void AddExtraWidget(QWidget* widget);
     // 标题文字显隐（默认隐藏：左侧区域让给布局/侧栏按钮）
     void SetTitleVisible(bool visible);
+    // 系统菜单入口与右侧窗口按钮显隐：全屏时隐藏但保留标题栏和标签
+    void SetSystemControlsVisible(bool visible);
     // 标题色取 palette 里与主色配对的反色（HighlightedText）：
     // 标题栏底色是主色，写死颜色在换主题/换强调色后会糊掉
     void RefreshTitleColor();
