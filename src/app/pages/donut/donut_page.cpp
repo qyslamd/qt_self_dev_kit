@@ -347,6 +347,14 @@ QWidget* DonutPage::BuildPanel(QWidget* parent) {
     auto* success_button = MakeActionButton(QStringLiteral("进度：成功结束"), panel);
     auto* failure_button = MakeActionButton(QStringLiteral("进度：失败结束"), panel);
     auto* reset_button = MakeActionButton(QStringLiteral("恢复默认属性"), panel);
+    // 每个动作按钮单独命名：funq 按名字定位控件，同名只能靠 -1/-2 后缀猜，改不了顺序就挂
+    open_button->setObjectName(QStringLiteral("donut-open-button"));
+    close_button->setObjectName(QStringLiteral("donut-close-button"));
+    pulse_button->setObjectName(QStringLiteral("donut-pulse-button"));
+    progress_button->setObjectName(QStringLiteral("donut-progress-button"));
+    success_button->setObjectName(QStringLiteral("donut-success-button"));
+    failure_button->setObjectName(QStringLiteral("donut-failure-button"));
+    reset_button->setObjectName(QStringLiteral("donut-reset-button"));
     for (QPushButton* button :
          {open_button, close_button, pulse_button, progress_button, success_button, failure_button, reset_button}) {
         layout->addWidget(button);
