@@ -3,7 +3,7 @@
 ## 为什么要令牌
 
 写到这里时，界面的"尺度"是散的：开关旋钮 160ms、悬停按钮 220ms、引导遮罩
-260ms、点击涟漪 900ms，各写在各的文件里；Toast 的成功/警告/错误色和涟漪的
+260ms、点击反馈 90ms，各写在各的文件里；Toast 的成功/警告/错误色和反馈圆点的
 黄色是硬编码 hex；圆角只有 6/10/12 三个值，却散落在十几条 QSS 规则里。
 
 结果不是不好看，是**改不动**：想把所有悬停动画统一调快一点，得翻五个文件。
@@ -18,7 +18,7 @@
 | 间距 | `kSpaceXs` 4、`kSpaceSm` 8、`kSpaceMd` 12、`kSpaceLg` 18、`kSpaceXl` 24 |
 | 圆角 | `kRadiusSm` 6、`kRadiusMd` 8、`kRadiusLg` 12 |
 | 字号 | `kFontCaption` 12、`kFontBody` 13、`kFontTitle` 16、`kFontHeading` 20 |
-| 动效 | `kDurationFast` 120、`kDurationNormal` 160、`kDurationSlow` 220、`kDurationGuide` 260、`kDurationRipple` 900、`kDurationFadeIn` 140、`kDurationFadeOut` 200 |
+| 动效 | `kDurationFast` 120、`kDurationNormal` 160、`kDurationSlow` 220、`kDurationGuide` 260、`kDurationClickFeedback` 90、`kDurationFadeIn` 140、`kDurationFadeOut` 200 |
 | 语义色 | `SuccessColor()`、`WarningColor()`、`ErrorColor()`、`InfoColor()`、`AutomationColor()` |
 
 间距一律 4 的倍数，字号只有四档，动效只有几档——这是刻意的约束，档位一多就
@@ -50,8 +50,8 @@
 Qt 的样式表没有变量语法，只能做字符串替换；替换表在
 `shared/theme_style.cpp` 的 `ApplyStyleTokens` 里，新增令牌只需加一行。
 
-**代码**：自绘控件（开关、悬停按钮、Toast、涟漪、引导遮罩）直接读常量，
-不再写魔法数字。例如涟漪的时长从 `900` 改成 `design_tokens::kDurationRipple`，
+**代码**：自绘控件（开关、悬停按钮、Toast、点击反馈、引导遮罩）直接读常量，
+不再写魔法数字。例如点击反馈的保持时长从 `90` 改成 `design_tokens::kDurationClickFeedback`，
 黄色的写法从 `QColor(0xFF, 0xD6, 0x0A)` 改成 `design_tokens::AutomationColor()`。
 
 ## 界面缩放

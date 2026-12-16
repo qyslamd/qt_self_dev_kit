@@ -6,7 +6,7 @@
 // 设计令牌：间距、圆角、字号、动效时长与语义色的唯一出处。
 //
 // 以前这些数是散着写的：开关旋钮 160ms、悬停按钮 220ms、引导 260ms、
-// 涟漪 900ms 各在一处，Toast 的三个语义色和涟漪的黄色是硬编码 hex。
+// 点击反馈 90ms 各在一处，Toast 的三个语义色和反馈圆点的黄色是硬编码 hex。
 // 现在统一收在这里，QSS 里用 @space-* / @radius-* / @font-* 引用
 // （见 theme_style::ApplyStyleTokens），自绘控件直接读常量。
 //
@@ -33,13 +33,13 @@ constexpr int kFontTitle = 16;
 constexpr int kFontHeading = 20;
 
 // ---------- 动效时长（毫秒）----------
-constexpr int kDurationFast = 120;     // 悬停、按下这类即时反馈
-constexpr int kDurationNormal = 160;   // 开关旋钮
-constexpr int kDurationSlow = 220;     // 文字滑动、覆盖层
-constexpr int kDurationGuide = 260;    // 引导遮罩的锚点移动
-constexpr int kDurationRipple = 900;   // 外部点击涟漪
-constexpr int kDurationFadeIn = 140;   // 浮层淡入
-constexpr int kDurationFadeOut = 200;  // 浮层淡出
+constexpr int kDurationFast = 120;          // 悬停、按下这类即时反馈
+constexpr int kDurationNormal = 160;        // 开关旋钮
+constexpr int kDurationSlow = 220;          // 文字滑动、覆盖层
+constexpr int kDurationGuide = 260;         // 引导遮罩的锚点移动
+constexpr int kDurationClickFeedback = 90;  // 外部点击反馈实心圆保持时长
+constexpr int kDurationFadeIn = 140;        // 浮层淡入
+constexpr int kDurationFadeOut = 200;       // 浮层淡出
 
 // ---------- 其它 ----------
 constexpr int kMinTabWidth = 160;                 // 竖向标签的最小尺寸

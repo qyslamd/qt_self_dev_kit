@@ -27,11 +27,11 @@ add_unit_test(NAME tour_overlay_zorder_test
     QT_MODULES
         Widgets Test)
 
-# 点击涟漪：独立顶层浮层盖在宿主窗口和对话框上，点击穿透、随宿主隐藏
-add_unit_test(NAME click_ripple_test
+# 点击反馈：独立顶层浮层盖在宿主窗口和对话框上，点击穿透、随宿主隐藏
+add_unit_test(NAME click_feedback_test
     SOURCES
-        click_ripple_test.cpp
-        "${CMAKE_SOURCE_DIR}/src/app/shared/click_ripple.cpp"
+        click_feedback_test.cpp
+        "${CMAKE_SOURCE_DIR}/src/app/shared/click_feedback.cpp"
         "${CMAKE_SOURCE_DIR}/src/app/core/config/config_manager.cpp"
     INCLUDES
         "${CMAKE_SOURCE_DIR}/src/app"

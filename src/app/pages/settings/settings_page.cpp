@@ -511,18 +511,18 @@ QWidget* SettingsPage::BuildDebugCard() {
     }
     layout->addWidget(MakeNote(note, card));
 
-    auto* ripple_row = new QHBoxLayout();
-    ripple_row->addWidget(MakeRowLabel(QStringLiteral("外部点击涟漪"), card));
-    ripple_row->addStretch(1);
-    auto* ripple = new QuickSwitch(card);
-    ripple->setObjectName(QStringLiteral("settings-click-ripple"));
-    ripple->setChecked(
-        ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigClickRipple), kConfigClickRippleDefault));
-    ripple_row->addWidget(ripple);
-    layout->addLayout(ripple_row);
+    auto* feedback_row = new QHBoxLayout();
+    feedback_row->addWidget(MakeRowLabel(QStringLiteral("外部点击反馈"), card));
+    feedback_row->addStretch(1);
+    auto* feedback = new QuickSwitch(card);
+    feedback->setObjectName(QStringLiteral("settings-click-feedback"));
+    feedback->setChecked(
+        ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigClickFeedback), kConfigClickFeedbackDefault));
+    feedback_row->addWidget(feedback);
+    layout->addLayout(feedback_row);
 
-    connect(ripple, &QAbstractButton::toggled, this, [](bool checked) {
-        ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigClickRipple), checked);
+    connect(feedback, &QAbstractButton::toggled, this, [](bool checked) {
+        ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigClickFeedback), checked);
         ConfigManager::instance().sync();
     });
 

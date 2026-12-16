@@ -2,7 +2,7 @@
 
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"
-#include "shared/click_ripple.h"
+#include "shared/click_feedback.h"
 #include "shared/design_tokens.h"
 #include "shared/system_theme.h"
 #include "shared/theme_style.h"
@@ -170,7 +170,7 @@ MainWindowBase::MainWindowBase(QWidget* parent) : QMainWindow(parent) {
     connect(full_screen_shortcut, &QShortcut::activated, this, &MainWindowBase::ToggleFullScreen);
 
     // 外部驱动的点击可视化：装在窗口上，funq 点控件时出圈
-    ClickRipple::Install();
+    ClickFeedback::Install();
     // 自绘提示气泡：拦下 QEvent::ToolTip，配置关掉就回退到 Qt 默认
     TooltipBubble::Install();
 

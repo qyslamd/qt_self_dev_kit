@@ -36,16 +36,16 @@ def _causes_click_feedback(action, kwargs):
     return False
 
 
-def _wait_ripple_idle(ripple, activation_timeout=0.3, total_timeout=2.5, poll=0.03):
-    """等本次点击的涟漪出现并播放完；没有涟漪（点在窗口外/已关闭）时短暂等待后放行。"""
+def _wait_feedback_idle(feedback, activation_timeout=0.3, total_timeout=2.5, poll=0.03):
+    """等本次点击的反馈出现并结束；没有反馈（点在窗口外/已关闭）时短暂等待后放行。"""
     start = time.time()
     seen = False
     while True:
         try:
-            props = ripple.properties()
+            props = feedback.properties()
         except Exception:
             return
-        if not props.get("rippleEnabled", True):
+        if not props.get("feedbackEnabled", True):
             return
         active = int(props.get("activeCount", 0) or 0)
         if active > 0:
@@ -60,7 +60,10 @@ def _wait_ripple_idle(ripple, activation_timeout=0.3, total_timeout=2.5, poll=0.
 
 def _install_click_pacing(client):
     try:
-        ripple = client.widget(alias="click_ripple", wait_active=False, timeout=1.0)
+        feedback = client.widget(alias="click_feedback", wait_active=False, timeout=1.0)
+        if feedback.properties().get("preClickWait", False):
+            # 被测程序在服务端已经等点击反馈结束才投递点击，命令返回时反馈已消失
+            return
     except Exception:
         return
     raw_send = client.send_command
@@ -68,7 +71,7 @@ def _install_click_pacing(client):
     def send_command(action, **kwargs):
         result = raw_send(action, **kwargs)
         if _causes_click_feedback(action, kwargs):
-            _wait_ripple_idle(ripple)
+            _wait_feedback_idle(feedback)
         return result
 
     client.send_command = send_command
@@ -79,7 +82,7 @@ def connect(port=None, aliases=None, alias_file=None, port_env=None, pace=True):
 
     port 为空时读环境变量 port_env（再退回 QWIDGET_FUNQ_PORT / FUNQ_PORT / 9001）。
     aliases 直接传别名表路径（兼容旧写法）；alias_file 也可传。
-    pace=True 时点击/拖拽命令会等点击涟漪播放完再返回，避免下一步操作盖住动画。
+    pace=True 时客户端会在点击/拖拽命令返回后补等反馈结束；被测程序支持 preClickWait 时由服务端前置处理。
     """
     _ensure_funq_importable()
     from funq.client import FunqClient

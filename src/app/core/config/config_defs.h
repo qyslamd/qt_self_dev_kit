@@ -76,9 +76,9 @@ constexpr int kConfigUiScaleIndexMax = 4;
 constexpr int kConfigUiScaleIndexDefault = 0;
 
 // ===== 内嵌 funq 调试服务 =====
-// 外部驱动的点击涟漪：funq 点控件时在落点画一圈黄色提示，改完即时生效
-constexpr const char* kConfigClickRipple = "dev/click_ripple";
-constexpr bool kConfigClickRippleDefault = true;
+// 外部驱动的点击反馈：funq 点控件时在落点闪一个黄色实心圆，改完即时生效
+constexpr const char* kConfigClickFeedback = "dev/click_feedback";
+constexpr bool kConfigClickFeedbackDefault = true;
 
 // 开启后 main 在 QApplication 之后启动服务端，只监听 127.0.0.1，重启生效
 constexpr const char* kConfigFunqEnabled = "dev/funq_enabled";

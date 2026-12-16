@@ -4,8 +4,13 @@
 
 #include <QByteArray>
 #include <QObject>
+#include <utility>
 
 namespace funq_embed {
+
+void SetClickFeedbackHook(ClickFeedbackHook hook) {
+    Funq::setClickFeedbackHook(std::move(hook));
+}
 
 Server& Server::Instance() {
     static Server instance;
