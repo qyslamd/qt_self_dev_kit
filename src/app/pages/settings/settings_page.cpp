@@ -89,14 +89,23 @@ QVector<QSize> CommonWindowSizes() {
 }  // namespace
 
 SettingsPage::SettingsPage(QWidget* parent) : QWidget(parent) {
+    InitUi();
+    InitSignals();
+}
+
+void SettingsPage::InitUi() {
     setObjectName(QStringLiteral("settings-page"));
-    // QWidget 子类默认不画 QSS 背景，导航底板要上底色就得显式开
+    // QWidget 子类默认不画 QSS 背景，分类导航与内容卡片要靠 QSS 上色
     setAttribute(Qt::WA_StyledBackground, true);
 
     auto* root = new QHBoxLayout(this);
     root->setContentsMargins(0, 0, 0, 0);
     root->setSpacing(0);
+    root->addWidget(BuildNavPane());
+    root->addWidget(BuildCategoryStack(), 1);
+}
 
+QWidget* SettingsPage::BuildNavPane() {
     // 左侧常驻分类导航：分类不多，一排互斥的 QToolButton 足够，
     // 选中态交给 autoExclusive + :checked，不用再自己记账
     auto* nav_pane = new QFrame(this);
@@ -125,11 +134,12 @@ SettingsPage::SettingsPage(QWidget* parent) : QWidget(parent) {
     foot->setObjectName(QStringLiteral("settings-nav-foot"));
     foot->setWordWrap(true);
     nav_layout->addWidget(foot);
-    root->addWidget(nav_pane);
+    return nav_pane;
+}
 
+QWidget* SettingsPage::BuildCategoryStack() {
     page_stack_ = new QStackedWidget(this);
     page_stack_->setObjectName(QStringLiteral("settings-stack"));
-    root->addWidget(page_stack_, 1);
 
     AddCategoryPage(QStringLiteral("外观"), QStringLiteral("settings-nav-appearance"), BuildAppearanceCard());
     AddCategoryPage(QStringLiteral("调试"), QStringLiteral("settings-nav-debug"), BuildDebugCard());
@@ -139,6 +149,7 @@ SettingsPage::SettingsPage(QWidget* parent) : QWidget(parent) {
         nav_buttons_.first()->setChecked(true);
         page_stack_->setCurrentIndex(0);
     }
+    return page_stack_;
 }
 
 void SettingsPage::AddCategoryPage(const QString& title, const QString& object_name, QWidget* card) {
@@ -162,18 +173,16 @@ void SettingsPage::AddCategoryPage(const QString& title, const QString& object_n
     layout->addWidget(card);
     layout->addStretch(1);
     // 内容区最大 810 并居中：宽屏下说明在左、控件在右，中间不再拉出一大片空白。
-    // 不额外包一层容器，funq 的控件路径保持原样
     content->setMaximumWidth(810);
 
     auto* scroll = new QScrollArea(page_stack_);
+    scroll->setProperty("pageScroll", true);
     scroll->setObjectName(content->objectName() + QStringLiteral("-scroll"));
-    scroll->setWidgetResizable(true);
     scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidgetResizable(true);
     scroll->setAlignment(Qt::AlignHCenter | Qt::AlignTop);
     scroll->setWidget(content);
-    const int index = page_stack_->addWidget(scroll);
-
-    connect(button, &QToolButton::clicked, this, [this, index]() { page_stack_->setCurrentIndex(index); });
+    page_stack_->addWidget(scroll);
 }
 
 QWidget* SettingsPage::BuildAppearanceCard() {
@@ -362,80 +371,6 @@ QWidget* SettingsPage::BuildAppearanceCard() {
                                               "配色方案与强调色仅在手动亮色/暗色下可用。"),
                                card));
 
-    connect(scheme_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this, scheme_combo](int index) {
-        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigColorScheme),
-                                               scheme_combo->itemData(index).toString());
-        ConfigManager::instance().sync();
-        UpdateThemeControls();
-    });
-    connect(theme_button, &ThemeSwitchButton::CurrentIndexChanged, this, [this](int index) {
-        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceTheme),
-                                               ThemeSettingFromIndex(index));
-        ConfigManager::instance().sync();
-        UpdateThemeControls();
-    });
-    connect(accent_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [accent_combo](int index) {
-        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceAccent),
-                                               accent_combo->itemData(index).toString());
-        ConfigManager::instance().sync();
-    });
-    connect(position_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [position_combo](int index) {
-        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigTabPosition),
-                                               position_combo->itemData(index).toString());
-        ConfigManager::instance().sync();
-    });
-    connect(tooltip, &QAbstractButton::toggled, this, [](bool checked) {
-        ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigCustomTooltip), checked);
-        ConfigManager::instance().sync();
-    });
-    connect(scale_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [scale_combo](int index) {
-        ConfigManager::instance().set<int>(QString::fromLatin1(kConfigUiScaleIndex),
-                                           scale_combo->itemData(index).toInt());
-        ConfigManager::instance().sync();
-    });
-    connect(appearance_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [appearance_combo](int index) {
-        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigTabAppearance),
-                                               appearance_combo->itemData(index).toString());
-        ConfigManager::instance().sync();
-    });
-    connect(banner_anchor_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
-            [banner_anchor_combo](int index) {
-                ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigBannerAnchor),
-                                                       banner_anchor_combo->itemData(index).toString());
-                ConfigManager::instance().sync();
-            });
-    connect(banner_growth_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
-            [banner_growth_combo](int index) {
-                ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigBannerGrowth),
-                                                       banner_growth_combo->itemData(index).toString());
-                ConfigManager::instance().sync();
-            });
-    connect(cursor, &QAbstractButton::toggled, this, [](bool checked) {
-        ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigCursorEnabled), checked);
-        ConfigManager::instance().sync();
-    });
-    connect(cursor, &QAbstractButton::toggled, cursor_size, &QWidget::setEnabled);
-    connect(cursor_size, QOverload<int>::of(&QSpinBox::valueChanged), this, [cursor_size](int value) {
-        ConfigManager::instance().set<int>(QString::fromLatin1(kConfigCursorSize), value);
-        ConfigManager::instance().sync();
-    });
-    connect(window_size_combo_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int index) {
-        if (index <= 0) {
-            return;  // 「自定义」只是当前尺寸的展示，不改窗口
-        }
-        const QStringList parts = window_size_combo_->itemText(index).split(QLatin1Char('x'));
-        if (parts.size() != 2) {
-            return;
-        }
-        if (auto* main_window = qobject_cast<MainWindow*>(window())) {
-            main_window->SetWindowSize(QSize(parts.at(0).toInt(), parts.at(1).toInt()));
-        }
-    });
-    // 手动拖拽窗口时 MainWindow 发信号回来，下拉跟着同步
-    if (auto* main_window = qobject_cast<MainWindow*>(window())) {
-        connect(main_window, &MainWindow::WindowSizeChanged, this, &SettingsPage::SyncWindowSize);
-    }
-    SyncWindowSize(window() != nullptr ? window()->size() : QSize());
     return card;
 }
 
@@ -521,23 +456,9 @@ QWidget* SettingsPage::BuildDebugCard() {
     feedback_row->addWidget(feedback);
     layout->addLayout(feedback_row);
 
-    connect(feedback, &QAbstractButton::toggled, this, [](bool checked) {
-        ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigClickFeedback), checked);
-        ConfigManager::instance().sync();
-    });
-
     // 一键演示：不用改上面的开关，点了会就地开服务端
     layout->addWidget(new FunqDemoPanel(card));
 
-    connect(enable, &QAbstractButton::toggled, this, [this, port_from_env](bool checked) {
-        ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigFunqEnabled), checked);
-        ConfigManager::instance().sync();
-        funq_port_->setEnabled(checked && !port_from_env);
-    });
-    connect(funq_port_, QOverload<int>::of(&QSpinBox::valueChanged), this, [](int value) {
-        ConfigManager::instance().set<int>(QString::fromLatin1(kConfigFunqPort), value);
-        ConfigManager::instance().sync();
-    });
     return card;
 }
 
@@ -572,6 +493,126 @@ QWidget* SettingsPage::BuildConfigCard() {
     layout->addWidget(
         MakeNote(QStringLiteral("运行时可用 --set key=value 或 --set=key=value 临时覆盖，不写入配置文件。"), card));
     return card;
+}
+
+void SettingsPage::InitSignals() {
+    // 分类导航：点击只负责翻页，选中态由 autoExclusive 维护
+    for (int i = 0; i < nav_buttons_.size(); ++i) {
+        connect(nav_buttons_.at(i), &QToolButton::clicked, this, [this, i]() { page_stack_->setCurrentIndex(i); });
+    }
+
+    WireAppearanceCard();
+    WireDebugCard();
+
+    // 手动拖拽窗口时 MainWindow 发信号回来，下拉跟着同步
+    if (auto* main_window = qobject_cast<MainWindow*>(window())) {
+        connect(main_window, &MainWindow::WindowSizeChanged, this, &SettingsPage::SyncWindowSize);
+    }
+    SyncWindowSize(window() != nullptr ? window()->size() : QSize());
+}
+
+// 卡片里控件多，连接统一按 objectName 取回来：初始化只管搭界面，这里只管连信号。
+// 名字与 src/funq_target.alias 里的一致，探针和 QSS 用的是同一套 id。
+void SettingsPage::WireAppearanceCard() {
+    auto* scheme = findChild<QComboBox*>(QStringLiteral("settings-color-scheme"));
+    auto* theme = findChild<ThemeSwitchButton*>(QStringLiteral("settings-theme"));
+    auto* accent = findChild<QComboBox*>(QStringLiteral("settings-accent"));
+    auto* position = findChild<QComboBox*>(QStringLiteral("settings-tab-position"));
+    auto* tooltip = findChild<QAbstractButton*>(QStringLiteral("settings-custom-tooltip"));
+    auto* scale = findChild<QComboBox*>(QStringLiteral("settings-ui-scale"));
+    auto* appearance = findChild<QComboBox*>(QStringLiteral("settings-tab-appearance"));
+    auto* banner_anchor = findChild<QComboBox*>(QStringLiteral("settings-banner-anchor"));
+    auto* banner_growth = findChild<QComboBox*>(QStringLiteral("settings-banner-growth"));
+    auto* cursor = findChild<QAbstractButton*>(QStringLiteral("settings-cursor-enabled"));
+    auto* cursor_size = findChild<QSpinBox*>(QStringLiteral("settings-cursor-size"));
+
+    connect(scheme, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this, scheme](int index) {
+        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigColorScheme),
+                                               scheme->itemData(index).toString());
+        ConfigManager::instance().sync();
+        UpdateThemeControls();
+    });
+    connect(theme, &ThemeSwitchButton::CurrentIndexChanged, this, [this](int index) {
+        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceTheme),
+                                               ThemeSettingFromIndex(index));
+        ConfigManager::instance().sync();
+        UpdateThemeControls();
+    });
+    connect(accent, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [accent](int index) {
+        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceAccent),
+                                               accent->itemData(index).toString());
+        ConfigManager::instance().sync();
+    });
+    connect(position, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [position](int index) {
+        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigTabPosition),
+                                               position->itemData(index).toString());
+        ConfigManager::instance().sync();
+    });
+    connect(tooltip, &QAbstractButton::toggled, this, [](bool checked) {
+        ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigCustomTooltip), checked);
+        ConfigManager::instance().sync();
+    });
+    connect(scale, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [scale](int index) {
+        ConfigManager::instance().set<int>(QString::fromLatin1(kConfigUiScaleIndex), scale->itemData(index).toInt());
+        ConfigManager::instance().sync();
+    });
+    connect(appearance, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [appearance](int index) {
+        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigTabAppearance),
+                                               appearance->itemData(index).toString());
+        ConfigManager::instance().sync();
+    });
+    connect(banner_anchor, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [banner_anchor](int index) {
+        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigBannerAnchor),
+                                               banner_anchor->itemData(index).toString());
+        ConfigManager::instance().sync();
+    });
+    connect(banner_growth, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [banner_growth](int index) {
+        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigBannerGrowth),
+                                               banner_growth->itemData(index).toString());
+        ConfigManager::instance().sync();
+    });
+    connect(cursor, &QAbstractButton::toggled, this, [](bool checked) {
+        ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigCursorEnabled), checked);
+        ConfigManager::instance().sync();
+    });
+    connect(cursor, &QAbstractButton::toggled, cursor_size, &QWidget::setEnabled);
+    connect(cursor_size, QOverload<int>::of(&QSpinBox::valueChanged), this, [cursor_size](int value) {
+        ConfigManager::instance().set<int>(QString::fromLatin1(kConfigCursorSize), value);
+        ConfigManager::instance().sync();
+    });
+    connect(window_size_combo_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int index) {
+        if (index <= 0) {
+            return;  // 「自定义」只是当前尺寸的展示，不改窗口
+        }
+        const QStringList parts = window_size_combo_->itemText(index).split(QLatin1Char('x'));
+        if (parts.size() != 2) {
+            return;
+        }
+        if (auto* main_window = qobject_cast<MainWindow*>(window())) {
+            main_window->SetWindowSize(QSize(parts.at(0).toInt(), parts.at(1).toInt()));
+        }
+    });
+}
+
+void SettingsPage::WireDebugCard() {
+    auto* feedback = findChild<QAbstractButton*>(QStringLiteral("settings-click-feedback"));
+    auto* enable = findChild<QAbstractButton*>(QStringLiteral("settings-funq-enabled"));
+    // 环境变量优先：端口在环境变量决定开关时不能改
+    const bool port_from_env = !qEnvironmentVariable("QWIDGET_FUNQ").trimmed().isEmpty();
+
+    connect(feedback, &QAbstractButton::toggled, this, [](bool checked) {
+        ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigClickFeedback), checked);
+        ConfigManager::instance().sync();
+    });
+    connect(enable, &QAbstractButton::toggled, this, [this, port_from_env](bool checked) {
+        ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigFunqEnabled), checked);
+        ConfigManager::instance().sync();
+        funq_port_->setEnabled(checked && !port_from_env);
+    });
+    connect(funq_port_, QOverload<int>::of(&QSpinBox::valueChanged), this, [](int value) {
+        ConfigManager::instance().set<int>(QString::fromLatin1(kConfigFunqPort), value);
+        ConfigManager::instance().sync();
+    });
 }
 
 void SettingsPage::SyncThemeControls() {

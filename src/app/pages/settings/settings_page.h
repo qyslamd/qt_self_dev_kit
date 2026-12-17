@@ -28,11 +28,17 @@ protected:
     void showEvent(QShowEvent* event) override;
 
 private:
+    void InitUi();
+    void InitSignals();
+    QWidget* BuildNavPane();
+    QWidget* BuildCategoryStack();
     QWidget* BuildAppearanceCard();
     QWidget* BuildDebugCard();
     QWidget* BuildConfigCard();
     // 一个分类 = 左侧按钮 + 滚动区里居中的 810 宽内容
     void AddCategoryPage(const QString& title, const QString& object_name, QWidget* card);
+    void WireAppearanceCard();
+    void WireDebugCard();
     void SyncThemeControls();
     void UpdateThemeControls();
     // 「窗口大小」下拉同步当前窗口尺寸：匹配预设就选中，否则第 0 项显示「自定义 WxH」
