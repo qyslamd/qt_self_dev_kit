@@ -501,8 +501,8 @@ void MainWindowBase::BuildUi() {
         side_pin_button_->setIconSize(QSize(16, 16));
         side_pin_button_->setCursor(Qt::PointingHandCursor);
         side_pin_button_->setFocusPolicy(Qt::NoFocus);
-        pin_btn_layout->addStretch(1);
         pin_btn_layout->addWidget(side_pin_button_);
+        pin_btn_layout->addStretch(1);
         side_layout->addLayout(pin_btn_layout);
         connect(side_pin_button_, &QToolButton::clicked, this, &MainWindowBase::ToggleSidePanel);
         UpdateSidePinIcon();
