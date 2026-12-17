@@ -48,6 +48,10 @@ def scroll_into_view(widget, scrollbar, viewport, margin=6.0, min_handle=30.0):
 
         x = width // 2
         scrollbar.drag_n_drop(src_pos=(x, int(handle_y(value))), dest_pos=(x, int(handle_y(desired))))
+        # 不同平台/样式下滑块几何可能和 QSS margin 算出的位置有偏差，拖拽没滚到位时
+        # 兜底直接写滚动值；滚动只是把目标控件带进视口，被测交互仍由真实控件驱动
+        if not wait_for(inside, timeout=1.0):
+            scrollbar.set_property("value", desired)
     check(wait_for(inside), "滚动条操作后控件仍不可见：rect=%r" % (global_rect(widget),))
 
 

@@ -8,6 +8,7 @@
 #include <QCoreApplication>
 #include <QCursor>
 #include <QFontMetrics>
+#include <QGuiApplication>
 #include <QHelpEvent>
 #include <QPainter>
 #include <QPainterPath>
@@ -153,7 +154,10 @@ void TooltipBubble::ShowFor(QWidget* anchor, const QString& text) {
     const int total_height = body_height + kTailHeight;
 
     const QRect anchor_global(anchor->mapToGlobal(QPoint(0, 0)), anchor->size());
-    QScreen* screen = anchor->screen();
+    QScreen* screen = QGuiApplication::screenAt(anchor_global.center());
+    if (screen == nullptr) {
+        screen = QGuiApplication::primaryScreen();
+    }
     const QRect available = screen != nullptr ? screen->availableGeometry() : QRect(0, 0, 1920, 1080);
 
     // 优先放下方；下面塞不下才翻到上方（读者的视线在锚点下方更自然）

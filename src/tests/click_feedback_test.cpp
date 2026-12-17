@@ -26,6 +26,7 @@ struct FeedbackObservation {
     bool first_painted = false;
     bool visible_at_paint = false;
     QRect geometry_at_paint;
+    QRect host_frame_at_paint;
     bool above_host_at_paint = false;
     bool click_through_at_paint = false;
     qint64 elapsed_ms = 0;
@@ -39,6 +40,7 @@ FeedbackObservation ShowAndObserve(ClickFeedback* feedback, QWidget* target, con
         obs.first_painted = true;
         obs.visible_at_paint = feedback->isVisible();
         obs.geometry_at_paint = feedback->geometry();
+        obs.host_frame_at_paint = expected_host->frameGeometry();
         obs.above_host_at_paint = IsWindowAbove(feedback, expected_host);
         obs.click_through_at_paint = IsClickThrough(feedback, global);
     });
@@ -107,7 +109,10 @@ TEST(ClickFeedbackTest, OverlayIsTopLevelAndWaitsUntilFinished) {
     const FeedbackObservation host_obs = ShowAndObserve(feedback, host_btn, QPoint(20, 16), &host);
     EXPECT_TRUE(host_obs.first_painted);
     EXPECT_TRUE(host_obs.visible_at_paint);
+    EXPECT_EQ(host_obs.geometry_at_paint, host_obs.host_frame_at_paint);
+#ifdef Q_OS_WIN
     EXPECT_EQ(host_obs.geometry_at_paint, host.frameGeometry());
+#endif
     EXPECT_TRUE(host_obs.above_host_at_paint);
     EXPECT_TRUE(host_obs.click_through_at_paint);
     EXPECT_GE(host_obs.elapsed_ms, 80);
@@ -126,7 +131,10 @@ TEST(ClickFeedbackTest, OverlayIsTopLevelAndWaitsUntilFinished) {
     const FeedbackObservation dialog_obs = ShowAndObserve(feedback, dialog_btn, QPoint(20, 16), &dialog);
     EXPECT_TRUE(dialog_obs.first_painted);
     EXPECT_TRUE(dialog_obs.visible_at_paint);
+    EXPECT_EQ(dialog_obs.geometry_at_paint, dialog_obs.host_frame_at_paint);
+#ifdef Q_OS_WIN
     EXPECT_EQ(dialog_obs.geometry_at_paint, dialog.frameGeometry());
+#endif
     EXPECT_TRUE(dialog_obs.above_host_at_paint);
     EXPECT_TRUE(dialog_obs.click_through_at_paint);
     EXPECT_GE(dialog_obs.elapsed_ms, 80);
@@ -165,7 +173,10 @@ TEST(ClickFeedbackTest, OverlayCoversModalDialog) {
     const FeedbackObservation obs = ShowAndObserve(feedback, modal_btn, QPoint(20, 16), &modal);
     EXPECT_TRUE(obs.first_painted);
     EXPECT_TRUE(obs.visible_at_paint);
+    EXPECT_EQ(obs.geometry_at_paint, obs.host_frame_at_paint);
+#ifdef Q_OS_WIN
     EXPECT_EQ(obs.geometry_at_paint, modal.frameGeometry());
+#endif
     EXPECT_TRUE(obs.above_host_at_paint);
     EXPECT_TRUE(obs.click_through_at_paint);
     EXPECT_GE(obs.elapsed_ms, 80);

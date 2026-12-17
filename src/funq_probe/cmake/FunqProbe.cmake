@@ -15,18 +15,20 @@ set(FUNQ_PROBE_PYTHON_DIR "${FUNQ_PROBE_SRC_DIR}/funq_kit" CACHE INTERNAL "" FOR
 set(FUNQ_PROBE_CLIENT_DIR "${FUNQ_PROBE_REPO_DIR}/3rdparty/funq-master/client/funq" CACHE INTERNAL "")
 
 # 优先 3rdparty 自带的 embed 版：按目标架构选 win32 / amd64；都没有才退回
-# 系统 Python。都没有就返回空串，调用方据此跳过测试
+# 系统 Python。Windows 自带的 embed 版是 PE 文件，非 Windows 一律用系统 Python。
 function(funq_probe_resolve_python out_var)
     set(_python "")
-    if(CMAKE_SIZEOF_VOID_P EQUAL 8)
-        set(_bundled "${FUNQ_PROBE_REPO_DIR}/3rdparty/python-3.8.8-embed-amd64/python.exe")
-    else()
-        set(_bundled "${FUNQ_PROBE_REPO_DIR}/3rdparty/python-3.8.8-embed-win32/python.exe")
+    if(WIN32)
+        if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+            set(_bundled "${FUNQ_PROBE_REPO_DIR}/3rdparty/python-3.8.8-embed-amd64/python.exe")
+        else()
+            set(_bundled "${FUNQ_PROBE_REPO_DIR}/3rdparty/python-3.8.8-embed-win32/python.exe")
+        endif()
+        if(EXISTS "${_bundled}")
+            set(_python "${_bundled}")
+        endif()
     endif()
-
-    if(EXISTS "${_bundled}")
-        set(_python "${_bundled}")
-    else()
+    if(NOT _python)
         find_package(Python3 COMPONENTS Interpreter QUIET)
         if(Python3_Interpreter_FOUND)
             set(_python "${Python3_EXECUTABLE}")

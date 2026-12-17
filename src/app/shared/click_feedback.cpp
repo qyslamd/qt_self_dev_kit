@@ -229,6 +229,9 @@ void ClickFeedback::ClearFeedback() {
 
 void ClickFeedback::paintEvent(QPaintEvent* event) {
     Q_UNUSED(event);
+    // X11 下窗口管理器可能只更新了宿主 frameGeometry 而没先投递 Move 事件，
+    // 首帧绘制前再对齐一次，避免反馈圆画在窗口旧位置上
+    SyncHostGeometry();
     const QColor color = design_tokens::AutomationColor();
     bool started_any = false;
     {

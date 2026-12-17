@@ -3,6 +3,7 @@
 #include "funq_probe/probe_runner.h"
 
 #include <QEvent>
+#include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPlainTextEdit>
@@ -128,7 +129,11 @@ void Hud::Reposition() {
     QPoint top_left(host_rect.right() - width() - kMargin, host_rect.bottom() - height() - kMargin);
 
     // 贴到屏幕外就往回拉
-    if (QScreen* screen = host_->screen()) {
+    QScreen* screen = QGuiApplication::screenAt(host_rect.center());
+    if (screen == nullptr) {
+        screen = QGuiApplication::primaryScreen();
+    }
+    if (screen != nullptr) {
         const QRect area = screen->availableGeometry();
         top_left.setX(qBound(area.left(), top_left.x(), area.right() - width()));
         top_left.setY(qBound(area.top(), top_left.y(), area.bottom() - height()));

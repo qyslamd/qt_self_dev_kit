@@ -65,7 +65,11 @@ void EmulateLeaveEvent(QWidget* widget) {
         return;
     }
     QTimer::singleShot(0, widget, [widget]() {
-        const QScreen* screen = widget->screen();
+        const QPoint center_global = widget->mapToGlobal(widget->rect().center());
+        QScreen* screen = QGuiApplication::screenAt(center_global);
+        if (screen == nullptr) {
+            screen = QGuiApplication::primaryScreen();
+        }
         const QPoint global_pos = QCursor::pos(screen);
         if (QRect(widget->mapToGlobal(QPoint{0, 0}), widget->size()).contains(global_pos)) {
             return;

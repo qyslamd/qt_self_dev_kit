@@ -13,9 +13,11 @@ if HERE not in sys.path:
 
 from funq_kit import launcher  # noqa: E402
 
+IS_WINDOWS = os.name == "nt"
+
 CONFIG = launcher.AppConfig(
-    exe_name="qwidget_new_ui.exe",
-    run_script="run_qwidget_new_ui.bat",
+    exe_name="qwidget_new_ui.exe" if IS_WINDOWS else "qwidget_new_ui",
+    run_script="run_qwidget_new_ui.bat" if IS_WINDOWS else "qwidget_new_ui",
     default_port=9001,
     enable_env="QWIDGET_FUNQ",
     port_env="QWIDGET_FUNQ_PORT",

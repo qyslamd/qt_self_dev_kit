@@ -3,6 +3,7 @@
 import argparse
 import glob
 import os
+import signal
 import socket
 import subprocess
 import sys
@@ -33,27 +34,48 @@ def _windows_run_script(bin_dir, run_script_name):
     return None
 
 
+def _find_in_bin_dir(config, bin_dir):
+    if os.name == "nt":
+        return _windows_run_script(bin_dir, config.run_script)
+    candidate = os.path.join(bin_dir, config.exe_name)
+    return candidate if os.path.isfile(candidate) else None
+
+
 def find_run_script(config, build_dir=None):
     if build_dir:
         bin_dir = os.path.join(build_dir, "bin")
         if not os.path.isdir(bin_dir):
             raise SystemExit("找不到构建产物目录: %s" % bin_dir)
-        script = _windows_run_script(bin_dir, config.run_script)
+        script = _find_in_bin_dir(config, bin_dir)
     else:
-        roots = os.path.join(config.repo_root, "build", "msvc2019-ninja-*", "bin")
+        roots = os.path.join(config.repo_root, "build", "*", "bin")
         candidates = []
         for bin_dir in sorted(glob.glob(roots)):
-            found = _windows_run_script(bin_dir, config.run_script)
+            found = _find_in_bin_dir(config, bin_dir)
             if found:
                 candidates.append(found)
-        # 多个构建目录共存时取最近一次构建的脚本，避免跑到旧二进制
+        # 多个构建目录共存时取最近一次构建的产物，避免跑到旧二进制
         script = max(candidates, key=os.path.getmtime) if candidates else None
     if not script:
-        raise SystemExit("build 目录下没有 %s，先构建 %s" % (config.run_script, config.exe_name))
+        target = config.run_script if os.name == "nt" else config.exe_name
+        raise SystemExit("build 目录下没有 %s，先构建 %s" % (target, config.exe_name))
     return script
 
 
 def running_instances(exe_name):
+    if os.name != "nt":
+        try:
+            out = subprocess.check_output(
+                ["pgrep", "-x", exe_name], stderr=subprocess.DEVNULL).decode("utf-8", "replace")
+        except Exception:
+            return []
+        pids = []
+        for line in out.splitlines():
+            try:
+                pids.append(int(line.strip()))
+            except ValueError:
+                pass
+        return pids
     try:
         out = subprocess.check_output(
             ["tasklist", "/FI", "IMAGENAME eq %s" % exe_name, "/FO", "CSV"],
@@ -73,6 +95,13 @@ def running_instances(exe_name):
 
 def kill_pids(pids):
     if not pids:
+        return
+    if os.name != "nt":
+        for pid in pids:
+            try:
+                os.kill(pid, signal.SIGTERM)
+            except OSError:
+                pass
         return
     subprocess.call(["taskkill", "/F"] + sum([["/PID", str(p)] for p in pids], []),
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -115,8 +144,8 @@ def start_app(run_script, port, config):
         command = ["cmd", "/c", run_script]
     else:
         command = [run_script]
-    subprocess.Popen(command, cwd=os.path.dirname(run_script) or None, env=env,
-                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return subprocess.Popen(command, cwd=os.path.dirname(run_script) or None, env=env,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def connect_and_report(port, config):
@@ -158,7 +187,7 @@ def main(argv=None, config=None):
 
     before_pids = set(running_instances(config.exe_name))
     run_script = find_run_script(config, args.build)
-    start_app(run_script, args.port, config)
+    app_process = start_app(run_script, args.port, config)
     if not wait_port(args.port, args.timeout):
         raise SystemExit("等了 %.0f 秒端口仍未就绪：看程序是否崩了" % args.timeout)
 
@@ -177,7 +206,21 @@ def main(argv=None, config=None):
             exec(code, {"__name__": "__main__", "__file__": probe})
     finally:
         if args.stop_after_probe:
-            started = sorted(set(running_instances(config.exe_name)) - before_pids)
-            if started:
-                print("停止本次拉起的实例: %s" % started)
-                kill_pids(started)
+            if os.name != "nt" and app_process is not None:
+                # 非 Windows 直接拉起被测程序，用 Popen 句柄确保进程退出并被回收
+                if app_process.poll() is None:
+                    print("停止本次拉起的实例: [%d]" % app_process.pid)
+                    kill_pids([app_process.pid])
+                    try:
+                        app_process.wait(timeout=3.0)
+                    except Exception:
+                        try:
+                            app_process.kill()
+                            app_process.wait(timeout=3.0)
+                        except Exception:
+                            pass
+            else:
+                started = sorted(set(running_instances(config.exe_name)) - before_pids)
+                if started:
+                    print("停止本次拉起的实例: %s" % started)
+                    kill_pids(started)

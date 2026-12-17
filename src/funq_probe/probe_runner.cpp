@@ -7,8 +7,16 @@ namespace funq_probe {
 
 namespace {
 
+QStringList SplitNonEmptyLines(const QString& output) {
+#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
+    return output.split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+#else
+    return output.split(QLatin1Char('\n'), QString::SkipEmptyParts);
+#endif
+}
+
 QString TailLine(const QString& output, int code) {
-    const QStringList lines = output.split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+    const QStringList lines = SplitNonEmptyLines(output);
     const QString last = lines.isEmpty() ? QString() : lines.last().trimmed();
     if (last.isEmpty()) {
         return QStringLiteral("探针异常退出（退出码 %1）").arg(code);

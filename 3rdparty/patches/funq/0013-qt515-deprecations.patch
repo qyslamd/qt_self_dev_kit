@@ -18,10 +18,13 @@ diff --git a/server/libFunq/player.cpp b/server/libFunq/player.cpp
      // reverse list
      for (int k = 0, s = path.size(), max = (s / 2); k < max; k++) {
 -#if QT_VERSION_MAJOR >= 6
-         path.swapItemsAt(k, s - (1 + k));
+-        path.swapItemsAt(k, s - (1 + k));
 -#else
 -        path.swap(k, s - (1 + k));
 -#endif
++        const QString temp = path.at(k);
++        path[k] = path.at(s - (1 + k));
++        path[s - (1 + k)] = temp;
      }
      return path.join("/");
  }
