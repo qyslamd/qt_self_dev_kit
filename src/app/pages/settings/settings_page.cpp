@@ -2,6 +2,7 @@
 
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"
+#include "funq_embed/funq_embed.h"
 #include "pages/settings/funq_demo_panel.h"
 #include "shared/no_shadow_combobox.h"
 #include "shared/quick_switch.h"
@@ -456,6 +457,20 @@ QWidget* SettingsPage::BuildDebugCard() {
     feedback_row->addWidget(feedback);
     layout->addLayout(feedback_row);
 
+    auto* pick_row = new QHBoxLayout();
+    pick_row->addWidget(MakeRowLabel(QStringLiteral("控件拾取模式（PICK）"), card));
+    pick_row->addStretch(1);
+    auto* pick = new QuickSwitch(card);
+    pick->setObjectName(QStringLiteral("settings-pick-enabled"));
+    pick->setToolTip(QStringLiteral("开启后按住 Ctrl+Shift 并左键点击控件，控件路径与属性会打印到控制台"));
+    pick->setChecked(
+        ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigPickEnabled), kConfigPickDefaultEnabled));
+    pick_row->addWidget(pick);
+    layout->addLayout(pick_row);
+    layout->addWidget(MakeNote(QStringLiteral("PICK 模式：按住 Ctrl+Shift 左键点击界面控件，"
+                                              "在控制台/日志打印控件路径与属性，可随时开关；与服务端互不干扰。"),
+                               card));
+
     // 一键演示：不用改上面的开关，点了会就地开服务端
     layout->addWidget(new FunqDemoPanel(card));
 
@@ -596,6 +611,7 @@ void SettingsPage::WireAppearanceCard() {
 
 void SettingsPage::WireDebugCard() {
     auto* feedback = findChild<QAbstractButton*>(QStringLiteral("settings-click-feedback"));
+    auto* pick = findChild<QAbstractButton*>(QStringLiteral("settings-pick-enabled"));
     auto* enable = findChild<QAbstractButton*>(QStringLiteral("settings-funq-enabled"));
     // 环境变量优先：端口在环境变量决定开关时不能改
     const bool port_from_env = !qEnvironmentVariable("QWIDGET_FUNQ").trimmed().isEmpty();
@@ -603,6 +619,15 @@ void SettingsPage::WireDebugCard() {
     connect(feedback, &QAbstractButton::toggled, this, [](bool checked) {
         ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigClickFeedback), checked);
         ConfigManager::instance().sync();
+    });
+    connect(pick, &QAbstractButton::toggled, this, [](bool checked) {
+        ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigPickEnabled), checked);
+        ConfigManager::instance().sync();
+        if (checked) {
+            funq_embed::PickMode::Instance().Start();
+        } else {
+            funq_embed::PickMode::Instance().Stop();
+        }
     });
     connect(enable, &QAbstractButton::toggled, this, [this, port_from_env](bool checked) {
         ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigFunqEnabled), checked);

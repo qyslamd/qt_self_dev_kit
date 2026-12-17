@@ -21,6 +21,8 @@ class MainWindow : public MainWindowBase {
     Q_OBJECT
     // 当前连着的 funq 客户端数：供测试断言连接事件与提示条切换
     Q_PROPERTY(int automationClientCount READ AutomationClientCount)
+    // 控件拾取模式是否生效：供测试断言设置开关与运行时状态一致
+    Q_PROPERTY(bool pickModeActive READ PickModeActive)
 public:
     explicit MainWindow(QWidget* parent = nullptr);
     ~MainWindow() override;
@@ -32,6 +34,7 @@ public:
     // 设置页「窗口大小」预设：写配置并立即调整窗口
     void SetWindowSize(const QSize& size);
     int AutomationClientCount() const { return automation_client_count_; }
+    bool PickModeActive() const;
     // funq 用：按宽高恢复窗口尺寸（自定义尺寸不在预设里时也能还原）
     Q_INVOKABLE QVariant ApplyWindowSize(const QVariant& params);
 

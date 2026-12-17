@@ -316,6 +316,20 @@ finally:
         feedback_switch.click()
         wait_for(lambda: bool(feedback_switch.properties().get("checked")) == feedback_orig)
     time.sleep(0.25)
-print("调试卡片环境变量与点击反馈开关正常")
+
+pick_switch = client.widget(alias="settings_pick_enabled", wait_active=False)
+pick_orig = bool(pick_switch.properties().get("checked"))
+check(wait_for(lambda: bool(window.properties().get("pickModeActive")) == pick_orig, timeout=3.0),
+      "启动时 PICK 模式状态与开关不一致")
+try:
+    set_switch(pick_switch, not pick_orig)
+    check(wait_for(lambda: bool(window.properties().get("pickModeActive")) == (not pick_orig), timeout=3.0),
+          "切换 PICK 开关后运行时状态没有跟随")
+finally:
+    set_switch(pick_switch, pick_orig)
+    check(wait_for(lambda: bool(window.properties().get("pickModeActive")) == pick_orig, timeout=3.0),
+          "恢复 PICK 开关后运行时状态没有还原")
+    time.sleep(0.25)
+print("调试卡片环境变量、点击反馈开关与 PICK 模式正常")
 
 print("SETTINGS OK")

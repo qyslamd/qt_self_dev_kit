@@ -1,12 +1,70 @@
 #include "funq_embed.h"
 
 #include "funq.h"
+#include "pick.h"
 
 #include <QByteArray>
+#include <QCoreApplication>
+#include <QEvent>
 #include <QObject>
 #include <utility>
 
 namespace funq_embed {
+
+namespace {
+
+// 把 funq 自带的 Pick 挂到应用级事件过滤器上：只观察 Shift+Ctrl 左键点击，
+// 不消费事件，因此可以和服务端同时工作，也能在运行中开关。
+class PickEventFilter : public QObject {
+public:
+    explicit PickEventFilter(QObject* parent) : QObject(parent), pick_(new Pick(new PickFormatter, this)) {}
+
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override {
+        if (watched != nullptr) {
+            pick_->handleEvent(watched, event);
+        }
+        return false;
+    }
+
+private:
+    Pick* pick_;
+};
+
+}  // namespace
+
+PickMode& PickMode::Instance() {
+    static PickMode instance;
+    return instance;
+}
+
+bool PickMode::Start() {
+    if (filter_ != nullptr) {
+        return true;
+    }
+    QCoreApplication* app = QCoreApplication::instance();
+    if (app == nullptr) {
+        return false;
+    }
+    filter_ = new PickEventFilter(app);
+    app->installEventFilter(filter_);
+    return true;
+}
+
+void PickMode::Stop() {
+    if (filter_ == nullptr) {
+        return;
+    }
+    if (QCoreApplication* app = QCoreApplication::instance()) {
+        app->removeEventFilter(filter_);
+    }
+    filter_->deleteLater();
+    filter_ = nullptr;
+}
+
+bool PickMode::IsActive() const {
+    return filter_ != nullptr;
+}
 
 void SetClickFeedbackHook(ClickFeedbackHook hook) {
     Funq::setClickFeedbackHook(std::move(hook));

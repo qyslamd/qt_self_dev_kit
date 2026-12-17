@@ -1,6 +1,6 @@
 set(TARGET_NAME "qwidget_new_ui")
 
-add_executable(${TARGET_NAME} WIN32
+add_executable(${TARGET_NAME}
     main.cpp
     core/config/config_defs.h
     core/config/config_manager.cpp

@@ -270,6 +270,36 @@ funq 自己不发连接事件，这个信号是补出来的：
 一起推开。早期这里是一个只给页面栈占位的空控件，横幅没在它后面，左半边就压在
 侧栏下面——从界面上看是提示文字被切掉了开头。
 
+## 控件拾取模式（PICK）
+
+设置页 → 调试服务卡片里的「控件拾取模式（PICK）」开关控制这个功能，配置键是
+`dev/pick_enabled`，默认关闭，切换即时生效，重启后会按配置恢复。
+
+开启后按住 **Ctrl+Shift** 并左键点击任意界面控件，`PickFormatter` 会把控件
+路径与 Qt 元对象属性打印到控制台，并在 `QGraphicsView` 场景里附带图形项信息：
+
+```text
+WIDGET: `MainWindow::central-area::...::settings-custom-tooltip` (pos: 12, 18)
+    objectName: settings-custom-tooltip
+    enabled: true
+    ...
+```
+
+输出同时写入 `stdout` 和 `qInfo()`。Windows 下 `src/app/CMakeLists.txt` 的
+`qwidget_new_ui` 不再使用 `WIN32` 子系统，而是控制台程序，启动后会带一个
+命令行窗口，拾取结果可以直接在窗口里看到；关闭主窗口时命令行一起退出。
+
+实现上，`funq_embed::PickMode` 把上游 funq 自带的 `Pick` + `PickFormatter`
+挂到 `QApplication` 的全局事件过滤器上：只观察 Shift+Ctrl 左键按下，不消费
+事件，因此拾取不会改变控件的正常点击行为。它不占用 funq 的 TCP 服务端端口，
+可以和内嵌测试服务端同时开启；不需要像服务端那样重启，设置页开关直接调用
+`Start()` / `Stop()`。
+
+测试方面，`pick_mode_test` 直接向控件发送带不同修饰键的鼠标事件，断言只有
+Shift+Ctrl 会触发拾取输出、输出里包含完整控件路径和属性、`Stop()` 后不再输出；
+`funq_settings` 探针会切换设置页开关并检查 `MainWindow.pickModeActive` 与
+运行时状态一致。
+
 ## 点击反馈节奏
 
 外部驱动的点击反馈是一个独立的静态实心圆圈，不再使用扩散涟漪动画。整体链路分成“服务端前置反馈”和“客户端兼容等待”两层：

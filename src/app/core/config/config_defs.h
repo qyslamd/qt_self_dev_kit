@@ -86,6 +86,11 @@ constexpr bool kConfigFunqDefaultEnabled = false;
 constexpr const char* kConfigFunqPort = "dev/funq_port";
 constexpr int kConfigFunqDefaultPort = 9001;
 
+// 控件拾取模式（PICK）：开启后按住 Ctrl+Shift 左键点击控件，把控件路径与属性
+// 打印到控制台；运行中即时开关，也可和服务端同时开启
+constexpr const char* kConfigPickEnabled = "dev/pick_enabled";
+constexpr bool kConfigPickDefaultEnabled = false;
+
 // 改动后需要重启才生效的键：主窗口据此弹底部的重启提示条。
 // 外观各项都不在此列——主题与强调色重套样式表，标签位置重建布局；
 // 只剩界面缩放与 funq 服务端这类进程启动期才能确定的东西

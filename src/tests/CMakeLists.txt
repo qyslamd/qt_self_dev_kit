@@ -38,6 +38,18 @@ add_unit_test(NAME click_feedback_test
     QT_MODULES
         Widgets Test)
 
+# 控件拾取模式（PICK）：Shift+Ctrl 点控件时把路径与属性打到 Qt 日志
+add_unit_test(NAME pick_mode_test
+    NO_GTEST_MAIN
+    SOURCES
+        pick_mode_test.cpp
+    LIBS
+        funq_embed
+    INCLUDES
+        "${CMAKE_SOURCE_DIR}/src"
+    QT_MODULES
+        Widgets)
+
 # 窗口尺寸跟踪：最大化/全屏时的 resize 不能覆盖普通尺寸
 add_unit_test(NAME window_size_tracker_test
     SOURCES

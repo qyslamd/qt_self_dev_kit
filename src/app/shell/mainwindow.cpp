@@ -64,6 +64,10 @@ MainWindow::MainWindow(QWidget* parent) : MainWindowBase(parent) {
 
 MainWindow::~MainWindow() {}
 
+bool MainWindow::PickModeActive() const {
+    return funq_embed::PickMode::Instance().IsActive();
+}
+
 QWidget* MainWindow::EnsurePageForTour(const QString& id) {
     if (id == QLatin1String("home")) {
         QWidget* home = findChild<QWidget*>(QStringLiteral("home-page"));

@@ -85,6 +85,11 @@ int main(int argc, char* argv[]) {
         funq_embed::Server::Instance().Start(funq_port);
     }
 
+    // 控件拾取模式：配置开启时随程序启动，运行中可在设置页切换
+    if (ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigPickEnabled), kConfigPickDefaultEnabled)) {
+        funq_embed::PickMode::Instance().Start();
+    }
+
     MainWindow window;
     window.show();
 

@@ -15,6 +15,25 @@ namespace funq_embed {
 using ClickFeedbackHook = std::function<void(QObject* target, const QPoint& global_pos)>;
 void SetClickFeedbackHook(ClickFeedbackHook hook);
 
+// 控件拾取模式（PICK）：按住 Ctrl+Shift 并左键点击界面控件，把控件路径与属性
+// 打印到控制台和 Qt 日志。与服务端互不干扰，可运行中开关。
+class PickMode {
+public:
+    static PickMode& Instance();
+
+    // 在 QApplication 建好后调用；重复 Start 无副作用
+    bool Start();
+    void Stop();
+    bool IsActive() const;
+
+private:
+    PickMode() = default;
+    PickMode(const PickMode&) = delete;
+    PickMode& operator=(const PickMode&) = delete;
+
+    QObject* filter_ = nullptr;
+};
+
 class Server : public QObject {
     Q_OBJECT
 public:
