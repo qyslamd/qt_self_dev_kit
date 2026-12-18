@@ -4,11 +4,12 @@
 
 funq 的服务端直接编进 `qwidget_new_ui.exe`，测试通过 TCP 连上后用 QTest 模拟
 点击/输入。整个过程不注入 DLL、不动真实鼠标和前台窗口，可以和人工操作同时进行。
+这里的测试对象是本应用界面，funq 只作为操作和观测的驱动工具。
 
 验证过的内容：
 
 - x64 Debug 编译通过；`ctest` 的 funq_smoke 通过
-- `python scripts/funq/funq_app.py --probe scripts/funq/probe_smoke.py`
+- `python tests/ui/funq_app.py --probe tests/ui/probe_smoke.py`
   能连上、切标签页、拖动标签重排并校验页面跟随，全程不碰真实鼠标
 
 ## 依赖与接入
@@ -25,7 +26,7 @@ funq 的服务端直接编进 `qwidget_new_ui.exe`，测试通过 TCP 连上后�
 
 0. 解释器优先用 3rdparty 自带的 embed Python，按目标架构选：x64 构建配
    `python-3.8.8-embed-amd64`，x86 构建配 `python-3.8.8-embed-win32`
-   （`src/funq_probe/cmake/FunqProbe.cmake` 的 `funq_probe_resolve_python`
+   （`cmake/funq_tests.cmake` 的 `funq_tests_resolve_python`
    按 `CMAKE_SIZEOF_VOID_P` 判断），都没有才退回系统 Python。
    TCP 客户端本身不挑位数，选同位数是为了兼容 32 位 Windows：Qt5.15.2 仍支持
    Win7，而 32 位 Win7 跑不了 64 位解释器。
@@ -38,15 +39,15 @@ funq 的服务端直接编进 `qwidget_new_ui.exe`，测试通过 TCP 连上后�
 3. 主程序链 `funq_embed`，`main.cpp` 在 `QApplication` 之后按环境变量启动：
    `funq_embed::Server::Instance().Start(port)`；环境变量 `QWIDGET_FUNQ=1`、
    `QWIDGET_FUNQ_PORT=<port>` 由应用自己解析，只监听 127.0.0.1，默认关闭。
-4. 项目级库分成三层，目录与 `src/funq_embed` 同级：
+4. 通用测试基础设施：
    - `src/funq_embed`：内嵌服务端；
-   - `src/funq_probe`：C++ 探针运行器 `ProbeRunner` 与浮层 `ProbeHud`，以及
-     `cmake/FunqProbe.cmake`（`funq_add_probe` 注册 ctest、
-     `funq_probe_resolve_python` 选解释器、`funq_probe_copy_runtime` 拷贝运行期
-     文件）；
-   - `src/funq_kit`：Python 通用辅助包（连接、`wait_for`、
-     `scroll_into_view`、下拉选择）与通用 launcher（`launcher.py`）。
-   应用侧只留薄配置：`scripts/funq/funq_app.py` 传 `AppConfig`，
+   - `src/app/funq_demo`：应用内一键演示用的 `Runner` 与 `Hud`（命名空间 `funq_demo`）；
+   - `tests/ui/funq_kit`：Python 通用辅助包（连接、`wait_for`、
+     `scroll_into_view`、下拉选择）与通用 launcher（`launcher.py`）；
+   - `cmake/funq_tests.cmake`：构建期集成（`funq_tests_add_probe` 注册 ctest、
+     `funq_tests_resolve_python` 选解释器、`funq_tests_copy_runtime` 拷贝运行期
+     文件）。
+   应用侧只留薄配置：`tests/ui/funq_app.py` 传 `AppConfig`，
    `funq_common.py` 只补本仓页面导航和别名表，探针脚本原样保留。
 
 ## 怎么用
@@ -91,13 +92,13 @@ ctest --test-dir build/msvc2019-ninja-x86-debug --output-on-failure
 ctest --test-dir build/msvc2019-ninja-x86-debug -R funq_smoke --output-on-failure
 
 :: 手动起程序并跑冒烟探针（不抢鼠标；程序留在后台）
-python scripts/funq/funq_app.py --probe scripts/funq/probe_smoke.py
+python tests/ui/funq_app.py --probe tests/ui/probe_smoke.py
 
 :: 手动跑俄罗斯方块自动对局
-python scripts/funq/funq_app.py --probe scripts/funq/probe_tetris.py
+python tests/ui/funq_app.py --probe tests/ui/probe_tetris.py
 
 :: 换端口 / 先杀掉旧实例
-python scripts/funq/funq_app.py --port 9002 --kill
+python tests/ui/funq_app.py --port 9002 --kill
 ```
 
 ctest 用例用 `--skip-if-running --stop-after-probe`：已有实例在跑时以 77 退出记为
@@ -125,7 +126,7 @@ ctest --test-dir build/msvc2019-ninja-x64-debug --output-on-failure
 
 ## 目标别名表
 
-`src/funq_target.alias` 是随源码维护的别名表，格式 `友好名 = 控件路径`，
+`tests/ui/funq_target.alias` 是随源码维护的别名表，格式 `友好名 = 控件路径`，
 UTF-8、`#` 开头为注释。`funq_common.connect()` 默认加载它，探针里可以直接写：
 
 ```python
@@ -196,26 +197,26 @@ client.widget(alias="tetris_start_button").click()
 用 `Qt::Tool` 而不是 `WindowStaysOnTopHint`：前者只压在所属主窗口之上，
 后者在 Alt+Tab 切走之后还挂在所有窗口前面。
 
-三个部件：
+四个部件：
 
 | 部件 | 位置 | 职责 |
 | --- | --- | --- |
 | `funq_embed::Server` | `src/funq_embed` | 内嵌服务端与连接信号 |
-| `ProbeRunner` | `src/funq_probe/probe_runner.*` | 通用探针进程：启动、流式输出、超时收尾 |
-| `ProbeHud` | `src/funq_probe/probe_hud.*` | 顶层浮层：进度、输出、状态，暴露 `reportStatus` 槽 |
-| `FunqDemoPanel` | `pages/settings/funq_demo_panel.*` | 应用薄配置：拼 `Spec`（解释器、脚本、端口、节奏）并调用 `ProbeHud::Run` |
+| `funq_demo::Runner` | `src/app/funq_demo/demo_runner.*` | 演示脚本进程：启动、流式输出、超时收尾 |
+| `funq_demo::Hud` | `src/app/funq_demo/demo_hud.*` | 顶层浮层：进度、输出、状态，暴露 `reportStatus` 槽 |
+| `FunqDemoPanel` | `src/app/pages/settings/funq_demo_panel.*` | 应用薄配置：拼 `Spec`（解释器、脚本、端口、节奏）并调用 `Hud::Run` |
 
 两个约束值得知道：
 
-- **解释器路径是构建期写死的**（`FunqProbe.cmake` 的 `funq_probe_resolve_python`
+- **解释器路径是构建期写死的**（`cmake/funq_tests.cmake` 的 `funq_tests_resolve_python`
   统一挑：优先 3rdparty 自带的 embed 版），应用用编译宏 `APP_FUNQ_PYTHON` 接住；
   运行期可用 `QWIDGET_FUNQ_PYTHON` 覆盖
-- **探针随 exe 走**：`funq_probe_copy_runtime` 在 POST_BUILD 把
-  `scripts/funq/`、`src/funq_kit`、funq 客户端包、别名表一起
+- **演示脚本随 exe 走**：`funq_tests_copy_runtime` 在 POST_BUILD 把
+  `tests/ui/`（含 `funq_kit` 和别名表）和 funq 客户端包一起
   拷到 `bin/funq/`，运行期只认这个目录，不再依赖源码树
 
 演示过程只动内存里的控件状态，不写配置文件。界面上用来观察的别名是
-`funq_probe_hud`（顶层窗口，路径就是 `funq-probe-hud`）与
+`funq_demo_hud`（顶层窗口，路径就是 `funq-demo-hud`）与
 `funq_demo_start_button`。
 
 ## 手动跑一遍演示
@@ -227,7 +228,7 @@ $env:QWIDGET_FUNQ="1"; $env:QWIDGET_FUNQ_PORT="9001"; & "D:\trae_workspace\qwidg
 ```
 
 ```powershell
-$env:QWIDGET_FUNQ_PORT="9001"; python "D:\trae_workspace\qwidget-new-ui\scripts\funq\probe_demo.py" --port 9001 --delay-action 0.9
+$env:QWIDGET_FUNQ_PORT="9001"; python "D:\trae_workspace\qwidget-new-ui\tests\ui\probe_demo.py" --port 9001 --delay-action 0.9
 ```
 
 浮层只有在应用里点过「运行自动化演示」才存在；控制台直接跑时探针找不到它会退回

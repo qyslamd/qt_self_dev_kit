@@ -8,10 +8,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(os.path.dirname(HERE))
 
-# 源码树直接跑时把 src 挂进 sys.path 导入 funq_kit；随 exe 拷贝时 funq_kit 就在脚本旁
-_KIT_DIR = os.path.join(REPO_ROOT, "src")
-if os.path.isdir(_KIT_DIR) and _KIT_DIR not in sys.path:
-    sys.path.insert(0, _KIT_DIR)
+# funq_kit 就在脚本目录下；随 exe 拷贝时目录结构相同
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
@@ -19,10 +16,7 @@ from funq_kit.session import check, flatten, wait_for  # noqa: E402,F401
 import funq_kit.session as _session  # noqa: E402
 
 # 默认别名表：随源码维护，新增页面/控件时同步补一条
-ALIAS_FILE = os.path.join(REPO_ROOT, "src", "funq_target.alias")
-_LOCAL_ALIAS = os.path.join(HERE, "funq_target.alias")
-if not os.path.isfile(ALIAS_FILE) and os.path.isfile(_LOCAL_ALIAS):
-    ALIAS_FILE = _LOCAL_ALIAS
+ALIAS_FILE = os.path.join(HERE, "funq_target.alias")
 
 
 def connect(port=None, aliases=None, pace=True):

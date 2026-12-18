@@ -33,13 +33,13 @@ def suffix_widget(suffix):
 
 def find_hud():
     try:
-        return client.widget(alias="funq_probe_hud", wait_active=False, timeout=1.0)
+        return client.widget(alias="funq_demo_hud", wait_active=False, timeout=1.0)
     except Exception:
         return None
 
 
 def status_text():
-    return suffix_props("::funq-probe-status").get("text", "")
+    return suffix_props("::funq-demo-status").get("text", "")
 
 
 theme = client.widget(alias="settings_theme", wait_active=False)
@@ -69,7 +69,7 @@ check(wait_for(lambda: status_text() == "运行中", timeout=15.0),
 check(wait_for(lambda: status_text() in ("通过", "失败"), timeout=200.0, step=0.5),
       "演示等待超时: %r" % status_text())
 final_status = status_text()
-log_text = suffix_props("::funq-probe-log").get("plainText", "")
+log_text = suffix_props("::funq-demo-log").get("plainText", "")
 if final_status != "通过":
     diag = {}
     for alias in ("settings_stack", "settings_theme", "settings_color_scheme",
@@ -89,7 +89,7 @@ check(int(theme.properties().get("currentIndex")) == theme_orig, "演示后主�
 check(int(accent.properties().get("currentIndex")) == accent_orig, "演示后强调色未还原")
 check(int(position.properties().get("currentIndex")) == position_orig, "演示后标签位置未还原")
 
-suffix_widget("::funq-probe-close").click()
+suffix_widget("::funq-demo-close").click()
 check(wait_for(lambda: not bool(hud.properties().get("visible")), timeout=3.0),
       "点击关闭后演示浮层未隐藏")
 

@@ -247,7 +247,7 @@ funq 侧的页面接口：
 | `RemovePage(objectName / 标题 / 下标)` | `MainWindowBase`（`Q_INVOKABLE`） | 返回是否真的关掉，首页返回 false |
 | `AddTestPages(count)` | `MainWindow`（`Q_INVOKABLE`） | 自动化测试用：批量造普通页面，最多 200 |
 
-`scripts/funq/probe_pages.py`（`funq_pages`）一次加 50 个标签再逐个关掉：
+`tests/ui/probe_pages.py`（`funq_pages`）一次加 50 个标签再逐个关掉：
 检查关闭按钮数量、首页没有叉也关不掉、按下标和按 objectName 两种关法。
 `MainWindow::OpenPage` 与 C++ 的 `OpenPage(QString)` 是重载关系，首页卡片的
 信号连接用 lambda 转一层，避免取函数指针时歧义。

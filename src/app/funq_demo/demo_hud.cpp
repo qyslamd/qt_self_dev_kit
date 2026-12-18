@@ -1,6 +1,6 @@
-#include "funq_probe/probe_hud.h"
+#include "funq_demo/demo_hud.h"
 
-#include "funq_probe/probe_runner.h"
+#include "funq_demo/demo_runner.h"
 
 #include <QEvent>
 #include <QGuiApplication>
@@ -11,7 +11,7 @@
 #include <QScreen>
 #include <QVBoxLayout>
 
-namespace funq_probe {
+namespace funq_demo {
 
 namespace {
 
@@ -22,7 +22,7 @@ constexpr int kLogHeight = 210;
 }  // namespace
 
 Hud::Hud(QWidget* host, QWidget* parent) : QWidget(parent), host_(host) {
-    setObjectName(QStringLiteral("funq-probe-hud"));
+    setObjectName(QStringLiteral("funq-demo-hud"));
     // 顶层小窗：Tool 让它压在所属主窗口之上，但不会盖过别的程序
     setWindowFlags(Qt::Tool | Qt::FramelessWindowHint);
     setAttribute(Qt::WA_StyledBackground, true);
@@ -36,11 +36,11 @@ Hud::Hud(QWidget* host, QWidget* parent) : QWidget(parent), host_(host) {
     header->setContentsMargins(0, 0, 0, 0);
     header->setSpacing(8);
     auto* title = new QLabel(QStringLiteral("自动化演示"), this);
-    title->setObjectName(QStringLiteral("funq-probe-hud-title"));
+    title->setObjectName(QStringLiteral("funq-demo-hud-title"));
     status_ = new QLabel(QStringLiteral("未运行"), this);
-    status_->setObjectName(QStringLiteral("funq-probe-status"));
+    status_->setObjectName(QStringLiteral("funq-demo-status"));
     auto* close = new QPushButton(QStringLiteral("关闭"), this);
-    close->setObjectName(QStringLiteral("funq-probe-close"));
+    close->setObjectName(QStringLiteral("funq-demo-close"));
     close->setCursor(Qt::PointingHandCursor);
     header->addWidget(title);
     header->addWidget(status_);
@@ -49,7 +49,7 @@ Hud::Hud(QWidget* host, QWidget* parent) : QWidget(parent), host_(host) {
     layout->addLayout(header);
 
     log_ = new QPlainTextEdit(this);
-    log_->setObjectName(QStringLiteral("funq-probe-log"));
+    log_->setObjectName(QStringLiteral("funq-demo-log"));
     log_->setReadOnly(true);
     log_->setFrameShape(QFrame::NoFrame);
     log_->setFixedHeight(kLogHeight);
@@ -141,4 +141,4 @@ void Hud::Reposition() {
     move(top_left);
 }
 
-}  // namespace funq_probe
+}  // namespace funq_demo

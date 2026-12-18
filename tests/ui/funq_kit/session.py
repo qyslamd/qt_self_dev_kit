@@ -8,17 +8,27 @@ import time
 def _ensure_funq_importable():
     """优先用随仓/随包带的 funq，避免误用到系统 site-packages 里的同名包。"""
     here = os.path.abspath(__file__)
-    # src/funq_kit/session.py -> 仓库根
-    repo = os.path.dirname(os.path.dirname(os.path.dirname(here)))
     candidates = []
-    for sub in ("client", "server"):
-        path = os.path.join(repo, "3rdparty", "funq-master", sub)
-        if os.path.isdir(path):
-            candidates.append(path)
-    # 随 exe 拷贝时 session.py 在 bin/funq/funq_kit/ 下，bin/funq/ 里有 funq 包
+    # 随 exe 拷贝时 session.py 在 bin/funq/funq_kit/ 下，客户端在 bin/funq/funq/
     bundle_root = os.path.dirname(os.path.dirname(here))
     if os.path.isdir(os.path.join(bundle_root, "funq")):
         candidates.append(bundle_root)
+    else:
+        # 源码树里从 funq_kit 往上找最近的 3rdparty/funq-master
+        current = os.path.dirname(here)
+        while True:
+            found = False
+            for sub in ("client", "server"):
+                path = os.path.join(current, "3rdparty", "funq-master", sub)
+                if os.path.isdir(path):
+                    candidates.append(path)
+                    found = True
+            if found:
+                break
+            parent = os.path.dirname(current)
+            if parent == current:
+                break
+            current = parent
     for path in reversed(candidates):
         if path not in sys.path:
             sys.path.insert(0, path)

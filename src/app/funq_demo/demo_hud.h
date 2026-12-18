@@ -1,7 +1,7 @@
-#ifndef QWIDGET_NEW_UI_FUNQ_PROBE_PROBE_HUD_H_
-#define QWIDGET_NEW_UI_FUNQ_PROBE_PROBE_HUD_H_
+#ifndef QWIDGET_NEW_UI_APP_FUNQ_DEMO_DEMO_HUD_H_
+#define QWIDGET_NEW_UI_APP_FUNQ_DEMO_DEMO_HUD_H_
 
-#include "funq_probe/probe_spec.h"
+#include "funq_demo/demo_spec.h"
 
 #include <QVariant>
 #include <QWidget>
@@ -9,12 +9,12 @@
 class QLabel;
 class QPlainTextEdit;
 
-namespace funq_probe {
+namespace funq_demo {
 
 class Runner;
 
-// 探针浮层：钉在宿主窗口右下角的顶层小窗，显示进度与输出，同时兼任
-// 外部脚本的回传口（探针调 reportStatus 把每一步打上来）。
+// 演示进度浮层：钉在宿主窗口右下角的顶层小窗，显示进度与输出，同时兼任
+// 外部脚本的回传口（脚本调 reportStatus 把每一步打上来）。
 class Hud : public QWidget {
     Q_OBJECT
 public:
@@ -44,6 +44,6 @@ private:
     QPlainTextEdit* log_ = nullptr;
 };
 
-}  // namespace funq_probe
+}  // namespace funq_demo
 
-#endif  // QWIDGET_NEW_UI_FUNQ_PROBE_PROBE_HUD_H_
+#endif  // QWIDGET_NEW_UI_APP_FUNQ_DEMO_DEMO_HUD_H_

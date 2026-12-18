@@ -4,7 +4,7 @@
 
     python probe_demo.py --port 9040 [--delay-action 0.9]
 
-每做一个动作（点控件、切标签）就通过 funq 调浮层（funq-probe-hud）的 reportStatus
+每做一个动作（点控件、切标签）就通过 funq 调浮层（funq-demo-hud）的 reportStatus
 报一行进度，然后停 --delay-action 秒再走下一个动作。脚本只动内存里的控件状态，
 不写配置文件，演示失败也不会留下痕迹。
 """
@@ -97,7 +97,7 @@ class Demo:
         # 浮层只有在应用里点过「运行自动化演示」才存在。控制台直接跑没有它，
         # 找不到就退回纯控制台输出，不该因此失败
         try:
-            self.bridge = self.client.widget(alias="funq_probe_hud", wait_active=False, timeout=2.0)
+            self.bridge = self.client.widget(alias="funq_demo_hud", wait_active=False, timeout=2.0)
         except Exception:
             self.bridge = None
             print("没找到演示浮层，进度只打在这个控制台里", flush=True)

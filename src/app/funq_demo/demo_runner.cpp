@@ -1,9 +1,9 @@
-#include "funq_probe/probe_runner.h"
+#include "funq_demo/demo_runner.h"
 
 #include <QProcess>
 #include <QTimer>
 
-namespace funq_probe {
+namespace funq_demo {
 
 namespace {
 
@@ -19,9 +19,9 @@ QString TailLine(const QString& output, int code) {
     const QStringList lines = SplitNonEmptyLines(output);
     const QString last = lines.isEmpty() ? QString() : lines.last().trimmed();
     if (last.isEmpty()) {
-        return QStringLiteral("探针异常退出（退出码 %1）").arg(code);
+        return QStringLiteral("演示脚本异常退出（退出码 %1）").arg(code);
     }
-    return QStringLiteral("探针失败：%1").arg(last);
+    return QStringLiteral("演示脚本失败：%1").arg(last);
 }
 
 }  // namespace
@@ -33,7 +33,7 @@ void Runner::Start(const Spec& spec) {
         return;
     }
     if (spec.program.trimmed().isEmpty()) {
-        emit Finished(false, QStringLiteral("找不到可执行的探针程序"));
+        emit Finished(false, QStringLiteral("找不到可执行的演示程序"));
         return;
     }
 
@@ -43,7 +43,7 @@ void Runner::Start(const Spec& spec) {
     if (!spec.env.isEmpty()) {
         process_->setProcessEnvironment(spec.env);
     }
-    // 探针可能边跑边输出，合并两个通道省得漏掉报错
+    // 演示脚本可能边跑边输出，合并两个通道省得漏掉报错
     process_->setProcessChannelMode(QProcess::MergedChannels);
 
     connect(process_, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this,
@@ -59,13 +59,13 @@ void Runner::Start(const Spec& spec) {
     });
     connect(process_, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
         if (error == QProcess::FailedToStart) {
-            Finish(false, QStringLiteral("探针进程启动失败"));
+            Finish(false, QStringLiteral("演示进程启动失败"));
         }
     });
 
     timeout_ = new QTimer(this);
     timeout_->setSingleShot(true);
-    connect(timeout_, &QTimer::timeout, this, [this]() { Finish(false, QStringLiteral("演示超时，已结束探针进程")); });
+    connect(timeout_, &QTimer::timeout, this, [this]() { Finish(false, QStringLiteral("演示超时，已结束脚本进程")); });
     timeout_->start(spec.timeout_ms);
 
     emit Started();
@@ -106,4 +106,4 @@ void Runner::Finish(bool ok, const QString& detail) {
     emit Finished(ok, detail);
 }
 
-}  // namespace funq_probe
+}  // namespace funq_demo

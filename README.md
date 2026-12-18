@@ -50,7 +50,7 @@ ctest --test-dir build/msvc2019-ninja-x86-debug --output-on-failure
 ctest --test-dir build/msvc2019-ninja-x86-debug -R funq_smoke --output-on-failure
 
 :: 手动起程序 + 跑探针（调试用）
-python scripts/funq/funq_app.py --probe scripts/funq/probe_smoke.py
+python tests/ui/funq_app.py --probe tests/ui/probe_smoke.py
 ```
 
 funq 服务端固定编进程序，ctest 用例通过 TCP 连接、用 QTest 模拟操作，
@@ -60,7 +60,7 @@ embed Python（x64 用 `python-3.8.8-embed-amd64`，x86 用
 
 funq 的接入与踩坑见 `docs/guide/funq-embedded.md`。
 
-funq 的目标别名表在 `src/funq_target.alias`，探针用 `client.widget(alias="...")` 定位控件。
+funq 的目标别名表在 `tests/ui/funq_target.alias`，探针用 `client.widget(alias="...")` 定位控件。
 
 ### 手动看一次演示（含点击涟漪）
 
@@ -72,7 +72,7 @@ $env:QWIDGET_FUNQ="1"; $env:QWIDGET_FUNQ_PORT="9001"; & "D:\trae_workspace\qwidg
 ```
 
 ```powershell
-$env:QWIDGET_FUNQ_PORT="9001"; python "D:\trae_workspace\qwidget-new-ui\scripts\funq\probe_demo.py" --port 9001 --delay-action 0.9
+$env:QWIDGET_FUNQ_PORT="9001"; python "D:\trae_workspace\qwidget-new-ui\tests\ui\probe_demo.py" --port 9001 --delay-action 0.9
 ```
 
 `--delay-action` 是动作之间的停顿（默认 0.9 秒，约等于一次点击涟漪），调小就快进。窗口别被挡住，涟漪和标签

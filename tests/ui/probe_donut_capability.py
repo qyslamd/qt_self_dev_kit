@@ -12,7 +12,7 @@
   G. 切片不透明度    滑块压低后切片色向底色靠拢（grab 已把底色合进来，alpha 恒为 255，只能按 RGB 判）
   H. 预留子环        切到无分组预设后打开开关，控件边长按 kSubRingSpace 增大
 
-用法：python scripts/funq/funq_app.py --probe scripts/funq/probe_donut_capability.py
+用法：python tests/ui/funq_app.py --probe tests/ui/probe_donut_capability.py
 """
 
 import math

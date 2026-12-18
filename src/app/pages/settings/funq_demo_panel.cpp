@@ -1,7 +1,7 @@
 #include "pages/settings/funq_demo_panel.h"
 
+#include "funq_demo/demo_hud.h"
 #include "funq_embed/funq_embed.h"
-#include "funq_probe/probe_hud.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -29,7 +29,7 @@ FunqDemoPanel::FunqDemoPanel(QWidget* parent) : QWidget(parent) {
     start_->setObjectName(QStringLiteral("funq-demo-start"));
     start_->setCursor(Qt::PointingHandCursor);
 
-    auto* hint = new QLabel(QStringLiteral("进度与探针输出显示在右下角浮层"), this);
+    auto* hint = new QLabel(QStringLiteral("进度与脚本输出显示在右下角浮层"), this);
     hint->setObjectName(QStringLiteral("funq-demo-hint"));
 
     layout->addWidget(start_);
@@ -42,17 +42,17 @@ FunqDemoPanel::FunqDemoPanel(QWidget* parent) : QWidget(parent) {
 void FunqDemoPanel::StartDemo() {
     if (hud_ == nullptr) {
         // 浮层挂主窗口：演示会切页，只有窗口级控件才一直看得见
-        hud_ = new funq_probe::Hud(window());
-        connect(hud_, &funq_probe::Hud::RunningChanged, this, [this](bool running) {
+        hud_ = new funq_demo::Hud(window());
+        connect(hud_, &funq_demo::Hud::RunningChanged, this, [this](bool running) {
             start_->setEnabled(!running);
             start_->setText(running ? QStringLiteral("演示进行中...") : QStringLiteral("运行自动化演示"));
         });
     }
-    hud_->Run(BuildProbeSpec());
+    hud_->Run(BuildDemoSpec());
 }
 
-funq_probe::Spec FunqDemoPanel::BuildProbeSpec() const {
-    funq_probe::Spec spec;
+funq_demo::Spec FunqDemoPanel::BuildDemoSpec() const {
+    funq_demo::Spec spec;
 
     // 服务端没开就地开一个：演示不该要求用户先去设置里改配置再重启
     int port = funq_embed::Server::Instance().Port();

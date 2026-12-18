@@ -75,52 +75,52 @@ add_unit_test(NAME tab_palette_test
         "${CMAKE_SOURCE_DIR}/src/app"
     QT_MODULES Gui)
 
-# funq UI 测试：拉起应用并连内嵌服务端，全程不碰真实鼠标
+# UI 自动化测试：拉起本应用并用内嵌 funq 驱动界面，全程不碰真实鼠标。
 # 已有实例在跑时 launcher 以 77 退出，ctest 记为 SKIP。
-include("${CMAKE_SOURCE_DIR}/src/funq_probe/cmake/FunqProbe.cmake")
-funq_probe_resolve_python(FUNQ_PYTHON)
+include("${CMAKE_SOURCE_DIR}/cmake/funq_tests.cmake")
+funq_tests_resolve_python(FUNQ_PYTHON)
 if(FUNQ_PYTHON)
-    message(STATUS "funq 测试使用 Python: ${FUNQ_PYTHON}")
+    message(STATUS "UI 探针测试使用 Python: ${FUNQ_PYTHON}")
 endif()
 
-set(_funq_launcher "${CMAKE_SOURCE_DIR}/scripts/funq/funq_app.py")
+set(_funq_launcher "${CMAKE_SOURCE_DIR}/tests/ui/funq_app.py")
 
-funq_add_probe(NAME funq_smoke PORT 9021 TIMEOUT 180
-    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_smoke.py")
-funq_add_probe(NAME funq_click_pacing PORT 9031 TIMEOUT 30
-    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_click_pacing.py")
-funq_add_probe(NAME funq_fullscreen PORT 9029 TIMEOUT 60
-    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_fullscreen.py")
-funq_add_probe(NAME funq_banner PORT 9027 TIMEOUT 60
-    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_banner.py")
-funq_add_probe(NAME funq_pages PORT 9028 TIMEOUT 120
-    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_pages.py")
-funq_add_probe(NAME funq_tetris PORT 9038 TIMEOUT 240
-    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_tetris.py")
-funq_add_probe(NAME funq_guide PORT 9023 TIMEOUT 120
-    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_guide.py")
-funq_add_probe(NAME funq_guide_bridge PORT 9026 TIMEOUT 60
-    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_guide_bridge.py")
-funq_add_probe(NAME funq_toolbox PORT 9024 TIMEOUT 60
-    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_toolbox.py")
-funq_add_probe(NAME funq_toast PORT 9025 TIMEOUT 60
-    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_toast.py")
-funq_add_probe(NAME funq_donut PORT 9022 TIMEOUT 150
-    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_donut.py")
+funq_tests_add_probe(NAME funq_smoke PORT 9021 TIMEOUT 180
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_smoke.py")
+funq_tests_add_probe(NAME funq_click_pacing PORT 9031 TIMEOUT 30
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_click_pacing.py")
+funq_tests_add_probe(NAME funq_fullscreen PORT 9029 TIMEOUT 60
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_fullscreen.py")
+funq_tests_add_probe(NAME funq_banner PORT 9027 TIMEOUT 60
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_banner.py")
+funq_tests_add_probe(NAME funq_pages PORT 9028 TIMEOUT 120
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_pages.py")
+funq_tests_add_probe(NAME funq_tetris PORT 9038 TIMEOUT 240
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_tetris.py")
+funq_tests_add_probe(NAME funq_guide PORT 9023 TIMEOUT 120
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_guide.py")
+funq_tests_add_probe(NAME funq_guide_bridge PORT 9026 TIMEOUT 60
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_guide_bridge.py")
+funq_tests_add_probe(NAME funq_toolbox PORT 9024 TIMEOUT 60
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_toolbox.py")
+funq_tests_add_probe(NAME funq_toast PORT 9025 TIMEOUT 60
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_toast.py")
+funq_tests_add_probe(NAME funq_donut PORT 9022 TIMEOUT 150
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_donut.py")
 # 能力探针：grab 成位图后按像素断言（自绘、悬停弹出、扇出子环、进度环）
-funq_add_probe(NAME funq_donut_capability PORT 9030 TIMEOUT 180
-    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_donut_capability.py")
-funq_add_probe(NAME funq_settings PORT 9032 TIMEOUT 150
-    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_settings.py")
-funq_add_probe(NAME funq_tooltip PORT 9034 TIMEOUT 60
-    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_tooltip.py")
-funq_add_probe(NAME funq_gallery PORT 9035 TIMEOUT 60
-    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_gallery.py")
-funq_add_probe(NAME funq_shell PORT 9036 TIMEOUT 90
-    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_shell.py")
-funq_add_probe(NAME funq_home PORT 9037 TIMEOUT 90
-    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_home.py")
-funq_add_probe(NAME funq_demo PORT 9033 TIMEOUT 240
-    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_funq_demo.py")
-funq_add_probe(NAME funq_close PORT 9039 TIMEOUT 40
-    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/scripts/funq/probe_close.py")
+funq_tests_add_probe(NAME funq_donut_capability PORT 9030 TIMEOUT 180
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_donut_capability.py")
+funq_tests_add_probe(NAME funq_settings PORT 9032 TIMEOUT 150
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_settings.py")
+funq_tests_add_probe(NAME funq_tooltip PORT 9034 TIMEOUT 60
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_tooltip.py")
+funq_tests_add_probe(NAME funq_gallery PORT 9035 TIMEOUT 60
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_gallery.py")
+funq_tests_add_probe(NAME funq_shell PORT 9036 TIMEOUT 90
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_shell.py")
+funq_tests_add_probe(NAME funq_home PORT 9037 TIMEOUT 90
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_home.py")
+funq_tests_add_probe(NAME funq_demo PORT 9033 TIMEOUT 240
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_funq_demo.py")
+funq_tests_add_probe(NAME funq_close PORT 9039 TIMEOUT 40
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_close.py")

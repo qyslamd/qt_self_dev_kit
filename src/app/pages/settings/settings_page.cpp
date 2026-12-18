@@ -527,7 +527,7 @@ void SettingsPage::InitSignals() {
 }
 
 // 卡片里控件多，连接统一按 objectName 取回来：初始化只管搭界面，这里只管连信号。
-// 名字与 src/funq_target.alias 里的一致，探针和 QSS 用的是同一套 id。
+// 名字与 tests/ui/funq_target.alias 里的一致，探针和 QSS 用的是同一套 id。
 void SettingsPage::WireAppearanceCard() {
     auto* scheme = findChild<QComboBox*>(QStringLiteral("settings-color-scheme"));
     auto* theme = findChild<ThemeSwitchButton*>(QStringLiteral("settings-theme"));

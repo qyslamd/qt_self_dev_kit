@@ -1,7 +1,7 @@
-#ifndef QWIDGET_NEW_UI_FUNQ_PROBE_PROBE_RUNNER_H_
-#define QWIDGET_NEW_UI_FUNQ_PROBE_PROBE_RUNNER_H_
+#ifndef QWIDGET_NEW_UI_APP_FUNQ_DEMO_DEMO_RUNNER_H_
+#define QWIDGET_NEW_UI_APP_FUNQ_DEMO_DEMO_RUNNER_H_
 
-#include "funq_probe/probe_spec.h"
+#include "funq_demo/demo_spec.h"
 
 #include <QObject>
 #include <QString>
@@ -9,10 +9,10 @@
 class QProcess;
 class QTimer;
 
-namespace funq_probe {
+namespace funq_demo {
 
-// 通用探针进程运行器：拉起外部命令、流式转发输出、超时收尾。
-// 检查器、端口由调用方先准备好，这里只负责进程生命周期。
+// 演示脚本进程运行器：拉起外部命令、流式转发输出、超时收尾。
+// 程序、参数和环境由调用方准备好，这里只负责进程生命周期。
 class Runner : public QObject {
     Q_OBJECT
 public:
@@ -34,6 +34,6 @@ private:
     QTimer* timeout_ = nullptr;
 };
 
-}  // namespace funq_probe
+}  // namespace funq_demo
 
-#endif  // QWIDGET_NEW_UI_FUNQ_PROBE_PROBE_RUNNER_H_
+#endif  // QWIDGET_NEW_UI_APP_FUNQ_DEMO_DEMO_RUNNER_H_

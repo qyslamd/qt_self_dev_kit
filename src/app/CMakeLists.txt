@@ -5,6 +5,11 @@ add_executable(${TARGET_NAME}
     core/config/config_defs.h
     core/config/config_manager.cpp
     core/config/config_manager.h
+    funq_demo/demo_hud.cpp
+    funq_demo/demo_hud.h
+    funq_demo/demo_runner.cpp
+    funq_demo/demo_runner.h
+    funq_demo/demo_spec.h
     pages/about/about_banner.cpp
     pages/about/about_banner.h
     pages/about/about_page.cpp
@@ -79,15 +84,15 @@ target_include_directories(${TARGET_NAME} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     "${CMAKE_SOURCE_DIR}/src")
 target_link_libraries(${TARGET_NAME}
-  PRIVATE Qt5::Widgets QWindowKit::Widgets tour funq_probe)
+  PRIVATE Qt5::Widgets QWindowKit::Widgets tour)
 
 # 应用版本号：关于页与 QCoreApplication::applicationVersion 用
 target_compile_definitions(${TARGET_NAME}
   PRIVATE APP_VERSION="${PROJECT_VERSION}")
 
 # 一键演示要用的解释器路径：构建期就定下来，运行期不用猜
-include("${CMAKE_SOURCE_DIR}/src/funq_probe/cmake/FunqProbe.cmake")
-funq_probe_resolve_python(APP_FUNQ_PYTHON)
+include("${CMAKE_SOURCE_DIR}/cmake/funq_tests.cmake")
+funq_tests_resolve_python(APP_FUNQ_PYTHON)
 target_compile_definitions(${TARGET_NAME}
   PRIVATE APP_FUNQ_PYTHON="${APP_FUNQ_PYTHON}")
 
@@ -101,10 +106,9 @@ add_custom_command(TARGET ${TARGET_NAME} POST_BUILD
         "$<TARGET_FILE_DIR:${TARGET_NAME}>/qss"
     COMMENT "复制样式表到 qss/（base/ 与 app.qss）")
 
-# 一键演示的探针随 exe 走：脚本、funq_kit、客户端包、别名表放到 exe 旁的 funq/
-funq_probe_copy_runtime(TARGET ${TARGET_NAME}
-    PROBE_SCRIPTS_DIR "${CMAKE_SOURCE_DIR}/scripts/funq"
-    ALIAS_FILE "${CMAKE_SOURCE_DIR}/src/funq_target.alias")
+# 一键演示用的脚本随 exe 走：tests/ui（含 funq_kit 与别名表）和客户端包放到 exe 旁的 funq/
+funq_tests_copy_runtime(TARGET ${TARGET_NAME}
+    PROBE_SCRIPTS_DIR "${CMAKE_SOURCE_DIR}/tests/ui")
 
 if(WIN32)
     # .rc 里带应用图标、清单与版本信息；exe 的图标、版本页都从这里来

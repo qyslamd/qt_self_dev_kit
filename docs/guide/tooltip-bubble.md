@@ -72,7 +72,7 @@ flowchart LR
 - 悬停标签上的叉：气泡出现，文字「关闭」，尾巴指向叉
 - `--set appearance/custom_tooltip=false` 再悬停：自绘气泡不出现，回退到系统提示
 - `TooltipBubble` 暴露只读属性 `text`，funq 可以直接断言气泡内容
-- 描边验证（`scripts/funq/probe_tooltip_border.py`）：把真实鼠标停在标题栏按钮上，
+- 描边验证（`tests/ui/probe_tooltip_border.py`）：把真实鼠标停在标题栏按钮上，
   用 `EnumWindows` 找到气泡那个顶层窗口的矩形，再截屏取像素
   - 深色强调色 `#15803D`：左、右、底、主体顶边四处像素都是 `(255,255,255)`，
     内缩 2 像素回到 `(21,128,61)`——一圈 1 像素白边

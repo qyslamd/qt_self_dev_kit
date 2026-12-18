@@ -505,21 +505,21 @@ BannerBar[bannerKind="action"] > QLabel {
 }
 
 /* ---------- 一键演示浮层 ---------- */
-#funq-probe-hud {
+#funq-demo-hud {
     background-color: @surface;
     border: 1px solid @border;
     border-radius: @radius-md;
 }
-#funq-probe-hud-title {
+#funq-demo-hud-title {
     color: @ink;
     font-weight: 600;
 }
-#funq-probe-status,
+#funq-demo-status,
 #funq-demo-hint {
     color: @ink-muted;
     font-size: @font-caption;
 }
-#funq-probe-log {
+#funq-demo-log {
     background: transparent;
     color: @ink;
     font-size: @font-caption;
