@@ -231,10 +231,12 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     accent_row->addStretch(1);
     auto* accent_combo = new NoShadowQComboBox(card);
     accent_combo->setObjectName(QStringLiteral("settings-accent"));
+    accent_combo->setMaxVisibleItems(12);
     for (const theme_style::AccentPreset& preset : theme_style::AccentPresets()) {
         QPixmap swatch(14, 14);
         swatch.fill(QColor(preset.hex));
         accent_combo->addItem(QIcon(swatch), preset.name, preset.hex);
+        accent_combo->setItemData(accent_combo->count() - 1, preset.hex, Qt::ToolTipRole);
     }
     const QString accent = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigAppearanceAccent),
                                                                   QString::fromLatin1(kConfigAppearanceAccentDefault));

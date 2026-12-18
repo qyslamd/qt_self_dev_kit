@@ -23,18 +23,50 @@ constexpr const char* kSolarTerms[24] = {
     "冬至", "小寒", "大寒", "立春", "雨水", "惊蛰", "春分", "清明", "谷雨", "立夏", "小满", "芒种",
 };
 
+enum class FiveElement {
+    Metal,
+    Wood,
+    Water,
+    Fire,
+    Earth,
+};
+
 struct Trigram {
     const char* name;
     bool top;
     bool middle;
     bool bottom;
+    FiveElement element;
 };
 
-// 顺序沿用原 demo：离、坤、兑、乾、坎、艮、震、巽
+// 单个卦的固有五行：乾兑金、离火、震巽木、坎水、艮坤土
 constexpr Trigram kTrigrams[8] = {
-    {"离", true, false, true},  {"坤", false, false, false}, {"兑", false, true, true},  {"乾", true, true, true},
-    {"坎", false, true, false}, {"艮", true, false, false},  {"震", false, false, true}, {"巽", true, true, false},
+    {"乾", true, true, true, FiveElement::Metal},   {"兑", false, true, true, FiveElement::Metal},
+    {"离", true, false, true, FiveElement::Fire},   {"震", false, false, true, FiveElement::Wood},
+    {"巽", true, true, false, FiveElement::Wood},   {"坎", false, true, false, FiveElement::Water},
+    {"艮", true, false, false, FiveElement::Earth}, {"坤", false, false, false, FiveElement::Earth},
 };
+
+// 后天八卦（文王）：离南、坤西南、兑西、乾西北、坎北、艮东北、震东、巽东南
+constexpr int kLaterHeavenOrder[8] = {2, 7, 1, 0, 5, 6, 3, 4};
+// 先天八卦（伏羲）：乾南、巽西南、坎西、艮西北、坤北、震东北、离东、兑东南
+constexpr int kEarlierHeavenOrder[8] = {0, 4, 5, 6, 7, 3, 2, 1};
+
+QColor TraditionalElementColor(FiveElement element) {
+    switch (element) {
+    case FiveElement::Metal:
+        return QColor(0xD4, 0xAF, 0x37);  // 金
+    case FiveElement::Wood:
+        return QColor(0x2E, 0x9E, 0x5F);  // 木
+    case FiveElement::Water:
+        return QColor(0x2B, 0x7F, 0xBF);  // 水
+    case FiveElement::Fire:
+        return QColor(0xD9, 0x4A, 0x3D);  // 火
+    case FiveElement::Earth:
+        return QColor(0xA9, 0x71, 0x2E);  // 土
+    }
+    return QColor();
+}
 
 QColor WithAlpha(const QColor& color, int alpha) {
     QColor result = color;
@@ -139,6 +171,30 @@ void BaguaWheel::SetShowTrigrams(bool visible) {
         return;
     }
     show_trigrams_ = visible;
+    update();
+}
+
+bool BaguaWheel::UseTraditionalColors() const {
+    return use_traditional_colors_;
+}
+
+void BaguaWheel::SetUseTraditionalColors(bool enabled) {
+    if (use_traditional_colors_ == enabled) {
+        return;
+    }
+    use_traditional_colors_ = enabled;
+    update();
+}
+
+bool BaguaWheel::IsEarlierHeaven() const {
+    return earlier_heaven_;
+}
+
+void BaguaWheel::SetEarlierHeaven(bool earlier_heaven) {
+    if (earlier_heaven_ == earlier_heaven) {
+        return;
+    }
+    earlier_heaven_ = earlier_heaven;
     update();
 }
 
@@ -295,14 +351,18 @@ void BaguaWheel::DrawTrigrams(QPainter& painter, qreal outer_radius, qreal inner
     constexpr qreal kLineGapDeg = 8.0;
 
     const qreal radii[3] = {line_radius_top, line_radius_middle, line_radius_bottom};
+    const int* order = earlier_heaven_ ? kEarlierHeavenOrder : kLaterHeavenOrder;
 
     for (int i = 0; i < 8; ++i) {
-        const Trigram& trigram = kTrigrams[i];
+        const Trigram& trigram = kTrigrams[order[i]];
         const bool solid[3] = {trigram.top, trigram.middle, trigram.bottom};
+        const QColor element_color = TraditionalElementColor(trigram.element);
+        const QColor line_color = use_traditional_colors_ ? element_color : theme.accent.accent;
+        const QColor label_color = use_traditional_colors_ ? element_color : theme.ink;
         painter.save();
         painter.rotate(i * 45.0);
 
-        painter.setPen(QPen(theme.accent.accent, pen_width, Qt::SolidLine, Qt::RoundCap, Qt::MiterJoin));
+        painter.setPen(QPen(line_color, pen_width, Qt::SolidLine, Qt::RoundCap, Qt::MiterJoin));
         for (int line = 0; line < 3; ++line) {
             const qreal r = radii[line];
             const QRectF rect(-r, -r, 2.0 * r, 2.0 * r);
@@ -319,7 +379,7 @@ void BaguaWheel::DrawTrigrams(QPainter& painter, qreal outer_radius, qreal inner
         font.setPixelSize(qMax(8, qRound(font_px)));
         font.setFamily(QStringLiteral("KaiTi"));
         painter.setFont(font);
-        painter.setPen(theme.ink);
+        painter.setPen(label_color);
         const QFontMetrics metrics(font);
         const QString name = QString::fromUtf8(trigram.name);
         const qreal width = metrics.horizontalAdvance(name);

@@ -203,7 +203,23 @@ trigram_switch.click()
 check(wait_for(lambda: wheel.properties().get("showTrigrams") is False), "BaguaWheel 八卦未隐藏")
 trigram_switch.click()
 check(wait_for(lambda: wheel.properties().get("showTrigrams") is True), "BaguaWheel 八卦未恢复")
-print("  BaguaWheel: 自动旋转/速度/显示开关均正常")
+
+earlier_switch = client.widget(alias="bagua_earlier_switch", wait_active=False)
+check(wheel.properties().get("earlierHeaven") is False, "BaguaWheel 默认应为后天八卦")
+earlier_switch.click()
+check(wait_for(lambda: wheel.properties().get("earlierHeaven") is True), "BaguaWheel 未切到先天八卦")
+check(wait_for(lambda: "先天八卦" in (bagua_status.properties().get("text") or "")),
+      "BaguaWheel 切到先天八卦后状态栏未更新: %r" % bagua_status.properties().get("text"))
+earlier_switch.click()
+check(wait_for(lambda: wheel.properties().get("earlierHeaven") is False), "BaguaWheel 未恢复后天八卦")
+
+traditional_switch = client.widget(alias="bagua_traditional_switch", wait_active=False)
+check(wheel.properties().get("useTraditionalColors") is False, "BaguaWheel 默认应使用主题色")
+traditional_switch.click()
+check(wait_for(lambda: wheel.properties().get("useTraditionalColors") is True), "BaguaWheel 未切到传统五行色")
+traditional_switch.click()
+check(wait_for(lambda: wheel.properties().get("useTraditionalColors") is False), "BaguaWheel 未恢复主题色")
+print("  BaguaWheel: 自动旋转/速度/显示/先后天八卦/五行色开关均正常")
 
 # --- 切回 DonutMenu 页签 ---
 tabbar.set_current_tab("DonutMenu")

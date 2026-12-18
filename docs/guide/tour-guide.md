@@ -38,7 +38,7 @@ src/tour/
   tour_overlay_presenter.* / tour_bridge.*   外部高亮桥（见下）
 src/app/pages/guide/tour_topics.*  本仓真实界面的引导主题（目标运行时解析）
 src/app/shared/tour_theme_bridge.* 把本仓 theme_style 接到 tour
-src/tests/tour_geometry_test.cpp   几何单测
+tests/unit/tour_geometry_test.cpp   几何单测
 ```
 
 ## 主题接线

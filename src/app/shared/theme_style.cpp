@@ -244,18 +244,38 @@ QVector<StyleSheetProvider>& StyleSheetProviders() {
 }  // namespace
 
 const QVector<AccentPreset>& AccentPresets() {
+    // Windows 11 设置 -> 个性化 -> 颜色 的 48 色强调色调色板，按界面顺序排列
     static const QVector<AccentPreset> presets = {
-        {QStringLiteral("青"), QStringLiteral("#0F766E")},     {QStringLiteral("蓝"), QStringLiteral("#0078D4")},
-        {QStringLiteral("绿"), QStringLiteral("#15803D")},     {QStringLiteral("柠檬绿"), QStringLiteral("#4D7C0F")},
-        {QStringLiteral("琥珀黄"), QStringLiteral("#A16207")}, {QStringLiteral("橙"), QStringLiteral("#C2410C")},
-        {QStringLiteral("红"), QStringLiteral("#B91C1C")},     {QStringLiteral("紫"), QStringLiteral("#6D28D9")},
-        {QStringLiteral("粉"), QStringLiteral("#BE185D")},     {QStringLiteral("石板灰"), QStringLiteral("#475569")},
+        {QStringLiteral("金黄"), QStringLiteral("#FFB900")},   {QStringLiteral("橙黄"), QStringLiteral("#FF8C00")},
+        {QStringLiteral("亮橙"), QStringLiteral("#F7630C")},   {QStringLiteral("赭橙"), QStringLiteral("#CA5010")},
+        {QStringLiteral("赤橙"), QStringLiteral("#DA3B01")},   {QStringLiteral("珊瑚"), QStringLiteral("#EF6950")},
+        {QStringLiteral("砖红"), QStringLiteral("#D13438")},   {QStringLiteral("鲜红"), QStringLiteral("#FF4343")},
+        {QStringLiteral("玫红"), QStringLiteral("#E74856")},   {QStringLiteral("正红"), QStringLiteral("#E81123")},
+        {QStringLiteral("桃红"), QStringLiteral("#EA005E")},   {QStringLiteral("玫紫"), QStringLiteral("#C30052")},
+        {QStringLiteral("品红"), QStringLiteral("#E3008C")},   {QStringLiteral("紫红"), QStringLiteral("#BF0077")},
+        {QStringLiteral("兰紫"), QStringLiteral("#C239B3")},   {QStringLiteral("深紫"), QStringLiteral("#9A0089")},
+        {QStringLiteral("蔚蓝"), QStringLiteral("#0078D4")},   {QStringLiteral("钴蓝"), QStringLiteral("#0063B1")},
+        {QStringLiteral("浅紫"), QStringLiteral("#8E8CD8")},   {QStringLiteral("靛蓝"), QStringLiteral("#6B69D6")},
+        {QStringLiteral("紫罗兰"), QStringLiteral("#8764B8")}, {QStringLiteral("葡萄紫"), QStringLiteral("#744DA9")},
+        {QStringLiteral("亮紫"), QStringLiteral("#B146C2")},   {QStringLiteral("紫晶"), QStringLiteral("#881798")},
+        {QStringLiteral("蓝绿"), QStringLiteral("#0099BC")},   {QStringLiteral("钢青"), QStringLiteral("#2D7D9A")},
+        {QStringLiteral("青色"), QStringLiteral("#00B7C3")},   {QStringLiteral("深青"), QStringLiteral("#038387")},
+        {QStringLiteral("碧绿"), QStringLiteral("#00B294")},   {QStringLiteral("松绿"), QStringLiteral("#018574")},
+        {QStringLiteral("翠绿"), QStringLiteral("#00CC6A")},   {QStringLiteral("森林绿"), QStringLiteral("#10893E")},
+        {QStringLiteral("暖灰"), QStringLiteral("#7A7574")},   {QStringLiteral("深灰"), QStringLiteral("#5D5A58")},
+        {QStringLiteral("蓝灰"), QStringLiteral("#68768A")},   {QStringLiteral("石板灰"), QStringLiteral("#515C6B")},
+        {QStringLiteral("灰绿"), QStringLiteral("#567C73")},   {QStringLiteral("墨绿"), QStringLiteral("#486860")},
+        {QStringLiteral("橄榄绿"), QStringLiteral("#498205")}, {QStringLiteral("草绿"), QStringLiteral("#107C10")},
+        {QStringLiteral("中灰"), QStringLiteral("#767676")},   {QStringLiteral("炭灰"), QStringLiteral("#4C4A48")},
+        {QStringLiteral("雾灰"), QStringLiteral("#69797E")},   {QStringLiteral("深蓝灰"), QStringLiteral("#4A5459")},
+        {QStringLiteral("苔绿"), QStringLiteral("#647C64")},   {QStringLiteral("暗灰绿"), QStringLiteral("#525E54")},
+        {QStringLiteral("橄榄棕"), QStringLiteral("#847545")}, {QStringLiteral("卡其"), QStringLiteral("#7E735F")},
     };
     return presets;
 }
 
 QString DefaultAccentHex() {
-    return AccentPresets().first().hex;
+    return QString::fromLatin1(kConfigAppearanceAccentDefault);
 }
 
 const QVector<ColorScheme>& ColorSchemes() {

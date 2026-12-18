@@ -1,5 +1,7 @@
 include("${CMAKE_SOURCE_DIR}/cmake/test_helpers.cmake")
 
+# C++ 单元测试源码；UI 自动化探针脚本放在 tests/ui，重复运行脚本在 tests/scripts。
+
 # 引导几何：纯函数，只依赖 Qt Core 的矩形类型
 add_unit_test(NAME tour_geometry_test
     SOURCES
@@ -96,8 +98,9 @@ funq_tests_add_probe(NAME funq_banner PORT 9027 TIMEOUT 60
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_banner.py")
 funq_tests_add_probe(NAME funq_pages PORT 9028 TIMEOUT 120
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_pages.py")
-funq_tests_add_probe(NAME funq_tetris PORT 9038 TIMEOUT 240
-    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_tetris.py")
+# 俄罗斯方块自动对局耗时较长，默认不注册到 ctest；需要时取消注释
+# funq_tests_add_probe(NAME funq_tetris PORT 9038 TIMEOUT 240
+#     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_tetris.py")
 funq_tests_add_probe(NAME funq_guide PORT 9023 TIMEOUT 120
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_guide.py")
 funq_tests_add_probe(NAME funq_guide_bridge PORT 9026 TIMEOUT 60

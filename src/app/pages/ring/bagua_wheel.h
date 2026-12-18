@@ -19,6 +19,8 @@ class BaguaWheel : public QWidget {
     Q_PROPERTY(qreal rotationSpeed READ RotationSpeed WRITE SetRotationSpeed)
     Q_PROPERTY(bool showSolarTerms READ ShowSolarTerms WRITE SetShowSolarTerms)
     Q_PROPERTY(bool showTrigrams READ ShowTrigrams WRITE SetShowTrigrams)
+    Q_PROPERTY(bool useTraditionalColors READ UseTraditionalColors WRITE SetUseTraditionalColors)
+    Q_PROPERTY(bool earlierHeaven READ IsEarlierHeaven WRITE SetEarlierHeaven)
     Q_PROPERTY(qreal rotationDegrees READ RotationDegrees)
     Q_DISABLE_COPY(BaguaWheel)
 
@@ -36,6 +38,10 @@ public:
     void SetShowSolarTerms(bool visible);
     bool ShowTrigrams() const;
     void SetShowTrigrams(bool visible);
+    bool UseTraditionalColors() const;
+    void SetUseTraditionalColors(bool enabled);
+    bool IsEarlierHeaven() const;
+    void SetEarlierHeaven(bool earlier_heaven);
     qreal RotationDegrees() const;
 
 protected:
@@ -60,6 +66,8 @@ private:
     bool auto_rotate_ = true;
     bool show_solar_terms_ = true;
     bool show_trigrams_ = true;
+    bool use_traditional_colors_ = false;
+    bool earlier_heaven_ = false;
 };
 
 #endif  // QWIDGET_NEW_UI_PAGES_RING_BAGUA_WHEEL_H_

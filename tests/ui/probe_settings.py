@@ -119,7 +119,8 @@ tab_orig = int(tab_appearance.properties().get("currentIndex"))
 scale_orig = int(ui_scale.properties().get("currentIndex"))
 scheme_count = int(scheme.properties().get("count") or 0)
 accent_count = int(accent.properties().get("count") or 0)
-check(scheme_count >= 1 and accent_count >= 1, "配色或强调色下拉为空")
+check(scheme_count >= 1 and accent_count >= 48,
+      "配色或强调色下拉为空/选项不足: scheme=%d accent=%d" % (scheme_count, accent_count))
 
 try:
     scheme.set_property("currentIndex", 0)

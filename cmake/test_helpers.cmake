@@ -1,6 +1,6 @@
 # test_helpers.cmake - 单元测试公共配置与 add_unit_test()
 #
-# 由 src/tests/CMakeLists.txt 引入；各测试目录直接用 add_unit_test(...)。
+# 由 tests/unit/CMakeLists.txt 引入；各测试目录直接用 add_unit_test(...)。
 # 与 eph205 的同名文件思路一致：统一输出目录、gtest 链接、C++ 标准、
 # Qt 运行环境变量与 CTest 注册。Qt 测试的环境变量只在 Windows 注入。
 

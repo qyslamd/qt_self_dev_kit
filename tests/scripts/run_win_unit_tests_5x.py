@@ -4,7 +4,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 BUILD = ROOT / "build" / "msvc2019-ninja-x86-relwithdebinfo"
 ROUNDS = 5
 FILTER = "^funq_"

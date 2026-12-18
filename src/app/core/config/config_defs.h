@@ -15,7 +15,7 @@ constexpr const char* kConfigAppearanceThemeDefault = kAppearanceThemeSystem;
 
 // 强调色：存预设的 hex，设置页只允许选内置预设
 constexpr const char* kConfigAppearanceAccent = "appearance/accent";
-constexpr const char* kConfigAppearanceAccentDefault = "#0F766E";
+constexpr const char* kConfigAppearanceAccentDefault = "#0078D4";
 
 // 配色方案：auto = 跟随主题与强调色；其余是内置方案的 id（只能选，不能配）。
 // 方案自带画布/表面/文字与强调色，改完即时生效

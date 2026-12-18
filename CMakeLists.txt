@@ -150,7 +150,10 @@ add_subdirectory("${CMAKE_SOURCE_DIR}/src/funq_embed")
 # 本仓
 #===============================================================================
 
-# BUILD_TESTING 选项与 enable_testing()，测试目录由 src 决定挂不挂
+# BUILD_TESTING 选项与 enable_testing()；C++ 单测在 tests/unit，UI 探针在 tests/ui
 include(CTest)
 
 add_subdirectory(src)
+if(BUILD_TESTING)
+    add_subdirectory(tests/unit)
+endif()

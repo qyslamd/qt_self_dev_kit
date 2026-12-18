@@ -767,6 +767,24 @@ QWidget* RingPage::BuildBaguaTab() {
     connect(trigram_switch, &QAbstractButton::clicked, this,
             [wheel](bool checked) { wheel->SetShowTrigrams(checked); });
 
+    QuickSwitch* earlier_switch = nullptr;
+    inspector.layout->addWidget(SwitchRow(inspector.panel, QStringLiteral("先天八卦 EarlierHeaven"), &earlier_switch));
+    earlier_switch->setObjectName(QStringLiteral("bagua-earlier-switch"));
+    earlier_switch->setChecked(wheel->IsEarlierHeaven());
+    connect(earlier_switch, &QAbstractButton::clicked, this, [wheel, status](bool checked) {
+        wheel->SetEarlierHeaven(checked);
+        status->setText(checked ? QStringLiteral("先天八卦：乾南坤北、离东坎西；平移坐标中心后按扇区旋转绘制")
+                                : QStringLiteral("后天八卦：离南坎北、震东兑西；平移坐标中心后按扇区旋转绘制"));
+    });
+
+    QuickSwitch* traditional_switch = nullptr;
+    inspector.layout->addWidget(
+        SwitchRow(inspector.panel, QStringLiteral("传统五行色 TraditionalColors"), &traditional_switch));
+    traditional_switch->setObjectName(QStringLiteral("bagua-traditional-switch"));
+    traditional_switch->setChecked(wheel->UseTraditionalColors());
+    connect(traditional_switch, &QAbstractButton::clicked, this,
+            [wheel](bool checked) { wheel->SetUseTraditionalColors(checked); });
+
     inspector.layout->addStretch(1);
     auto* hint = new QLabel(
         QStringLiteral("绘制顺序：translate 到圆心 → rotate 到扇区角度 → 在统一的顶部局部坐标里画弧线和文字。"),

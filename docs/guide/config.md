@@ -20,7 +20,7 @@
 | 键 | 默认值 | 说明 |
 | --- | --- | --- |
 | `appearance/theme` | `system` | `system` 使用系统调色板与系统深浅色（配色方案/强调色不生效） / `light` / `dark`；即时生效 |
-| `appearance/accent` | `#0F766E` | 强调色 hex，设置页只能选内置预设；即时生效 |
+| `appearance/accent` | `#0078D4` | 强调色 hex，设置页从 Windows 11 强调色调色板（48 色）中选择；即时生效 |
 | `appearance/color_scheme` | `auto` | `auto` = 主题与强调色推导；其余为内置方案 id（如 `night-neon`）；即时生效 |
 | `appearance/tab_position` | `top` | `top`（标签进标题栏，Chrome 风格）/ `left`（左侧可收起抽屉，悬停展开），即时生效 |
 | `appearance/tab_appearance` | `chrome` | `chrome`（圆角胶囊）/ `puzzle`（拼图块），即时生效 |
