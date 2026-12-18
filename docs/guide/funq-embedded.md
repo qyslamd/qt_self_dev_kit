@@ -77,7 +77,7 @@ funq_tooltip / funq_gallery / funq_shell / funq_home / funq_demo / funq_close。
 | `probe_banner.py` | 横幅增删、锚点与增长方向 |
 | `probe_guide.py` / `probe_guide_bridge.py` | 引导演示与外部高亮桥 |
 | `probe_donut.py` / `probe_donut_capability.py` | 环形菜单属性面板与像素级自绘能力 |
-| `probe_ring.py` | 环形导航页三个页签切换及两个 RadialNavigator 的按钮点击回显 |
+| `probe_ring.py` | 环形导航页五个页签切换、RadialNavigator 属性面板、MultiRingMenu 与 BaguaWheel 交互回显 |
 
 为方便外部断言，外壳与共享组件补了少量只读属性或带参槽：
 

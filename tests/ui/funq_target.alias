@@ -122,7 +122,7 @@ home_card_gallery = MainWindow::central-area::content-area::content-stack::home-
 home_card_about = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-card-about
 home_card_settings = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-card-settings
 
-# 环形导航页：QTabWidget 三个页签并存，默认页签是 DonutMenu
+# 环形导航页：QTabWidget 五个页签并存，默认页签是 DonutMenu
 ring_tabs = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs
 ring_tabbar = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_tabbar
 
@@ -144,7 +144,38 @@ donut_context_switch = MainWindow::central-area::content-area::content-stack::ri
 donut_subring_switch = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::donut-tab::donut-scroll::qt_scrollarea_viewport::donut-panel::QWidget-7::donut-subring-switch
 
 # 两个 RadialNavigator 演示页
+radial_tab = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::radial-tab
 radial_navigator = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::radial-tab::radial-stage::radial-navigator
 radial_status = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::radial-tab::radial-stage::radial-status
+radial_inspector = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::radial-tab::radial-inspector
+radial_outer_slider = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::radial-tab::radial-inspector::qt_scrollarea_viewport::radial-inspector-panel::QWidget::radial-outer-slider
+radial_inner_slider = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::radial-tab::radial-inspector::qt_scrollarea_viewport::radial-inspector-panel::QWidget-1::radial-inner-slider
+radial_start_angle_slider = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::radial-tab::radial-inspector::qt_scrollarea_viewport::radial-inspector-panel::QWidget-2::radial-start-angle-slider
+radial_switch_radius_slider = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::radial-tab::radial-inspector::qt_scrollarea_viewport::radial-inspector-panel::QWidget-3::radial-switch-radius-slider
+radial_duration_slider = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::radial-tab::radial-inspector::qt_scrollarea_viewport::radial-inspector-panel::QWidget-4::radial-duration-slider
+radial_animated_switch = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::radial-tab::radial-inspector::qt_scrollarea_viewport::radial-inspector-panel::QWidget-5::radial-animated-switch
+radial_v1_tab = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::radial-v1-tab
 radial_v1_navigator = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::radial-v1-tab::radial-v1-stage::radial-navigator-v1
 radial_v1_status = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::radial-v1-tab::radial-v1-stage::radial-v1-status
+radial_v1_inspector = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::radial-v1-tab::radial-v1-inspector
+radial_v1_base_slider = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::radial-v1-tab::radial-v1-inspector::qt_scrollarea_viewport::radial-v1-inspector-panel::QWidget::radial-v1-base-slider
+radial_v1_item_slider = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::radial-v1-tab::radial-v1-inspector::qt_scrollarea_viewport::radial-v1-inspector-panel::QWidget-1::radial-v1-item-slider
+radial_v1_start_angle_slider = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::radial-v1-tab::radial-v1-inspector::qt_scrollarea_viewport::radial-v1-inspector-panel::QWidget-2::radial-v1-start-angle-slider
+radial_v1_duration_slider = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::radial-v1-tab::radial-v1-inspector::qt_scrollarea_viewport::radial-v1-inspector-panel::QWidget-3::radial-v1-duration-slider
+radial_v1_stagger_slider = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::radial-v1-tab::radial-v1-inspector::qt_scrollarea_viewport::radial-v1-inspector-panel::QWidget-4::radial-v1-stagger-slider
+radial_v1_outside_switch = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::radial-v1-tab::radial-v1-inspector::qt_scrollarea_viewport::radial-v1-inspector-panel::QWidget-5::radial-v1-outside-switch
+
+# MultiRingMenu 演示页
+multi_ring_tab = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::multi-ring-tab
+multi_ring_menu = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::multi-ring-tab::multi-ring-stage::multi-ring-menu
+multi_ring_status = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::multi-ring-tab::multi-ring-stage::multi-ring-status
+
+# BaguaWheel 演示页
+bagua_tab = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::bagua-tab
+bagua_wheel = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::bagua-tab::bagua-stage::bagua-wheel
+bagua_status = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::bagua-tab::bagua-stage::bagua-status
+bagua_inspector = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::bagua-tab::bagua-inspector
+bagua_speed_slider = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::bagua-tab::bagua-inspector::qt_scrollarea_viewport::bagua-inspector-panel::QWidget::bagua-speed-slider
+bagua_auto_switch = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::bagua-tab::bagua-inspector::qt_scrollarea_viewport::bagua-inspector-panel::QWidget-1::bagua-auto-switch
+bagua_solar_switch = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::bagua-tab::bagua-inspector::qt_scrollarea_viewport::bagua-inspector-panel::QWidget-2::bagua-solar-switch
+bagua_trigram_switch = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::bagua-tab::bagua-inspector::qt_scrollarea_viewport::bagua-inspector-panel::QWidget-3::bagua-trigram-switch

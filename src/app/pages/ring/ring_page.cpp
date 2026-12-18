@@ -1,5 +1,7 @@
 #include "pages/ring/ring_page.h"
 
+#include "pages/ring/bagua_wheel.h"
+#include "pages/ring/multi_ring_menu.h"
 #include "pages/ring/radial_navigator.h"
 #include "pages/ring/radial_navigator_v1.h"
 #include "shared/quick_switch.h"
@@ -12,20 +14,25 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPainter>
+#include <QPalette>
 #include <QPixmap>
 #include <QPushButton>
 #include <QScrollArea>
+#include <QSignalBlocker>
 #include <QSlider>
 #include <QTabWidget>
 #include <QTimer>
 #include <QToolButton>
 #include <QVBoxLayout>
+#include <QVariant>
 #include <algorithm>
 
 namespace {
 
 // 滑块只走整数：比例类属性按千分之一换算，拖动时不会有浮点抖动
 constexpr int kRatioScale = 1000;
+// 与 RadialNavigatorV1 的几何约束保持一致：底座半径 + 按钮半径不超过该比例
+constexpr qreal kRadialV1MaxOuterExtent = 0.48;
 
 QString HexText(const QColor& color) {
     return color.name(QColor::HexArgb).toUpper();
@@ -132,6 +139,31 @@ QWidget* ColorField(QWidget* parent, const QString& title, QToolButton** button)
     (*button)->setCursor(Qt::PointingHandCursor);
     layout->addWidget(*button);
     return row;
+}
+
+struct Inspector {
+    QScrollArea* scroll = nullptr;
+    QWidget* panel = nullptr;
+    QVBoxLayout* layout = nullptr;
+};
+
+// 右侧属性栏：和 DonutMenu 的属性面板同一套布局约定
+Inspector MakeInspector(QWidget* parent, const QString& object_name) {
+    Inspector inspector;
+    inspector.scroll = new QScrollArea(parent);
+    inspector.scroll->setObjectName(object_name);
+    inspector.scroll->setWidgetResizable(true);
+    inspector.scroll->setFrameShape(QFrame::NoFrame);
+    inspector.scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    inspector.scroll->setFixedWidth(320);
+
+    inspector.panel = new QWidget(inspector.scroll);
+    inspector.panel->setObjectName(object_name + QStringLiteral("-panel"));
+    inspector.layout = new QVBoxLayout(inspector.panel);
+    inspector.layout->setContentsMargins(18, 18, 18, 18);
+    inspector.layout->setSpacing(12);
+    inspector.scroll->setWidget(inspector.panel);
+    return inspector;
 }
 
 donut::DonutItem Item(const QString& id, const QString& label, const QString& caption = QString()) {
@@ -275,6 +307,34 @@ QString DemoTitle(int index) {
     return QString::fromUtf8(kDemoButtons[index].title);
 }
 
+QString ControlButtonName(MultiRingMenu::ControlButton button) {
+    switch (button) {
+    case MultiRingMenu::ControlButton::Close:
+        return QStringLiteral("Close");
+    case MultiRingMenu::ControlButton::Settings:
+        return QStringLiteral("Settings");
+    case MultiRingMenu::ControlButton::RotateLeft:
+        return QStringLiteral("RotateLeft");
+    case MultiRingMenu::ControlButton::RotateRight:
+        return QStringLiteral("RotateRight");
+    }
+    return QStringLiteral("Unknown");
+}
+
+QString ControlButtonLabel(MultiRingMenu::ControlButton button) {
+    switch (button) {
+    case MultiRingMenu::ControlButton::Close:
+        return QStringLiteral("关闭");
+    case MultiRingMenu::ControlButton::Settings:
+        return QStringLiteral("设置");
+    case MultiRingMenu::ControlButton::RotateLeft:
+        return QStringLiteral("向左旋转");
+    case MultiRingMenu::ControlButton::RotateRight:
+        return QStringLiteral("向右旋转");
+    }
+    return QStringLiteral("未知");
+}
+
 }  // namespace
 
 RingPage::RingPage(QWidget* parent) : QWidget(parent) {
@@ -302,6 +362,8 @@ RingPage::RingPage(QWidget* parent) : QWidget(parent) {
     tabs_->addTab(BuildDonutTab(), QStringLiteral("DonutMenu"));
     tabs_->addTab(BuildRadialTab(), QStringLiteral("RadialNavigator"));
     tabs_->addTab(BuildRadialV1Tab(), QStringLiteral("RadialNavigatorV1"));
+    tabs_->addTab(BuildMultiRingTab(), QStringLiteral("MultiRingMenu"));
+    tabs_->addTab(BuildBaguaTab(), QStringLiteral("BaguaWheel"));
     root->addWidget(tabs_);
 
     WireMenuSignals();
@@ -322,8 +384,9 @@ QWidget* RingPage::BuildDonutTab() {
 QWidget* RingPage::BuildRadialTab() {
     auto* page = new QWidget(this);
     page->setObjectName(QStringLiteral("radial-tab"));
-    auto* layout = new QVBoxLayout(page);
+    auto* layout = new QHBoxLayout(page);
     layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(18);
 
     auto* stage = new QFrame(page);
     stage->setObjectName(QStringLiteral("radial-stage"));
@@ -351,16 +414,95 @@ QWidget* RingPage::BuildRadialTab() {
         status->setText(QStringLiteral("buttonClicked(%1)：%2").arg(index).arg(DemoTitle(index)));
     });
     navigator->setCurrentIndex(0);
-
     layout->addWidget(stage, 1);
+
+    Inspector inspector = MakeInspector(page, QStringLiteral("radial-inspector"));
+    inspector.layout->addWidget(MakeSectionTitle(QStringLiteral("几何与动画"), inspector.panel));
+
+    QSlider* outer_slider = nullptr;
+    QLabel* outer_value = nullptr;
+    inspector.layout->addWidget(
+        SliderField(inspector.panel, QStringLiteral("外半径 OuterRadius"), 700, 1000, &outer_slider, &outer_value));
+    outer_slider->setObjectName(QStringLiteral("radial-outer-slider"));
+    outer_slider->setValue(qRound(navigator->outerRadiusRatio() * kRatioScale));
+    outer_value->setText(QString::number(navigator->outerRadiusRatio(), 'f', 2));
+    connect(outer_slider, &QSlider::valueChanged, this, [navigator, outer_value](int value) {
+        navigator->setOuterRadiusRatio(value / double(kRatioScale));
+        outer_value->setText(QString::number(navigator->outerRadiusRatio(), 'f', 2));
+    });
+
+    QSlider* inner_slider = nullptr;
+    QLabel* inner_value = nullptr;
+    inspector.layout->addWidget(
+        SliderField(inspector.panel, QStringLiteral("内半径 InnerRadius"), 200, 650, &inner_slider, &inner_value));
+    inner_slider->setObjectName(QStringLiteral("radial-inner-slider"));
+    inner_slider->setValue(qRound(navigator->innerRadiusRatio() * kRatioScale));
+    inner_value->setText(QString::number(navigator->innerRadiusRatio(), 'f', 2));
+    connect(inner_slider, &QSlider::valueChanged, this, [navigator, inner_value](int value) {
+        navigator->setInnerRadiusRatio(value / double(kRatioScale));
+        inner_value->setText(QString::number(navigator->innerRadiusRatio(), 'f', 2));
+    });
+
+    QSlider* angle_slider = nullptr;
+    QLabel* angle_value = nullptr;
+    inspector.layout->addWidget(
+        SliderField(inspector.panel, QStringLiteral("起始角 StartAngle"), 0, 360, &angle_slider, &angle_value));
+    angle_slider->setObjectName(QStringLiteral("radial-start-angle-slider"));
+    angle_slider->setValue(qRound(navigator->drawingStartAngle()));
+    angle_value->setText(QStringLiteral("%1°").arg(qRound(navigator->drawingStartAngle())));
+    connect(angle_slider, &QSlider::valueChanged, this, [navigator, angle_value](int value) {
+        navigator->setDrawingStartAngle(value);
+        angle_value->setText(QStringLiteral("%1°").arg(qRound(navigator->drawingStartAngle())));
+    });
+
+    QSlider* switch_slider = nullptr;
+    QLabel* switch_value = nullptr;
+    inspector.layout->addWidget(
+        SliderField(inspector.panel, QStringLiteral("开关半径 SwitchRadius"), 60, 180, &switch_slider, &switch_value));
+    switch_slider->setObjectName(QStringLiteral("radial-switch-radius-slider"));
+    switch_slider->setValue(qRound(navigator->switchRadiusRatio() * kRatioScale));
+    switch_value->setText(QString::number(navigator->switchRadiusRatio(), 'f', 2));
+    connect(switch_slider, &QSlider::valueChanged, this, [navigator, switch_value](int value) {
+        navigator->setSwitchRadiusRatio(value / double(kRatioScale));
+        switch_value->setText(QString::number(navigator->switchRadiusRatio(), 'f', 2));
+    });
+
+    QSlider* duration_slider = nullptr;
+    QLabel* duration_value = nullptr;
+    inspector.layout->addWidget(SliderField(inspector.panel, QStringLiteral("动画时长 Duration"), 200, 1500,
+                                            &duration_slider, &duration_value));
+    duration_slider->setObjectName(QStringLiteral("radial-duration-slider"));
+    duration_slider->setSingleStep(50);
+    duration_slider->setPageStep(100);
+    duration_slider->setValue(navigator->animationDuration());
+    duration_value->setText(QStringLiteral("%1 ms").arg(navigator->animationDuration()));
+    connect(duration_slider, &QSlider::valueChanged, this, [navigator, duration_value](int value) {
+        navigator->setAnimationDuration(value);
+        duration_value->setText(QStringLiteral("%1 ms").arg(navigator->animationDuration()));
+    });
+
+    QuickSwitch* animated_switch = nullptr;
+    inspector.layout->addWidget(SwitchRow(inspector.panel, QStringLiteral("展开动画 Animated"), &animated_switch));
+    animated_switch->setObjectName(QStringLiteral("radial-animated-switch"));
+    animated_switch->setChecked(navigator->isAnimated());
+    connect(animated_switch, &QAbstractButton::clicked, this,
+            [navigator](bool checked) { navigator->setAnimated(checked); });
+
+    inspector.layout->addStretch(1);
+    auto* hint = new QLabel(QStringLiteral("滑块实时写入 RadialNavigator；样式和配色跟随当前主题。"), inspector.panel);
+    hint->setObjectName(QStringLiteral("donut-status"));
+    hint->setWordWrap(true);
+    inspector.layout->addWidget(hint);
+    layout->addWidget(inspector.scroll, 0);
     return page;
 }
 
 QWidget* RingPage::BuildRadialV1Tab() {
     auto* page = new QWidget(this);
     page->setObjectName(QStringLiteral("radial-v1-tab"));
-    auto* layout = new QVBoxLayout(page);
+    auto* layout = new QHBoxLayout(page);
     layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(18);
 
     auto* stage = new QFrame(page);
     stage->setObjectName(QStringLiteral("radial-v1-stage"));
@@ -372,6 +514,8 @@ QWidget* RingPage::BuildRadialV1Tab() {
     navigator->setObjectName(QStringLiteral("radial-navigator-v1"));
     navigator->setMinimumSize(360, 360);
     navigator->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    // 演示页右侧有属性面板，点击面板不应把菜单收起；需要时可在面板里打开
+    navigator->setDismissOnOutsideClick(false);
     stage_layout->addWidget(navigator, 1);
 
     auto* status = new QLabel(QStringLiteral("图标在上、文字在下；点击中心圆形开关展开或收起"), stage);
@@ -390,8 +534,247 @@ QWidget* RingPage::BuildRadialV1Tab() {
             QString::fromUtf8(item.tooltip), QColor());
     }
     navigator->setCurrentIndex(0);
-
     layout->addWidget(stage, 1);
+
+    Inspector inspector = MakeInspector(page, QStringLiteral("radial-v1-inspector"));
+    inspector.layout->addWidget(MakeSectionTitle(QStringLiteral("几何与动画"), inspector.panel));
+
+    QSlider* base_slider = nullptr;
+    QLabel* base_value = nullptr;
+    inspector.layout->addWidget(
+        SliderField(inspector.panel, QStringLiteral("旋转半径 BaseRadius"), 200, 460, &base_slider, &base_value));
+    base_slider->setObjectName(QStringLiteral("radial-v1-base-slider"));
+    base_slider->setValue(qRound(navigator->baseRadiusRatio() * kRatioScale));
+    base_value->setText(QString::number(navigator->baseRadiusRatio(), 'f', 2));
+
+    QSlider* item_slider = nullptr;
+    QLabel* item_value = nullptr;
+    inspector.layout->addWidget(
+        SliderField(inspector.panel, QStringLiteral("按钮尺寸 ItemSize"), 80, 240, &item_slider, &item_value));
+    item_slider->setObjectName(QStringLiteral("radial-v1-item-slider"));
+    item_slider->setValue(qRound(navigator->itemSizeRatio() * kRatioScale));
+    item_value->setText(QString::number(navigator->itemSizeRatio(), 'f', 2));
+
+    // 两个滑块互相约束上限，避免按钮超出控件边界；不靠 setter 截断导致滑块与属性不一致
+    const auto sync_v1_ranges = [navigator, base_slider, item_slider]() {
+        const qreal base = navigator->baseRadiusRatio();
+        const qreal item = navigator->itemSizeRatio();
+        const int base_max = qMin(460, qRound((kRadialV1MaxOuterExtent - item / 2.0) * kRatioScale));
+        const int item_max = qMin(240, qRound(2.0 * (kRadialV1MaxOuterExtent - base) * kRatioScale));
+        if (base_slider->maximum() != base_max) {
+            QSignalBlocker blocker(base_slider);
+            base_slider->setMaximum(qMax(base_slider->minimum(), base_max));
+        }
+        if (item_slider->maximum() != item_max) {
+            QSignalBlocker blocker(item_slider);
+            item_slider->setMaximum(qMax(item_slider->minimum(), item_max));
+        }
+    };
+    sync_v1_ranges();
+
+    connect(base_slider, &QSlider::valueChanged, this, [navigator, base_value, sync_v1_ranges](int value) {
+        navigator->setBaseRadiusRatio(value / double(kRatioScale));
+        base_value->setText(QString::number(navigator->baseRadiusRatio(), 'f', 2));
+        sync_v1_ranges();
+    });
+    connect(item_slider, &QSlider::valueChanged, this, [navigator, item_value, sync_v1_ranges](int value) {
+        navigator->setItemSizeRatio(value / double(kRatioScale));
+        item_value->setText(QString::number(navigator->itemSizeRatio(), 'f', 2));
+        sync_v1_ranges();
+    });
+
+    QSlider* angle_slider = nullptr;
+    QLabel* angle_value = nullptr;
+    inspector.layout->addWidget(
+        SliderField(inspector.panel, QStringLiteral("起始角 StartAngle"), 0, 360, &angle_slider, &angle_value));
+    angle_slider->setObjectName(QStringLiteral("radial-v1-start-angle-slider"));
+    angle_slider->setValue(qRound(navigator->startAngle()));
+    angle_value->setText(QStringLiteral("%1°").arg(qRound(navigator->startAngle())));
+    connect(angle_slider, &QSlider::valueChanged, this, [navigator, angle_value](int value) {
+        navigator->setStartAngle(value);
+        angle_value->setText(QStringLiteral("%1°").arg(qRound(navigator->startAngle())));
+    });
+
+    QSlider* duration_slider = nullptr;
+    QLabel* duration_value = nullptr;
+    inspector.layout->addWidget(SliderField(inspector.panel, QStringLiteral("动画时长 Duration"), 100, 1200,
+                                            &duration_slider, &duration_value));
+    duration_slider->setObjectName(QStringLiteral("radial-v1-duration-slider"));
+    duration_slider->setSingleStep(50);
+    duration_slider->setPageStep(100);
+    duration_slider->setValue(navigator->animationDuration());
+    duration_value->setText(QStringLiteral("%1 ms").arg(navigator->animationDuration()));
+    connect(duration_slider, &QSlider::valueChanged, this, [navigator, duration_value](int value) {
+        navigator->setAnimationDuration(value);
+        duration_value->setText(QStringLiteral("%1 ms").arg(navigator->animationDuration()));
+    });
+
+    QSlider* stagger_slider = nullptr;
+    QLabel* stagger_value = nullptr;
+    inspector.layout->addWidget(
+        SliderField(inspector.panel, QStringLiteral("逐项延迟 Stagger"), 0, 80, &stagger_slider, &stagger_value));
+    stagger_slider->setObjectName(QStringLiteral("radial-v1-stagger-slider"));
+    stagger_slider->setSingleStep(5);
+    stagger_slider->setValue(navigator->staggerMs());
+    stagger_value->setText(QStringLiteral("%1 ms").arg(navigator->staggerMs()));
+    connect(stagger_slider, &QSlider::valueChanged, this, [navigator, stagger_value](int value) {
+        navigator->setStaggerMs(value);
+        stagger_value->setText(QStringLiteral("%1 ms").arg(navigator->staggerMs()));
+    });
+
+    QuickSwitch* outside_switch = nullptr;
+    inspector.layout->addWidget(SwitchRow(inspector.panel, QStringLiteral("点击外部收起"), &outside_switch));
+    outside_switch->setObjectName(QStringLiteral("radial-v1-outside-switch"));
+    outside_switch->setChecked(navigator->dismissOnOutsideClick());
+    connect(outside_switch, &QAbstractButton::clicked, this,
+            [navigator](bool checked) { navigator->setDismissOnOutsideClick(checked); });
+
+    inspector.layout->addStretch(1);
+    auto* hint =
+        new QLabel(QStringLiteral("旋转半径与按钮尺寸互相约束，避免按钮超出边界；样式跟随当前主题。"), inspector.panel);
+    hint->setObjectName(QStringLiteral("donut-status"));
+    hint->setWordWrap(true);
+    inspector.layout->addWidget(hint);
+    layout->addWidget(inspector.scroll, 0);
+    return page;
+}
+
+QWidget* RingPage::BuildMultiRingTab() {
+    auto* page = new QWidget(this);
+    page->setObjectName(QStringLiteral("multi-ring-tab"));
+    auto* layout = new QVBoxLayout(page);
+    layout->setContentsMargins(0, 0, 0, 0);
+
+    auto* stage = new QFrame(page);
+    stage->setObjectName(QStringLiteral("multi-ring-stage"));
+    auto* stage_layout = new QVBoxLayout(stage);
+    stage_layout->setContentsMargins(18, 18, 18, 18);
+    stage_layout->setSpacing(12);
+
+    auto* menu = new MultiRingMenu(stage);
+    menu->setObjectName(QStringLiteral("multi-ring-menu"));
+    menu->setMinimumSize(360, 360);
+    stage_layout->addWidget(menu, 1);
+
+    auto* status = new QLabel(
+        QStringLiteral("点击中心开关展开/收起；内环控制键可旋转、设置、关闭；中环为可勾选项，外环为功能项"), stage);
+    status->setObjectName(QStringLiteral("multi-ring-status"));
+    status->setWordWrap(true);
+    stage_layout->addWidget(status);
+    layout->addWidget(stage, 1);
+
+    struct ToggleSpec {
+        const char* title;
+        const char* tooltip;
+        bool checked;
+    };
+    const ToggleSpec toggles[] = {
+        {"对齐", "切换对齐吸附", false},  {"吸附", "切换网格吸附", true},  {"网格", "显示或隐藏网格", false},
+        {"标尺", "显示或隐藏标尺", true}, {"预览", "切换预览模式", false}, {"锁定", "锁定当前布局", false},
+    };
+    for (const ToggleSpec& item : toggles) {
+        const QString title = QString::fromUtf8(item.title);
+        const int index = menu->AddButton(QPixmap(), title, QString::fromUtf8(item.tooltip), QVariant(title));
+        menu->SetButtonCheckable(index, true);
+        menu->SetButtonChecked(index, item.checked);
+    }
+
+    const QColor icon_color = palette().color(QPalette::WindowText);
+    for (int i = 0; i < kDemoButtonCount; ++i) {
+        const DemoButton& item = kDemoButtons[i];
+        const QString title = QString::fromUtf8(item.title);
+        const QPixmap icon = TintedIcon(QString::fromLatin1(item.icon), icon_color, 26);
+        menu->AddButton(icon, title, QString::fromUtf8(item.tooltip), QVariant(title));
+    }
+
+    connect(menu, &MultiRingMenu::ButtonClicked, this, [menu, status](int index) {
+        status->setText(QStringLiteral("ButtonClicked(%1)：%2").arg(index).arg(menu->ButtonTitle(index)));
+    });
+    connect(menu, &MultiRingMenu::ButtonToggled, this, [menu, status](int index, bool checked) {
+        status->setText(QStringLiteral("ButtonToggled(%1, %2)：%3")
+                            .arg(index)
+                            .arg(checked ? QStringLiteral("true") : QStringLiteral("false"))
+                            .arg(menu->ButtonTitle(index)));
+    });
+    connect(menu, &MultiRingMenu::ControlClicked, this, [menu, status](MultiRingMenu::ControlButton button) {
+        status->setText(QStringLiteral("ControlClicked(%1)：%2，rotation=%3°")
+                            .arg(ControlButtonName(button), ControlButtonLabel(button))
+                            .arg(menu->RotationDegrees()));
+    });
+    connect(menu, &MultiRingMenu::OpenChanged, this, [status](bool open) {
+        status->setText(open ? QStringLiteral("OpenChanged(true)：已展开")
+                             : QStringLiteral("OpenChanged(false)：已收起"));
+    });
+    return page;
+}
+
+QWidget* RingPage::BuildBaguaTab() {
+    auto* page = new QWidget(this);
+    page->setObjectName(QStringLiteral("bagua-tab"));
+    auto* layout = new QHBoxLayout(page);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(18);
+
+    auto* stage = new QFrame(page);
+    stage->setObjectName(QStringLiteral("bagua-stage"));
+    auto* stage_layout = new QVBoxLayout(stage);
+    stage_layout->setContentsMargins(18, 18, 18, 18);
+    stage_layout->setSpacing(12);
+
+    auto* wheel = new BaguaWheel(stage);
+    wheel->setObjectName(QStringLiteral("bagua-wheel"));
+    stage_layout->addWidget(wheel, 1);
+
+    auto* status =
+        new QLabel(QStringLiteral("平移坐标中心后按扇区旋转绘制：外圈刻度、二十四节气、八卦三爻与中心太极"), stage);
+    status->setObjectName(QStringLiteral("bagua-status"));
+    status->setWordWrap(true);
+    stage_layout->addWidget(status);
+    layout->addWidget(stage, 1);
+
+    Inspector inspector = MakeInspector(page, QStringLiteral("bagua-inspector"));
+    inspector.layout->addWidget(MakeSectionTitle(QStringLiteral("旋转与显示"), inspector.panel));
+
+    QSlider* speed_slider = nullptr;
+    QLabel* speed_value = nullptr;
+    inspector.layout->addWidget(
+        SliderField(inspector.panel, QStringLiteral("旋转速度 Speed"), 0, 60, &speed_slider, &speed_value));
+    speed_slider->setObjectName(QStringLiteral("bagua-speed-slider"));
+    speed_slider->setValue(qRound(wheel->RotationSpeed()));
+    speed_value->setText(QStringLiteral("%1 °/s").arg(qRound(wheel->RotationSpeed())));
+    connect(speed_slider, &QSlider::valueChanged, this, [wheel, speed_value](int value) {
+        wheel->SetRotationSpeed(value);
+        speed_value->setText(QStringLiteral("%1 °/s").arg(qRound(wheel->RotationSpeed())));
+    });
+
+    QuickSwitch* auto_switch = nullptr;
+    inspector.layout->addWidget(SwitchRow(inspector.panel, QStringLiteral("自动旋转 AutoRotate"), &auto_switch));
+    auto_switch->setObjectName(QStringLiteral("bagua-auto-switch"));
+    auto_switch->setChecked(wheel->AutoRotate());
+    connect(auto_switch, &QAbstractButton::clicked, this, [wheel](bool checked) { wheel->SetAutoRotate(checked); });
+
+    QuickSwitch* solar_switch = nullptr;
+    inspector.layout->addWidget(SwitchRow(inspector.panel, QStringLiteral("二十四节气 SolarTerms"), &solar_switch));
+    solar_switch->setObjectName(QStringLiteral("bagua-solar-switch"));
+    solar_switch->setChecked(wheel->ShowSolarTerms());
+    connect(solar_switch, &QAbstractButton::clicked, this,
+            [wheel](bool checked) { wheel->SetShowSolarTerms(checked); });
+
+    QuickSwitch* trigram_switch = nullptr;
+    inspector.layout->addWidget(SwitchRow(inspector.panel, QStringLiteral("八卦 Trigrams"), &trigram_switch));
+    trigram_switch->setObjectName(QStringLiteral("bagua-trigram-switch"));
+    trigram_switch->setChecked(wheel->ShowTrigrams());
+    connect(trigram_switch, &QAbstractButton::clicked, this,
+            [wheel](bool checked) { wheel->SetShowTrigrams(checked); });
+
+    inspector.layout->addStretch(1);
+    auto* hint = new QLabel(
+        QStringLiteral("绘制顺序：translate 到圆心 → rotate 到扇区角度 → 在统一的顶部局部坐标里画弧线和文字。"),
+        inspector.panel);
+    hint->setObjectName(QStringLiteral("donut-status"));
+    hint->setWordWrap(true);
+    inspector.layout->addWidget(hint);
+    layout->addWidget(inspector.scroll, 0);
     return page;
 }
 

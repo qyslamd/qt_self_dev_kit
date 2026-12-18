@@ -1,6 +1,9 @@
 #include "pages/ring/radial_navigator_v1.h"
 
+#include "shared/theme_style.h"
+
 #include <QApplication>
+#include <QEvent>
 #include <QHoverEvent>
 #include <QKeyEvent>
 #include <QMouseEvent>
@@ -10,6 +13,16 @@
 #include <QVariantAnimation>
 #include <QtMath>
 #include <utility>
+
+namespace {
+
+QColor WithAlpha(const QColor& color, int alpha) {
+    QColor result = color;
+    result.setAlpha(alpha);
+    return result;
+}
+
+}  // namespace
 
 RadialNavigatorV1::RadialNavigatorV1(QWidget* parent) : QWidget(parent) {
     setAttribute(Qt::WA_Hover, true);
@@ -49,6 +62,99 @@ void RadialNavigatorV1::setCurrentIndex(int index) {
         buttons_[index].selected = true;
     }
     update();
+}
+
+// ---- 可调属性 ----
+bool RadialNavigatorV1::isOpen() const {
+    return menuOpen_;
+}
+
+void RadialNavigatorV1::setOpen(bool open) {
+    if (menuOpen_ == open && anim_group_->state() != QAbstractAnimation::Running) {
+        return;
+    }
+    if (anim_group_->state() == QAbstractAnimation::Running) {
+        anim_group_->stop();
+    }
+    menuOpen_ = open;
+    opening_ = open;
+    progress_ = open ? 1.0 : 0.0;
+    rotateDeg_ = 0.0;
+    for (Button& btn : buttons_) {
+        btn.hover = false;
+    }
+    switchHover_ = false;
+    update();
+}
+
+qreal RadialNavigatorV1::baseRadiusRatio() const {
+    return base_radius_ratio_;
+}
+
+void RadialNavigatorV1::setBaseRadiusRatio(qreal ratio) {
+    ratio = qBound(0.15, ratio, 0.46);
+    ratio = qMin(ratio, kMaxOuterExtentRatio - item_size_ratio_ / 2.0);
+    if (qFuzzyCompare(base_radius_ratio_, ratio)) {
+        return;
+    }
+    base_radius_ratio_ = ratio;
+    update();
+}
+
+qreal RadialNavigatorV1::itemSizeRatio() const {
+    return item_size_ratio_;
+}
+
+void RadialNavigatorV1::setItemSizeRatio(qreal ratio) {
+    ratio = qBound(0.08, ratio, 0.30);
+    ratio = qMin(ratio, 2.0 * (kMaxOuterExtentRatio - base_radius_ratio_));
+    if (qFuzzyCompare(item_size_ratio_, ratio)) {
+        return;
+    }
+    item_size_ratio_ = ratio;
+    update();
+}
+
+qreal RadialNavigatorV1::startAngle() const {
+    return start_angle_;
+}
+
+void RadialNavigatorV1::setStartAngle(qreal angle) {
+    if (qFuzzyCompare(start_angle_, angle)) {
+        return;
+    }
+    start_angle_ = angle;
+    update();
+}
+
+int RadialNavigatorV1::animationDuration() const {
+    return animation_duration_;
+}
+
+void RadialNavigatorV1::setAnimationDuration(int ms) {
+    animation_duration_ = qBound(50, ms, 5000);
+    if (anim_progress_ != nullptr) {
+        anim_progress_->setDuration(animation_duration_);
+    }
+    if (anim_rotate_ != nullptr) {
+        anim_rotate_->setDuration(animation_duration_);
+    }
+}
+
+int RadialNavigatorV1::staggerMs() const {
+    return stagger_ms_;
+}
+
+void RadialNavigatorV1::setStaggerMs(int ms) {
+    stagger_ms_ = qBound(0, ms, 200);
+}
+
+bool RadialNavigatorV1::dismissOnOutsideClick() const {
+    return dismiss_on_outside_click_;
+}
+
+void RadialNavigatorV1::setDismissOnOutsideClick(bool enabled) {
+    dismiss_on_outside_click_ = enabled;
 }
 
 // ---- 事件 ----
@@ -103,11 +209,20 @@ bool RadialNavigatorV1::eventFilter(QObject* obj, QEvent* event) {
         auto* mouse = static_cast<QMouseEvent*>(event);
         QRect global_rect(mapToGlobal(QPoint(0, 0)), size());
         // 点击导航几何之外且菜单展开 → 收起
-        if (menuOpen_ && !global_rect.contains(mouse->globalPos())) {
+        if (dismiss_on_outside_click_ && menuOpen_ && !global_rect.contains(mouse->globalPos()) &&
+            anim_group_->state() != QAbstractAnimation::Running) {
             toggleMenu();
         }
     }
     return QWidget::eventFilter(obj, event);
+}
+
+void RadialNavigatorV1::changeEvent(QEvent* event) {
+    if (event->type() == QEvent::PaletteChange || event->type() == QEvent::StyleChange ||
+        event->type() == QEvent::ApplicationPaletteChange) {
+        update();
+    }
+    QWidget::changeEvent(event);
 }
 
 void RadialNavigatorV1::mouseReleaseEvent(QMouseEvent* event) {
@@ -158,16 +273,20 @@ void RadialNavigatorV1::paintEvent(QPaintEvent*) {
 }
 
 void RadialNavigatorV1::drawBackdrop(QPainter* painter) {
+    const theme_style::ThemePalette theme = theme_style::CurrentThemePalette();
     const QPointF center(width() / 2.0, height() / 2.0);
     // 圆盘半径留 6px 边距，避免顶到 widget 边界导致显示不完整
     const qreal radius = qMin(width(), height()) / 2.0 - 6.0;
-    drawGlow(painter, center, radius + 4.0, QColor(0, 0, 0, 36));
-    painter->setPen(QPen(QColor(255, 255, 255, 100), 1));
-    painter->setBrush(QColor(255, 255, 255, 140));
+    drawGlow(painter, center, radius + 4.0, QColor(0, 0, 0, theme.dark ? 80 : 30));
+    QColor backdrop = theme.card;
+    backdrop.setAlpha(theme.dark ? 210 : 220);
+    painter->setPen(QPen(WithAlpha(theme.border, 200), 1));
+    painter->setBrush(backdrop);
     painter->drawEllipse(center, radius, radius);
 }
 
 void RadialNavigatorV1::drawButton(QPainter* painter, int index) {
+    const theme_style::ThemePalette theme = theme_style::CurrentThemePalette();
     const Button& btn = buttons_[index];
     const QPointF c = buttonCenter(index);
     const qreal r = buttonRadius(index);
@@ -176,23 +295,34 @@ void RadialNavigatorV1::drawButton(QPainter* painter, int index) {
     }
 
     // 阴影 + 悬停/选中柔光
-    drawGlow(painter, c + QPointF(0.0, 2.0), r + 2.0, QColor(0, 0, 0, 26));
+    drawGlow(painter, c + QPointF(0.0, 2.0), r + 2.0, QColor(0, 0, 0, theme.dark ? 70 : 26));
     if (btn.hover || btn.selected) {
-        drawGlow(painter, c, r + 6.0, QColor(0, 120, 212, btn.hover ? 40 : 26));
+        QColor glow = theme.accent.accent;
+        glow.setAlpha(btn.hover ? 70 : 40);
+        drawGlow(painter, c, r + 6.0, glow);
     }
 
     // 主体
-    QColor bg = QColor(255, 255, 255, 128);
+    QColor bg = theme.card;
+    bg.setAlpha(theme.dark ? 225 : 235);
     if (btn.hover) {
-        bg = QColor(0, 120, 212, 30);
+        bg = theme.accent.accent;
+        bg.setAlpha(theme.dark ? 80 : 36);
     } else if (btn.selected) {
-        bg = QColor(0, 120, 212, 40);
+        bg = theme.accent.accent;
+        bg.setAlpha(theme.dark ? 105 : 52);
     } else if (btn.backgroundColor.isValid()) {
         bg = btn.backgroundColor;
-        bg.setAlpha(128);
+        bg.setAlpha(200);
     }
     painter->setBrush(bg);
-    painter->setPen(btn.selected ? QPen(QColor(0, 120, 212), 1.5) : QPen(QColor(255, 255, 255, 100), 1));
+    if (btn.selected) {
+        painter->setPen(QPen(theme.accent.accent, 1.5));
+    } else if (btn.hover) {
+        painter->setPen(QPen(WithAlpha(theme.accent.accent, 170), 1.2));
+    } else {
+        painter->setPen(QPen(WithAlpha(theme.border, 200), 1.0));
+    }
     painter->drawEllipse(c, r, r);
 
     // 图标（上，与下方文字保持间距）
@@ -206,7 +336,7 @@ void RadialNavigatorV1::drawButton(QPainter* painter, int index) {
         font.setPixelSize(r * 0.3);
         font.setBold(btn.selected);
         painter->setFont(font);
-        painter->setPen(btn.selected ? QColor(0, 120, 212) : QColor(0x1a, 0x1a, 0x1a));
+        painter->setPen((btn.selected || btn.hover) ? theme.accent.accent : theme.ink);
         QRectF text_rect = painter->fontMetrics().boundingRect(btn.title);
         const qreal max_w = r * 1.7;
         if (text_rect.width() > 1.0 && text_rect.width() > max_w) {
@@ -220,15 +350,19 @@ void RadialNavigatorV1::drawButton(QPainter* painter, int index) {
 }
 
 void RadialNavigatorV1::drawSwitch(QPainter* painter) {
+    const theme_style::ThemePalette theme = theme_style::CurrentThemePalette();
     const QPointF center(width() / 2.0, height() / 2.0);
     const qreal r = itemSize() / 2.0;
-    drawGlow(painter, center, r + 4.0, QColor(0, 0, 0, 30));
-    painter->setBrush(QColor(255, 255, 255, 225));
-    painter->setPen(switchHover_ ? QPen(QColor(0, 120, 212), 1.5) : QPen(QColor(255, 255, 255, 150), 1));
+    drawGlow(painter, center, r + 4.0, QColor(0, 0, 0, theme.dark ? 70 : 30));
+    QColor fill = theme.card;
+    fill.setAlpha(theme.dark ? 235 : 245);
+    painter->setBrush(fill);
+    painter->setPen(switchHover_ ? QPen(theme.accent.accent, 1.5) : QPen(WithAlpha(theme.border, 220), 1.0));
     painter->drawEllipse(center, r, r);
 
     // + / × 图标（收起显示 +，展开显示 ×）
-    painter->setPen(QPen(QColor(0x1a, 0x1a, 0x1a), 2.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    painter->setPen(
+        QPen(switchHover_ ? theme.accent.accent : theme.ink, 2.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
     const qreal len = r * 0.45;
     if (menuOpen_) {
         painter->drawLine(center + QPointF(-len, -len), center + QPointF(len, len));
@@ -255,11 +389,11 @@ void RadialNavigatorV1::drawGlow(QPainter* painter, const QPointF& center, qreal
 
 // ---- 几何 ----
 qreal RadialNavigatorV1::baseRadius() const {
-    return qMin(width(), height()) * 0.38;
+    return qMin(width(), height()) * base_radius_ratio_;
 }
 
 qreal RadialNavigatorV1::itemSize() const {
-    return qMin(width(), height()) * 0.18;
+    return qMin(width(), height()) * item_size_ratio_;
 }
 
 qreal RadialNavigatorV1::buttonProgress(int index) const {
@@ -271,8 +405,12 @@ qreal RadialNavigatorV1::buttonProgress(int index) const {
     if (!opening_) {
         return progress_;
     }
-    const qreal stagger = kStaggerMs / kAnimationMs;
-    const qreal p = (progress_ - index * stagger) / (1.0 - (n - 1) * stagger);
+    const qreal stagger = qreal(stagger_ms_) / animation_duration_;
+    const qreal remaining = 1.0 - (n - 1) * stagger;
+    if (remaining <= 0.01) {
+        return progress_;
+    }
+    const qreal p = (progress_ - index * stagger) / remaining;
     return qBound(0.0, p, 1.0);
 }
 
@@ -280,7 +418,7 @@ QPointF RadialNavigatorV1::buttonCenter(int index) const {
     const int n = buttons_.size();
     const qreal progress = buttonProgress(index);
     const qreal r = progress * baseRadius();
-    const qreal angle = qDegreesToRadians(index * 360.0 / n + 90.0 + rotateDeg_);
+    const qreal angle = qDegreesToRadians(index * 360.0 / n + start_angle_ + rotateDeg_);
     return QPointF(width() / 2.0 + r * std::cos(angle), height() / 2.0 - r * std::sin(angle));
 }
 
@@ -309,14 +447,14 @@ void RadialNavigatorV1::initAnimation() {
     anim_group_ = new QParallelAnimationGroup(this);
 
     anim_progress_ = new QVariantAnimation(this);
-    anim_progress_->setDuration(kAnimationMs);
+    anim_progress_->setDuration(animation_duration_);
     connect(anim_progress_, &QVariantAnimation::valueChanged, [this](const QVariant& value) {
         progress_ = value.toDouble();
         update();
     });
 
     anim_rotate_ = new QVariantAnimation(this);
-    anim_rotate_->setDuration(kAnimationMs);
+    anim_rotate_->setDuration(animation_duration_);
     connect(anim_rotate_, &QVariantAnimation::valueChanged, [this](const QVariant& value) {
         rotateDeg_ = value.toDouble();
         update();

@@ -15,9 +15,9 @@ class QTimer;
 class QToolButton;
 class QuickSwitch;
 
-// 环形导航页：用 QTabWidget 并排展示三种环形控件：
-// DonutMenu（默认页）、RadialNavigator 与 RadialNavigatorV1。
-// DonutMenu 页保留完整属性面板；另外两页提供按钮演示和事件回显。
+// 环形导航页：用 QTabWidget 并排展示五种环形控件：
+// DonutMenu（默认页）、RadialNavigator、RadialNavigatorV1、MultiRingMenu 与 BaguaWheel。
+// DonutMenu 页保留完整属性面板；其余页提供按钮演示、属性调节和事件回显。
 class RingPage : public QWidget {
     Q_OBJECT
 
@@ -28,6 +28,8 @@ private:
     QWidget* BuildDonutTab();
     QWidget* BuildRadialTab();
     QWidget* BuildRadialV1Tab();
+    QWidget* BuildMultiRingTab();
+    QWidget* BuildBaguaTab();
     QWidget* BuildStage(QWidget* parent);
     QWidget* BuildPanel(QWidget* parent);
 

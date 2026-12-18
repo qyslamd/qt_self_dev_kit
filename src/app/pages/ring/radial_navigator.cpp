@@ -1,9 +1,10 @@
 #include "pages/ring/radial_navigator.h"
 
-#include <QDebug>
+#include "shared/theme_style.h"
+
+#include <QEvent>
 #include <QHelpEvent>
 #include <QHoverEvent>
-#include <QLinearGradient>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPainterPath>
@@ -13,9 +14,38 @@
 #include <QtMath>
 #include <cmath>
 
-static inline qreal degToRad(qreal deg) {
+namespace {
+
+qreal degToRad(qreal deg) {
     return deg * M_PI / 180.0;
 }
+
+QColor WithAlpha(const QColor& color, int alpha) {
+    QColor result = color;
+    result.setAlpha(alpha);
+    return result;
+}
+
+// 沿用经典控件自带的 expand/collapse 图标，按强调色上的文字色染色
+QPixmap TintedPixmap(const QPixmap& source, const QColor& color) {
+    if (source.isNull()) {
+        return source;
+    }
+    QPixmap result(source.size());
+    result.fill(Qt::transparent);
+    QPainter painter(&result);
+    painter.drawPixmap(0, 0, source);
+    painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
+    painter.fillRect(result.rect(), color);
+    return result;
+}
+
+QColor ReadableTextColor(const QColor& background) {
+    const int luma = qRound(0.299 * background.red() + 0.587 * background.green() + 0.114 * background.blue());
+    return luma >= 160 ? QColor(0x20, 0x21, 0x24) : QColor(0xFF, 0xFF, 0xFF);
+}
+
+}  // namespace
 
 RadialNavigator::RadialNavigator(QWidget* parent) : QWidget(parent) {
     setAttribute(Qt::WA_Hover, true);
@@ -55,9 +85,16 @@ qreal RadialNavigator::outerRadiusRatio() const {
 }
 
 void RadialNavigator::setOuterRadiusRatio(qreal ratio) {
-    if (qFuzzyCompare(outerRadiusRatio_, ratio))
+    ratio = qBound(0.30, ratio, 1.0);
+    if (ratio <= innerRadiusRatio_ + 0.02) {
+        innerRadiusRatio_ = qMax(0.05, ratio - 0.05);
+    }
+    if (qFuzzyCompare(outerRadiusRatio_, ratio) && animGroup_->state() != QAbstractAnimation::Running) {
+        syncAnimatedValues();
         return;
+    }
     outerRadiusRatio_ = ratio;
+    syncAnimatedValues();
     updateButtonPaths();
     update();
 }
@@ -67,9 +104,16 @@ qreal RadialNavigator::innerRadiusRatio() const {
 }
 
 void RadialNavigator::setInnerRadiusRatio(qreal ratio) {
-    if (qFuzzyCompare(innerRadiusRatio_, ratio))
+    ratio = qBound(0.05, ratio, 0.95);
+    if (ratio > outerRadiusRatio_ - 0.05) {
+        ratio = qMax(0.05, outerRadiusRatio_ - 0.05);
+    }
+    if (qFuzzyCompare(innerRadiusRatio_, ratio) && animGroup_->state() != QAbstractAnimation::Running) {
+        syncAnimatedValues();
         return;
+    }
     innerRadiusRatio_ = ratio;
+    syncAnimatedValues();
     updateButtonPaths();
     update();
 }
@@ -79,11 +123,44 @@ qreal RadialNavigator::drawingStartAngle() const {
 }
 
 void RadialNavigator::setDrawingStartAngle(qreal angle) {
-    if (qFuzzyCompare(drawStartAngle_, angle))
+    if (qFuzzyCompare(drawStartAngle_, angle) && animGroup_->state() != QAbstractAnimation::Running) {
+        syncAnimatedValues();
         return;
+    }
     drawStartAngle_ = angle;
+    syncAnimatedValues();
     updateButtonPaths();
     update();
+}
+
+qreal RadialNavigator::switchRadiusRatio() const {
+    return switchRadiusRatio_;
+}
+
+void RadialNavigator::setSwitchRadiusRatio(qreal ratio) {
+    ratio = qBound(0.06, ratio, 0.25);
+    if (qFuzzyCompare(switchRadiusRatio_, ratio)) {
+        return;
+    }
+    switchRadiusRatio_ = ratio;
+    update();
+}
+
+int RadialNavigator::animationDuration() const {
+    return animationDuration_;
+}
+
+void RadialNavigator::setAnimationDuration(int ms) {
+    animationDuration_ = qBound(100, ms, 5000);
+    if (animOuter_ != nullptr) {
+        animOuter_->setDuration(animationDuration_);
+    }
+    if (animInner_ != nullptr) {
+        animInner_->setDuration(animationDuration_);
+    }
+    if (animRotate_ != nullptr) {
+        animRotate_->setDuration(animationDuration_);
+    }
 }
 
 bool RadialNavigator::isAnimated() const {
@@ -91,7 +168,33 @@ bool RadialNavigator::isAnimated() const {
 }
 
 void RadialNavigator::setAnimated(bool animated) {
+    if (animated_ == animated) {
+        return;
+    }
     animated_ = animated;
+    if (!animated_ && animGroup_->state() == QAbstractAnimation::Running) {
+        animGroup_->stop();
+    }
+    syncAnimatedValues();
+    updateButtonPaths();
+    update();
+}
+
+bool RadialNavigator::isOpen() const {
+    return menuOpen_;
+}
+
+void RadialNavigator::setOpen(bool open) {
+    if (menuOpen_ == open && animGroup_->state() != QAbstractAnimation::Running) {
+        return;
+    }
+    if (animGroup_->state() == QAbstractAnimation::Running) {
+        animGroup_->stop();
+    }
+    menuOpen_ = open;
+    syncAnimatedValues();
+    updateButtonPaths();
+    update();
 }
 
 void RadialNavigator::setCurrentIndex(int index) {
@@ -173,6 +276,14 @@ void RadialNavigator::mouseMoveEvent(QMouseEvent* event) {
     QWidget::mouseMoveEvent(event);
 }
 
+void RadialNavigator::changeEvent(QEvent* event) {
+    if (event->type() == QEvent::PaletteChange || event->type() == QEvent::StyleChange ||
+        event->type() == QEvent::ApplicationPaletteChange) {
+        update();
+    }
+    QWidget::changeEvent(event);
+}
+
 void RadialNavigator::mouseReleaseEvent(QMouseEvent* event) {
     if (event->button() != Qt::LeftButton) {
         QWidget::mouseReleaseEvent(event);
@@ -207,42 +318,29 @@ void RadialNavigator::mouseReleaseEvent(QMouseEvent* event) {
 
 // ---- 绘制 ----
 void RadialNavigator::paintEvent(QPaintEvent* event) {
+    Q_UNUSED(event);
     QPainter painter(this);
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing | QPainter::SmoothPixmapTransform);
 
-    //   drawWindowBackground(&painter);
-    drawSwitchButton(&painter);
     drawButtons(&painter);
-}
-
-void RadialNavigator::drawWindowBackground(QPainter* painter) {
-    QLinearGradient grad(0, 0, width(), height());
-    if (menuOpen_) {
-        grad.setColorAt(0.0, QColor(0xFFD26F));
-        grad.setColorAt(1.0, QColor(0x3677FF));
-    } else {
-        grad.setColorAt(0.0, QColor(0xF97794));
-        grad.setColorAt(1.0, QColor(0x623AA2));
-    }
-    painter->fillRect(rect(), grad);
+    drawSwitchButton(&painter);
 }
 
 void RadialNavigator::drawSwitchButton(QPainter* painter) {
+    const theme_style::ThemePalette theme = theme_style::CurrentThemePalette();
     QPainterPath path = switchButtonArea();
-    QColor bgColor = menuOpen_ ? QColor(255, 127, 80) : QColor(254, 64, 129);
+    QColor bgColor = menuOpen_ ? theme.accent.pressed : theme.accent.accent;
     painter->fillPath(path, bgColor);
+    if (switchButtonHover_) {
+        painter->fillPath(path, WithAlpha(theme.accent.text, 60));
+    }
 
-    // 图标
-    QPixmap icon =
+    const QPixmap source =
         menuOpen_ ? QPixmap(":/resources/icons/svg/collapse.svg") : QPixmap(":/resources/icons/svg/expand.svg");
+    const QPixmap icon = TintedPixmap(source, theme.accent.text);
     QRectF rect = path.boundingRect();
     rect = rect.marginsRemoved(QMarginsF(rect.width() / 4, rect.height() / 4, rect.width() / 4, rect.height() / 4));
     painter->drawPixmap(rect, icon, icon.rect());
-
-    // 悬停效果
-    if (switchButtonHover_) {
-        painter->fillPath(path, QColor(255, 255, 255, 70));
-    }
 }
 
 void RadialNavigator::drawButtons(QPainter* painter) {
@@ -254,68 +352,71 @@ void RadialNavigator::drawButtons(QPainter* painter) {
     if (count == 0)
         return;
 
+    const theme_style::ThemePalette theme = theme_style::CurrentThemePalette();
+    const qreal radian = 2 * M_PI / count;
+    const qreal startRadian = getDrawingStartRadian();
+    const qreal innerR = getInnerRadius();
+    const qreal outerR = getOuterRadius();
+    const qreal midR = (outerR + innerR) / 2.0;
+
     for (int i = 0; i < count; ++i) {
         const Button& btn = buttons_[i];
         QPainterPath path = btn.cachedPaintPath;
 
-        qreal radian = 2 * M_PI / count;
-        qreal startRadian = getDrawingStartRadian();
-        qreal innerR = getInnerRadius();
-        qreal outerR = getOuterRadius();
-        qreal midR = (outerR + innerR) / 2.0;
-
-        // 背景
+        // 背景：调用方给了颜色就用调用方的，否则跟随主题强调色
         QColor bgColor = btn.backgroundColor;
-        if (!bgColor.isValid())
-            bgColor = QColor(128, 128, 128, 50);
+        if (!bgColor.isValid()) {
+            bgColor = theme.accent.accent;
+            bgColor.setAlpha(theme.dark ? 190 : 170);
+        }
         painter->fillPath(path, bgColor);
-        // checked：正常路径 + 主题色边框
+        const QColor primaryText = btn.backgroundColor.isValid() ? ReadableTextColor(bgColor) : theme.ink;
+
         if (btn.selected) {
             painter->strokePath(btn.cachedHoverPath.isEmpty() ? btn.cachedPaintPath : btn.cachedHoverPath,
-                                QPen(QColor(0x1a, 0x23, 0x7e), 2));
+                                QPen(theme.accent.accent, 2));
         }
-        // hover：膨胀路径 + 半透明白
         if (btn.hover) {
-            painter->fillPath(btn.cachedHoverPath.isEmpty() ? btn.cachedPaintPath : btn.cachedHoverPath,
-                              QColor(220, 220, 220, 100));
+            const QColor overlay =
+                btn.backgroundColor.isValid() ? WithAlpha(theme.accent.text, 60) : WithAlpha(theme.accent.soft, 170);
+            painter->fillPath(btn.cachedHoverPath.isEmpty() ? btn.cachedPaintPath : btn.cachedHoverPath, overlay);
         }
 
-        // 图标 + 标题：旋转坐标系到扇区中心，相对坐标正立绘制（借鉴 draw_bagua）。
-        // rotate 后相对 -y 指向扇区中心方向，图标/文字正立横排，无倒置/阅读顺序问题。
-        qreal iconSize = (outerR - innerR) * 0.6;
+        // 图标 + 标题：在扇区中心直接横排绘制，不随扇区旋转，避免下半圈文字倒置
+        const qreal thickness = outerR - innerR;
+        const qreal centerDeg = getDrawingStartAngleDeg() + (360.0 / count) * (i + 0.5);
+        const qreal centerRad = degToRad(centerDeg);
+        const QPointF anchor(width() / 2.0 + midR * std::cos(centerRad), height() / 2.0 - midR * std::sin(centerRad));
+        const QString& text = btn.title;
+        const bool hasText = animGroup_->state() != QAbstractAnimation::Running && !text.isEmpty();
+
+        qreal iconSize = thickness * (hasText ? 0.50 : 0.60);
         if (iconSize < 8)
             iconSize = 8;
-        qreal iconR = (innerR + midR) / 2.0;  // 图标向内，给外圈文字腾位
-        qreal textR = (midR + outerR) / 2.0;  // 文字向外
-        qreal centerDeg = getDrawingStartAngleDeg() + (360.0 / count) * (i + 0.5);
-
+        const QPointF iconCenter = anchor - QPointF(0.0, hasText ? thickness * 0.18 : 0.0);
+        const QRectF iconRect(iconCenter.x() - iconSize / 2.0, iconCenter.y() - iconSize / 2.0, iconSize, iconSize);
         painter->save();
-        painter->translate(width() / 2.0, height() / 2.0);
-        painter->rotate(90.0 - centerDeg);
-
-        // 图标（正立）
-        QRectF iconRect(-iconSize / 2.0, -iconR - iconSize / 2.0, iconSize, iconSize);
         painter->drawPixmap(iconRect, btn.icon, btn.icon.rect());
 
-        // 标题（正立横排，动画进行中不绘制）
-        const QString& text = btn.title;
-        if (animGroup_->state() != QAbstractAnimation::Running && !text.isEmpty()) {
-            qreal fontPx = (outerR - innerR) * 0.18;
+        if (hasText) {
+            qreal fontPx = thickness * 0.22;
+            if (fontPx < 8)
+                fontPx = 8;
             QFont font = painter->font();
-            font.setPixelSize(fontPx);
+            font.setPixelSize(qRound(fontPx));
             font.setBold(true);
             painter->setFont(font);
-            painter->setPen(btn.selected ? QColor(0x1a, 0x23, 0x7e) : QColor(Qt::white));
-            // 标题过长则缩小字号，使其落在扇区径向宽度内
+            painter->setPen(primaryText);
+
+            const qreal arcWidth = 2.0 * midR * std::sin(M_PI / count) * 0.82;
+            const qreal maxW = qMax(12.0, qMin(thickness * 0.9, arcWidth));
             QRectF textRect = painter->fontMetrics().boundingRect(text);
-            qreal maxW = (outerR - innerR) * 0.9;
             if (textRect.width() > maxW) {
-                font.setPixelSize(fontPx * maxW / textRect.width());
+                font.setPixelSize(qMax(8, qRound(font.pixelSize() * maxW / textRect.width())));
                 painter->setFont(font);
-                textRect = painter->fontMetrics().boundingRect(text);
             }
-            textRect.moveCenter(QPointF(0.0, -textR));
-            painter->drawText(textRect, Qt::AlignCenter, text);
+            const QRectF titleRect(anchor.x() - maxW / 2.0, anchor.y() + thickness * 0.12, maxW, thickness * 0.34);
+            painter->drawText(titleRect, Qt::AlignCenter, text);
         }
         painter->restore();
 
@@ -325,7 +426,9 @@ void RadialNavigator::drawButtons(QPainter* painter) {
         QPointF p2(width() / 2 + innerR * std::cos(radian * i + startRadian),
                    height() / 2 - innerR * std::sin(radian * i + startRadian));
         painter->save();
-        painter->setPen(QPen(QBrush(Qt::white), 1.0));
+        const QColor line =
+            btn.backgroundColor.isValid() ? WithAlpha(ReadableTextColor(bgColor), 160) : WithAlpha(theme.border, 220);
+        painter->setPen(QPen(line, 1.0));
         painter->drawLine(p1, p2);
         painter->restore();
     }
@@ -351,7 +454,7 @@ qreal RadialNavigator::getDrawingStartRadian() const {
 }
 
 QPainterPath RadialNavigator::switchButtonArea() const {
-    qreal r = qMin(width(), height()) * SWITCH_RADIUS_RATIO;
+    qreal r = qMin(width(), height()) * switchRadiusRatio_;
     qreal d = 2 * r;
     QRectF rect((width() - d) / 2, (height() - d) / 2, d, d);
     QPainterPath path;
@@ -416,7 +519,7 @@ void RadialNavigator::initAnimation() {
     animGroup_ = new QParallelAnimationGroup(this);
 
     animOuter_ = new QVariantAnimation(this);
-    animOuter_->setDuration(1000);
+    animOuter_->setDuration(animationDuration_);
     connect(animOuter_, &QVariantAnimation::valueChanged, [this](const QVariant& v) {
         animeOuterRatio_ = v.toDouble();
         updateButtonPaths();
@@ -424,7 +527,7 @@ void RadialNavigator::initAnimation() {
     });
 
     animInner_ = new QVariantAnimation(this);
-    animInner_->setDuration(1000);
+    animInner_->setDuration(animationDuration_);
     connect(animInner_, &QVariantAnimation::valueChanged, [this](const QVariant& v) {
         animeInnerRatio_ = v.toDouble();
         updateButtonPaths();
@@ -432,7 +535,7 @@ void RadialNavigator::initAnimation() {
     });
 
     animRotate_ = new QVariantAnimation(this);
-    animRotate_->setDuration(1000);
+    animRotate_->setDuration(animationDuration_);
     connect(animRotate_, &QVariantAnimation::valueChanged, [this](const QVariant& v) {
         animeStartAngle_ = v.toDouble();
         updateButtonPaths();
@@ -445,11 +548,19 @@ void RadialNavigator::initAnimation() {
 
     connect(animGroup_, &QParallelAnimationGroup::finished, [this]() {
         menuOpen_ = !menuOpen_;
+        syncAnimatedValues();
         updateButtonPaths();
         update();
     });
 
     // 初始化动画缓存值
+    syncAnimatedValues();
+}
+
+void RadialNavigator::syncAnimatedValues() {
+    if (animGroup_ != nullptr && animGroup_->state() == QAbstractAnimation::Running) {
+        return;
+    }
     animeOuterRatio_ = outerRadiusRatio_;
     animeInnerRatio_ = innerRadiusRatio_;
     animeStartAngle_ = drawStartAngle_;
@@ -461,6 +572,7 @@ void RadialNavigator::onSwitchButtonClicked() {
 
     if (!animated_) {
         menuOpen_ = !menuOpen_;
+        syncAnimatedValues();
         updateButtonPaths();
         update();
         return;
@@ -468,17 +580,17 @@ void RadialNavigator::onSwitchButtonClicked() {
 
     if (menuOpen_) {  // 收起
         animOuter_->setStartValue(outerRadiusRatio_);
-        animOuter_->setEndValue(SWITCH_RADIUS_RATIO);
+        animOuter_->setEndValue(switchRadiusRatio_);
         animInner_->setStartValue(innerRadiusRatio_);
-        animInner_->setEndValue(SWITCH_RADIUS_RATIO);
+        animInner_->setEndValue(switchRadiusRatio_);
         // 旋转动画：中间反转
         animRotate_->setKeyValueAt(0.0, drawStartAngle_);
         animRotate_->setKeyValueAt(0.5, drawStartAngle_ - 360.0);
         animRotate_->setKeyValueAt(1.0, drawStartAngle_ + 360.0);
     } else {  // 展开
-        animOuter_->setStartValue(SWITCH_RADIUS_RATIO);
+        animOuter_->setStartValue(switchRadiusRatio_);
         animOuter_->setEndValue(outerRadiusRatio_);
-        animInner_->setStartValue(SWITCH_RADIUS_RATIO);
+        animInner_->setStartValue(switchRadiusRatio_);
         animInner_->setEndValue(innerRadiusRatio_);
         animRotate_->setKeyValueAt(0.0, drawStartAngle_ + 360.0);
         animRotate_->setKeyValueAt(0.5, drawStartAngle_ - 360.0);

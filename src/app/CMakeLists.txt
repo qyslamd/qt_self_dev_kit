@@ -18,8 +18,12 @@ add_executable(${TARGET_NAME}
     pages/gallery/style_gallery_page.h
     pages/about/big_text.cpp
     pages/about/big_text.h
+    pages/ring/bagua_wheel.cpp
+    pages/ring/bagua_wheel.h
     pages/ring/donut_menu.cpp
     pages/ring/donut_menu.h
+    pages/ring/multi_ring_menu.cpp
+    pages/ring/multi_ring_menu.h
     pages/ring/radial_navigator.cpp
     pages/ring/radial_navigator.h
     pages/ring/radial_navigator_v1.cpp
