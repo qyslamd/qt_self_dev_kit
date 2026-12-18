@@ -108,6 +108,8 @@ funq_tests_add_probe(NAME funq_toast PORT 9025 TIMEOUT 60
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_toast.py")
 funq_tests_add_probe(NAME funq_donut PORT 9022 TIMEOUT 150
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_donut.py")
+funq_tests_add_probe(NAME funq_ring PORT 9041 TIMEOUT 90
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_ring.py")
 # 能力探针：grab 成位图后按像素断言（自绘、悬停弹出、扇出子环、进度环）
 funq_tests_add_probe(NAME funq_donut_capability PORT 9030 TIMEOUT 180
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_donut_capability.py")

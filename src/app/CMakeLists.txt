@@ -18,10 +18,14 @@ add_executable(${TARGET_NAME}
     pages/gallery/style_gallery_page.h
     pages/about/big_text.cpp
     pages/about/big_text.h
-    pages/donut/donut_menu.cpp
-    pages/donut/donut_menu.h
-    pages/donut/donut_page.cpp
-    pages/donut/donut_page.h
+    pages/ring/donut_menu.cpp
+    pages/ring/donut_menu.h
+    pages/ring/radial_navigator.cpp
+    pages/ring/radial_navigator.h
+    pages/ring/radial_navigator_v1.cpp
+    pages/ring/radial_navigator_v1.h
+    pages/ring/ring_page.cpp
+    pages/ring/ring_page.h
     pages/guide/tour_topics.cpp
     pages/guide/tour_topics.h
     pages/home/home_page.cpp

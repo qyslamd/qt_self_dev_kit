@@ -1,0 +1,57 @@
+/* 底座层 06 / 10 · 选项卡
+ *
+ * 只作用于 QTabWidget 内部的页签条；主窗口顶部标签栏是自绘 QProxyStyle，
+ * 不吃这套规则。颜色走底座层令牌，随主题与配色方案切换。
+ */
+
+QTabWidget::pane {
+  background-color: @base-surface;
+  border: none;
+  border-top: 1px solid @base-border;
+  top: -1px; /* 提上去吃掉页签和内容面板之间的缝 */
+}
+
+QTabWidget::tab-bar {
+  alignment: left;
+}
+
+QTabWidget QTabBar {
+  background-color: @base-surface-alt;
+  qproperty-drawBase: 0;
+  padding-top: 4px; /* 给顶部留一点呼吸感 */
+}
+
+/* 未选中：浅一档的底色，和页签条融在一起 */
+QTabWidget QTabBar::tab {
+  background-color: @base-surface-alt;
+  color: @base-ink-muted;
+  border: 1px solid transparent;
+  border-top-left-radius: @radius-md;
+  border-top-right-radius: @radius-md;
+  padding: 6px 16px;
+  margin-right: 0px;
+  margin-top: 4px;
+  min-width: 80px;
+}
+
+/* 悬停和选中：拔高到和内容面板齐平，避免悬空 */
+QTabWidget QTabBar::tab:hover {
+  background-color: @base-surface;
+  color: @accent;
+  border: 1px solid @base-border;
+  border-bottom: none;
+  margin-top: 0px;
+  padding-top: 10px;
+  padding-bottom: 7px;
+}
+
+QTabWidget QTabBar::tab:selected {
+  background-color: @base-surface;
+  color: @accent;
+  border: 1px solid @base-border;
+  border-bottom: none;
+  margin-top: 0px;
+  padding-top: 10px;
+  padding-bottom: 7px;
+  font-weight: 600;
+}

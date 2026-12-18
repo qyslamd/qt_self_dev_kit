@@ -54,7 +54,7 @@ funq 的服务端直接编进 `qwidget_new_ui.exe`，测试通过 TCP 连上后�
 
 ctest 里已注册（找到 Python 时）：funq_smoke / funq_click_pacing / funq_fullscreen /
 funq_banner / funq_pages / funq_tetris / funq_guide / funq_guide_bridge /
-funq_toolbox / funq_toast / funq_donut / funq_donut_capability / funq_settings /
+funq_toolbox / funq_toast / funq_donut / funq_donut_capability / funq_ring / funq_settings /
 funq_tooltip / funq_gallery / funq_shell / funq_home / funq_demo / funq_close。
 
 各探针覆盖的能力：
@@ -77,6 +77,7 @@ funq_tooltip / funq_gallery / funq_shell / funq_home / funq_demo / funq_close。
 | `probe_banner.py` | 横幅增删、锚点与增长方向 |
 | `probe_guide.py` / `probe_guide_bridge.py` | 引导演示与外部高亮桥 |
 | `probe_donut.py` / `probe_donut_capability.py` | 环形菜单属性面板与像素级自绘能力 |
+| `probe_ring.py` | 环形导航页三个页签切换及两个 RadialNavigator 的按钮点击回显 |
 
 为方便外部断言，外壳与共享组件补了少量只读属性或带参槽：
 

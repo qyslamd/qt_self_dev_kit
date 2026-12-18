@@ -113,8 +113,9 @@ objectName（`settingsRowBadge` / `restartHintBar` / `restartNowButton` /
 
 - 底座层：`qss/base/*.qss`，拷自 eph205 的
   `src/style/resources/styles/`，按 widget → button → input → itemview →
-  scrollbar → container → menu → progress → label 的顺序拼接。
-  **不含 tab.qss**：标签条是自绘 `QProxyStyle`，底座那套会盖掉它
+  scrollbar → tab → container → menu → progress → label 的顺序拼接。
+  `tab.qss` 只匹配 `QTabWidget` 内部的页签条；主窗口顶部标签栏是自绘
+  `QProxyStyle`，不吃这套规则，不会被盖掉
 - 项目层：`qss/app.qss`，本仓标题栏、侧栏、设置页等规则，最后加载，
   objectName 选择器覆盖底座
 - 两层都只有一份文件，深浅主题的差异全部由令牌取值表达（`@accent-*`、

@@ -25,10 +25,10 @@ constexpr const char* kThemeLight = "light";
 constexpr const char* kThemeDark = "dark";
 
 // 底座层顺序固定：从宽到窄，后写优先（与 eph205 一致）
-// 不含 tab.qss：标签条是自绘 QProxyStyle，底座那套会盖掉它
+// tab.qss 只匹配 QTabWidget 内部的页签条，不会盖到主窗口的自绘标签条
 const char* const kBaseSheets[] = {
-    "widget.qss",    "button.qss", "input.qss",    "itemview.qss", "scrollbar.qss",
-    "container.qss", "menu.qss",   "progress.qss", "label.qss",
+    "widget.qss", "button.qss",    "input.qss", "itemview.qss", "scrollbar.qss",
+    "tab.qss",    "container.qss", "menu.qss",  "progress.qss", "label.qss",
 };
 
 QString ReadSheet(const QString& path) {

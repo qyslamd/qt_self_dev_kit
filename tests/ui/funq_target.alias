@@ -122,19 +122,29 @@ home_card_gallery = MainWindow::central-area::content-area::content-stack::home-
 home_card_about = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-card-about
 home_card_settings = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-card-settings
 
-# 环形菜单页：手绘 DonutMenu 本体在舞台框里，状态栏回显信号
-donut_page = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page
-donut_stage = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page::donut-stage
-donut_menu = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page::donut-stage::donut-menu
-donut_status = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page::donut-stage::donut-status
-donut_preset_combo = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page::donut-scroll::qt_scrollarea_viewport::donut-panel::donut-preset-combo
+# 环形导航页：QTabWidget 三个页签并存，默认页签是 DonutMenu
+ring_tabs = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs
+ring_tabbar = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_tabbar
+
+donut_page = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page
+donut_tab = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::donut-tab
+donut_stage = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::donut-tab::donut-stage
+donut_menu = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::donut-tab::donut-stage::donut-menu
+donut_status = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::donut-tab::donut-stage::donut-status
+donut_preset_combo = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::donut-tab::donut-scroll::qt_scrollarea_viewport::donut-panel::donut-preset-combo
 # 面板里的行容器是匿名 QWidget，按创建顺序编号（QWidget、QWidget-1 …）；
 # 行内的控件 objectName 唯一，靠它对上号
-donut_outer_slider = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page::donut-scroll::qt_scrollarea_viewport::donut-panel::QWidget::donut-outer-slider
-donut_hole_slider = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page::donut-scroll::qt_scrollarea_viewport::donut-panel::QWidget-1::donut-hole-slider
-donut_opacity_slider = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page::donut-scroll::qt_scrollarea_viewport::donut-panel::QWidget-2::donut-opacity-slider
-donut_title_edit = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page::donut-scroll::qt_scrollarea_viewport::donut-panel::QWidget-3::donut-title-edit
-donut_subtitle_edit = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page::donut-scroll::qt_scrollarea_viewport::donut-panel::QWidget-4::donut-subtitle-edit
-donut_edit_switch = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page::donut-scroll::qt_scrollarea_viewport::donut-panel::QWidget-5::donut-edit-switch
-donut_context_switch = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page::donut-scroll::qt_scrollarea_viewport::donut-panel::QWidget-6::donut-context-switch
-donut_subring_switch = MainWindow::central-area::content-area::content-stack::donut-page-scroll::qt_scrollarea_viewport::donut-page::donut-scroll::qt_scrollarea_viewport::donut-panel::QWidget-7::donut-subring-switch
+donut_outer_slider = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::donut-tab::donut-scroll::qt_scrollarea_viewport::donut-panel::QWidget::donut-outer-slider
+donut_hole_slider = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::donut-tab::donut-scroll::qt_scrollarea_viewport::donut-panel::QWidget-1::donut-hole-slider
+donut_opacity_slider = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::donut-tab::donut-scroll::qt_scrollarea_viewport::donut-panel::QWidget-2::donut-opacity-slider
+donut_title_edit = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::donut-tab::donut-scroll::qt_scrollarea_viewport::donut-panel::QWidget-3::donut-title-edit
+donut_subtitle_edit = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::donut-tab::donut-scroll::qt_scrollarea_viewport::donut-panel::QWidget-4::donut-subtitle-edit
+donut_edit_switch = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::donut-tab::donut-scroll::qt_scrollarea_viewport::donut-panel::QWidget-5::donut-edit-switch
+donut_context_switch = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::donut-tab::donut-scroll::qt_scrollarea_viewport::donut-panel::QWidget-6::donut-context-switch
+donut_subring_switch = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::donut-tab::donut-scroll::qt_scrollarea_viewport::donut-panel::QWidget-7::donut-subring-switch
+
+# 两个 RadialNavigator 演示页
+radial_navigator = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::radial-tab::radial-stage::radial-navigator
+radial_status = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::radial-tab::radial-stage::radial-status
+radial_v1_navigator = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::radial-v1-tab::radial-v1-stage::radial-navigator-v1
+radial_v1_status = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs::qt_tabwidget_stackedwidget::radial-v1-tab::radial-v1-stage::radial-v1-status

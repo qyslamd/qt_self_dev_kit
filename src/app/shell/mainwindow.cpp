@@ -4,10 +4,10 @@
 #include "core/config/config_manager.h"
 #include "funq_embed/funq_embed.h"
 #include "pages/about/about_page.h"
-#include "pages/donut/donut_page.h"
 #include "pages/gallery/style_gallery_page.h"
 #include "pages/guide/tour_topics.h"
 #include "pages/home/home_page.h"
+#include "pages/ring/ring_page.h"
 #include "pages/settings/settings_page.h"
 #include "pages/tetris/tetris_page.h"
 #include "pages/toast/toast_page.h"
@@ -122,8 +122,8 @@ void MainWindow::InitHomePage() {
          QStringLiteral("纯模型加自绘棋盘；固定种子时可以用 funq 自动对局。"),
          QIcon(QStringLiteral(":/icons/tetris.svg")), [this]() { return new TetrisPage(this); }},
         {QStringLiteral("donut"), QStringLiteral("环形菜单"),
-         QStringLiteral("手绘圆环菜单：切片、子环、编辑模式与进度环，右侧是全部可设置属性。"),
-         QIcon(QStringLiteral(":/icons/donut.svg")), [this]() { return new DonutPage(this); }},
+         QStringLiteral("环形导航合集：DonutMenu、RadialNavigator 与 RadialNavigatorV1 三个手绘控件并排展示。"),
+         QIcon(QStringLiteral(":/icons/donut.svg")), [this]() { return new RingPage(this); }},
         {QStringLiteral("gallery"), QStringLiteral("样式墙"),
          QStringLiteral("底座样式表覆盖到的控件总览，右侧同步显示对应的 QSS 原文。"),
          QIcon(QStringLiteral(":/icons/toolbox.svg")), [this]() { return new StyleGalleryPage(this); }},

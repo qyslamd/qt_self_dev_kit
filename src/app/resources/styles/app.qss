@@ -325,7 +325,9 @@ BannerBar[bannerKind="action"] > QLabel {
 
 /* ---------- 环形菜单 ---------- */
 
-#donut-stage {
+#donut-stage,
+#radial-stage,
+#radial-v1-stage {
     background-color: @surface;
     border: 1px solid @border;
     border-radius: @radius-lg;
@@ -354,7 +356,9 @@ BannerBar[bannerKind="action"] > QLabel {
     font-weight: 600;
 }
 
-#donut-status {
+#donut-status,
+#radial-status,
+#radial-v1-status {
     color: @ink-muted;
     font-size: 11px;
 }

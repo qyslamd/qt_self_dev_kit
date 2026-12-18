@@ -1,7 +1,7 @@
-#ifndef QWIDGET_NEW_UI_DONUT_PAGE_H_
-#define QWIDGET_NEW_UI_DONUT_PAGE_H_
+#ifndef QWIDGET_NEW_UI_PAGES_RING_RING_PAGE_H_
+#define QWIDGET_NEW_UI_PAGES_RING_RING_PAGE_H_
 
-#include "pages/donut/donut_menu.h"
+#include "pages/ring/donut_menu.h"
 
 #include <QVector>
 #include <QWidget>
@@ -10,20 +10,24 @@ class QComboBox;
 class QLabel;
 class QLineEdit;
 class QSlider;
+class QTabWidget;
 class QTimer;
 class QToolButton;
 class QuickSwitch;
 
-// 环形菜单页：左边是 donut::DonutMenu 本体，右边把它的可设置属性全部铺开。
-// 每个控件都直接写回 widget（没有本地副本），所以页面本身就是属性面板：
-// 属性改一下就立刻在左边看到效果。
-class DonutPage : public QWidget {
+// 环形导航页：用 QTabWidget 并排展示三种环形控件：
+// DonutMenu（默认页）、RadialNavigator 与 RadialNavigatorV1。
+// DonutMenu 页保留完整属性面板；另外两页提供按钮演示和事件回显。
+class RingPage : public QWidget {
     Q_OBJECT
 
 public:
-    explicit DonutPage(QWidget* parent = nullptr);
+    explicit RingPage(QWidget* parent = nullptr);
 
 private:
+    QWidget* BuildDonutTab();
+    QWidget* BuildRadialTab();
+    QWidget* BuildRadialV1Tab();
     QWidget* BuildStage(QWidget* parent);
     QWidget* BuildPanel(QWidget* parent);
 
@@ -36,6 +40,7 @@ private:
     void FinishProgress(donut::DonutMenu::DonutProgressOutcome outcome, const QString& text);
     void SetStatus(const QString& text);
 
+    QTabWidget* tabs_ = nullptr;
     donut::DonutMenu* menu_ = nullptr;
     QLabel* status_ = nullptr;
 
@@ -60,4 +65,4 @@ private:
     double progress_value_ = 0.0;
 };
 
-#endif  // QWIDGET_NEW_UI_DONUT_PAGE_H_
+#endif  // QWIDGET_NEW_UI_PAGES_RING_RING_PAGE_H_

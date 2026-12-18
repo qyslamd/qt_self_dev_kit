@@ -1,11 +1,14 @@
-#include "pages/donut/donut_page.h"
+#include "pages/ring/ring_page.h"
 
+#include "pages/ring/radial_navigator.h"
+#include "pages/ring/radial_navigator_v1.h"
 #include "shared/quick_switch.h"
 
 #include <QColorDialog>
 #include <QComboBox>
 #include <QFrame>
 #include <QHBoxLayout>
+#include <QIcon>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPainter>
@@ -13,6 +16,7 @@
 #include <QPushButton>
 #include <QScrollArea>
 #include <QSlider>
+#include <QTabWidget>
 #include <QTimer>
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -228,14 +232,53 @@ QString SegmentLabel(const donut::DonutMenu* menu, int index) {
 
 }  // namespace
 
-DonutPage::DonutPage(QWidget* parent) : QWidget(parent) {
-    setObjectName(QStringLiteral("donut-page"));
+namespace {
 
-    auto* root = new QHBoxLayout(this);
-    root->setContentsMargins(24, 24, 24, 24);
-    root->setSpacing(18);
-    root->addWidget(BuildStage(this), 1);
-    root->addWidget(BuildPanel(this), 0);
+struct DemoButton {
+    const char* icon;
+    const char* title;
+    const char* tooltip;
+    QColor color;
+};
+
+const DemoButton kDemoButtons[] = {
+    {":/icons/guide.svg", "引导", "打开引导演示", QColor(0x4F, 0x46, 0xE5)},
+    {":/icons/toolbox.svg", "工具箱", "打开控件工具箱", QColor(0x0E, 0xA5, 0xE9)},
+    {":/icons/toast.svg", "Toast", "打开 Toast 浮层页", QColor(0x14, 0xB8, 0xA6)},
+    {":/icons/tetris.svg", "方块", "打开俄罗斯方块页", QColor(0x10, 0xB9, 0x81)},
+    {":/icons/donut.svg", "环形", "当前环形导航页", QColor(0xF5, 0x9E, 0x0B)},
+    {":/icons/home.svg", "首页", "返回首页", QColor(0xF9, 0x73, 0x16)},
+    {":/icons/info.svg", "关于", "打开关于页", QColor(0xEF, 0x44, 0x44)},
+    {":/icons/settings.svg", "设置", "打开设置页", QColor(0xA8, 0x55, 0xF7)},
+};
+
+constexpr int kDemoButtonCount = int(sizeof(kDemoButtons) / sizeof(kDemoButtons[0]));
+
+QPixmap TintedIcon(const QString& path, const QColor& color, int size) {
+    const QPixmap source = QIcon(path).pixmap(size, size);
+    if (source.isNull()) {
+        return source;
+    }
+    QPixmap result(source.size());
+    result.fill(Qt::transparent);
+    QPainter painter(&result);
+    painter.drawPixmap(0, 0, source);
+    painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
+    painter.fillRect(result.rect(), color);
+    return result;
+}
+
+QString DemoTitle(int index) {
+    if (index < 0 || index >= kDemoButtonCount) {
+        return QStringLiteral("越界");
+    }
+    return QString::fromUtf8(kDemoButtons[index].title);
+}
+
+}  // namespace
+
+RingPage::RingPage(QWidget* parent) : QWidget(parent) {
+    setObjectName(QStringLiteral("ring-page"));
 
     progress_timer_ = new QTimer(this);
     progress_timer_->setInterval(50);
@@ -251,11 +294,108 @@ DonutPage::DonutPage(QWidget* parent) : QWidget(parent) {
                                 [this]() { SetStatus(QStringLiteral("CompleteProgress 回调：自动成功")); });
     });
 
+    auto* root = new QVBoxLayout(this);
+    root->setContentsMargins(24, 24, 24, 24);
+    root->setSpacing(12);
+    tabs_ = new QTabWidget(this);
+    tabs_->setObjectName(QStringLiteral("ring-tabs"));
+    tabs_->addTab(BuildDonutTab(), QStringLiteral("DonutMenu"));
+    tabs_->addTab(BuildRadialTab(), QStringLiteral("RadialNavigator"));
+    tabs_->addTab(BuildRadialV1Tab(), QStringLiteral("RadialNavigatorV1"));
+    root->addWidget(tabs_);
+
     WireMenuSignals();
     ApplyDefaults();
 }
 
-QWidget* DonutPage::BuildStage(QWidget* parent) {
+QWidget* RingPage::BuildDonutTab() {
+    auto* page = new QWidget(this);
+    page->setObjectName(QStringLiteral("donut-tab"));
+    auto* layout = new QHBoxLayout(page);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(18);
+    layout->addWidget(BuildStage(page), 1);
+    layout->addWidget(BuildPanel(page), 0);
+    return page;
+}
+
+QWidget* RingPage::BuildRadialTab() {
+    auto* page = new QWidget(this);
+    page->setObjectName(QStringLiteral("radial-tab"));
+    auto* layout = new QVBoxLayout(page);
+    layout->setContentsMargins(0, 0, 0, 0);
+
+    auto* stage = new QFrame(page);
+    stage->setObjectName(QStringLiteral("radial-stage"));
+    auto* stage_layout = new QVBoxLayout(stage);
+    stage_layout->setContentsMargins(18, 18, 18, 18);
+    stage_layout->setSpacing(12);
+
+    auto* navigator = new RadialNavigator(stage);
+    navigator->setObjectName(QStringLiteral("radial-navigator"));
+    navigator->setMinimumSize(360, 360);
+    navigator->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    stage_layout->addWidget(navigator, 1);
+
+    auto* status = new QLabel(QStringLiteral("点击中心开关展开，再点击外圈扇区查看 buttonClicked 回显"), stage);
+    status->setObjectName(QStringLiteral("radial-status"));
+    status->setWordWrap(true);
+    stage_layout->addWidget(status);
+
+    for (int i = 0; i < kDemoButtonCount; ++i) {
+        const DemoButton& item = kDemoButtons[i];
+        const QPixmap icon = QIcon(QString::fromLatin1(item.icon)).pixmap(24, 24);
+        navigator->addButton(icon, QString::fromUtf8(item.title), QString::fromUtf8(item.tooltip), item.color);
+    }
+    connect(navigator, &RadialNavigator::buttonClicked, this, [status](int index) {
+        status->setText(QStringLiteral("buttonClicked(%1)：%2").arg(index).arg(DemoTitle(index)));
+    });
+    navigator->setCurrentIndex(0);
+
+    layout->addWidget(stage, 1);
+    return page;
+}
+
+QWidget* RingPage::BuildRadialV1Tab() {
+    auto* page = new QWidget(this);
+    page->setObjectName(QStringLiteral("radial-v1-tab"));
+    auto* layout = new QVBoxLayout(page);
+    layout->setContentsMargins(0, 0, 0, 0);
+
+    auto* stage = new QFrame(page);
+    stage->setObjectName(QStringLiteral("radial-v1-stage"));
+    auto* stage_layout = new QVBoxLayout(stage);
+    stage_layout->setContentsMargins(18, 18, 18, 18);
+    stage_layout->setSpacing(12);
+
+    auto* navigator = new RadialNavigatorV1(stage);
+    navigator->setObjectName(QStringLiteral("radial-navigator-v1"));
+    navigator->setMinimumSize(360, 360);
+    navigator->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    stage_layout->addWidget(navigator, 1);
+
+    auto* status = new QLabel(QStringLiteral("图标在上、文字在下；点击中心圆形开关展开或收起"), stage);
+    status->setObjectName(QStringLiteral("radial-v1-status"));
+    status->setWordWrap(true);
+    stage_layout->addWidget(status);
+
+    const QColor icon_color = palette().color(QPalette::Highlight);
+    for (int i = 0; i < kDemoButtonCount; ++i) {
+        const DemoButton& item = kDemoButtons[i];
+        const QString title = QString::fromUtf8(item.title);
+        const QPixmap icon = TintedIcon(QString::fromLatin1(item.icon), icon_color, 28);
+        navigator->addButton(
+            icon, title,
+            [status, i, title]() { status->setText(QStringLiteral("onClicked(%1)：%2").arg(i).arg(title)); },
+            QString::fromUtf8(item.tooltip), QColor());
+    }
+    navigator->setCurrentIndex(0);
+
+    layout->addWidget(stage, 1);
+    return page;
+}
+
+QWidget* RingPage::BuildStage(QWidget* parent) {
     auto* stage = new QFrame(parent);
     stage->setObjectName(QStringLiteral("donut-stage"));
 
@@ -274,7 +414,7 @@ QWidget* DonutPage::BuildStage(QWidget* parent) {
     return stage;
 }
 
-QWidget* DonutPage::BuildPanel(QWidget* parent) {
+QWidget* RingPage::BuildPanel(QWidget* parent) {
     auto* scroll = new QScrollArea(parent);
     scroll->setObjectName(QStringLiteral("donut-scroll"));
     scroll->setWidgetResizable(true);
@@ -421,7 +561,7 @@ QWidget* DonutPage::BuildPanel(QWidget* parent) {
     return scroll;
 }
 
-void DonutPage::WireMenuSignals() {
+void RingPage::WireMenuSignals() {
     connect(menu_, &donut::DonutMenu::SegmentInvoked, this, [this](int index) {
         SetStatus(QStringLiteral("SegmentInvoked(%1)：%2").arg(index).arg(SegmentLabel(menu_, index)));
     });
@@ -456,7 +596,7 @@ void DonutPage::WireMenuSignals() {
             [this]() { SetStatus(QStringLiteral("ProgressClicked：进度环被点了一下")); });
 }
 
-void DonutPage::ApplyDefaults() {
+void RingPage::ApplyDefaults() {
     menu_->SetItems(PresetItems(preset_combo_->currentIndex()));
     menu_->SetOuterRadius(150.0);
     menu_->SetHoleRatio(0.42);
@@ -474,13 +614,13 @@ void DonutPage::ApplyDefaults() {
     SetStatus(QStringLiteral("已恢复默认属性"));
 }
 
-void DonutPage::ApplyPresetItems(int preset) {
+void RingPage::ApplyPresetItems(int preset) {
     menu_->SetItems(PresetItems(preset));
     menu_->PlayOpenAnimation();
     SetStatus(QStringLiteral("SetItems：%1 个切片").arg(menu_->Items().size()));
 }
 
-void DonutPage::SyncPanelFromMenu() {
+void RingPage::SyncPanelFromMenu() {
     outer_radius_slider_->setValue(qRound(menu_->OuterRadius()));
     hole_ratio_slider_->setValue(qRound(menu_->HoleRatio() * kRatioScale));
     slice_opacity_slider_->setValue(qRound(menu_->SliceOpacity() * kRatioScale));
@@ -502,7 +642,7 @@ void DonutPage::SyncPanelFromMenu() {
     }
 }
 
-void DonutPage::PickColor(int index) {
+void RingPage::PickColor(int index) {
     if (index < 0 || index >= kColorCount)
         return;
 
@@ -519,7 +659,7 @@ void DonutPage::PickColor(int index) {
     SetStatus(QStringLiteral("%1 = %2").arg(QString::fromUtf8(property.title), HexText(picked)));
 }
 
-void DonutPage::StartProgress() {
+void RingPage::StartProgress() {
     if (menu_->IsInProgressMode()) {
         SetStatus(QStringLiteral("已经在进度模式里了"));
         return;
@@ -532,7 +672,7 @@ void DonutPage::StartProgress() {
     SetStatus(QStringLiteral("BeginProgress：每 50ms 加 6%，到 100% 自动成功"));
 }
 
-void DonutPage::FinishProgress(donut::DonutMenu::DonutProgressOutcome outcome, const QString& text) {
+void RingPage::FinishProgress(donut::DonutMenu::DonutProgressOutcome outcome, const QString& text) {
     progress_timer_->stop();
     if (!menu_->IsInProgressMode()) {
         SetStatus(QStringLiteral("当前不在进度模式，先点「进度：开始」"));
@@ -544,6 +684,6 @@ void DonutPage::FinishProgress(donut::DonutMenu::DonutProgressOutcome outcome, c
     SetStatus(QStringLiteral("CompleteProgress：%1").arg(text));
 }
 
-void DonutPage::SetStatus(const QString& text) {
+void RingPage::SetStatus(const QString& text) {
     status_->setText(text);
 }

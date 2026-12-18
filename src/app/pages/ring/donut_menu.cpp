@@ -1,4 +1,4 @@
-#include "pages/donut/donut_menu.h"
+#include "pages/ring/donut_menu.h"
 
 #include <QApplication>
 #include <QCursor>
