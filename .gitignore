@@ -16,6 +16,7 @@
 # ---- CMake / IDE ----
 CMakeUserPresets.json
 /.vs/
+.zed/
 
 # ---- 每次都重写的生成物 ----
 /.clangd

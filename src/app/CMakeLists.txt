@@ -78,15 +78,18 @@ add_executable(${TARGET_NAME}
 target_include_directories(${TARGET_NAME} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     "${CMAKE_SOURCE_DIR}/src")
-target_link_libraries(${TARGET_NAME} PRIVATE Qt5::Widgets QWindowKit::Widgets tour funq_probe)
+target_link_libraries(${TARGET_NAME}
+  PRIVATE Qt5::Widgets QWindowKit::Widgets tour funq_probe)
 
 # 应用版本号：关于页与 QCoreApplication::applicationVersion 用
-target_compile_definitions(${TARGET_NAME} PRIVATE APP_VERSION="${PROJECT_VERSION}")
+target_compile_definitions(${TARGET_NAME}
+  PRIVATE APP_VERSION="${PROJECT_VERSION}")
 
 # 一键演示要用的解释器路径：构建期就定下来，运行期不用猜
 include("${CMAKE_SOURCE_DIR}/src/funq_probe/cmake/FunqProbe.cmake")
 funq_probe_resolve_python(APP_FUNQ_PYTHON)
-target_compile_definitions(${TARGET_NAME} PRIVATE APP_FUNQ_PYTHON="${APP_FUNQ_PYTHON}")
+target_compile_definitions(${TARGET_NAME}
+  PRIVATE APP_FUNQ_PYTHON="${APP_FUNQ_PYTHON}")
 
 # 内嵌 funq 服务端：始终编进程序，运行时 QWIDGET_FUNQ=1 打开（默认关闭）
 target_link_libraries(${TARGET_NAME} PRIVATE funq_embed)
@@ -109,7 +112,8 @@ if(WIN32)
     set(APP_DISPLAY_NAME "QWidget New UI")
     set(APP_COMPANY_NAME "qwidget_new_ui")
     set(APP_COPYRIGHT "Copyright qwidget_new_ui")
-    set(APP_ICON_PATH "${CMAKE_CURRENT_SOURCE_DIR}/resources/icons/app_icon.ico")
+    set(APP_ICON_PATH
+    "${CMAKE_CURRENT_SOURCE_DIR}/resources/icons/app_icon.ico")
     set(APP_MANIFEST_PATH "${CMAKE_CURRENT_SOURCE_DIR}/resources/app.manifest")
 
     # 版本页显示哪次构建：取短 hash，工作区有改动时加 -dirty
