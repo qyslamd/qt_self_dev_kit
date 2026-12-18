@@ -29,6 +29,7 @@ add_unit_test(NAME tour_overlay_zorder_test
 
 # 点击反馈：独立顶层浮层盖在宿主窗口和对话框上，点击穿透、随宿主隐藏
 add_unit_test(NAME click_feedback_test
+    TIMEOUT 60
     SOURCES
         click_feedback_test.cpp
         "${CMAKE_SOURCE_DIR}/src/app/shared/click_feedback.cpp"

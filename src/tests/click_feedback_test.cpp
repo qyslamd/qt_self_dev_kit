@@ -104,6 +104,7 @@ TEST(ClickFeedbackTest, OverlayIsTopLevelAndWaitsUntilFinished) {
     auto* host_btn = new QPushButton(QStringLiteral("host"), &host);
     host_btn->setGeometry(40, 40, 120, 32);
     host.show();
+    EXPECT_TRUE(QTest::qWaitForWindowExposed(&host, 15000));
     QTest::qWait(120);
 
     const FeedbackObservation host_obs = ShowAndObserve(feedback, host_btn, QPoint(20, 16), &host);
@@ -126,6 +127,7 @@ TEST(ClickFeedbackTest, OverlayIsTopLevelAndWaitsUntilFinished) {
     auto* dialog_btn = new QPushButton(QStringLiteral("dialog"), &dialog);
     dialog_btn->setGeometry(30, 30, 120, 32);
     dialog.show();
+    EXPECT_TRUE(QTest::qWaitForWindowExposed(&dialog, 15000));
     QTest::qWait(120);
 
     const FeedbackObservation dialog_obs = ShowAndObserve(feedback, dialog_btn, QPoint(20, 16), &dialog);
@@ -154,6 +156,7 @@ TEST(ClickFeedbackTest, OverlayCoversModalDialog) {
     QWidget host;
     host.setGeometry(120, 100, 420, 300);
     host.show();
+    EXPECT_TRUE(QTest::qWaitForWindowExposed(&host, 15000));
     QTest::qWait(100);
 
     QDialog modal(&host);
@@ -162,6 +165,7 @@ TEST(ClickFeedbackTest, OverlayCoversModalDialog) {
     auto* modal_btn = new QPushButton(QStringLiteral("modal"), &modal);
     modal_btn->setGeometry(30, 30, 120, 32);
     modal.show();
+    EXPECT_TRUE(QTest::qWaitForWindowExposed(&modal, 15000));
     QTest::qWait(120);
 
     EXPECT_TRUE(host.isVisible());
