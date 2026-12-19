@@ -67,6 +67,15 @@ void TileGridWidget::AddTile(TileCard* card) {
     overlay_->raise();
 }
 
+void TileGridWidget::SetGridShape(int columns, int rows) {
+    if (layout_ == nullptr) {
+        return;
+    }
+    layout_->SetGridShape(columns, rows);
+    overlay_->update();
+    update();
+}
+
 bool TileGridWidget::EditEnabled() const {
     return edit_enabled_;
 }

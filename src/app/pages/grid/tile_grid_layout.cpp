@@ -397,6 +397,18 @@ void TileGridLayout::SetMode(TileLayoutMode mode) {
     Relayout();
 }
 
+void TileGridLayout::SetGridShape(int columns, int rows) {
+    columns = qMax(1, columns);
+    rows = qMax(1, rows);
+    if (grid_columns_ == columns && grid_rows_ == rows) {
+        return;
+    }
+    grid_columns_ = columns;
+    grid_rows_ = rows;
+    invalidate();
+    Relayout();
+}
+
 const TileGridMetrics& TileGridLayout::Metrics() const {
     return metrics_;
 }
@@ -500,23 +512,23 @@ bool TileGridLayout::CommitDrag(TileCard* card, const TileDropPreview& preview) 
 }
 
 void TileGridLayout::UpdateMetrics() {
-    constexpr int kColumns = 5;
-    constexpr int kRows = 4;
     constexpr int kSpacing = 12;
     constexpr int kMargin = 24;
+    const int columns = grid_columns_;
+    const int rows = grid_rows_;
 
-    metrics_.columns = kColumns;
-    metrics_.rows = kRows;
+    metrics_.columns = columns;
+    metrics_.rows = rows;
     metrics_.spacing = kSpacing;
 
-    const int available_width = geometry_rect_.width() - 2 * kMargin - (kColumns - 1) * kSpacing;
-    const int available_height = geometry_rect_.height() - 2 * kMargin - (kRows - 1) * kSpacing;
-    int cell = qMin(available_width / kColumns, available_height / kRows);
+    const int available_width = geometry_rect_.width() - 2 * kMargin - (columns - 1) * kSpacing;
+    const int available_height = geometry_rect_.height() - 2 * kMargin - (rows - 1) * kSpacing;
+    int cell = qMin(available_width / columns, available_height / rows);
     cell = qBound(36, cell, 132);
     metrics_.cell = cell;
 
-    const int grid_width = kColumns * cell + (kColumns - 1) * kSpacing;
-    const int grid_height = kRows * cell + (kRows - 1) * kSpacing;
+    const int grid_width = columns * cell + (columns - 1) * kSpacing;
+    const int grid_height = rows * cell + (rows - 1) * kSpacing;
     const int left = geometry_rect_.left() + (geometry_rect_.width() - grid_width) / 2;
     const int top = geometry_rect_.top() + (geometry_rect_.height() - grid_height) / 2;
     metrics_.area = QRect(left, top, grid_width, grid_height);

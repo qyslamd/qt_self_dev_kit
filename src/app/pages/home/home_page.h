@@ -14,7 +14,7 @@ struct HomePageEntry {
     QIcon icon;
 };
 
-// 首页：把"有哪些页面"变成一排卡片。点卡片不带页面，只发 id，
+// 首页：把"有哪些页面"变成多尺寸磁贴网格。点磁贴不带页面，只发 id，
 // 建不建、建哪个由窗口决定——首页不需要知道别的页面怎么构造。
 class HomePage : public QWidget {
     Q_OBJECT

@@ -68,6 +68,7 @@ public:
 
     TileLayoutMode Mode() const;
     void SetMode(TileLayoutMode mode);
+    void SetGridShape(int columns, int rows);
 
     const TileGridMetrics& Metrics() const;
     const QVector<TileCard*>& Cards() const;
@@ -91,6 +92,8 @@ private:
     std::unique_ptr<TileLayoutStrategy> strategy_;
     TileGridMetrics metrics_;
     QRect geometry_rect_;
+    int grid_columns_ = 5;
+    int grid_rows_ = 4;
 };
 
 #endif  // QWIDGET_NEW_UI_PAGES_GRID_TILE_GRID_LAYOUT_H_

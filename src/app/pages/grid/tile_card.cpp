@@ -5,6 +5,7 @@
 
 #include <QEvent>
 #include <QFontMetrics>
+#include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPainter>
 
@@ -53,6 +54,9 @@ TileCard::TileCard(const QString& tile_id, const QString& title, const QString& 
       tone_(tone) {
     setAttribute(Qt::WA_Hover, true);
     setCursor(Qt::PointingHandCursor);
+    setFocusPolicy(Qt::TabFocus);
+    setAccessibleName(title_);
+    setToolTip(subtitle_.isEmpty() ? title_ : title_ + QLatin1Char('\n') + subtitle_);
     setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
 }
 
@@ -118,12 +122,12 @@ void TileCard::paintEvent(QPaintEvent* event) {
         break;
     }
 
-    const bool hot = underMouse();
+    const bool hot = underMouse() || hasFocus();
     if (hot) {
         border = theme.accent.accent;
     }
     const QRectF box = QRectF(rect()).adjusted(0.75, 0.75, -0.75, -0.75);
-    painter.setPen(QPen(border, hot ? 1.6 : 1.0));
+    painter.setPen(QPen(border, hasFocus() ? 2.0 : (hot ? 1.6 : 1.0)));
     painter.setBrush(background);
     painter.drawRoundedRect(box, design_tokens::kRadiusLg, design_tokens::kRadiusLg);
 
@@ -206,6 +210,15 @@ void TileCard::mouseReleaseEvent(QMouseEvent* event) {
         emit Clicked(this);
     }
     QWidget::mouseReleaseEvent(event);
+}
+
+void TileCard::keyPressEvent(QKeyEvent* event) {
+    if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter || event->key() == Qt::Key_Space) {
+        emit Clicked(this);
+        event->accept();
+        return;
+    }
+    QWidget::keyPressEvent(event);
 }
 
 void TileCard::enterEvent(QEvent* event) {

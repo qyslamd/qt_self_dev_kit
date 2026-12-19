@@ -39,6 +39,7 @@ public:
     ~TileGridWidget() override;
 
     void AddTile(TileCard* card);
+    void SetGridShape(int columns, int rows);
 
     bool EditEnabled() const;
     void SetEditEnabled(bool enabled);

@@ -113,15 +113,18 @@ funq_demo_start_button = MainWindow::central-area::content-area::content-stack::
 funq_demo_hud = funq-demo-hud
 
 # 首页卡片：页面按需创建，探针先点卡片再操作
-home_card_guide = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-card-guide
-home_card_toolbox = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-card-toolbox
-home_card_toast = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-card-toast
-home_card_tetris = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-card-tetris
-home_card_donut = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-card-donut
-home_card_tilegrid = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-card-tilegrid
-home_card_gallery = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-card-gallery
-home_card_about = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-card-about
-home_card_settings = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-card-settings
+home_tile_grid = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-tile-grid
+home_card_guide = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-tile-grid::home-card-guide
+home_card_toolbox = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-tile-grid::home-card-toolbox
+home_card_toast = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-tile-grid::home-card-toast
+home_card_tetris = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-tile-grid::home-card-tetris
+home_card_donut = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-tile-grid::home-card-donut
+home_card_tilegrid = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-tile-grid::home-card-tilegrid
+home_card_gallery = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-tile-grid::home-card-gallery
+home_card_about = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-tile-grid::home-card-about
+home_card_settings = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-tile-grid::home-card-settings
+home_card_test_add_50_pages = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-tile-grid::home-card-test_add_50_pages
+home_card_add_all = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-tile-grid::home-card-add_all
 
 # 磁贴网格页
 tile_grid_page = MainWindow::central-area::content-area::content-stack::tile-grid-page-scroll::qt_scrollarea_viewport::tile-grid-page
