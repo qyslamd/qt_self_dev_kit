@@ -54,9 +54,10 @@ funq 的服务端直接编进 `qwidget_new_ui.exe`，测试通过 TCP 连上后�
 
 ctest 里已注册（找到 Python 时）：funq_smoke / funq_click_pacing / funq_fullscreen /
 funq_banner / funq_pages / funq_guide / funq_guide_bridge /
-funq_toolbox / funq_toast / funq_donut / funq_donut_capability / funq_ring / funq_tilegrid / funq_settings /
+funq_toolbox / funq_toast / funq_ring / funq_tilegrid / funq_settings /
 funq_tooltip / funq_gallery / funq_shell / funq_home / funq_demo / funq_close。
-`funq_tetris` 耗时较长，默认在 `tests/unit/CMakeLists.txt` 中注释关闭；需要时取消注释即可。
+`funq_tetris` 以及稳定的环形菜单探针 `funq_donut` / `funq_donut_capability` 耗时较长，
+默认在 `tests/unit/CMakeLists.txt` 中注释关闭；需要时取消注释即可。
 
 各探针覆盖的能力：
 

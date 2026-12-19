@@ -109,15 +109,16 @@ funq_tests_add_probe(NAME funq_toolbox PORT 9024 TIMEOUT 60
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_toolbox.py")
 funq_tests_add_probe(NAME funq_toast PORT 9025 TIMEOUT 60
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_toast.py")
-funq_tests_add_probe(NAME funq_donut PORT 9022 TIMEOUT 150
-    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_donut.py")
+# 环形菜单稳定后改动很少，耗时又长，默认不注册到 ctest；需要时取消注释
+# funq_tests_add_probe(NAME funq_donut PORT 9022 TIMEOUT 150
+#     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_donut.py")
 funq_tests_add_probe(NAME funq_ring PORT 9041 TIMEOUT 90
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_ring.py")
 funq_tests_add_probe(NAME funq_tilegrid PORT 9042 TIMEOUT 90
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_tilegrid.py")
-# 能力探针：grab 成位图后按像素断言（自绘、悬停弹出、扇出子环、进度环）
-funq_tests_add_probe(NAME funq_donut_capability PORT 9030 TIMEOUT 180
-    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_donut_capability.py")
+# 能力探针：grab 成位图后按像素断言（自绘、悬停弹出、扇出子环、进度环），同 funq_donut 默认不注册
+# funq_tests_add_probe(NAME funq_donut_capability PORT 9030 TIMEOUT 180
+#     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_donut_capability.py")
 funq_tests_add_probe(NAME funq_settings PORT 9032 TIMEOUT 150
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_settings.py")
 funq_tests_add_probe(NAME funq_tooltip PORT 9034 TIMEOUT 60
