@@ -319,13 +319,16 @@ private:
         const bool compact = tab->rect.width() < 90;
         if (!icon.isNull()) {
             const QPixmap pixmap = icon.pixmap(QSize(16, 16));
+            // 高 DPI 下位图宽高是设备像素，绘制坐标按逻辑像素算，居中与间距都要先除掉缩放比
+            const qreal dpr = pixmap.devicePixelRatio();
+            const QSizeF icon_size(pixmap.width() / dpr, pixmap.height() / dpr);
             QPointF top_left;
             if (compact) {
-                top_left = QPointF(tab->rect.center().x() - pixmap.width() / 2.0,
-                                   tab->rect.center().y() - pixmap.height() / 2.0);
+                top_left = QPointF(tab->rect.center().x() - icon_size.width() / 2.0,
+                                   tab->rect.center().y() - icon_size.height() / 2.0);
             } else {
-                top_left = QPointF(left, tab->rect.center().y() - pixmap.height() / 2.0);
-                left += pixmap.width() + 6;
+                top_left = QPointF(left, tab->rect.center().y() - icon_size.height() / 2.0);
+                left += qRound(icon_size.width()) + 6;
             }
             painter->drawPixmap(top_left, pixmap);
         }
