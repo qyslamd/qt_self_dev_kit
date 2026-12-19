@@ -329,7 +329,8 @@ BannerBar[bannerKind="action"] > QLabel {
 #radial-stage,
 #radial-v1-stage,
 #multi-ring-stage,
-#bagua-stage {
+#bagua-stage,
+#tile-grid-stage {
     background-color: @surface;
     border: 1px solid @border;
     border-radius: @radius-lg;
@@ -343,14 +344,16 @@ BannerBar[bannerKind="action"] > QLabel {
 
 #radial-inspector,
 #radial-v1-inspector,
-#bagua-inspector {
+#bagua-inspector,
+#tile-grid-inspector {
     background-color: transparent;
     border: none;
 }
 
 #radial-inspector-panel,
 #radial-v1-inspector-panel,
-#bagua-inspector-panel {
+#bagua-inspector-panel,
+#tile-grid-inspector-panel {
     background-color: @card;
     border: 1px solid @border;
     border-radius: @radius-lg;
@@ -377,7 +380,8 @@ BannerBar[bannerKind="action"] > QLabel {
 #radial-status,
 #radial-v1-status,
 #multi-ring-status,
-#bagua-status {
+#bagua-status,
+#tile-grid-status {
     color: @ink-muted;
     font-size: 11px;
 }

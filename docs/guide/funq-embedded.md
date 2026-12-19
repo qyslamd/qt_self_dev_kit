@@ -54,7 +54,7 @@ funq 的服务端直接编进 `qwidget_new_ui.exe`，测试通过 TCP 连上后�
 
 ctest 里已注册（找到 Python 时）：funq_smoke / funq_click_pacing / funq_fullscreen /
 funq_banner / funq_pages / funq_guide / funq_guide_bridge /
-funq_toolbox / funq_toast / funq_donut / funq_donut_capability / funq_ring / funq_settings /
+funq_toolbox / funq_toast / funq_donut / funq_donut_capability / funq_ring / funq_tilegrid / funq_settings /
 funq_tooltip / funq_gallery / funq_shell / funq_home / funq_demo / funq_close。
 `funq_tetris` 耗时较长，默认在 `tests/unit/CMakeLists.txt` 中注释关闭；需要时取消注释即可。
 
@@ -79,6 +79,7 @@ funq_tooltip / funq_gallery / funq_shell / funq_home / funq_demo / funq_close。
 | `probe_guide.py` / `probe_guide_bridge.py` | 引导演示与外部高亮桥 |
 | `probe_donut.py` / `probe_donut_capability.py` | 环形菜单属性面板与像素级自绘能力 |
 | `probe_ring.py` | 环形导航页五个页签切换、RadialNavigator 属性面板、MultiRingMenu 与先后天八卦切换交互回显 |
+| `probe_tilegrid.py` | 多尺寸磁贴网格：自动排列/自由布局、拖拽重排与回滚、调试覆盖层和落点样式 |
 
 为方便外部断言，外壳与共享组件补了少量只读属性或带参槽：
 

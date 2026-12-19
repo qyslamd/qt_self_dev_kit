@@ -5,6 +5,7 @@
 #include "funq_embed/funq_embed.h"
 #include "pages/about/about_page.h"
 #include "pages/gallery/style_gallery_page.h"
+#include "pages/grid/tile_grid_page.h"
 #include "pages/guide/tour_topics.h"
 #include "pages/home/home_page.h"
 #include "pages/ring/ring_page.h"
@@ -122,8 +123,12 @@ void MainWindow::InitHomePage() {
          QStringLiteral("纯模型加自绘棋盘；固定种子时可以用 funq 自动对局。"),
          QIcon(QStringLiteral(":/icons/tetris.svg")), [this]() { return new TetrisPage(this); }},
         {QStringLiteral("donut"), QStringLiteral("环形菜单"),
-         QStringLiteral("环形导航合集：DonutMenu、RadialNavigator 与 RadialNavigatorV1 三个手绘控件并排展示。"),
+         QStringLiteral(
+             "环形导航合集：DonutMenu、RadialNavigator、RadialNavigatorV1、MultiRingMenu 与 BaguaWheel 并排展示。"),
          QIcon(QStringLiteral(":/icons/donut.svg")), [this]() { return new RingPage(this); }},
+        {QStringLiteral("tilegrid"), QStringLiteral("磁贴网格"),
+         QStringLiteral("多尺寸磁贴网格：自动排列、自由布局、拖拽重排与调试覆盖层。"),
+         QIcon(QStringLiteral(":/icons/layout-top.svg")), [this]() { return new TileGridPage(this); }},
         {QStringLiteral("gallery"), QStringLiteral("样式墙"),
          QStringLiteral("底座样式表覆盖到的控件总览，右侧同步显示对应的 QSS 原文。"),
          QIcon(QStringLiteral(":/icons/toolbox.svg")), [this]() { return new StyleGalleryPage(this); }},
@@ -287,6 +292,8 @@ void MainWindow::OpenPage(const QString& id) {
                      "toolbox",
                      "toast",
                      "tetris",
+                     "donut",
+                     "tilegrid",
                      "gallery",
                      "about",
                      "settings",

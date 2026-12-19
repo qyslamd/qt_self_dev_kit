@@ -18,6 +18,14 @@ add_executable(${TARGET_NAME}
     pages/gallery/style_gallery_page.h
     pages/about/big_text.cpp
     pages/about/big_text.h
+    pages/grid/tile_card.cpp
+    pages/grid/tile_card.h
+    pages/grid/tile_grid_layout.cpp
+    pages/grid/tile_grid_layout.h
+    pages/grid/tile_grid_page.cpp
+    pages/grid/tile_grid_page.h
+    pages/grid/tile_grid_widget.cpp
+    pages/grid/tile_grid_widget.h
     pages/ring/bagua_wheel.cpp
     pages/ring/bagua_wheel.h
     pages/ring/donut_menu.cpp

@@ -32,6 +32,7 @@ PAGE_IDS = {
     "Toast 浮层": "toast",
     "俄罗斯方块": "tetris",
     "环形菜单": "donut",
+    "磁贴网格": "tilegrid",
     "样式墙": "gallery",
     "关于": "about",
     "设置": "settings",

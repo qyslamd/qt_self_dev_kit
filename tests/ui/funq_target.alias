@@ -118,9 +118,29 @@ home_card_toolbox = MainWindow::central-area::content-area::content-stack::home-
 home_card_toast = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-card-toast
 home_card_tetris = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-card-tetris
 home_card_donut = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-card-donut
+home_card_tilegrid = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-card-tilegrid
 home_card_gallery = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-card-gallery
 home_card_about = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-card-about
 home_card_settings = MainWindow::central-area::content-area::content-stack::home-page-scroll::qt_scrollarea_viewport::home-page::home-card-settings
+
+# 磁贴网格页
+tile_grid_page = MainWindow::central-area::content-area::content-stack::tile-grid-page-scroll::qt_scrollarea_viewport::tile-grid-page
+tile_grid_canvas = MainWindow::central-area::content-area::content-stack::tile-grid-page-scroll::qt_scrollarea_viewport::tile-grid-page::tile-grid-stage::tile-grid-canvas
+tile_grid_status = MainWindow::central-area::content-area::content-stack::tile-grid-page-scroll::qt_scrollarea_viewport::tile-grid-page::tile-grid-stage::tile-grid-status
+tile_grid_inspector = MainWindow::central-area::content-area::content-stack::tile-grid-page-scroll::qt_scrollarea_viewport::tile-grid-page::tile-grid-inspector
+tile_grid_auto_switch = MainWindow::central-area::content-area::content-stack::tile-grid-page-scroll::qt_scrollarea_viewport::tile-grid-page::tile-grid-inspector::qt_scrollarea_viewport::tile-grid-inspector-panel::QWidget::tile-grid-auto-switch
+tile_grid_edit_switch = MainWindow::central-area::content-area::content-stack::tile-grid-page-scroll::qt_scrollarea_viewport::tile-grid-page::tile-grid-inspector::qt_scrollarea_viewport::tile-grid-inspector-panel::QWidget-1::tile-grid-edit-switch
+tile_grid_base_switch = MainWindow::central-area::content-area::content-stack::tile-grid-page-scroll::qt_scrollarea_viewport::tile-grid-page::tile-grid-inspector::qt_scrollarea_viewport::tile-grid-inspector-panel::QWidget-2::tile-grid-base-switch
+tile_grid_judge_switch = MainWindow::central-area::content-area::content-stack::tile-grid-page-scroll::qt_scrollarea_viewport::tile-grid-page::tile-grid-inspector::qt_scrollarea_viewport::tile-grid-inspector-panel::QWidget-3::tile-grid-judge-switch
+tile_grid_occupied_switch = MainWindow::central-area::content-area::content-stack::tile-grid-page-scroll::qt_scrollarea_viewport::tile-grid-page::tile-grid-inspector::qt_scrollarea_viewport::tile-grid-inspector-panel::QWidget-4::tile-grid-occupied-switch
+tile_grid_drop_style = MainWindow::central-area::content-area::content-stack::tile-grid-page-scroll::qt_scrollarea_viewport::tile-grid-page::tile-grid-inspector::qt_scrollarea_viewport::tile-grid-inspector-panel::QWidget-5::tile-grid-drop-style
+tile_grid_hero = MainWindow::central-area::content-area::content-stack::tile-grid-page-scroll::qt_scrollarea_viewport::tile-grid-page::tile-grid-stage::tile-grid-canvas::tile-hero
+tile_grid_donut = MainWindow::central-area::content-area::content-stack::tile-grid-page-scroll::qt_scrollarea_viewport::tile-grid-page::tile-grid-stage::tile-grid-canvas::tile-donut
+tile_grid_settings = MainWindow::central-area::content-area::content-stack::tile-grid-page-scroll::qt_scrollarea_viewport::tile-grid-page::tile-grid-stage::tile-grid-canvas::tile-settings
+tile_grid_theme = MainWindow::central-area::content-area::content-stack::tile-grid-page-scroll::qt_scrollarea_viewport::tile-grid-page::tile-grid-stage::tile-grid-canvas::tile-theme
+tile_grid_toast = MainWindow::central-area::content-area::content-stack::tile-grid-page-scroll::qt_scrollarea_viewport::tile-grid-page::tile-grid-stage::tile-grid-canvas::tile-toast
+tile_grid_home = MainWindow::central-area::content-area::content-stack::tile-grid-page-scroll::qt_scrollarea_viewport::tile-grid-page::tile-grid-stage::tile-grid-canvas::tile-home
+tile_grid_tetris = MainWindow::central-area::content-area::content-stack::tile-grid-page-scroll::qt_scrollarea_viewport::tile-grid-page::tile-grid-stage::tile-grid-canvas::tile-tetris
 
 # 环形导航页：QTabWidget 五个页签并存，默认页签是 DonutMenu
 ring_tabs = MainWindow::central-area::content-area::content-stack::ring-page-scroll::qt_scrollarea_viewport::ring-page::ring-tabs
