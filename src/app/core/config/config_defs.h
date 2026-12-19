@@ -35,6 +35,10 @@ constexpr const char* kAppearanceTabChrome = "chrome";
 constexpr const char* kAppearanceTabPuzzle = "puzzle";
 constexpr const char* kConfigTabAppearanceDefault = kAppearanceTabChrome;
 
+// 标签点击涟漪：点标签时从落点向外扩散一圈主题色波纹；关掉只有选中态变化，即时生效
+constexpr const char* kConfigTabRipple = "appearance/tab_ripple";
+constexpr bool kConfigTabRippleDefault = false;
+
 // 自绘提示气泡：关掉回退到 Qt 默认的 QToolTip，即时生效
 constexpr const char* kConfigCustomTooltip = "appearance/custom_tooltip";
 constexpr bool kConfigCustomTooltipDefault = true;

@@ -8,17 +8,25 @@
 
 #include <QBrush>
 #include <QColor>
+#include <QEasingCurve>
+#include <QEvent>
 #include <QFontMetrics>
 #include <QIcon>
 #include <QLinearGradient>
+#include <QMouseEvent>
 #include <QPainter>
+#include <QPainterPath>
 #include <QPalette>
 #include <QPixmap>
+#include <QPointF>
 #include <QProxyStyle>
+#include <QRadialGradient>
 #include <QSize>
 #include <QStyleOptionTab>
 #include <QTabBar>
 #include <QVariant>
+#include <QVariantAnimation>
+#include <QtMath>
 #include <memory>
 
 namespace {
@@ -37,6 +45,8 @@ constexpr int kHorizontalTopInset = 4;
 
 // 当前外观实现；定义在文件末尾（懒初始化要构造具体类）
 TabAppearance& SharedAppearance();
+// 点击涟漪开关，由 ReloadTabAppearance 从配置刷新
+bool g_ripple_enabled = false;
 
 bool IsVertical(const QStyleOptionTab* tab) {
     const auto shape = static_cast<QTabBar::Shape>(tab->shape);
@@ -219,8 +229,24 @@ public:
         if (parent != nullptr) {
             setParent(parent);
         }
+        bar_ = qobject_cast<QTabBar*>(parent);
+        if (bar_ != nullptr) {
+            bar_->installEventFilter(this);
+            connect(bar_, &QTabBar::tabBarClicked, this, [this](int index) { StartRipple(index); });
+        }
     }
     TabBarStyle(TabAppearance* appearance, QObject* parent) : TabBarStyle(parent) { appearance_.reset(appearance); }
+
+    bool eventFilter(QObject* watched, QEvent* event) override {
+        if (watched == bar_ && event->type() == QEvent::MouseButtonPress) {
+            const auto* mouse = static_cast<const QMouseEvent*>(event);
+            if (mouse->button() == Qt::LeftButton) {
+                ripple_press_pos_ = mouse->pos();
+                ripple_press_valid_ = true;
+            }
+        }
+        return QProxyStyle::eventFilter(watched, event);
+    }
 
     void drawControl(ControlElement element, const QStyleOption* option, QPainter* painter,
                      const QWidget* widget) const override {
@@ -344,7 +370,9 @@ private:
             }
             const QColor fill = palette.color(selected ? QPalette::Base : QPalette::AlternateBase);
             const TabAppearance& look = appearance_ ? *appearance_ : SharedAppearance();
-            painter->fillPath(look.Shape(shape, vertical), fill);
+            const QPainterPath path = look.Shape(shape, vertical);
+            painter->fillPath(path, fill);
+            DrawRipple(tab, painter, path);
         } else {
             const TabAppearance& look = appearance_ ? *appearance_ : SharedAppearance();
             const QLineF line = look.Separator(*tab, vertical);
@@ -355,8 +383,95 @@ private:
         }
         painter->restore();
     }
+
+    // 涟漪画在选中块内部，颜色取该标签的前景色，避免在强调色标题栏上撞色
+    void DrawRipple(const QStyleOptionTab* tab, QPainter* painter, const QPainterPath& clip) const {
+        if (!g_ripple_enabled || ripple_index_ < 0 || ripple_progress_ <= 0.0 || tab->rect != ripple_rect_) {
+            return;
+        }
+        const QColor base =
+            tab->palette.color((tab->state & QStyle::State_Selected) != 0 ? QPalette::HighlightedText : QPalette::Text);
+        if (!base.isValid() || ripple_max_radius_ <= 0.0) {
+            return;
+        }
+        const qreal radius = ripple_max_radius_ * ripple_progress_;
+        const int alpha = qRound(140.0 * (1.0 - ripple_progress_ * ripple_progress_));
+        if (radius <= 0.0 || alpha <= 0) {
+            return;
+        }
+        QColor inner = base;
+        inner.setAlpha(alpha);
+        QColor outer = base;
+        outer.setAlpha(qRound(alpha * 0.4));
+        QColor edge = base;
+        edge.setAlpha(0);
+        QRadialGradient gradient(ripple_origin_, radius);
+        gradient.setColorAt(0.0, inner);
+        gradient.setColorAt(0.72, outer);
+        gradient.setColorAt(1.0, edge);
+        painter->save();
+        painter->setClipPath(clip, Qt::IntersectClip);
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(gradient);
+        painter->drawEllipse(ripple_origin_, radius, radius);
+        painter->restore();
+    }
+
+    void StartRipple(int index) {
+        if (!g_ripple_enabled || bar_ == nullptr || index < 0) {
+            return;
+        }
+        const QRect rect = bar_->tabRect(index);
+        if (rect.isEmpty()) {
+            return;
+        }
+        if (ripple_animation_ == nullptr) {
+            ripple_animation_ = new QVariantAnimation(this);
+            ripple_animation_->setDuration(360);
+            ripple_animation_->setStartValue(0.0);
+            ripple_animation_->setEndValue(1.0);
+            ripple_animation_->setEasingCurve(QEasingCurve::OutCubic);
+            connect(ripple_animation_, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) {
+                ripple_progress_ = value.toDouble();
+                if (bar_ != nullptr) {
+                    bar_->update(ripple_rect_);
+                }
+            });
+            connect(ripple_animation_, &QVariantAnimation::finished, this, [this]() {
+                ripple_progress_ = 0.0;
+                ripple_index_ = -1;
+                if (bar_ != nullptr) {
+                    bar_->update(ripple_rect_);
+                }
+            });
+        }
+        if (bar_ != nullptr) {
+            bar_->update(ripple_rect_);
+        }
+        ripple_animation_->stop();
+        ripple_index_ = index;
+        ripple_rect_ = rect;
+        ripple_origin_ = ripple_press_valid_ && rect.contains(ripple_press_pos_) ? QPointF(ripple_press_pos_)
+                                                                                 : QPointF(rect.center());
+        ripple_press_valid_ = false;
+        const qreal dx = qMax(ripple_origin_.x() - rect.left(), rect.right() + 1.0 - ripple_origin_.x());
+        const qreal dy = qMax(ripple_origin_.y() - rect.top(), rect.bottom() + 1.0 - ripple_origin_.y());
+        ripple_max_radius_ = std::sqrt(dx * dx + dy * dy);
+        ripple_progress_ = 0.0;
+        ripple_animation_->start();
+        bar_->update(ripple_rect_);
+    }
     // 页内标签条自带外观；为空时回落到全局那一套
     std::unique_ptr<TabAppearance> appearance_;
+    QTabBar* bar_ = nullptr;
+    QVariantAnimation* ripple_animation_ = nullptr;
+    QPoint ripple_press_pos_;
+    bool ripple_press_valid_ = false;
+    int ripple_index_ = -1;
+    QRect ripple_rect_;
+    QPointF ripple_origin_;
+    qreal ripple_max_radius_ = 0.0;
+    qreal ripple_progress_ = 0.0;
 };
 
 // 同一时刻只有一条标签条，外观做成进程内共享的一份：
@@ -395,6 +510,12 @@ void ReloadTabAppearance() {
     } else {
         g_appearance = std::make_unique<ChromeTabAppearance>();
     }
+    g_ripple_enabled =
+        ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigTabRipple), kConfigTabRippleDefault);
+}
+
+bool TabRippleEnabled() {
+    return g_ripple_enabled;
 }
 
 QStyle* CreateTabBarStyle(QObject* parent) {

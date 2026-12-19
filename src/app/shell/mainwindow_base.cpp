@@ -202,9 +202,9 @@ MainWindowBase::MainWindowBase(QWidget* parent) : QMainWindow(parent) {
             QTimer::singleShot(0, this, &MainWindowBase::RebuildUi);
         }
     });
-    // 标签外观只换共享绘制实现，现有标签条重绘一次即可
+    // 标签外观与点击涟漪只换共享设置，现有标签条重绘一次即可
     connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
-        if (key == QLatin1String(kConfigTabAppearance)) {
+        if (key == QLatin1String(kConfigTabAppearance) || key == QLatin1String(kConfigTabRipple)) {
             ReloadTabAppearance();
             if (tabs_ != nullptr) {
                 tabs_->update();
@@ -251,6 +251,10 @@ int MainWindowBase::CustomCursorSize() const {
         return 0;
     }
     return cursor().pixmap().width();
+}
+
+bool MainWindowBase::TabRipple() const {
+    return TabRippleEnabled();
 }
 
 void MainWindowBase::AddPage(const QString& title, QWidget* page, const QIcon& icon) {

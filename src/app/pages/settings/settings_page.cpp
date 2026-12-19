@@ -290,6 +290,17 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     appearance_row->addWidget(appearance_combo);
     layout->addLayout(appearance_row);
 
+    auto* ripple_row = new QHBoxLayout();
+    ripple_row->addWidget(MakeRowLabel(QStringLiteral("标签点击涟漪"), card));
+    ripple_row->addStretch(1);
+    auto* ripple = new QuickSwitch(card);
+    ripple->setObjectName(QStringLiteral("settings-tab-ripple"));
+    ripple->setToolTip(QStringLiteral("点击标签时从落点扩散一圈主题色波纹"));
+    ripple->setChecked(
+        ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigTabRipple), kConfigTabRippleDefault));
+    ripple_row->addWidget(ripple);
+    layout->addLayout(ripple_row);
+
     auto* banner_anchor_row = new QHBoxLayout();
     banner_anchor_row->addWidget(MakeRowLabel(QStringLiteral("横幅位置"), card));
     banner_anchor_row->addStretch(1);
@@ -538,6 +549,7 @@ void SettingsPage::WireAppearanceCard() {
     auto* tooltip = findChild<QAbstractButton*>(QStringLiteral("settings-custom-tooltip"));
     auto* scale = findChild<QComboBox*>(QStringLiteral("settings-ui-scale"));
     auto* appearance = findChild<QComboBox*>(QStringLiteral("settings-tab-appearance"));
+    auto* ripple = findChild<QAbstractButton*>(QStringLiteral("settings-tab-ripple"));
     auto* banner_anchor = findChild<QComboBox*>(QStringLiteral("settings-banner-anchor"));
     auto* banner_growth = findChild<QComboBox*>(QStringLiteral("settings-banner-growth"));
     auto* cursor = findChild<QAbstractButton*>(QStringLiteral("settings-cursor-enabled"));
@@ -576,6 +588,10 @@ void SettingsPage::WireAppearanceCard() {
     connect(appearance, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [appearance](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigTabAppearance),
                                                appearance->itemData(index).toString());
+        ConfigManager::instance().sync();
+    });
+    connect(ripple, &QAbstractButton::toggled, this, [](bool checked) {
+        ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigTabRipple), checked);
         ConfigManager::instance().sync();
     });
     connect(banner_anchor, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [banner_anchor](int index) {

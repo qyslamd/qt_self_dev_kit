@@ -23,9 +23,13 @@ public:
     virtual QLineF Separator(const QStyleOptionTab& tab, bool vertical) const;
 };
 
-// 按配置（appearance/tab_appearance）重新生成当前外观；换外观后调一次，
-// 再让标签条重绘。实现是进程内共享的一份，因为同一时刻只有一条标签条
+// 按配置（appearance/tab_appearance / appearance/tab_ripple）重新生成当前外观
+// 与点击涟漪开关；换配置后调一次，再让标签条重绘。外观实现是进程内共享的一份，
+// 因为同一时刻只有一条标签条
 void ReloadTabAppearance();
+
+// 点击涟漪开关当前值；标签条重绘与鼠标事件都按它决定是否出效果
+bool TabRippleEnabled();
 
 // 给标签条造一个专用样式；parent 传标签条本身，QWidget::setStyle 不接管所有权。
 // 不传外观则用配置里的那套（主标签条走这条）

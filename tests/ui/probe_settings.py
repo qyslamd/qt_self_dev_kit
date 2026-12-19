@@ -183,6 +183,20 @@ finally:
     time.sleep(0.4)
 print("标签外观切换正常")
 
+# --- 5b. 标签点击涟漪开关即时生效 -------------------------------------------
+ripple_switch = client.widget(alias="settings_tab_ripple", wait_active=False)
+ripple_orig = bool(ripple_switch.properties().get("checked"))
+try:
+    set_switch(ripple_switch, not ripple_orig)
+    check(wait_for(lambda: bool(window.properties().get("tabRipple")) == (not ripple_orig), timeout=3.0),
+          "切换标签点击涟漪后运行时状态没有跟随")
+finally:
+    set_switch(ripple_switch, ripple_orig)
+    check(wait_for(lambda: bool(window.properties().get("tabRipple")) == ripple_orig, timeout=3.0),
+          "恢复标签点击涟漪开关后运行时状态没有还原")
+    time.sleep(0.25)
+print("标签点击涟漪开关正常")
+
 # --- 6. 自定义指针开关与尺寸 -------------------------------------------------
 cursor_switch = client.widget(alias="settings_cursor_enabled", wait_active=False)
 cursor_size = client.widget(alias="settings_cursor_size", wait_active=False)

@@ -24,6 +24,7 @@
 | `appearance/color_scheme` | `auto` | `auto` = 主题与强调色推导；其余为内置方案 id（如 `night-neon`）；即时生效 |
 | `appearance/tab_position` | `top` | `top`（标签进标题栏，Chrome 风格）/ `left`（左侧可收起抽屉，悬停展开），即时生效 |
 | `appearance/tab_appearance` | `chrome` | `chrome`（圆角胶囊）/ `puzzle`（拼图块），即时生效 |
+| `appearance/tab_ripple` | `false` | 标签点击涟漪：点击标签时从落点扩散一圈主题色波纹，即时生效 |
 | `appearance/custom_tooltip` | `true` | 自绘提示气泡；关掉回退到系统默认，即时生效 |
 | `appearance/banner_anchor` | `top` | 横幅组贴内容列顶部还是底部，即时生效 |
 | `appearance/banner_growth` | `down` | 新横幅加在组内下方还是上方，即时生效 |
@@ -54,7 +55,7 @@ run_qwidget_new_ui.bat --config D:\tmp\my.ini
 ## 设置页
 
 - 外观：主题（系统 / 亮色 / 暗色三态分段控件）、强调色（内置预设，带色块）、标签位置（顶部/左侧）、
-  标签外观（胶囊/拼图）、自绘提示气泡、界面缩放（跟随系统 / 125% / 150% / 175% / 200%，需重启）
+  标签外观（胶囊/拼图）、标签点击涟漪、自绘提示气泡、界面缩放（跟随系统 / 125% / 150% / 175% / 200%，需重启）
 - 调试服务：启用内嵌 funq、端口、外部点击反馈、控件拾取模式（PICK）、一键自动化演示
 - 配置来源：INI 路径、当前命令行覆盖、`--set` 用法提示
 
@@ -90,10 +91,11 @@ Highlight 的中性深色适配），ThemePalette 的各个角色也从系统调
   `Highlight`，并监听 `ThemeChange` / `ApplicationPaletteChange` 去抖刷新；
   chrome 使用系统窗口色。macOS 暂不在本仓适配范围。
 
-仍即时生效的其余两项：
+仍即时生效的其余几项：
 
 - 标签位置：立即重建中央区，当前页保持不变
 - 标签外观：只换绘制实现，标签条本身不重建，重绘一次即可
+- 标签点击涟漪：只是 `TabBarStyle` 里的绘制开关，切换后重绘一次；默认关闭
 
 ## 重启提示（与 eph205 一致）
 
@@ -144,4 +146,9 @@ objectName（`settingsRowBadge` / `restartHintBar` / `restartNowButton` /
 
 外观实现是进程内共享的一份（`g_appearance`），因为同一时刻只有一条标签条。
 换外观只替换这份实现，不重建样式对象——早期版本试过 `setStyle` 换样式，
+
+点击涟漪是独立的交互动效，不属于 `TabAppearance`：它需要鼠标事件、按标签裁剪的
+动画绘制与重绘节拍，所以放在 `TabBarStyle` 里，按 `appearance/tab_ripple` 开合。
+动画由 `QTabBar::tabBarClicked` 触发、从按下位置（取不到时用标签中心）向外扩散，
+颜色取被点标签的前景色并随进度淡出，胶囊、拼图与页内 Firefox 标签条都能叠加。
 `setStyle` 之后旧样式仍被 Qt 持有，再手动 `deleteLater` 会崩。

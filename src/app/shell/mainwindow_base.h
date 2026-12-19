@@ -34,6 +34,7 @@ class MainWindowBase : public QMainWindow {
     Q_PROPERTY(bool alwaysOnTop READ AlwaysOnTop)
     Q_PROPERTY(bool customCursorActive READ CustomCursorActive)
     Q_PROPERTY(int customCursorSize READ CustomCursorSize)
+    Q_PROPERTY(bool tabRipple READ TabRipple)
 public:
     explicit MainWindowBase(QWidget* parent = nullptr);
     ~MainWindowBase() override;
@@ -43,6 +44,7 @@ public:
     bool AlwaysOnTop() const;
     bool CustomCursorActive() const;
     int CustomCursorSize() const;
+    bool TabRipple() const;
 
     // 业务页面：按调用顺序进标签条；page 交给本窗口管理。
     // 第一个页面是首页，始终存在且不可关闭（拖动标签后仍按对象识别）
