@@ -94,7 +94,7 @@ if(WIN32)
     endif()
 endif()
 
-find_package(Qt5 COMPONENTS Widgets Network Test CONFIG REQUIRED)
+find_package(Qt5 COMPONENTS Widgets Svg Network Test CONFIG REQUIRED)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 

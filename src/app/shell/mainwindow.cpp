@@ -4,6 +4,7 @@
 #include "core/config/config_manager.h"
 #include "funq_embed/funq_embed.h"
 #include "pages/about/about_page.h"
+#include "pages/controls/controls_page.h"
 #include "pages/gallery/style_gallery_page.h"
 #include "pages/grid/tile_grid_page.h"
 #include "pages/guide/tour_topics.h"
@@ -129,6 +130,9 @@ void MainWindow::InitHomePage() {
         {QStringLiteral("tilegrid"), QStringLiteral("磁贴网格"),
          QStringLiteral("多尺寸磁贴网格：自动排列、自由布局、拖拽重排与调试覆盖层。"),
          QIcon(QStringLiteral(":/icons/layout-top.svg")), [this]() { return new TileGridPage(this); }},
+        {QStringLiteral("controls"), QStringLiteral("Fluent 控件"),
+         QStringLiteral("进度条、日期时间选择器、图表与平滑滚动的本仓移植演示。"),
+         QIcon(QStringLiteral(":/icons/toolbox.svg")), [this]() { return new ControlsPage(this); }},
         {QStringLiteral("gallery"), QStringLiteral("样式墙"),
          QStringLiteral("底座样式表覆盖到的控件总览，右侧同步显示对应的 QSS 原文。"),
          QIcon(QStringLiteral(":/icons/toolbox.svg")), [this]() { return new StyleGalleryPage(this); }},
@@ -294,6 +298,7 @@ void MainWindow::OpenPage(const QString& id) {
                      "tetris",
                      "donut",
                      "tilegrid",
+                     "controls",
                      "gallery",
                      "about",
                      "settings",

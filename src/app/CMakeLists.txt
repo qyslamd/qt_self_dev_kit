@@ -18,6 +18,8 @@ add_executable(${TARGET_NAME}
     pages/gallery/style_gallery_page.h
     pages/about/big_text.cpp
     pages/about/big_text.h
+    pages/controls/controls_page.cpp
+    pages/controls/controls_page.h
     pages/grid/tile_card.cpp
     pages/grid/tile_card.h
     pages/grid/tile_grid_layout.cpp
@@ -58,6 +60,26 @@ add_executable(${TARGET_NAME}
     pages/toast/toast_page.h
     shared/click_feedback.cpp
     shared/click_feedback.h
+    shared/calendar_picker.cpp
+    shared/calendar_picker.h
+    shared/chart_widget.cpp
+    shared/chart_widget.h
+    shared/date_picker.cpp
+    shared/date_picker.h
+    shared/picker_column.cpp
+    shared/picker_column.h
+    shared/picker_panel.cpp
+    shared/picker_panel.h
+    shared/progress_bar.cpp
+    shared/progress_bar.h
+    shared/realtime_plot_widget.cpp
+    shared/realtime_plot_widget.h
+    shared/smooth_scroll_delegate.cpp
+    shared/smooth_scroll_delegate.h
+    shared/svg_icon.cpp
+    shared/svg_icon.h
+    shared/time_picker.cpp
+    shared/time_picker.h
     shared/cursor_theme_manager.cpp
     shared/cursor_theme_manager.h
     shared/hover_button.cpp
@@ -100,7 +122,7 @@ target_include_directories(${TARGET_NAME} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     "${CMAKE_SOURCE_DIR}/src")
 target_link_libraries(${TARGET_NAME}
-  PRIVATE Qt5::Widgets QWindowKit::Widgets tour)
+  PRIVATE Qt5::Widgets Qt5::Svg QWindowKit::Widgets tour)
 
 # 应用版本号：关于页与 QCoreApplication::applicationVersion 用
 target_compile_definitions(${TARGET_NAME}

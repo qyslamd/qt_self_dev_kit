@@ -637,3 +637,212 @@ QFrame#gallery-nav QTabBar#gallery-tabs {
     color: @ink-muted;
     font-size: @font-caption;
 }
+
+/* ---------- Fluent 控件页 ---------- */
+#controls-page {
+    background-color: transparent;
+}
+
+#controls-title {
+    color: @ink;
+    font-size: @font-heading;
+    font-weight: 600;
+}
+
+#controls-desc {
+    color: @ink-muted;
+    font-size: @font-body;
+}
+
+#controls-progress-card, #controls-datetime-card, #controls-chart-card, #controls-scroll-card {
+    background-color: @card;
+    border: 1px solid @border;
+    border-radius: @radius-lg;
+}
+
+#controls-section-title {
+    color: @ink;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#controls-note {
+    color: @ink-muted;
+    font-size: @font-caption;
+}
+
+#controls-datetime-label {
+    color: @ink-muted;
+    font-size: @font-caption;
+}
+
+#controls-scroll-row {
+    color: @ink;
+    font-size: @font-body;
+}
+
+/* 日期 / 时间选择器：三段按钮共用一层外框 */
+QFrame[datePicker="true"], QFrame[timePicker="true"] {
+    background-color: @surface;
+    border: 1px solid @border;
+    border-radius: 8px;
+}
+
+QFrame[datePicker="true"]:hover, QFrame[timePicker="true"]:hover {
+    border-color: @accent;
+}
+
+QFrame[datePicker="true"] QPushButton[pickerButton="true"],
+QFrame[timePicker="true"] QPushButton[pickerButton="true"] {
+    background: transparent;
+    border: none;
+    color: @ink-muted;
+    padding: 5px 10px;
+}
+
+QFrame[datePicker="true"] QPushButton[pickerButton="true"][hasValue="true"],
+QFrame[timePicker="true"] QPushButton[pickerButton="true"][hasValue="true"] {
+    color: @ink;
+}
+
+QFrame[datePicker="true"] QPushButton[pickerButton="true"][hasBorder="true"],
+QFrame[timePicker="true"] QPushButton[pickerButton="true"][hasBorder="true"] {
+    border-right: 1px solid @border;
+}
+
+QFrame[datePicker="true"] QPushButton[pickerButton="true"]:hover,
+QFrame[timePicker="true"] QPushButton[pickerButton="true"]:hover {
+    background-color: @base-hover;
+}
+
+/* 弹层滚轮面板 */
+#picker-panel-frame {
+    background-color: @surface;
+    border: 1px solid @border;
+    border-radius: 10px;
+}
+
+#picker-separator-horizontal, #picker-separator-vertical {
+    background-color: @border;
+    border: none;
+}
+
+QToolButton#picker-confirm-button {
+    background-color: @accent;
+    border: none;
+    border-radius: 6px;
+}
+
+QToolButton#picker-confirm-button:hover {
+    background-color: @accent-hover;
+}
+
+QToolButton#picker-confirm-button:pressed {
+    background-color: @accent-pressed;
+}
+
+QToolButton#picker-reset-button, QToolButton#picker-cancel-button {
+    background-color: transparent;
+    border: none;
+    border-radius: 6px;
+}
+
+QToolButton#picker-reset-button:hover, QToolButton#picker-cancel-button:hover {
+    background-color: @base-hover;
+}
+
+/* 日历选择按钮与日历面板 */
+QPushButton[calendarPicker="true"] {
+    background-color: @surface;
+    border: 1px solid @border;
+    border-radius: 8px;
+    color: @ink;
+    padding: 5px 34px 6px 12px;
+    text-align: left;
+}
+
+QPushButton[calendarPicker="true"]:hover {
+    border-color: @accent;
+}
+
+QPushButton[calendarPicker="true"][hasDate="false"] {
+    color: @ink-muted;
+}
+
+#calendar-panel {
+    background-color: @surface;
+    border: 1px solid @border;
+    border-radius: 10px;
+}
+
+#calendar-separator {
+    background-color: @border;
+    border: none;
+}
+
+QPushButton[calendarTitle="true"] {
+    background-color: transparent;
+    border: none;
+    border-radius: 6px;
+    color: @ink;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+    padding-left: 8px;
+}
+
+QPushButton[calendarTitle="true"]:hover {
+    background-color: @base-hover;
+}
+
+QToolButton[calendarNav="true"] {
+    background-color: transparent;
+    border: none;
+    border-radius: 6px;
+}
+
+QToolButton[calendarNav="true"]:hover {
+    background-color: @base-hover;
+}
+
+QLabel[calendarWeekday="true"] {
+    background-color: transparent;
+    color: @ink-muted;
+    font-size: 12px;
+}
+
+QPushButton[calendarItem="true"] {
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: @ink;
+    padding: 0px;
+}
+
+QPushButton[calendarItem="true"]:hover {
+    background-color: @base-hover;
+}
+
+QPushButton[calendarItem="true"]:pressed {
+    background-color: @base-control-pressed;
+}
+
+QPushButton[calendarItem="true"][outOfMonth="true"] {
+    color: @ink-faint;
+}
+
+QPushButton[calendarItem="true"][today="true"] {
+    color: @accent-text;
+    background-color: @accent;
+    border-color: @accent;
+}
+
+QPushButton[calendarItem="true"][selected="true"] {
+    border-color: @accent;
+}
+
+QPushButton[calendarItem="true"][selected="true"][today="true"] {
+    color: @accent-text;
+    background-color: @accent;
+    border-color: @accent;
+}
