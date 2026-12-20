@@ -25,6 +25,7 @@
 | `appearance/tab_position` | `top` | `top`（标签进标题栏，Chrome 风格）/ `left`（左侧可收起抽屉，悬停展开），即时生效 |
 | `appearance/tab_appearance` | `chrome` | `chrome`（圆角胶囊）/ `puzzle`（拼图块），即时生效 |
 | `appearance/tab_ripple` | `false` | 标签点击涟漪：点击标签时从落点扩散一圈主题色波纹，即时生效 |
+| `appearance/window_material` | `off` | 窗口材质：`off` 关闭 / `mica` 云母 / `acrylic` 亚克力；Win11 使用对应原生材质，Win10 或设置失败退回 `dwm-blur`；标题栏/侧栏透明、页面卡片半透明，即时生效 |
 | `appearance/custom_tooltip` | `true` | 自绘提示气泡；关掉回退到系统默认，即时生效 |
 | `appearance/banner_anchor` | `top` | 横幅组贴内容列顶部还是底部，即时生效 |
 | `appearance/banner_growth` | `down` | 新横幅加在组内下方还是上方，即时生效 |
@@ -55,7 +56,7 @@ run_qwidget_new_ui.bat --config D:\tmp\my.ini
 ## 设置页
 
 - 外观：主题（系统 / 亮色 / 暗色三态分段控件）、强调色（内置预设，带色块）、标签位置（顶部/左侧）、
-  标签外观（胶囊/拼图）、标签点击涟漪、自绘提示气泡、界面缩放（跟随系统 / 125% / 150% / 175% / 200%，需重启）
+  标签外观（胶囊/拼图）、标签点击涟漪、窗口材质（关闭/云母/亚克力）、自绘提示气泡、界面缩放（跟随系统 / 125% / 150% / 175% / 200%，需重启）
 - 调试服务：启用内嵌 funq、端口、外部点击反馈、控件拾取模式（PICK）、一键自动化演示
 - 配置来源：INI 路径、当前命令行覆盖、`--set` 用法提示
 
@@ -96,6 +97,7 @@ Highlight 的中性深色适配），ThemePalette 的各个角色也从系统调
 - 标签位置：立即重建中央区，当前页保持不变
 - 标签外观：只换绘制实现，标签条本身不重建，重绘一次即可
 - 标签点击涟漪：只是 `TabBarStyle` 里的绘制开关，切换后重绘一次；默认关闭
+- 窗口材质：通过 QWK 的 `setWindowAttribute` 套用原生材质（`mica` 对应 Mica，`acrylic` 对应 `acrylic-material`，失败或 Win10 退回 `dwm-blur`），并切换窗口透明/卡片半透明样式；非 Windows 平台选项照常保存但不生效
 
 ## 重启提示（与 eph205 一致）
 

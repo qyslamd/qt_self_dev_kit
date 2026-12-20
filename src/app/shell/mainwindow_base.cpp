@@ -144,7 +144,7 @@ private:
 };
 
 // 标签条：固定标签、不带关闭按钮；位置（顶部 / 左侧）由配置决定
-void ConfigureTabBar(QTabBar* bar, bool at_left) {
+void ConfigureTabBar(QTabBar* bar, bool at_left, bool backdrop) {
     ReloadTabAppearance();
     bar->setObjectName(QStringLiteral("main-tabs"));
     bar->setShape(at_left ? QTabBar::RoundedWest : QTabBar::RoundedNorth);
@@ -154,13 +154,26 @@ void ConfigureTabBar(QTabBar* bar, bool at_left) {
     bar->setUsesScrollButtons(false);
     bar->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
     bar->setStyle(CreateTabBarStyle(bar));
-    ApplyTabBarPalette(bar);
+    ApplyTabBarPalette(bar, backdrop);
+}
+
+QString NormalizeWindowMaterial(const QString& value) {
+    const QString normalized = value.trimmed().toLower();
+    if (normalized == QLatin1String(kAppearanceWindowMaterialMica)) {
+        return QString::fromLatin1(kAppearanceWindowMaterialMica);
+    }
+    if (normalized == QLatin1String(kAppearanceWindowMaterialAcrylic)) {
+        return QString::fromLatin1(kAppearanceWindowMaterialAcrylic);
+    }
+    return QString::fromLatin1(kAppearanceWindowMaterialOff);
 }
 
 }  // namespace
 
 MainWindowBase::MainWindowBase(QWidget* parent) : QMainWindow(parent) {
     setAttribute(Qt::WA_DontCreateNativeAncestors);
+    window_material_ = NormalizeWindowMaterial(ConfigManager::instance().get<QString>(
+        QString::fromLatin1(kConfigWindowMaterial), QString::fromLatin1(kConfigWindowMaterialDefault)));
 
     // 页面栈跨布局重建存活：业务登记的页面不会因为切换标签位置而重建
     stack_ = new QStackedWidget();
@@ -205,6 +218,12 @@ MainWindowBase::MainWindowBase(QWidget* parent) : QMainWindow(parent) {
     connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
         if (key == QLatin1String(kConfigTabPosition)) {
             QTimer::singleShot(0, this, &MainWindowBase::RebuildUi);
+        }
+    });
+    // 窗口材质即时生效：重新套用 QWK 背景材质并刷新窗口配色
+    connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
+        if (key == QLatin1String(kConfigWindowMaterial)) {
+            QTimer::singleShot(0, this, &MainWindowBase::ApplyWindowMaterial);
         }
     });
     // 标签外观与点击涟漪只换共享设置，现有标签条重绘一次即可
@@ -435,7 +454,7 @@ void MainWindowBase::BuildUi() {
     central_area_layout->setSpacing(0);
 
     auto* tabs = new QTabBar();
-    ConfigureTabBar(tabs, tabs_at_left);
+    ConfigureTabBar(tabs, tabs_at_left, backdrop_active_);
     for (const PageEntry& entry : pages_) {
         tabs->addTab(entry.title);
     }
@@ -477,6 +496,7 @@ void MainWindowBase::BuildUi() {
 
     title_bar_->SetLayoutAtLeft(tabs_at_left);
     title_bar_->setProperty("fullAccent", true);
+    title_bar_->SetBackdropActive(backdrop_active_);
 
     if (tabs_at_left) {
         // 只记模式：qv 边留白由 UpdateStackInsets 统一写，避免重建时写两遂
@@ -495,6 +515,7 @@ void MainWindowBase::BuildUi() {
         // 面板挂在中央区里：从标题栏下方开始，不占用标题栏
         side_panel_ = new QWidget(central);
         side_panel_->setObjectName(QStringLiteral("tab-side-panel"));
+        side_panel_->setProperty("backdrop", backdrop_active_);
         side_panel_->setFixedWidth(side_pinned_ ? design_tokens::kSideExpandedWidth : kSideRailWidth);
         side_panel_->installEventFilter(this);
 
@@ -608,6 +629,7 @@ void MainWindowBase::resizeEvent(QResizeEvent* event) {
 
 void MainWindowBase::showEvent(QShowEvent* event) {
     QMainWindow::showEvent(event);
+    ApplyWindowMaterial();
 #ifdef Q_OS_WIN
     // QWindowKit 会剥掉 WS_SYSMENU（避免 mica 下露出系统按钮），
     // 但原生系统菜单依赖它；这里在窗口显示后补回，showSystemMenu 才有菜单可弹
@@ -678,8 +700,9 @@ void MainWindowBase::UpdateSidePinIcon() {
     if (side_pin_button_ == nullptr) {
         return;
     }
-    // 侧栏底色是主色，图标按主色的反色染，换方案也不用备两套图
-    const QColor color = theme_style::CurrentThemePalette().chrome_text;
+    // 侧栏底色是主色时图标按主色反色；毛玻璃下侧栏透明，改取墨色
+    const theme_style::ThemePalette theme = theme_style::CurrentThemePalette();
+    const QColor color = backdrop_active_ ? theme.ink : theme.chrome_text;
     const QString path =
         side_pinned_ ? QStringLiteral(":/window-bar/pin.svg") : QStringLiteral(":/window-bar/un_pin.svg");
     side_pin_button_->setIcon(QIcon(TintPixmap(QIcon(path).pixmap(16, 16), color)));
@@ -961,17 +984,92 @@ QVariant MainWindowBase::RemovePage(const QVariant& page) {
 void MainWindowBase::ApplyAppearance() {
     theme_style::ApplyStyleSheet(*qApp, theme_style::ResolveThemeSetting(), QString(), theme_style::ResolveAccentHex(),
                                  theme_style::ResolveColorSchemeId());
+#ifdef Q_OS_WIN
+    // 窗口材质跟随应用内深浅主题，否则手动深色配系统浅色时云母会和内容撞色
+    if (window_agent_ != nullptr && !backdrop_effect_.isEmpty()) {
+        window_agent_->setWindowAttribute(QStringLiteral("dark-mode"), theme_style::IsDarkTheme());
+    }
+#endif
     if (title_bar_ != nullptr) {
         title_bar_->RefreshTitleColor();
     }
     // 标签条装了自定义样式，QSS 管不到它，底色只能按新主题重算一遂；
     // 标签图标是按配色染好的位图，不重染也还留着旧主题的颜色
-    ApplyTabBarPalette(tabs_);
+    ApplyTabBarPalette(tabs_, backdrop_active_);
     UpdateTabIcons();
     if (tab_scroll_ != nullptr) {
+        const theme_style::ThemePalette theme = theme_style::CurrentThemePalette();
+        tab_scroll_->SetIconTint(backdrop_active_ ? theme.ink_muted : QColor());
         tab_scroll_->Refresh();
     }
+    if (side_panel_ != nullptr && side_pin_button_ != nullptr) {
+        UpdateSidePinIcon();
+    }
     update();
+}
+
+void MainWindowBase::ApplyWindowMaterial() {
+    window_material_ = NormalizeWindowMaterial(ConfigManager::instance().get<QString>(
+        QString::fromLatin1(kConfigWindowMaterial), QString::fromLatin1(kConfigWindowMaterialDefault)));
+    bool changed = false;
+#ifdef Q_OS_WIN
+    const bool native_ready = window_agent_ != nullptr && isVisible();
+    if (!native_ready) {
+        // 窗口还没显示时原生句柄未就绪，showEvent 会再调一次
+        return;
+    }
+    // 材质深浅先跟随应用主题，云母/亚克力的色调才和内容一致
+    window_agent_->setWindowAttribute(QStringLiteral("dark-mode"), theme_style::IsDarkTheme());
+    QString desired;
+    if (window_material_ == QLatin1String(kAppearanceWindowMaterialMica)) {
+        desired = QStringLiteral("mica");
+    } else if (window_material_ == QLatin1String(kAppearanceWindowMaterialAcrylic)) {
+        desired = QStringLiteral("acrylic-material");
+    }
+    if (desired != backdrop_effect_) {
+        // 先撤掉当前材质再套新的，避免多个 backdrop 属性叠加
+        if (!backdrop_effect_.isEmpty()) {
+            window_agent_->setWindowAttribute(backdrop_effect_, false);
+            backdrop_effect_.clear();
+        }
+        if (!desired.isEmpty()) {
+            if (window_agent_->setWindowAttribute(desired, true)) {
+                backdrop_effect_ = desired;
+            } else if (window_agent_->setWindowAttribute(QStringLiteral("dwm-blur"), true)) {
+                // Win10 或系统不支持请求材质时退回旧式模糊背景
+                backdrop_effect_ = QStringLiteral("dwm-blur");
+            }
+        }
+    }
+    const bool active = !backdrop_effect_.isEmpty();
+    changed = active != backdrop_active_;
+#else
+    backdrop_effect_.clear();
+    changed = backdrop_active_;
+#endif
+    backdrop_active_ = !backdrop_effect_.isEmpty();
+    if (changed) {
+        setProperty("backdrop", backdrop_active_);
+        if (title_bar_ != nullptr) {
+            title_bar_->SetBackdropActive(backdrop_active_);
+        }
+        if (side_panel_ != nullptr) {
+            side_panel_->setProperty("backdrop", backdrop_active_);
+        }
+        ApplyAppearance();
+    }
+}
+
+QString MainWindowBase::WindowMaterial() const {
+    return window_material_;
+}
+
+bool MainWindowBase::BackdropActive() const {
+    return backdrop_active_;
+}
+
+QString MainWindowBase::BackdropEffect() const {
+    return backdrop_effect_;
 }
 
 void MainWindowBase::UpdateTabIcons(QTabBar* bar) {
@@ -988,7 +1086,8 @@ void MainWindowBase::UpdateTabIcons(QTabBar* bar) {
         if (icon.isNull()) {
             continue;
         }
-        const QColor color = (i == current) ? theme.accent.accent : theme.chrome_text;
+        const QColor color =
+            (i == current) ? theme.accent.accent : (backdrop_active_ ? theme.ink_muted : theme.chrome_text);
         bar->setTabIcon(i, QIcon(TintPixmap(icon.pixmap(16, 16), color)));
     }
 }

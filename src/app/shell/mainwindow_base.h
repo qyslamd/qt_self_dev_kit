@@ -35,6 +35,9 @@ class MainWindowBase : public QMainWindow {
     Q_PROPERTY(bool customCursorActive READ CustomCursorActive)
     Q_PROPERTY(int customCursorSize READ CustomCursorSize)
     Q_PROPERTY(bool tabRipple READ TabRipple)
+    Q_PROPERTY(QString windowMaterial READ WindowMaterial)
+    Q_PROPERTY(bool backdropActive READ BackdropActive)
+    Q_PROPERTY(QString backdropEffect READ BackdropEffect)
 public:
     explicit MainWindowBase(QWidget* parent = nullptr);
     ~MainWindowBase() override;
@@ -45,6 +48,11 @@ public:
     bool CustomCursorActive() const;
     int CustomCursorSize() const;
     bool TabRipple() const;
+    // 窗口材质：windowMaterial 是配置请求值（off / mica / acrylic），backdropActive 是原生材质实际生效，
+    // backdropEffect 记录当前用的是 mica / acrylic-material / dwm-blur（空表示未启用）
+    QString WindowMaterial() const;
+    bool BackdropActive() const;
+    QString BackdropEffect() const;
 
     // 业务页面：按调用顺序进标签条；page 交给本窗口管理。
     // 第一个页面是首页，始终存在且不可关闭（拖动标签后仍按对象识别）
@@ -125,6 +133,8 @@ private:
     // 显式传标签条：重建期间成员 tabs_ 还指着旧对象/为空，不能依赖它
     // 按当前配置重套样式表，并刷新依赖配色的位图
     void ApplyAppearance();
+    // 读配置并套用原生窗口材质（云母 / 亚克力，失败或 Win10 退回模糊背景）
+    void ApplyWindowMaterial();
     void UpdateTabIcons(QTabBar* bar = nullptr);
     // 首页在 pages_ 里的当前下标（拖动标签后不再是 0）
     int HomePageIndex() const;
@@ -166,6 +176,9 @@ private:
     bool side_reserving_ = false;
     // 进入全屏前是否最大化：退出全屏按原状态恢复
     bool fullscreen_was_maximized_ = false;
+    QString window_material_ = QStringLiteral("off");
+    bool backdrop_active_ = false;
+    QString backdrop_effect_;
 };
 
 #endif  // QWIDGET_NEW_UI_MAINWINDOW_BASE_H_

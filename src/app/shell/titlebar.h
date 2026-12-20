@@ -1,6 +1,7 @@
 #ifndef QWIDGET_NEW_UI_TITLEBAR_H_
 #define QWIDGET_NEW_UI_TITLEBAR_H_
 
+#include <QColor>
 #include <QFrame>
 #include <QPoint>
 
@@ -32,6 +33,8 @@ public:
     QToolButton* layout_button() const { return layout_button_; }
     // 按当前标签位置换图标与提示
     void SetLayoutAtLeft(bool at_left);
+    // 窗口毛玻璃开启时标题栏透明，文字/图标改用中性墨色
+    void SetBackdropActive(bool active);
 
     QToolButton* pin_button() const { return pin_button_; }
     QToolButton* min_button() const { return min_button_; }
@@ -53,6 +56,8 @@ protected:
 private:
     QToolButton* CreateButton(const QString& object_name);
     QToolButton* CreateBarButton(const QString& object_name, const QString& tooltip);
+    QColor TitleColor() const;
+    void UpdateLayoutButtonIcon();
 
     QWidget* host_ = nullptr;
     QHBoxLayout* layout_ = nullptr;
@@ -64,6 +69,7 @@ private:
     QToolButton* min_button_ = nullptr;
     QToolButton* max_button_ = nullptr;
     QToolButton* close_button_ = nullptr;
+    bool layout_at_left_ = false;
 };
 
 #endif  // QWIDGET_NEW_UI_TITLEBAR_H_

@@ -197,6 +197,53 @@ finally:
     time.sleep(0.25)
 print("标签点击涟漪开关正常")
 
+# --- 5c. 窗口材质下拉即时生效（关闭 / 云母 / 亚克力） -----------------------
+material = client.widget(alias="settings_window_material", wait_active=False)
+material_orig = int(material.properties().get("currentIndex"))
+material_count = int(material.properties().get("count") or 0)
+check(material_count >= 3, "窗口材质下拉选项不足: %r" % material_count)
+expected_values = {0: "off", 1: "mica", 2: "acrylic"}
+
+
+def material_active():
+    return bool(window.properties().get("backdropActive"))
+
+
+try:
+    for index in (1, 2, 0):
+        material.set_property("currentIndex", index)
+        check(wait_for(lambda: int(material.properties().get("currentIndex")) == index, timeout=3.0),
+              "窗口材质下拉没有切到第 %d 项" % index)
+        check(wait_for(lambda: window.properties().get("windowMaterial") == expected_values[index], timeout=3.0),
+              "窗口材质配置没有跟随: %r != %r" % (window.properties().get("windowMaterial"), expected_values[index]))
+        if os.name == "nt":
+            should_be_active = index != 0
+            check(wait_for(lambda: material_active() == should_be_active, timeout=5.0),
+                  "切换窗口材质到 %s 后原生材质状态不对: active=%r effect=%r"
+                  % (expected_values[index], window.properties().get("backdropActive"),
+                     window.properties().get("backdropEffect")))
+            if index == 1:
+                check(window.properties().get("backdropEffect") in ("mica", "dwm-blur"),
+                      "云母模式实际材质不对: %r" % window.properties().get("backdropEffect"))
+            elif index == 2:
+                check(window.properties().get("backdropEffect") in ("acrylic-material", "dwm-blur"),
+                      "亚克力模式实际材质不对: %r" % window.properties().get("backdropEffect"))
+            else:
+                check(window.properties().get("backdropEffect") == "", "关闭材质后 backdropEffect 应为空")
+        else:
+            check(material_active() is False, "非 Windows 平台不应启用原生窗口材质")
+finally:
+    material.set_property("currentIndex", material_orig)
+    check(wait_for(lambda: int(material.properties().get("currentIndex")) == material_orig, timeout=3.0),
+          "窗口材质下拉没有还原")
+    check(wait_for(lambda: window.properties().get("windowMaterial") == expected_values[material_orig], timeout=3.0),
+          "窗口材质配置没有还原")
+    if os.name == "nt":
+        check(wait_for(lambda: material_active() == (material_orig != 0), timeout=5.0),
+              "恢复窗口材质后原生材质状态没有还原")
+    time.sleep(0.35)
+print("窗口材质下拉正常")
+
 # --- 6. 自定义指针开关与尺寸 -------------------------------------------------
 cursor_switch = client.widget(alias="settings_cursor_enabled", wait_active=False)
 cursor_size = client.widget(alias="settings_cursor_size", wait_active=False)

@@ -1,7 +1,9 @@
 #ifndef QWIDGET_NEW_UI_TAB_SCROLL_FRAME_H_
 #define QWIDGET_NEW_UI_TAB_SCROLL_FRAME_H_
 
+#include <QColor>
 #include <QFrame>
+#include <QString>
 
 class QTabBar;
 class QToolButton;
@@ -19,6 +21,8 @@ public:
 
     // 标签增删后调用：重算内容尺寸、滚动范围与箭头状态
     void Refresh();
+    // 箭头图标染色；无效颜色表示保持原图（白色线稿）
+    void SetIconTint(const QColor& color);
 
     // 标题栏只放行这些控件：可见的标签区域与两端箭头，其余空白仍可拖动窗口
     QWidget* HitTestArea() const;
@@ -31,6 +35,7 @@ protected:
 private:
     void ApplyOffset();
     void UpdateButtons();
+    void UpdateButtonIcons();
     void ScrollBy(int delta);
     void EnsureTabVisible(int index);
     int ViewLength() const;
@@ -45,6 +50,9 @@ private:
     QToolButton* next_ = nullptr;
     QTabBar* bar_ = nullptr;
     int offset_ = 0;
+    QString prev_icon_path_;
+    QString next_icon_path_;
+    QColor icon_tint_;
 };
 
 #endif  // QWIDGET_NEW_UI_TAB_SCROLL_FRAME_H_

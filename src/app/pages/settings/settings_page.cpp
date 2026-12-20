@@ -301,6 +301,22 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     ripple_row->addWidget(ripple);
     layout->addLayout(ripple_row);
 
+    auto* material_row = new QHBoxLayout();
+    material_row->addWidget(MakeRowLabel(QStringLiteral("窗口材质"), card));
+    material_row->addStretch(1);
+    auto* material = new NoShadowQComboBox(card);
+    material->setObjectName(QStringLiteral("settings-window-material"));
+    material->setToolTip(
+        QStringLiteral("云母（Mica）取桌面壁纸色调，亚克力（Acrylic）更通透；Win10 或不支持时回退到模糊背景"));
+    material->addItem(QStringLiteral("关闭"), QString::fromLatin1(kAppearanceWindowMaterialOff));
+    material->addItem(QStringLiteral("云母（Mica）"), QString::fromLatin1(kAppearanceWindowMaterialMica));
+    material->addItem(QStringLiteral("亚克力（Acrylic）"), QString::fromLatin1(kAppearanceWindowMaterialAcrylic));
+    const QString material_value = ConfigManager::instance().get<QString>(
+        QString::fromLatin1(kConfigWindowMaterial), QString::fromLatin1(kConfigWindowMaterialDefault));
+    material->setCurrentIndex(qMax(0, material->findData(material_value)));
+    material_row->addWidget(material);
+    layout->addLayout(material_row);
+
     auto* banner_anchor_row = new QHBoxLayout();
     banner_anchor_row->addWidget(MakeRowLabel(QStringLiteral("横幅位置"), card));
     banner_anchor_row->addStretch(1);
@@ -550,6 +566,7 @@ void SettingsPage::WireAppearanceCard() {
     auto* scale = findChild<QComboBox*>(QStringLiteral("settings-ui-scale"));
     auto* appearance = findChild<QComboBox*>(QStringLiteral("settings-tab-appearance"));
     auto* ripple = findChild<QAbstractButton*>(QStringLiteral("settings-tab-ripple"));
+    auto* material = findChild<QComboBox*>(QStringLiteral("settings-window-material"));
     auto* banner_anchor = findChild<QComboBox*>(QStringLiteral("settings-banner-anchor"));
     auto* banner_growth = findChild<QComboBox*>(QStringLiteral("settings-banner-growth"));
     auto* cursor = findChild<QAbstractButton*>(QStringLiteral("settings-cursor-enabled"));
@@ -592,6 +609,11 @@ void SettingsPage::WireAppearanceCard() {
     });
     connect(ripple, &QAbstractButton::toggled, this, [](bool checked) {
         ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigTabRipple), checked);
+        ConfigManager::instance().sync();
+    });
+    connect(material, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [material](int index) {
+        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigWindowMaterial),
+                                               material->itemData(index).toString());
         ConfigManager::instance().sync();
     });
     connect(banner_anchor, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [banner_anchor](int index) {

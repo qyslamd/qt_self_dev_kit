@@ -846,3 +846,36 @@ QPushButton[calendarItem="true"][selected="true"][today="true"] {
     background-color: @accent;
     border-color: @accent;
 }
+
+/* ---------- 窗口毛玻璃（QWK 原生背景材质） ---------- */
+/* 窗口与标题栏透出系统材质；页面卡片改成半透明表面，内容依旧清晰可读 */
+QMainWindow[backdrop="true"] {
+    background-color: transparent;
+}
+
+#title-bar[backdrop="true"],
+#title-bar[fullAccent="true"][backdrop="true"] {
+    background-color: transparent;
+    border-bottom: none;
+}
+
+#title-bar[backdrop="true"] > QToolButton#pin-button:hover,
+#title-bar[backdrop="true"] > QToolButton#min-button:hover,
+#title-bar[backdrop="true"] > QToolButton#max-button:hover {
+    background-color: @base-hover;
+}
+
+#title-bar[backdrop="true"] > QToolButton#pin-button:pressed,
+#title-bar[backdrop="true"] > QToolButton#min-button:pressed,
+#title-bar[backdrop="true"] > QToolButton#max-button:pressed {
+    background-color: @base-control-pressed;
+}
+
+#tab-side-panel[backdrop="true"] {
+    background-color: transparent;
+}
+
+QMainWindow[backdrop="true"] QScrollArea[pageScroll="true"] {
+    background-color: @surface-backdrop;
+    border: 1px solid @border;
+}

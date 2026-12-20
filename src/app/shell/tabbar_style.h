@@ -42,6 +42,7 @@ TabAppearance* CreateFirefoxTabAppearance();
 // 给标签条套上主色 palette（背景/选中/悬停/分隔/文字），并去掉基线。
 // 装了自定义样式后 QSS 管不到标签条，颜色只能走 palette。
 // 顶部与左侧两种位置共用同一套配色，切位置时只变形状不变底色。
-void ApplyTabBarPalette(QTabBar* bar);
+// backdrop=true 时条底透明、文字改中性色、选中胶囊半透明，配合窗口毛玻璃
+void ApplyTabBarPalette(QTabBar* bar, bool backdrop = false);
 
 #endif  // QWIDGET_NEW_UI_SHELL_TABBAR_STYLE_H_

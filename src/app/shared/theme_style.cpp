@@ -517,6 +517,9 @@ AccentPalette MakeAccentPalette(const QString& accent_hex, bool dark_theme) {
 
 QString ApplyStyleTokens(const QString& qss, const ThemePalette& palette) {
     QString result = qss;
+    // 毛玻璃开启时页面卡片用半透明表面，让窗口材质透出来；没开时这套 token 不会被规则引用
+    QColor backdrop_surface = palette.surface;
+    backdrop_surface.setAlpha(palette.dark ? 185 : 205);
     // 长 token 必须排在短 token 前面
     const QPair<QString, QString> replacements[] = {
         {QStringLiteral("@accent-selected"), palette.accent.selected.name()},
@@ -538,6 +541,7 @@ QString ApplyStyleTokens(const QString& qss, const ThemePalette& palette) {
         {QStringLiteral("@code-bg"), palette.code_bg.name()},
         {QStringLiteral("@card"), palette.card.name()},
         {QStringLiteral("@canvas"), palette.canvas.name()},
+        {QStringLiteral("@surface-backdrop"), CssColor(backdrop_surface)},
         {QStringLiteral("@surface-alt"), palette.surface_alt.name()},
         {QStringLiteral("@surface"), palette.surface.name()},
         {QStringLiteral("@border"), palette.border.name()},

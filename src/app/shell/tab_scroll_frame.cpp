@@ -15,24 +15,35 @@ constexpr int kVerticalButtonWidth = 32;
 // 点一次滚过三四个标签，太少会点得很累
 constexpr int kScrollStep = 240;
 
-// 箭头图标：禁用态用同形状的低透明度位图，避免"看起来还能点"
-QIcon MakeChevronIcon(const QString& path) {
+// 箭头图标：可选染色；禁用态用同形状的低透明度位图，避免"看起来还能点"
+QIcon MakeChevronIcon(const QString& path, const QColor& tint) {
     QIcon icon;
     icon.addFile(path, QSize(12, 12), QIcon::Normal);
-    const QPixmap source = icon.pixmap(12, 12);
+    QPixmap source = icon.pixmap(12, 12);
+    if (tint.isValid() && !source.isNull()) {
+        QPixmap tinted(source.size());
+        tinted.fill(Qt::transparent);
+        QPainter tint_painter(&tinted);
+        tint_painter.drawPixmap(0, 0, source);
+        tint_painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
+        tint_painter.fillRect(tinted.rect(), tint);
+        source = tinted;
+    }
+    QIcon result;
+    result.addPixmap(source, QIcon::Normal);
     QPixmap dimmed(source.size());
     dimmed.fill(Qt::transparent);
     QPainter painter(&dimmed);
     painter.setOpacity(0.35);
     painter.drawPixmap(0, 0, source);
-    icon.addPixmap(dimmed, QIcon::Disabled);
-    return icon;
+    result.addPixmap(dimmed, QIcon::Disabled);
+    return result;
 }
 
-QToolButton* MakeScrollButton(const QString& name, const QString& icon_path, QWidget* parent) {
+QToolButton* MakeScrollButton(const QString& name, const QString& icon_path, QWidget* parent, const QColor& tint) {
     auto* button = new QToolButton(parent);
     button->setObjectName(name);
-    button->setIcon(MakeChevronIcon(icon_path));
+    button->setIcon(MakeChevronIcon(icon_path, tint));
     button->setIconSize(QSize(12, 12));
     button->setCursor(Qt::PointingHandCursor);
     button->setFocusPolicy(Qt::NoFocus);
@@ -55,15 +66,15 @@ TabScrollFrame::TabScrollFrame(Qt::Orientation orientation, QWidget* parent)
         hit_area_ = new QWidget(view_);
         hit_area_->setObjectName(QStringLiteral("tab-hit-area"));
         hit_area_->setAttribute(Qt::WA_TransparentForMouseEvents);
-        prev_ = MakeScrollButton(QStringLiteral("tab-scroll-prev"),
-                                 QStringLiteral(":/resources/icons/svg/chevron_left.svg"), this);
-        next_ = MakeScrollButton(QStringLiteral("tab-scroll-next"),
-                                 QStringLiteral(":/resources/icons/svg/chevron_right.svg"), this);
+        prev_icon_path_ = QStringLiteral(":/resources/icons/svg/chevron_left.svg");
+        next_icon_path_ = QStringLiteral(":/resources/icons/svg/chevron_right.svg");
+        prev_ = MakeScrollButton(QStringLiteral("tab-scroll-prev"), prev_icon_path_, this, QColor());
+        next_ = MakeScrollButton(QStringLiteral("tab-scroll-next"), next_icon_path_, this, QColor());
     } else {
-        prev_ = MakeScrollButton(QStringLiteral("tab-scroll-prev"),
-                                 QStringLiteral(":/resources/icons/svg/chevron_up.svg"), this);
-        next_ = MakeScrollButton(QStringLiteral("tab-scroll-next"),
-                                 QStringLiteral(":/resources/icons/svg/chevron_down.svg"), this);
+        prev_icon_path_ = QStringLiteral(":/resources/icons/svg/chevron_up.svg");
+        next_icon_path_ = QStringLiteral(":/resources/icons/svg/chevron_down.svg");
+        prev_ = MakeScrollButton(QStringLiteral("tab-scroll-prev"), prev_icon_path_, this, QColor());
+        next_ = MakeScrollButton(QStringLiteral("tab-scroll-next"), next_icon_path_, this, QColor());
         // 竖排时按钮收成居中的小胶囊；整条宽度的大按钮箭头贴边，很难看
         for (QToolButton* button : {prev_, next_}) {
             button->setProperty("vertical", true);
@@ -96,6 +107,23 @@ void TabScrollFrame::SetTabBar(QTabBar* bar) {
 
 QTabBar* TabScrollFrame::TabBar() const {
     return bar_;
+}
+
+void TabScrollFrame::SetIconTint(const QColor& color) {
+    if (icon_tint_ == color) {
+        return;
+    }
+    icon_tint_ = color;
+    UpdateButtonIcons();
+}
+
+void TabScrollFrame::UpdateButtonIcons() {
+    if (prev_ != nullptr && !prev_icon_path_.isEmpty()) {
+        prev_->setIcon(MakeChevronIcon(prev_icon_path_, icon_tint_));
+    }
+    if (next_ != nullptr && !next_icon_path_.isEmpty()) {
+        next_->setIcon(MakeChevronIcon(next_icon_path_, icon_tint_));
+    }
 }
 
 void TabScrollFrame::Refresh() {

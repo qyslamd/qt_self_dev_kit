@@ -39,6 +39,13 @@ constexpr const char* kConfigTabAppearanceDefault = kAppearanceTabChrome;
 constexpr const char* kConfigTabRipple = "appearance/tab_ripple";
 constexpr bool kConfigTabRippleDefault = false;
 
+// 窗口材质：off（关闭）/ mica（Win11 云母，Win10 退到 dwm-blur）/ acrylic（Win11 亚克力，失败退到 dwm-blur），即时生效
+constexpr const char* kConfigWindowMaterial = "appearance/window_material";
+constexpr const char* kAppearanceWindowMaterialOff = "off";
+constexpr const char* kAppearanceWindowMaterialMica = "mica";
+constexpr const char* kAppearanceWindowMaterialAcrylic = "acrylic";
+constexpr const char* kConfigWindowMaterialDefault = kAppearanceWindowMaterialOff;
+
 // 自绘提示气泡：关掉回退到 Qt 默认的 QToolTip，即时生效
 constexpr const char* kConfigCustomTooltip = "appearance/custom_tooltip";
 constexpr bool kConfigCustomTooltipDefault = true;

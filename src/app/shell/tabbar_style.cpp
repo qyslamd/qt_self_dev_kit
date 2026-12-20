@@ -533,16 +533,31 @@ TabAppearance* CreateFirefoxTabAppearance() {
     return new FirefoxTabAppearance();
 }
 
-void ApplyTabBarPalette(QTabBar* bar) {
+void ApplyTabBarPalette(QTabBar* bar, bool backdrop) {
     if (bar == nullptr) {
+        return;
+    }
+    const theme_style::ThemePalette theme = theme_style::CurrentThemePalette();
+    const theme_style::AccentPalette& accent = theme.accent;
+    QPalette palette = bar->palette();
+    if (backdrop) {
+        // 毛玻璃下标题栏/侧栏透明，标签条不能再用强调色铺满整条
+        QColor selected = tab_palette::SelectedFill(theme);
+        selected.setAlpha(theme.dark ? 200 : 220);
+        palette.setColor(QPalette::Window, Qt::transparent);
+        palette.setColor(QPalette::Base, selected);
+        palette.setColor(QPalette::AlternateBase, theme.dark ? QColor(255, 255, 255, 30) : QColor(0, 0, 0, 18));
+        palette.setColor(QPalette::Mid, theme.border);
+        palette.setColor(QPalette::Text, theme.ink_muted);
+        palette.setColor(QPalette::HighlightedText, theme.ink);
+        bar->setPalette(palette);
+        bar->setDrawBase(false);
+        bar->setAutoFillBackground(false);
         return;
     }
     // 顶部与左侧共用一套 chrome 配色：条底用 chrome、未选文字 chrome_text、
     // 选中态用内容色胶囊；手动主题下 chrome 就是 accent
-    const theme_style::ThemePalette theme = theme_style::CurrentThemePalette();
-    const theme_style::AccentPalette& accent = theme.accent;
     const bool chrome_is_accent = theme.chrome == accent.accent;
-    QPalette palette = bar->palette();
     palette.setColor(QPalette::Window, theme.chrome);
     palette.setColor(QPalette::Base, tab_palette::SelectedFill(theme));
     palette.setColor(QPalette::AlternateBase, chrome_is_accent ? accent.hover : theme.border);

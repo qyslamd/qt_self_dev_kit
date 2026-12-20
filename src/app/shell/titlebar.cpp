@@ -152,9 +152,32 @@ void TitleBar::SetLayoutAtLeft(bool at_left) {
     if (layout_button_ == nullptr) {
         return;
     }
-    layout_button_->setIcon(
-        QIcon(at_left ? QStringLiteral(":/icons/layout-left.svg") : QStringLiteral(":/icons/layout-top.svg")));
+    layout_at_left_ = at_left;
+    UpdateLayoutButtonIcon();
     layout_button_->setToolTip(at_left ? QStringLiteral("切换到顶部标签") : QStringLiteral("切换到左侧标签"));
+}
+
+void TitleBar::SetBackdropActive(bool active) {
+    if (property("backdrop").toBool() == active) {
+        return;
+    }
+    setProperty("backdrop", active);
+    RefreshTitleColor();
+    update();
+}
+
+QColor TitleBar::TitleColor() const {
+    const theme_style::ThemePalette theme = theme_style::CurrentThemePalette();
+    return property("backdrop").toBool() ? theme.ink : theme.chrome_text;
+}
+
+void TitleBar::UpdateLayoutButtonIcon() {
+    if (layout_button_ == nullptr) {
+        return;
+    }
+    const QString path =
+        layout_at_left_ ? QStringLiteral(":/icons/layout-left.svg") : QStringLiteral(":/icons/layout-top.svg");
+    layout_button_->setIcon(QIcon(TintedPixmap(path, TitleColor(), 16)));
 }
 
 TitleBar::~TitleBar() {
@@ -194,11 +217,12 @@ void TitleBar::RefreshTitleColor() {
     // 只改 palette 会被它盖掉，所以把反色写回样式表。
     // 取值和标签条文字同源（theme_style::AccentPalette::text，按主色亮度挑白或深色），
     // 两处颜色才不会一个白一个黑。
-    const QColor color = theme_style::CurrentThemePalette().chrome_text;
+    const QColor color = TitleColor();
     title_label_->setStyleSheet(QStringLiteral("color: %1;").arg(color.name()));
     for (QToolButton* button : {pin_button_, min_button_, max_button_, close_button_}) {
         ConfigureSystemButtonIcons(button, color);
     }
+    UpdateLayoutButtonIcon();
 }
 
 QToolButton* TitleBar::CreateButton(const QString& object_name) {
