@@ -2,6 +2,7 @@
 #define QWIDGET_NEW_UI_SHARED_TOOLTIP_BUBBLE_H_
 
 #include <QPropertyAnimation>
+#include <QRect>
 #include <QString>
 #include <QTimer>
 #include <QWidget>
@@ -34,7 +35,8 @@ private:
 
     static TooltipBubble* Instance();
 
-    void ShowFor(QWidget* anchor, const QString& text);
+    // anchor_rect 为空时整块控件作为锚点；QTabBar 这类按子区域出提示的控件传标签矩形
+    void ShowFor(QWidget* anchor, const QString& text, const QRect& anchor_rect = QRect());
     void HideBubble();
 
     QWidget* anchor_ = nullptr;

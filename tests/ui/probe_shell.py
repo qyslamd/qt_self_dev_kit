@@ -134,4 +134,29 @@ finally:
     time.sleep(0.4)
 print("侧栏固定与悬停抽屉正常")
 
+# --- 4. 顶层标签：鼠标中键关闭 ---------------------------------------------
+funq_common.ensure_page(client, "设置")
+funq_common.ensure_page(client, "关于")
+funq_common.ensure_page(client, "设置")
+time.sleep(0.5)
+tabs = funq_common.main_tabs(client)
+texts = tabs.tab_texts()
+bar_w = int(tabs.properties().get("width"))
+bar_h = int(tabs.properties().get("height"))
+center_x, center_y = bar_w // 2, bar_h // 2
+center_index = -1
+for i in range(len(texts)):
+    rect = window.call_slot("TabRect", i)
+    if (rect["x"] <= center_x <= rect["x"] + rect["width"]
+            and rect["y"] <= center_y <= rect["y"] + rect["height"]):
+        center_index = i
+        break
+check(center_index >= 0, "找不到标签条中心的标签")
+closed_title = texts[center_index]
+check(closed_title != "首页", "标签条中心不应是首页: %r" % (texts,))
+tabs.click(btn="middle")
+check(wait_for(lambda: closed_title not in funq_common.main_tabs(client).tab_texts(), timeout=4.0),
+      "鼠标中键点击没有关闭标签: %r -> %r" % (texts, funq_common.main_tabs(client).tab_texts()))
+print("顶层标签鼠标中键关闭正常")
+
 print("SHELL OK")

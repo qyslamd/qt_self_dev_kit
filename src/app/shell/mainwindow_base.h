@@ -143,7 +143,7 @@ private:
     void UpdateTabIcons(QTabBar* bar = nullptr);
     // 首页在 pages_ 里的当前下标（拖动标签后不再是 0）
     int HomePageIndex() const;
-    // 给非首页的标签挂自绘关闭按钮；重建与新增页面后各调一次
+    // 给非首页的标签挂自绘关闭按钮，并同步每个标签的完整标题提示；重建与新增页面后各调一次
     void UpdateCloseButtons(QTabBar* bar);
     // 关闭按钮自己管几何：贴标签右边、垂直居中
     void RepositionCloseButtons(QTabBar* bar);

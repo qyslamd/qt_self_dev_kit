@@ -47,6 +47,25 @@ try:
     check(wait_for(lambda: not bool(bubble.properties().get("visible")), timeout=3.0),
           "点击后气泡没有收起")
 
+    # 顶层标签 tooltip：QTabBar 的 tabToolTip 也走自绘气泡
+    window = client.widget(alias="window", wait_active=False)
+    tabs = funq_common.main_tabs(client)
+    texts = tabs.tab_texts()
+    center_x = int(tabs.properties().get("width")) // 2
+    center_index = 0
+    for i in range(len(texts)):
+        rect = window.call_slot("TabRect", i)
+        if rect["x"] <= center_x <= rect["x"] + rect["width"]:
+            center_index = i
+            break
+    expected_tab_tip = texts[center_index]
+    result = bubble.call_slot("TriggerFor", "main-tabs")
+    check(isinstance(result, dict) and result.get("visible") is True,
+          "顶层标签悬停没有显示气泡: %r" % (result,))
+    check(result.get("text") == expected_tab_tip,
+          "顶层标签气泡文案不对: %r != %r" % (result.get("text"), expected_tab_tip))
+    print("顶层标签提示正常")
+
     set_switch(False)
     result = bubble.call_slot("TriggerFor", target)
     check(isinstance(result, dict) and result.get("visible") is False,

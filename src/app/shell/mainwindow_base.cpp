@@ -25,6 +25,7 @@
 #include <QKeySequence>
 #include <QLabel>
 #include <QMessageBox>
+#include <QMouseEvent>
 #include <QPainter>
 #include <QPixmap>
 #include <QPoint>
@@ -875,6 +876,10 @@ void MainWindowBase::UpdateCloseButtons(QTabBar* bar) {
 
     QVariantList indices;
     for (int i = 0; i < bar->count(); ++i) {
+        if (i < pages_.size()) {
+            // 标签文字可能被省略，悬停提示给完整标题
+            bar->setTabToolTip(i, pages_.at(i).title);
+        }
         // 第 0 页是首页，不挂关闭按钮
         QWidget* page = i < pages_.size() ? pages_.at(i).widget : nullptr;
         // 首页常驻：拖动标签后它可能不在下标 0，按对象认
@@ -1141,6 +1146,22 @@ bool MainWindowBase::eventFilter(QObject* watched, QEvent* event) {
         if (event->type() == QEvent::Resize || event->type() == QEvent::Show) {
             RepositionCloseButtons(bar);
             return QMainWindow::eventFilter(watched, event);
+        }
+        // 顶层标签：鼠标中键点标签触发关闭，首页常驻不关
+        if (event->type() == QEvent::MouseButtonPress || event->type() == QEvent::MouseButtonRelease) {
+            auto* mouse = static_cast<QMouseEvent*>(event);
+            if (mouse->button() == Qt::MiddleButton) {
+                if (event->type() == QEvent::MouseButtonRelease) {
+                    const int index = bar->tabAt(mouse->pos());
+                    if (index >= 0 && index < pages_.size()) {
+                        QWidget* page = pages_.at(index).widget;
+                        if (page != nullptr && page != home_page_) {
+                            RemovePage(page);
+                        }
+                    }
+                }
+                return true;
+            }
         }
     }
     if (watched == central_ && event->type() == QEvent::Resize) {

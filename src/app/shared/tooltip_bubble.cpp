@@ -13,6 +13,7 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QScreen>
+#include <QTabBar>
 #include <QToolTip>
 
 namespace {
@@ -32,6 +33,14 @@ bool BubbleEnabled() {
     return ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigCustomTooltip), kConfigCustomTooltipDefault);
 }
 
+QString TabTooltipText(QTabBar* bar, const QPoint& local_pos) {
+    if (bar == nullptr) {
+        return QString();
+    }
+    const int index = bar->tabAt(local_pos);
+    return index >= 0 ? bar->tabToolTip(index) : QString();
+}
+
 }  // namespace
 
 TooltipBubble::TooltipBubble() : QWidget(nullptr) {
@@ -46,7 +55,16 @@ TooltipBubble::TooltipBubble() : QWidget(nullptr) {
     connect(&hide_timer_, &QTimer::timeout, this, [this]() {
         // 指针停在了另一个带提示的控件上：气泡先留着，等它的 ToolTip 事件
         QWidget* under = QApplication::widgetAt(QCursor::pos());
-        if (under != nullptr && !under->toolTip().isEmpty()) {
+        QString under_text;
+        if (under != nullptr) {
+            if (auto* bar = qobject_cast<QTabBar*>(under)) {
+                under_text = TabTooltipText(bar, bar->mapFromGlobal(QCursor::pos()));
+            }
+            if (under_text.isEmpty()) {
+                under_text = under->toolTip();
+            }
+        }
+        if (!under_text.isEmpty()) {
             hide_timer_.start();
             return;
         }
@@ -99,15 +117,27 @@ bool TooltipBubble::eventFilter(QObject* watched, QEvent* event) {
         return false;
     }
 
-    // 文案照旧从 setToolTip() 拿；空文本交回给 Qt 处理
-    const QString text = widget->toolTip();
+    // 文案从 setToolTip() 或 QTabBar 的 tabToolTip() 拿；空文本交回给 Qt 处理
+    auto* help = static_cast<QHelpEvent*>(event);
+    QString text;
+    QRect anchor_rect;
+    if (auto* bar = qobject_cast<QTabBar*>(widget)) {
+        const int index = bar->tabAt(help->pos());
+        if (index >= 0) {
+            text = bar->tabToolTip(index);
+            if (!text.isEmpty()) {
+                const QRect tab_rect = bar->tabRect(index);
+                anchor_rect = QRect(bar->mapToGlobal(tab_rect.topLeft()), tab_rect.size());
+            }
+        }
+    } else {
+        text = widget->toolTip();
+    }
     if (text.isEmpty()) {
         return false;
     }
-    auto* help = static_cast<QHelpEvent*>(event);
-    Q_UNUSED(help);
     hide_timer_.stop();
-    ShowFor(widget, text);
+    ShowFor(widget, text, anchor_rect);
     // 吃掉事件：原生 QToolTip 不再弹
     return true;
 }
@@ -137,7 +167,7 @@ QVariant TooltipBubble::TriggerFor(const QVariant& target_name) {
     return result;
 }
 
-void TooltipBubble::ShowFor(QWidget* anchor, const QString& text) {
+void TooltipBubble::ShowFor(QWidget* anchor, const QString& text, const QRect& anchor_rect) {
     if (anchor == nullptr) {
         return;
     }
@@ -153,7 +183,8 @@ void TooltipBubble::ShowFor(QWidget* anchor, const QString& text) {
     const int body_height = metrics.height() + 2 * kPaddingY;
     const int total_height = body_height + kTailHeight;
 
-    const QRect anchor_global(anchor->mapToGlobal(QPoint(0, 0)), anchor->size());
+    const QRect anchor_global =
+        anchor_rect.isValid() ? anchor_rect : QRect(anchor->mapToGlobal(QPoint(0, 0)), anchor->size());
     QScreen* screen = QGuiApplication::screenAt(anchor_global.center());
     if (screen == nullptr) {
         screen = QGuiApplication::primaryScreen();
