@@ -95,6 +95,7 @@ void PickerPanel::RefreshButtonIcons() {
 
 void PickerPanel::AddColumn(const QStringList& items, int width) {
     auto* column = new PickerColumn(frame_);
+    column->setObjectName(QStringLiteral("picker-column-%1").arg(columns_.size()));
     column->SetVisibleCount(7);
     column->SetItemHeight(32);
     column->SetItems(items);

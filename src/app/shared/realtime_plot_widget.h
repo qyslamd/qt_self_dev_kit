@@ -12,6 +12,7 @@ class RealtimePlotWidget : public QWidget {
     Q_PROPERTY(int capacity READ Capacity WRITE SetCapacity NOTIFY CapacityChanged)
     Q_PROPERTY(int sampleCount READ SampleCount NOTIFY SamplesChanged)
     Q_PROPERTY(int seriesCount READ SeriesCount NOTIFY SeriesChanged)
+    Q_PROPERTY(int visibleSeriesCount READ VisibleSeriesCount NOTIFY SeriesChanged)
     Q_PROPERTY(int maximumVisiblePoints READ MaximumVisiblePoints WRITE SetMaximumVisiblePoints NOTIFY RangeChanged)
     Q_PROPERTY(bool autoScroll READ AutoScroll WRITE SetAutoScroll NOTIFY RangeChanged)
     Q_PROPERTY(bool autoYRange READ AutoYRange WRITE SetAutoYRange NOTIFY RangeChanged)
@@ -49,6 +50,7 @@ public:
     void SetCapacity(int capacity);
     int SampleCount() const;
     int SeriesCount() const;
+    int VisibleSeriesCount() const;
     int MaximumVisiblePoints() const;
     void SetMaximumVisiblePoints(int count);
     bool AutoScroll() const;

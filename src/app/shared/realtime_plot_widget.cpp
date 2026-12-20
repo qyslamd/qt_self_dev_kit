@@ -212,6 +212,16 @@ int RealtimePlotWidget::SeriesCount() const {
     return static_cast<int>(series_.size());
 }
 
+int RealtimePlotWidget::VisibleSeriesCount() const {
+    int count = 0;
+    for (const Series& series : series_) {
+        if (series.visible) {
+            ++count;
+        }
+    }
+    return count;
+}
+
 int RealtimePlotWidget::MaximumVisiblePoints() const {
     return maximum_visible_points_;
 }
