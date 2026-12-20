@@ -66,6 +66,28 @@ check(wait_for(lambda: "buttonClicked(0)" in (status.properties().get("text") or
       "RadialNavigator 扇区点击未回显: %r" % status.properties().get("text"))
 print("  RadialNavigator: %s" % status.properties().get("text"))
 
+# 改宽窗口后扇区仍按新尺寸居中绘制，命中测试也要跟着新圆心走（不能停在旧缓存路径上）
+win = client.widget(alias="window", wait_active=False)
+orig_w, orig_h = int(win.properties().get("width")), int(win.properties().get("height"))
+try:
+    win.resize(orig_w + 120, orig_h)
+    time.sleep(0.6)
+    wide = nav.properties()
+    wide_w, wide_h = wide.get("width"), wide.get("height")
+    check(wide_w and wide_h, "改宽窗口后 RadialNavigator 尺寸异常: %r" % wide)
+    radius = (min(wide_w, wide_h) / 2.0) * 0.95
+    radius = (radius + radius * 0.55) / 2.0
+    angle = math.radians(180.0 + 360.0 / 8 * 1.5)
+    x = int(wide_w / 2 + radius * math.cos(angle))
+    y = int(wide_h / 2 - radius * math.sin(angle))
+    nav.drag_n_drop(src_pos=(x, y), dest_pos=(x, y))
+    check(wait_for(lambda: "buttonClicked(1)" in (status.properties().get("text") or "")),
+          "改宽窗口后 RadialNavigator 扇区命中错位: %r" % status.properties().get("text"))
+finally:
+    win.resize(orig_w, orig_h)
+    time.sleep(0.5)
+print("  RadialNavigator 改宽窗口后命中正常")
+
 # RadialNavigator 属性面板：五个滑块 + 动画开关
 drag_inspector_slider("radial_outer_slider", nav, "outerRadiusRatio", 1000.0, "outerRadiusRatio")
 drag_inspector_slider("radial_inner_slider", nav, "innerRadiusRatio", 1000.0, "innerRadiusRatio")

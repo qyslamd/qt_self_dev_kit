@@ -75,7 +75,6 @@ void RadialNavigator::insertButton(int index, const QPixmap& icon, const QString
     if (index < 0 || index > buttons_.size())
         index = buttons_.size();
     buttons_.insert(index, btn);
-    updateButtonPaths();
     update();
 }
 
@@ -95,7 +94,6 @@ void RadialNavigator::setOuterRadiusRatio(qreal ratio) {
     }
     outerRadiusRatio_ = ratio;
     syncAnimatedValues();
-    updateButtonPaths();
     update();
 }
 
@@ -114,7 +112,6 @@ void RadialNavigator::setInnerRadiusRatio(qreal ratio) {
     }
     innerRadiusRatio_ = ratio;
     syncAnimatedValues();
-    updateButtonPaths();
     update();
 }
 
@@ -129,7 +126,6 @@ void RadialNavigator::setDrawingStartAngle(qreal angle) {
     }
     drawStartAngle_ = angle;
     syncAnimatedValues();
-    updateButtonPaths();
     update();
 }
 
@@ -176,7 +172,6 @@ void RadialNavigator::setAnimated(bool animated) {
         animGroup_->stop();
     }
     syncAnimatedValues();
-    updateButtonPaths();
     update();
 }
 
@@ -193,7 +188,6 @@ void RadialNavigator::setOpen(bool open) {
     }
     menuOpen_ = open;
     syncAnimatedValues();
-    updateButtonPaths();
     update();
 }
 
@@ -216,12 +210,13 @@ bool RadialNavigator::event(QEvent* event) {
     case QEvent::HoverEnter:
     case QEvent::HoverMove: {
         auto* he = static_cast<QHoverEvent*>(event);
-        QPoint pos = he->pos();
+        const QPoint pos = he->pos();
+        const QPointF local = localPoint(pos);
         // 更新悬停状态
-        for (auto& btn : buttons_) {
-            btn.hover = btn.cachedPaintPath.contains(pos);
+        for (int i = 0; i < buttons_.size(); ++i) {
+            buttons_[i].hover = buttonArea(i, false).contains(local);
         }
-        switchButtonHover_ = switchButtonArea().contains(pos);
+        switchButtonHover_ = switchButtonArea().contains(local);
         update();
         return true;  // 已处理
     }
@@ -238,12 +233,12 @@ bool RadialNavigator::event(QEvent* event) {
         QPoint pos = he->pos();
         QString tip;
         for (int i = 0; i < buttons_.size(); ++i) {
-            if (buttons_[i].cachedPaintPath.contains(pos)) {
+            if (hitButtonAt(i, pos)) {
                 tip = buttons_[i].tooltip;
                 break;
             }
         }
-        if (switchButtonArea().contains(pos))
+        if (switchButtonArea().contains(localPoint(pos)))
             tip = menuOpen_ ? tr("点击收起") : tr("点击展开");
         if (!tip.isEmpty())
             QToolTip::showText(he->globalPos(), tip, this);
@@ -299,14 +294,14 @@ void RadialNavigator::mouseReleaseEvent(QMouseEvent* event) {
 
     // 未拖动 → 视为点击
     QPoint pos = event->pos();
-    if (switchButtonArea().contains(pos)) {
+    if (switchButtonArea().contains(localPoint(pos))) {
         onSwitchButtonClicked();
         event->accept();
         return;
     }
     if (menuOpen_ && animGroup_->state() != QAbstractAnimation::Running) {
         for (int i = 0; i < buttons_.size(); ++i) {
-            if (buttons_[i].cachedPaintPath.contains(pos)) {
+            if (hitButtonAt(i, pos)) {
                 emit buttonClicked(i);
                 event->accept();
                 return;
@@ -330,6 +325,9 @@ void RadialNavigator::drawSwitchButton(QPainter* painter) {
     const theme_style::ThemePalette theme = theme_style::CurrentThemePalette();
     QPainterPath path = switchButtonArea();
     QColor bgColor = menuOpen_ ? theme.accent.pressed : theme.accent.accent;
+
+    painter->save();
+    painter->translate(centerPoint());
     painter->fillPath(path, bgColor);
     if (switchButtonHover_) {
         painter->fillPath(path, WithAlpha(theme.accent.text, 60));
@@ -341,6 +339,7 @@ void RadialNavigator::drawSwitchButton(QPainter* painter) {
     QRectF rect = path.boundingRect();
     rect = rect.marginsRemoved(QMarginsF(rect.width() / 4, rect.height() / 4, rect.width() / 4, rect.height() / 4));
     painter->drawPixmap(rect, icon, icon.rect());
+    painter->restore();
 }
 
 void RadialNavigator::drawButtons(QPainter* painter) {
@@ -355,13 +354,20 @@ void RadialNavigator::drawButtons(QPainter* painter) {
     const theme_style::ThemePalette theme = theme_style::CurrentThemePalette();
     const qreal radian = 2 * M_PI / count;
     const qreal startRadian = getDrawingStartRadian();
+    const qreal startDeg = getDrawingStartAngleDeg();
     const qreal innerR = getInnerRadius();
     const qreal outerR = getOuterRadius();
     const qreal midR = (outerR + innerR) / 2.0;
+    const qreal thickness = outerR - innerR;
 
+    // 参考 BaguaWheel：只平移到圆心一次，扇区路径、图标文字、分割线都按 (0, 0) 局部坐标画
+    painter->save();
+    painter->translate(centerPoint());
     for (int i = 0; i < count; ++i) {
         const Button& btn = buttons_[i];
-        QPainterPath path = btn.cachedPaintPath;
+        // 几何路径按当前尺寸实时生成，不再缓存；改窗口大小后圆心、半径自动跟着走
+        const QPainterPath path = buttonArea(i, false);
+        const QPainterPath hoverPath = buttonArea(i, true);
 
         // 背景：调用方给了颜色就用调用方的，否则跟随主题强调色
         QColor bgColor = btn.backgroundColor;
@@ -373,20 +379,18 @@ void RadialNavigator::drawButtons(QPainter* painter) {
         const QColor primaryText = btn.backgroundColor.isValid() ? ReadableTextColor(bgColor) : theme.ink;
 
         if (btn.selected) {
-            painter->strokePath(btn.cachedHoverPath.isEmpty() ? btn.cachedPaintPath : btn.cachedHoverPath,
-                                QPen(theme.accent.accent, 2));
+            painter->strokePath(hoverPath, QPen(theme.accent.accent, 2));
         }
         if (btn.hover) {
             const QColor overlay =
                 btn.backgroundColor.isValid() ? WithAlpha(theme.accent.text, 60) : WithAlpha(theme.accent.soft, 170);
-            painter->fillPath(btn.cachedHoverPath.isEmpty() ? btn.cachedPaintPath : btn.cachedHoverPath, overlay);
+            painter->fillPath(hoverPath, overlay);
         }
 
         // 图标 + 标题：在扇区中心直接横排绘制，不随扇区旋转，避免下半圈文字倒置
-        const qreal thickness = outerR - innerR;
-        const qreal centerDeg = getDrawingStartAngleDeg() + (360.0 / count) * (i + 0.5);
+        const qreal centerDeg = startDeg + (360.0 / count) * (i + 0.5);
         const qreal centerRad = degToRad(centerDeg);
-        const QPointF anchor(width() / 2.0 + midR * std::cos(centerRad), height() / 2.0 - midR * std::sin(centerRad));
+        const QPointF anchor(midR * std::cos(centerRad), -midR * std::sin(centerRad));
         const QString& text = btn.title;
         const bool hasText = animGroup_->state() != QAbstractAnimation::Running && !text.isEmpty();
 
@@ -421,10 +425,8 @@ void RadialNavigator::drawButtons(QPainter* painter) {
         painter->restore();
 
         // 分割线（扇区边界）
-        QPointF p1(width() / 2 + outerR * std::cos(radian * i + startRadian),
-                   height() / 2 - outerR * std::sin(radian * i + startRadian));
-        QPointF p2(width() / 2 + innerR * std::cos(radian * i + startRadian),
-                   height() / 2 - innerR * std::sin(radian * i + startRadian));
+        const QPointF p1(outerR * std::cos(radian * i + startRadian), -outerR * std::sin(radian * i + startRadian));
+        const QPointF p2(innerR * std::cos(radian * i + startRadian), -innerR * std::sin(radian * i + startRadian));
         painter->save();
         const QColor line =
             btn.backgroundColor.isValid() ? WithAlpha(ReadableTextColor(bgColor), 160) : WithAlpha(theme.border, 220);
@@ -432,6 +434,7 @@ void RadialNavigator::drawButtons(QPainter* painter) {
         painter->drawLine(p1, p2);
         painter->restore();
     }
+    painter->restore();
 }
 
 // ---- 几何计算 ----
@@ -453,12 +456,22 @@ qreal RadialNavigator::getDrawingStartRadian() const {
     return degToRad(getDrawingStartAngleDeg());
 }
 
+QPointF RadialNavigator::centerPoint() const {
+    return QPointF(width() / 2.0, height() / 2.0);
+}
+
+QPointF RadialNavigator::localPoint(const QPoint& pos) const {
+    return QPointF(pos) - centerPoint();
+}
+
+bool RadialNavigator::hitButtonAt(int index, const QPoint& pos) const {
+    return buttonArea(index, false).contains(localPoint(pos));
+}
+
 QPainterPath RadialNavigator::switchButtonArea() const {
-    qreal r = qMin(width(), height()) * switchRadiusRatio_;
-    qreal d = 2 * r;
-    QRectF rect((width() - d) / 2, (height() - d) / 2, d, d);
+    const qreal r = qMin(width(), height()) * switchRadiusRatio_;
     QPainterPath path;
-    path.addEllipse(rect);
+    path.addEllipse(QPointF(0.0, 0.0), r, r);
     return path;
 }
 
@@ -486,32 +499,21 @@ QPainterPath RadialNavigator::buttonArea(int index, bool hover) const {
         offsetDeg = HOVER_OFFSET_DEG;
     }
 
-    QPointF startPos(width() / 2 + usedOuter * std::cos(radian * index + startRadian - degToRad(offsetDeg)),
-                     height() / 2 - usedOuter * std::sin(radian * index + startRadian - degToRad(offsetDeg)));
+    // 圆心在原点，y 取负号对应屏幕坐标向下
+    const qreal startAngle = radian * index + startRadian - degToRad(offsetDeg);
+    QPointF startPos(usedOuter * std::cos(startAngle), -usedOuter * std::sin(startAngle));
 
-    QRectF outerRect(0, 0, 2 * usedOuter, 2 * usedOuter);
-    outerRect.moveCenter(QPointF(width() / 2, height() / 2));
-    QRectF innerRect(0, 0, 2 * usedInner, 2 * usedInner);
-    innerRect.moveCenter(QPointF(width() / 2, height() / 2));
+    QRectF outerRect(-usedOuter, -usedOuter, 2 * usedOuter, 2 * usedOuter);
+    QRectF innerRect(-usedInner, -usedInner, 2 * usedInner, 2 * usedInner);
 
     QPainterPath path(startPos);
     path.arcTo(outerRect, startDeg + angle * index - offsetDeg, angle + 2 * offsetDeg);
-    QPointF endPos(width() / 2 + usedInner * std::cos(radian * (index + 1) + startRadian + degToRad(offsetDeg)),
-                   height() / 2 - usedInner * std::sin(radian * (index + 1) + startRadian + degToRad(offsetDeg)));
+    const qreal endAngle = radian * (index + 1) + startRadian + degToRad(offsetDeg);
+    QPointF endPos(usedInner * std::cos(endAngle), -usedInner * std::sin(endAngle));
     path.lineTo(endPos);
     path.arcTo(innerRect, startDeg + angle * (index + 1) + offsetDeg, -angle - 2 * offsetDeg);
     path.closeSubpath();
     return path;
-}
-
-void RadialNavigator::updateButtonPaths() {
-    int count = buttons_.size();
-    if (count == 0)
-        return;
-    for (int i = 0; i < count; ++i) {
-        buttons_[i].cachedPaintPath = buttonArea(i, false);
-        buttons_[i].cachedHoverPath = buttonArea(i, true);
-    }
 }
 
 // ---- 动画 ----
@@ -522,7 +524,6 @@ void RadialNavigator::initAnimation() {
     animOuter_->setDuration(animationDuration_);
     connect(animOuter_, &QVariantAnimation::valueChanged, [this](const QVariant& v) {
         animeOuterRatio_ = v.toDouble();
-        updateButtonPaths();
         update();
     });
 
@@ -530,7 +531,6 @@ void RadialNavigator::initAnimation() {
     animInner_->setDuration(animationDuration_);
     connect(animInner_, &QVariantAnimation::valueChanged, [this](const QVariant& v) {
         animeInnerRatio_ = v.toDouble();
-        updateButtonPaths();
         update();
     });
 
@@ -538,7 +538,6 @@ void RadialNavigator::initAnimation() {
     animRotate_->setDuration(animationDuration_);
     connect(animRotate_, &QVariantAnimation::valueChanged, [this](const QVariant& v) {
         animeStartAngle_ = v.toDouble();
-        updateButtonPaths();
         update();
     });
 
@@ -549,7 +548,6 @@ void RadialNavigator::initAnimation() {
     connect(animGroup_, &QParallelAnimationGroup::finished, [this]() {
         menuOpen_ = !menuOpen_;
         syncAnimatedValues();
-        updateButtonPaths();
         update();
     });
 
@@ -573,7 +571,6 @@ void RadialNavigator::onSwitchButtonClicked() {
     if (!animated_) {
         menuOpen_ = !menuOpen_;
         syncAnimatedValues();
-        updateButtonPaths();
         update();
         return;
     }

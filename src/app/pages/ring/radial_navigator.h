@@ -84,16 +84,11 @@ private:
         bool hover = false;
         bool selected = false;  // 用于高亮当前页面
         QVariant data;
-
-        // 缓存的绘制路径（优化性能）
-        QPainterPath cachedPaintPath;
-        QPainterPath cachedHoverPath;
     };
 
     // ---- 内部方法 ----
     void initAnimation();
     void syncAnimatedValues();
-    void updateButtonPaths();  // 批量更新所有按钮的几何路径
     void drawSwitchButton(QPainter* painter);
     void drawButtons(QPainter* painter);
 
@@ -101,6 +96,11 @@ private:
     qreal getInnerRadius() const;
     qreal getDrawingStartAngleDeg() const;
     qreal getDrawingStartRadian() const;
+    // 圆心为原点的局部坐标：尺寸相关几何都按当前 width/height 实时计算，
+    // 窗口缩放后不会留下旧尺寸的缓存路径
+    QPointF centerPoint() const;
+    QPointF localPoint(const QPoint& pos) const;
+    bool hitButtonAt(int index, const QPoint& pos) const;
     QPainterPath switchButtonArea() const;
     QPainterPath buttonArea(int index, bool hover = false) const;
 
