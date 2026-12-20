@@ -16,6 +16,7 @@ private:
     QWidget* MakeSwitchCard();
     QWidget* MakeButtonCard();
     QWidget* MakeComboCard();
+    QWidget* MakeToastCard();
     QWidget* MakeNoteCard();
 
     QuickSwitch* switch_ = nullptr;

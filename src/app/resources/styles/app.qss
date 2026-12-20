@@ -475,7 +475,7 @@ BannerBar[bannerKind="action"] > QLabel {
     font-size: @font-body;
 }
 
-#toolbox-card {
+#toolbox-card, #toolbox-toast-card {
     background-color: @card;
     border: 1px solid @border;
     border-radius: @radius-lg;
@@ -498,35 +498,6 @@ BannerBar[bannerKind="action"] > QLabel {
 }
 
 #toolbox-note {
-    color: @ink-muted;
-    font-size: @font-caption;
-}
-
-/* ---------- Toast 浮层 ---------- */
-#toast-title {
-    color: @ink;
-    font-size: @font-heading;
-    font-weight: 600;
-}
-
-#toast-desc {
-    color: @ink-muted;
-    font-size: @font-body;
-}
-
-#toast-card {
-    background-color: @card;
-    border: 1px solid @border;
-    border-radius: @radius-lg;
-}
-
-#toast-section-title {
-    color: @ink;
-    font-size: 14px;
-    font-weight: 600;
-}
-
-#toast-note {
     color: @ink-muted;
     font-size: @font-caption;
 }
@@ -572,59 +543,6 @@ QScrollArea[pageScroll="true"] QScrollBar:vertical {
 QScrollArea[pageScroll="true"] QScrollBar:horizontal {
     background-color: transparent;
     margin: 2px 6px;
-}
-
-/* ---------- 样式墙 ---------- */
-#gallery-title {
-    color: @ink;
-    font-size: @font-heading;
-    font-weight: 600;
-}
-#gallery-desc {
-    color: @ink-muted;
-    font-size: @font-caption;
-}
-#gallery-nav {
-    background-color: @surface-alt;
-    border: 1px solid @border;
-    border-radius: @radius-lg;
-}
-#gallery-card {
-    background-color: @card;
-    border: 1px solid @border;
-    border-radius: @radius-lg;
-}
-#gallery-card-title {
-    color: @ink;
-    font-size: @font-title;
-    font-weight: 600;
-}
-#gallery-card-caption {
-    color: @ink-muted;
-    font-size: @font-caption;
-}
-#gallery-case-label {
-    color: @ink-faint;
-    font-size: @font-caption;
-}
-#gallery-source-panel {
-    background-color: @code-bg;
-    border: 1px solid @border;
-    border-radius: @radius-lg;
-}
-#gallery-source-title {
-    color: @ink-muted;
-    font-size: @font-caption;
-}
-#gallery-source {
-    background-color: @surface;
-    color: @ink;
-    border: none;
-    selection-background-color: @accent-soft;
-    selection-color: @ink;
-}
-QFrame#gallery-nav QTabBar#gallery-tabs {
-    background-color: transparent;
 }
 
 /* ---------- 首页 ---------- */

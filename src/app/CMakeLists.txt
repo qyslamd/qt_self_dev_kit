@@ -14,8 +14,6 @@ add_executable(${TARGET_NAME}
     pages/about/about_banner.h
     pages/about/about_page.cpp
     pages/about/about_page.h
-    pages/gallery/style_gallery_page.cpp
-    pages/gallery/style_gallery_page.h
     pages/about/big_text.cpp
     pages/about/big_text.h
     pages/controls/controls_page.cpp
@@ -56,8 +54,6 @@ add_executable(${TARGET_NAME}
     pages/tetris/tetris_page.h
     pages/toolbox/toolbox_page.cpp
     pages/toolbox/toolbox_page.h
-    pages/toast/toast_page.cpp
-    pages/toast/toast_page.h
     shared/click_feedback.cpp
     shared/click_feedback.h
     shared/calendar_picker.cpp

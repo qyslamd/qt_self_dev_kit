@@ -55,7 +55,7 @@ funq 的服务端直接编进 `qwidget_new_ui.exe`，测试通过 TCP 连上后�
 ctest 里已注册（找到 Python 时）：funq_smoke / funq_click_pacing / funq_fullscreen /
 funq_banner / funq_pages / funq_guide / funq_guide_bridge /
 funq_toolbox / funq_toast / funq_ring / funq_tilegrid / funq_settings / funq_controls /
-funq_tooltip / funq_gallery / funq_shell / funq_home / funq_demo / funq_close。
+funq_tooltip / funq_shell / funq_home / funq_demo / funq_close。
 `funq_tetris` 以及稳定的环形菜单探针 `funq_donut` / `funq_donut_capability` 耗时较长，
 默认在 `tests/unit/CMakeLists.txt` 中注释关闭；需要时取消注释即可。
 
@@ -67,7 +67,6 @@ funq_tooltip / funq_gallery / funq_shell / funq_home / funq_demo / funq_close。
 | `probe_click_pacing.py` | 服务端前置点击反馈：点击返回时实心圆已显示完并清理 |
 | `probe_settings.py` | 设置分类翻页、配色方案/主题/强调色联动、标签外观即时重绘、标签点击涟漪开关、自定义指针开关与尺寸、窗口大小预设、界面缩放重启提示条、调试开关环境变量接管、点击反馈开关、外部控制提示与客户端计数 |
 | `probe_tooltip.py` | 自绘提示气泡拦截真实 ToolTip 事件、点击收起、关闭配置后回退 Qt 默认 |
-| `probe_gallery.py` | 样式墙分类切换后页面栈与 QSS 原文同步 |
 | `probe_shell.py` | 标题栏置顶、最小化与恢复、左侧栏固定/收起/悬停抽屉 |
 | `probe_home.py` | 首页「添加所有页面」「测试添加50个页面」及重复添加警告 Toast |
 | `probe_funq_demo.py` | 设置页一键演示拉起 `probe_demo.py`，HUD 显示进度、通过并恢复外观 |

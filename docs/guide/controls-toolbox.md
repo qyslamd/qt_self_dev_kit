@@ -1,8 +1,8 @@
-# 控件工具箱与 Toast 浮层
+# 控件工具箱（含 Toast 浮层演示）
 
 ## 结论
 
-`控件工具箱` 与 `Toast 浮层` 两个页把可复用的自绘控件和临时提示集中展示：
+`控件工具箱` 一页把可复用的自绘控件和临时提示集中展示，Toast 浮层直接放在控件工具箱页的卡片里，不再单独占一个页面：
 
 - 开关、悬停按钮是自绘控件：动画与手绘元素 QSS 表达不了，所以继承
   `QAbstractButton` 自己画，颜色从 `QPalette` 取
@@ -12,7 +12,7 @@
 验证过的内容：
 
 - `funq_toolbox`：点亮开关、点两个按钮（计数到 2）、切换下拉，状态同步
-- `funq_toast`：点信息提示出现浮层且文案正确，2.8 秒后自动消失；错误提示
+- `funq_toast`：在控件工具箱里点信息提示出现浮层且文案正确，2.8 秒后自动消失；错误提示
   文案切换正常
 
 ## QuickSwitch（`shared/quick_switch.*`）
@@ -69,7 +69,7 @@ void ShowToast(QWidget* host, const QString& text, ToastKind kind = ToastKind::k
 
 ```
 toolbox_page / toolbox_switch / toolbox_primary / toolbox_secondary / toolbox_combo
-toast_page / toast_info_button / toast_success_button / toast_warning_button / toast_error_button
+toolbox_toast_info / toolbox_toast_success / toolbox_toast_warning / toolbox_toast_error
 toast_overlay
 ```
 

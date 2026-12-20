@@ -90,7 +90,7 @@ class Demo:
     def run(self):
         # 页面是按需创建的：先从首页打开演示要切到的页，标签条里才会有这些标签；
         # 正常用户点首页卡片也是这个路径。最后回到设置页作为演示起点
-        for title in ("控件工具箱", "Toast 浮层", "俄罗斯方块"):
+        for title in ("控件工具箱", "俄罗斯方块"):
             funq_common.ensure_page(self.client, title)
         funq_common.ensure_page(self.client, "设置")
 
@@ -127,9 +127,9 @@ class Demo:
         self.report("点「主要操作」：点击次数 %s -> %s" % (before_count, after_count))
         self.pause()
 
-        self.click_tab("Toast 浮层", "点「Toast 浮层」标签")
+        # Toast 浮层演示也在控件工具箱里，直接点卡片里的信息提示按钮
         # 0.5 是等浮层出现再读 visible，属于状态等待，不跟着 --delay-action 走
-        self.client.widget(alias="toast_info_button").click()
+        self.client.widget(alias="toolbox_toast_info").click()
         time.sleep(0.5)
         overlay = self.client.widget(alias="toast_overlay", wait_active=False)
         if not overlay.properties().get("visible"):

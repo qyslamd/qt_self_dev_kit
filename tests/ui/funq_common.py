@@ -29,16 +29,14 @@ def connect(port=None, aliases=None, pace=True):
 PAGE_IDS = {
     "引导演示": "guide",
     "控件工具箱": "toolbox",
-    "Toast 浮层": "toast",
     "俄罗斯方块": "tetris",
     "环形菜单": "donut",
     "磁贴网格": "tilegrid",
     "Fluent 控件": "controls",
-    "样式墙": "gallery",
     "关于": "about",
     "设置": "settings",
 }
-PAGE_ORDER = ["引导演示", "控件工具箱", "Toast 浮层", "俄罗斯方块", "Fluent 控件", "样式墙", "关于", "设置"]
+PAGE_ORDER = ["引导演示", "控件工具箱", "俄罗斯方块", "Fluent 控件", "关于", "设置"]
 
 
 def main_tabs(client):
