@@ -516,6 +516,7 @@ void MainWindowBase::BuildUi() {
         side_panel_ = new QWidget(central);
         side_panel_->setObjectName(QStringLiteral("tab-side-panel"));
         side_panel_->setProperty("backdrop", backdrop_active_);
+        side_panel_->setProperty("drawer", false);
         side_panel_->setFixedWidth(side_pinned_ ? design_tokens::kSideExpandedWidth : kSideRailWidth);
         side_panel_->installEventFilter(this);
 
@@ -554,12 +555,16 @@ void MainWindowBase::BuildUi() {
                 return;
             }
             side_panel_->setFixedWidth(value.toInt());
+            UpdateSidePanelDrawerProperty(side_panel_->width());
             // 固定展开/收起时内容跟着平移；悬停抽屉只动面板
             if (side_reserving_) {
                 UpdateContentInset(value.toInt());
             }
         });
         connect(side_animation_, &QVariantAnimation::finished, this, [this] {
+            if (side_panel_ != nullptr) {
+                UpdateSidePanelDrawerProperty(side_panel_->width());
+            }
             if (side_reserving_ && side_panel_ != nullptr) {
                 UpdateContentInset(side_panel_->width());
             }
@@ -709,6 +714,21 @@ void MainWindowBase::UpdateSidePinIcon() {
     side_pin_button_->setToolTip(side_pinned_ ? QStringLiteral("取消固定侧栏") : QStringLiteral("固定侧栏"));
 }
 
+void MainWindowBase::UpdateSidePanelDrawerProperty(int width) {
+    if (side_panel_ == nullptr) {
+        return;
+    }
+    // 固定时母区域已经让出宽度；未固定且宽于窄轨时是悬浮抽屉，必须有不透明底
+    const bool drawer = !side_pinned_ && width > kSideRailWidth;
+    if (side_panel_->property("drawer").toBool() == drawer) {
+        return;
+    }
+    side_panel_->setProperty("drawer", drawer);
+    side_panel_->style()->unpolish(side_panel_);
+    side_panel_->style()->polish(side_panel_);
+    side_panel_->update();
+}
+
 bool MainWindowBase::HasBanner() const {
     return banner_host_ != nullptr && banner_host_->HasBanners();
 }
@@ -792,6 +812,7 @@ void MainWindowBase::ToggleSidePanel() {
     }
     side_pinned_ = !side_pinned_;
     side_reserving_ = true;
+    UpdateSidePanelDrawerProperty(side_panel_->width());
     if (side_pin_button_ != nullptr) {
         side_pin_button_->setChecked(side_pinned_);
     }
@@ -1072,6 +1093,10 @@ QString MainWindowBase::BackdropEffect() const {
     return backdrop_effect_;
 }
 
+bool MainWindowBase::SidePanelDrawer() const {
+    return side_panel_ != nullptr && side_panel_->property("drawer").toBool();
+}
+
 void MainWindowBase::UpdateTabIcons(QTabBar* bar) {
     if (bar == nullptr) {
         bar = tabs_;
@@ -1086,8 +1111,8 @@ void MainWindowBase::UpdateTabIcons(QTabBar* bar) {
         if (icon.isNull()) {
             continue;
         }
-        const QColor color =
-            (i == current) ? theme.accent.accent : (backdrop_active_ ? theme.ink_muted : theme.chrome_text);
+        const QColor selected_color = backdrop_active_ ? theme.accent.text : theme.accent.accent;
+        const QColor color = (i == current) ? selected_color : (backdrop_active_ ? theme.ink_muted : theme.chrome_text);
         bar->setTabIcon(i, QIcon(TintPixmap(icon.pixmap(16, 16), color)));
     }
 }
@@ -1131,6 +1156,7 @@ bool MainWindowBase::eventFilter(QObject* watched, QEvent* event) {
             side_panel_->width() < design_tokens::kSideExpandedWidth) {
             pin_inset_to_rail();
             side_reserving_ = false;
+            UpdateSidePanelDrawerProperty(design_tokens::kSideExpandedWidth);
             AnimateSidePanel(design_tokens::kSideExpandedWidth);
         } else if (event->type() == QEvent::Leave && !side_pinned_) {
             pin_inset_to_rail();

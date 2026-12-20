@@ -541,15 +541,13 @@ void ApplyTabBarPalette(QTabBar* bar, bool backdrop) {
     const theme_style::AccentPalette& accent = theme.accent;
     QPalette palette = bar->palette();
     if (backdrop) {
-        // 毛玻璃下标题栏/侧栏透明，标签条不能再用强调色铺满整条
-        QColor selected = tab_palette::SelectedFill(theme);
-        selected.setAlpha(theme.dark ? 200 : 220);
+        // 毛玻璃下条底透明：选中胶囊直接用强调色，避免深色 surface 贴在深色云母上分不出来
         palette.setColor(QPalette::Window, Qt::transparent);
-        palette.setColor(QPalette::Base, selected);
+        palette.setColor(QPalette::Base, accent.accent);
         palette.setColor(QPalette::AlternateBase, theme.dark ? QColor(255, 255, 255, 30) : QColor(0, 0, 0, 18));
         palette.setColor(QPalette::Mid, theme.border);
         palette.setColor(QPalette::Text, theme.ink_muted);
-        palette.setColor(QPalette::HighlightedText, theme.ink);
+        palette.setColor(QPalette::HighlightedText, accent.text);
         bar->setPalette(palette);
         bar->setDrawBase(false);
         bar->setAutoFillBackground(false);

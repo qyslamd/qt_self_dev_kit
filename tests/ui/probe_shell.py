@@ -96,6 +96,7 @@ try:
           "侧栏默认应为固定展开状态")
     pinned_width = int(side.properties().get("width"))
     check(pinned_width >= 120, "侧栏固定宽度异常: %r" % pinned_width)
+    check(window.properties().get("sidePanelDrawer") is False, "固定展开的侧栏不应是悬浮抽屉")
 
     side_pin.click()
     check(wait_for(lambda: not bool(side_pin.properties().get("checked")), timeout=3.0),
@@ -103,19 +104,27 @@ try:
     check(wait_for(lambda: int(side.properties().get("width")) <= 80, timeout=4.0),
           "取消固定侧栏后没有收成窄栏: %r" % side.properties().get("width"))
     rail_width = int(side.properties().get("width"))
+    check(wait_for(lambda: window.properties().get("sidePanelDrawer") is False, timeout=3.0),
+          "收起后的窄轨不应标记为悬浮抽屉")
 
     check(bool(window.call_slot("HoverSidePanel", True)), "悬停事件投递失败")
     check(wait_for(lambda: int(side.properties().get("width")) >= pinned_width - 4, timeout=4.0),
           "悬停窄栏后侧栏没有展开: %r" % side.properties().get("width"))
+    check(wait_for(lambda: window.properties().get("sidePanelDrawer") is True, timeout=3.0),
+          "悬停展开的侧栏应标记为悬浮抽屉（毛玻璃下需要不透明底）")
     check(bool(window.call_slot("HoverSidePanel", False)), "离开事件投递失败")
     check(wait_for(lambda: int(side.properties().get("width")) <= rail_width + 4, timeout=4.0),
           "离开后侧栏没有收回窄栏: %r" % side.properties().get("width"))
+    check(wait_for(lambda: window.properties().get("sidePanelDrawer") is False, timeout=3.0),
+          "离开收起后侧栏应退出悬浮抽屉状态")
 
     side_pin.click()
     check(wait_for(lambda: bool(side_pin.properties().get("checked")), timeout=3.0),
           "重新固定侧栏后按钮未选中")
     check(wait_for(lambda: int(side.properties().get("width")) >= pinned_width - 4, timeout=4.0),
           "重新固定侧栏后没有展开: %r" % side.properties().get("width"))
+    check(wait_for(lambda: window.properties().get("sidePanelDrawer") is False, timeout=3.0),
+          "重新固定后侧栏不应是悬浮抽屉")
 finally:
     if not layout_was_left:
         if has_suffix("::tab-side-panel"):

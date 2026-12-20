@@ -38,6 +38,7 @@ class MainWindowBase : public QMainWindow {
     Q_PROPERTY(QString windowMaterial READ WindowMaterial)
     Q_PROPERTY(bool backdropActive READ BackdropActive)
     Q_PROPERTY(QString backdropEffect READ BackdropEffect)
+    Q_PROPERTY(bool sidePanelDrawer READ SidePanelDrawer)
 public:
     explicit MainWindowBase(QWidget* parent = nullptr);
     ~MainWindowBase() override;
@@ -53,6 +54,8 @@ public:
     QString WindowMaterial() const;
     bool BackdropActive() const;
     QString BackdropEffect() const;
+    // 侧栏当前是否作为悬浮抽屉盖在内容上（未固定且展开）
+    bool SidePanelDrawer() const;
 
     // 业务页面：按调用顺序进标签条；page 交给本窗口管理。
     // 第一个页面是首页，始终存在且不可关闭（拖动标签后仍按对象识别）
@@ -123,6 +126,8 @@ private:
     void UpdateContentInset(int width);
     // 侧栏顶部的固定按钮：固定时是 pin，悬停抽屉时是 un_pin
     void UpdateSidePinIcon();
+    // 未固定且展开成悬浮抽屉时，侧栏需要不透明底盖住下面的内容
+    void UpdateSidePanelDrawerProperty(int width);
     // 按配置把横幅组插到内容列的顶部或底部，并更新组内方向
     void ApplyBannerPlacement();
     // 横幅增减或换锚点后重算页面栈上下留白：有横幅的一侧不留画布

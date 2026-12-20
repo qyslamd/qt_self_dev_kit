@@ -875,6 +875,12 @@ QMainWindow[backdrop="true"] {
     background-color: transparent;
 }
 
+/* 未固定时的悬停展开是盖在内容上的抽屉：不能透，否则下面的卡片和文字会直接透出来 */
+#tab-side-panel[backdrop="true"][drawer="true"] {
+    background-color: @surface;
+    border-right: 1px solid @border;
+}
+
 QMainWindow[backdrop="true"] QScrollArea[pageScroll="true"] {
     background-color: @surface-backdrop;
     border: 1px solid @border;
