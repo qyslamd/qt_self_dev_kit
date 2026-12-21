@@ -66,6 +66,20 @@ try:
           "顶层标签气泡文案不对: %r != %r" % (result.get("text"), expected_tab_tip))
     print("顶层标签提示正常")
 
+    # 长提示换行不省略：文本属性保持完整，气泡高度随行数增加
+    single_height = int(props.get("height") or 0)
+    long_tip = "关闭之后回退到系统默认的提示样式，适合展示较长的一段说明文字，不会再用省略号截断内容。"
+    switch.set_property("toolTip", long_tip)
+    try:
+        result = bubble.call_slot("TriggerFor", target)
+        check(result.get("text") == long_tip, "长提示文案被截断: %r" % (result.get("text"),))
+        long_props = bubble.properties()
+        check(int(long_props.get("height") or 0) > single_height,
+              "长提示没有换行增高: %r <= %r" % (long_props.get("height"), single_height))
+    finally:
+        switch.set_property("toolTip", target_tip)
+    print("长提示换行正常")
+
     set_switch(False)
     result = bubble.call_slot("TriggerFor", target)
     check(isinstance(result, dict) and result.get("visible") is False,
