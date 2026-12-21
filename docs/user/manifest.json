@@ -1,0 +1,69 @@
+{
+  "documents": [
+    {
+      "title": "主窗口基类与业务扩展",
+      "file": "guide/mainwindow-base.md",
+      "category": "窗口与布局"
+    },
+    {
+      "title": "QWindowKit 无边框窗口接入",
+      "file": "guide/qwindowkit.md",
+      "category": "窗口与布局"
+    },
+    {
+      "title": "标签很多时的滚动与标题栏拖动",
+      "file": "guide/tabs-overflow.md",
+      "category": "窗口与布局"
+    },
+    {
+      "title": "配置与设置页",
+      "file": "guide/config.md",
+      "category": "配置与主题"
+    },
+    {
+      "title": "配色方案",
+      "file": "guide/color-schemes.md",
+      "category": "配置与主题"
+    },
+    {
+      "title": "设计令牌与界面缩放",
+      "file": "guide/design-tokens.md",
+      "category": "配置与主题"
+    },
+    {
+      "title": "控件工具箱（含 Toast 浮层演示）",
+      "file": "guide/controls-toolbox.md",
+      "category": "控件指南"
+    },
+    {
+      "title": "Fluent 控件移植说明",
+      "file": "guide/ported-controls.md",
+      "category": "控件指南"
+    },
+    {
+      "title": "自绘提示气泡",
+      "file": "guide/tooltip-bubble.md",
+      "category": "控件指南"
+    },
+    {
+      "title": "关于页字标：半色调大字",
+      "file": "guide/about-banner.md",
+      "category": "控件指南"
+    },
+    {
+      "title": "聚光灯引导（tour 库）",
+      "file": "guide/tour-guide.md",
+      "category": "开发与测试"
+    },
+    {
+      "title": "内嵌 funq 的 UI 测试",
+      "file": "guide/funq-embedded.md",
+      "category": "开发与测试"
+    },
+    {
+      "title": "Windows 资源文件与应用图标",
+      "file": "guide/windows-rc-icon.md",
+      "category": "开发与测试"
+    }
+  ]
+}

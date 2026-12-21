@@ -851,3 +851,137 @@ QMainWindow[backdrop="true"] #controls-scroll-card {
 QMainWindow[backdrop="true"] #guide-target-card {
     background-color: @glass-soft;
 }
+
+/* ---------- 文档中心 ---------- */
+
+#docsViewerPage {
+    background-color: @surface-alt;
+}
+
+#docsMarkdownView,
+#docsMarkdownView QAbstractScrollArea {
+    background: @surface;
+    border: none;
+}
+
+#docsSidebar,
+#docsReaderCard {
+    background-color: @surface;
+    border: 1px solid @border;
+    border-radius: @radius-lg;
+}
+
+#docsSidebarDivider {
+    background-color: @border;
+}
+
+#docsDocumentsLabel,
+#docsOutlineLabel {
+    color: @ink-muted;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+#docsFilterEdit {
+    padding: 3px 10px;
+}
+
+QTreeWidget#docsList,
+QTreeWidget#docsOutline {
+    background: transparent;
+    border: none;
+}
+
+QTreeWidget#docsList::item {
+    padding: 4px 6px;
+}
+
+QTreeWidget#docsOutline::item {
+    padding: 3px 6px;
+}
+
+QTreeWidget#docsOutline::item:selected {
+    background: @accent-soft;
+    color: @ink;
+}
+
+#docsToolbar {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid @border;
+}
+
+#docsBreadcrumb {
+    color: @ink-muted;
+    font-size: 12px;
+}
+
+#docsFindBar {
+    background: @surface-alt;
+    border: none;
+    border-bottom: 1px solid @border;
+}
+
+#docsStatusBar {
+    background: @surface-alt;
+    border: none;
+    border-top: 1px solid @border;
+    border-bottom-left-radius: 11px;
+    border-bottom-right-radius: 11px;
+}
+
+#docsStatusLabel,
+#docsStatsLabel {
+    color: @ink-muted;
+    font-size: 12px;
+}
+
+#docsBackToTop {
+    background: @surface;
+    border: 1px solid @border;
+    border-radius: 18px;
+}
+
+#docsBackToTop:hover {
+    background: @surface-alt;
+    border-color: @accent;
+}
+
+/* ---------- 图片查看器 ---------- */
+
+#imageLightbox {
+    background: #1e1e1e;
+}
+
+#lightboxBar {
+    background: #2a2a2a;
+}
+
+#lightboxTitle {
+    color: #ffffff;
+    font-size: 14px;
+}
+
+#lightboxScale {
+    color: #b0bec5;
+    font-size: 12px;
+}
+
+#lightboxFitButton,
+#lightboxActualButton,
+#lightboxCloseButton {
+    color: #e0e0e0;
+    border-radius: 4px;
+}
+
+#lightboxFitButton:hover,
+#lightboxActualButton:hover,
+#lightboxCloseButton:hover {
+    background: #3a3a3a;
+}
+
+QGraphicsView#lightboxView {
+    background: #1e1e1e;
+    border: none;
+    border-radius: 0;
+}

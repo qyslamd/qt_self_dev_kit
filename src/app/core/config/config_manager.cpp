@@ -42,6 +42,9 @@ void ConfigManager::InitDefaultValues() {
     default_values_[QString::fromLatin1(kConfigTabPosition)] = QString::fromLatin1(kConfigTabPositionDefault);
     default_values_[QString::fromLatin1(kConfigFunqEnabled)] = kConfigFunqDefaultEnabled;
     default_values_[QString::fromLatin1(kConfigFunqPort)] = kConfigFunqDefaultPort;
+    default_values_[QString::fromLatin1(kConfigDocsFontSize)] = kConfigDocsDefaultFontSize;
+    default_values_[QString::fromLatin1(kConfigDocsLineHeight)] = kConfigDocsDefaultLineHeight;
+    default_values_[QString::fromLatin1(kConfigDocsMeasure)] = kConfigDocsDefaultMeasure;
 }
 
 QVariant ConfigManager::getDefaultValue(const QString& key) const {

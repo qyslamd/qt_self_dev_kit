@@ -19,6 +19,7 @@
 #include "tour/tour_overlay.h"
 #include "tour/tour_overlay_presenter.h"
 #include "tour/tour_widget_resolver.h"
+#include "widgets/help/docs_viewer_page.h"
 
 #include <QGuiApplication>
 #include <QLabel>
@@ -128,6 +129,9 @@ void MainWindow::InitHomePage() {
         {QStringLiteral("controls"), QStringLiteral("Fluent 控件"),
          QStringLiteral("进度条、日期时间选择器、图表与平滑滚动的本仓移植演示。"),
          QIcon(QStringLiteral(":/icons/toolbox.svg")), [this]() { return new ControlsPage(this); }},
+        {QStringLiteral("docs"), QStringLiteral("文档中心"),
+         QStringLiteral("应用内 Markdown 文档阅读器：文档树、大纲、查找、缩放与阅读外观。"),
+         QIcon(QStringLiteral(":/icons/markdown.svg")), [this]() { return new DocsViewerPage(this); }, false},
         {QStringLiteral("about"), QStringLiteral("关于"), QStringLiteral("版本、Qt 版本与半色调字标。"),
          QIcon(QStringLiteral(":/icons/info.svg")), [this]() { return new AboutPage(this); }},
         {QStringLiteral("settings"), QStringLiteral("设置"), QStringLiteral("主题、强调色、界面缩放与调试服务。"),
@@ -290,6 +294,7 @@ void MainWindow::OpenPage(const QString& id) {
                      "donut",
                      "tilegrid",
                      "controls",
+                     "docs",
                      "about",
                      "settings",
                  }) {
@@ -322,7 +327,7 @@ void MainWindow::OpenPage(const QString& id) {
         if (page == nullptr) {
             return;
         }
-        AddPage(spec.title, page, spec.icon);
+        AddPage(spec.title, page, spec.icon, spec.wrap_scroll);
         open_pages_.insert(id, page);
         SetCurrentPage(PageCount() - 1);
         return;

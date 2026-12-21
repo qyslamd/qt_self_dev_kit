@@ -78,6 +78,40 @@ add_unit_test(NAME tab_palette_test
         "${CMAKE_SOURCE_DIR}/src/app"
     QT_MODULES Gui)
 
+# 文档中心：文档清单、导航历史、阅读样式与大纲控件
+add_unit_test(NAME docs_catalog_test
+    SOURCES
+        docs_catalog_test.cpp
+        "${CMAKE_SOURCE_DIR}/src/app/widgets/help/docs_catalog.cpp"
+    INCLUDES
+        "${CMAKE_SOURCE_DIR}/src/app"
+    QT_MODULES Core)
+
+add_unit_test(NAME docs_navigation_history_test
+    SOURCES
+        docs_navigation_history_test.cpp
+    INCLUDES
+        "${CMAKE_SOURCE_DIR}/src/app"
+    QT_MODULES Core)
+
+add_unit_test(NAME docs_reader_style_test
+    SOURCES
+        docs_reader_style_test.cpp
+        "${CMAKE_SOURCE_DIR}/src/app/widgets/help/docs_reader_style.cpp"
+    INCLUDES
+        "${CMAKE_SOURCE_DIR}/src/app"
+    QT_MODULES Gui Core)
+
+add_unit_test(NAME markdown_outline_widget_test
+    SOURCES
+        markdown_outline_widget_test.cpp
+        "${CMAKE_SOURCE_DIR}/src/app/widgets/help/markdown_outline_widget.cpp"
+    INCLUDES
+        "${CMAKE_SOURCE_DIR}/src/app"
+        "${CMAKE_SOURCE_DIR}/src/qt_markdown_view"
+    QT_MODULES Widgets
+    ENV "QT_QPA_PLATFORM=offscreen")
+
 # UI 自动化测试：拉起本应用并用内嵌 funq 驱动界面，全程不碰真实鼠标。
 # 已有实例在跑时 launcher 以 77 退出，ctest 记为 SKIP。
 include("${CMAKE_SOURCE_DIR}/cmake/funq_tests.cmake")
@@ -123,6 +157,8 @@ funq_tests_add_probe(NAME funq_settings PORT 9032 TIMEOUT 150
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_settings.py")
 funq_tests_add_probe(NAME funq_controls PORT 9043 TIMEOUT 240
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_controls.py")
+funq_tests_add_probe(NAME funq_docs PORT 9044 TIMEOUT 120
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_docs.py")
 funq_tests_add_probe(NAME funq_tooltip PORT 9034 TIMEOUT 60
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_tooltip.py")
 funq_tests_add_probe(NAME funq_shell PORT 9036 TIMEOUT 90

@@ -111,6 +111,19 @@ add_executable(${TARGET_NAME}
     shell/titlebar.h
     shell/systembutton.cpp
     shell/systembutton.h
+    widgets/help/docs_catalog.cpp
+    widgets/help/docs_catalog.h
+    widgets/help/docs_navigation_history.h
+    widgets/help/docs_reader_style.cpp
+    widgets/help/docs_reader_style.h
+    widgets/help/docs_sidebar.cpp
+    widgets/help/docs_sidebar.h
+    widgets/help/docs_viewer_page.cpp
+    widgets/help/docs_viewer_page.h
+    widgets/help/image_lightbox.cpp
+    widgets/help/image_lightbox.h
+    widgets/help/markdown_outline_widget.cpp
+    widgets/help/markdown_outline_widget.h
     resources/app.qrc)
 
 # src/app 内用 "pages/..."、"shared/..." 这类顶层包含；src 给 "funq_embed/..."
@@ -118,7 +131,16 @@ target_include_directories(${TARGET_NAME} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     "${CMAKE_SOURCE_DIR}/src")
 target_link_libraries(${TARGET_NAME}
-  PRIVATE Qt5::Widgets Qt5::Svg QWindowKit::Widgets tour)
+  PRIVATE Qt5::Widgets Qt5::Svg Qt5::PrintSupport QWindowKit::Widgets tour qt_markdown_view)
+
+if(COMMAND qlitemd_copy_runtime)
+    qlitemd_copy_runtime(${TARGET_NAME} RESVG)
+endif()
+add_custom_command(TARGET ${TARGET_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "$<TARGET_FILE:qlitemd::mdhtml_c>"
+        "$<TARGET_FILE_DIR:${TARGET_NAME}>"
+    COMMENT "复制 qlitemd core SDK DLL 到输出目录")
 
 # 应用版本号：关于页与 QCoreApplication::applicationVersion 用
 target_compile_definitions(${TARGET_NAME}
@@ -139,6 +161,24 @@ add_custom_command(TARGET ${TARGET_NAME} POST_BUILD
         "${CMAKE_CURRENT_SOURCE_DIR}/resources/styles"
         "$<TARGET_FILE_DIR:${TARGET_NAME}>/qss"
     COMMENT "复制样式表到 qss/（base/ 与 app.qss）")
+
+# 应用内文档：构建目录直接运行和安装后运行都读取 exe 旁的 docs/
+set(DOCS_SOURCE_DIR "${CMAKE_SOURCE_DIR}/docs")
+set(DOCS_MANIFEST "${CMAKE_SOURCE_DIR}/docs/user/manifest.json")
+if(EXISTS "${DOCS_MANIFEST}")
+    add_custom_command(TARGET ${TARGET_NAME} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E remove_directory
+            "$<TARGET_FILE_DIR:${TARGET_NAME}>/docs"
+        COMMAND ${CMAKE_COMMAND} -E make_directory
+            "$<TARGET_FILE_DIR:${TARGET_NAME}>/docs"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${DOCS_SOURCE_DIR}/guide"
+            "$<TARGET_FILE_DIR:${TARGET_NAME}>/docs/guide"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${DOCS_MANIFEST}"
+            "$<TARGET_FILE_DIR:${TARGET_NAME}>/docs/manifest.json"
+        COMMENT "复制应用内文档到输出目录")
+endif()
 
 # 一键演示用的脚本随 exe 走：tests/ui（含 funq_kit 与别名表）和客户端包放到 exe 旁的 funq/
 funq_tests_copy_runtime(TARGET ${TARGET_NAME}

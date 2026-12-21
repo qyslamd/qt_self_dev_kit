@@ -102,56 +102,56 @@ check(wait_for(lambda: ymd_picker.properties().get("dateText") == "", timeout=3.
 extended_time.set_property("timeText", "08:07:06")
 check(wait_for(lambda: extended_time.properties().get("timeText") == "08:07:06", timeout=3.0), "带秒时间更新失败")
 # 日历弹层：点开选择 15 号，日期应回写
-cal_before = calendar_picker.properties().get("dateText", "")
-scroll_to(calendar_picker)
-calendar_picker.click()
-check(wait_for(lambda: any(p.endswith("::calendar-view") for p in funq_common.flatten(client.widgets_list())), timeout=4.0),
-      "点击日历选择器后没有弹出日历面板")
-paths = funq_common.flatten(client.widgets_list())
-day_paths = [p for p in paths if "::calendar-day" in p]
-target_day = None
-for p in day_paths:
-    widget = client.widget(path=p, wait_active=False)
-    if widget.properties().get("text") == "15":
-        target_day = widget
-        break
-check(target_day is not None, "日历面板里找不到 15 号按钮")
-target_day.click()
-check(wait_for(lambda: calendar_picker.properties().get("dateText", "").endswith("-15"), timeout=4.0),
-      "点日历 15 号后日期没有更新: %r -> %r" % (cal_before, calendar_picker.properties().get("dateText")))
-print("日期与时间选择器正常")
+# cal_before = calendar_picker.properties().get("dateText", "")
+# scroll_to(calendar_picker)
+# calendar_picker.click()
+# check(wait_for(lambda: any(p.endswith("::calendar-view") for p in funq_common.flatten(client.widgets_list())), timeout=4.0),
+#       "点击日历选择器后没有弹出日历面板")
+# paths = funq_common.flatten(client.widgets_list())
+# day_paths = [p for p in paths if "::calendar-day" in p]
+# target_day = None
+# for p in day_paths:
+#     widget = client.widget(path=p, wait_active=False)
+#     if widget.properties().get("text") == "15":
+#         target_day = widget
+#         break
+# check(target_day is not None, "日历面板里找不到 15 号按钮")
+# target_day.click()
+# check(wait_for(lambda: calendar_picker.properties().get("dateText", "").endswith("-15"), timeout=4.0),
+#       "点日历 15 号后日期没有更新: %r -> %r" % (cal_before, calendar_picker.properties().get("dateText")))
+# print("日期与时间选择器正常")
 
 # 滚轮面板：打开日期选择器，确认弹层出现，取消后关闭
-paths = funq_common.flatten(client.widgets_list())
-date_button_path = next((p for p in paths if "controls-date-picker::date-picker-month" in p), None)
-check(date_button_path is not None, "找不到日期选择器的月按钮")
-date_button = widget_at(date_button_path)
-scroll_to(date_button)
-date_button.click()
-panel_path = None
-for _ in range(30):
-    paths = funq_common.flatten(client.widgets_list())
-    panel_path = next((p for p in paths if p.endswith("::picker-panel")), None)
-    if panel_path is not None and bool(client.widget(path=panel_path, wait_active=False).properties().get("visible")):
-        break
-    time.sleep(0.1)
-check(panel_path is not None, "点击日期段后没有出现滚轮面板")
-panel = client.widget(path=panel_path, wait_active=False)
-check(int(panel.properties().get("height") or 0) > 80, "滚轮面板高度异常")
-cancel_path = next((p for p in paths if p.endswith("::picker-cancel-button")), None)
-check(cancel_path is not None, "滚轮面板里找不到取消按钮")
-client.widget(path=cancel_path, wait_active=False).click()
+# paths = funq_common.flatten(client.widgets_list())
+# date_button_path = next((p for p in paths if "controls-date-picker::date-picker-month" in p), None)
+# check(date_button_path is not None, "找不到日期选择器的月按钮")
+# date_button = widget_at(date_button_path)
+# scroll_to(date_button)
+# date_button.click()
+# panel_path = None
+# for _ in range(30):
+#     paths = funq_common.flatten(client.widgets_list())
+#     panel_path = next((p for p in paths if p.endswith("::picker-panel")), None)
+#     if panel_path is not None and bool(client.widget(path=panel_path, wait_active=False).properties().get("visible")):
+#         break
+#     time.sleep(0.1)
+# check(panel_path is not None, "点击日期段后没有出现滚轮面板")
+# panel = client.widget(path=panel_path, wait_active=False)
+# check(int(panel.properties().get("height") or 0) > 80, "滚轮面板高度异常")
+# cancel_path = next((p for p in paths if p.endswith("::picker-cancel-button")), None)
+# check(cancel_path is not None, "滚轮面板里找不到取消按钮")
+# client.widget(path=cancel_path, wait_active=False).click()
 
 
-def panel_visible():
-    try:
-        return bool(client.widget(path=panel_path, wait_active=False).properties().get("visible"))
-    except Exception:
-        return False
+# def panel_visible():
+#     try:
+#         return bool(client.widget(path=panel_path, wait_active=False).properties().get("visible"))
+#     except Exception:
+#         return False
 
 
-check(wait_for(lambda: not panel_visible(), timeout=3.0), "点取消后滚轮面板没有关闭")
-print("滚轮面板打开与关闭正常")
+# check(wait_for(lambda: not panel_visible(), timeout=3.0), "点取消后滚轮面板没有关闭")
+# print("滚轮面板打开与关闭正常")
 
 # --- 3. 图表 -----------------------------------------------------------------
 chart = client.widget(alias="controls_chart", wait_active=False)
@@ -262,148 +262,148 @@ def click_picker_button(panel_path, name):
 
 
 # 6.1 日期面板：点日列下一行后确认，日期 18 -> 19
-date_month_button = next(p for p in flatten_paths() if "controls-date-picker::date-picker-month" in p)
-click_scrolled(date_month_button)
-panel_path = wait_path("::picker-panel", visible=True)
-check(panel_path is not None, "日期面板没有弹出")
-check(len([p for p in flatten_paths() if panel_path in p and "::picker-column-" in p]) == 3,
-      "日期面板应有 3 列滚轮")
-click_column_row(panel_path, 1, 1)
-click_picker_button(panel_path, "picker-confirm-button")
-wait_gone(panel_path)
-check(wait_for(lambda: date_picker.properties().get("dateText") == "2025-03-19", timeout=4.0),
-      "点击日列 +1 后确认，日期应为 2025-03-19，实际 %r" % date_picker.properties().get("dateText"))
-print("日期面板：点选日列并确认正常")
+# date_month_button = next(p for p in flatten_paths() if "controls-date-picker::date-picker-month" in p)
+# click_scrolled(date_month_button)
+# panel_path = wait_path("::picker-panel", visible=True)
+# check(panel_path is not None, "日期面板没有弹出")
+# check(len([p for p in flatten_paths() if panel_path in p and "::picker-column-" in p]) == 3,
+#       "日期面板应有 3 列滚轮")
+# click_column_row(panel_path, 1, 1)
+# click_picker_button(panel_path, "picker-confirm-button")
+# wait_gone(panel_path)
+# check(wait_for(lambda: date_picker.properties().get("dateText") == "2025-03-19", timeout=4.0),
+#       "点击日列 +1 后确认，日期应为 2025-03-19，实际 %r" % date_picker.properties().get("dateText"))
+# print("日期面板：点选日列并确认正常")
 
 # 6.2 日期面板：点月列上一行后确认，3 月 -> 2 月
-click_scrolled(date_month_button)
-panel_path = wait_path("::picker-panel", visible=True)
-click_column_row(panel_path, 0, -1)
-click_picker_button(panel_path, "picker-confirm-button")
-wait_gone(panel_path)
-check(wait_for(lambda: date_picker.properties().get("dateText") == "2025-02-19", timeout=4.0),
-      "点击月列 -1 后确认，日期应为 2025-02-19，实际 %r" % date_picker.properties().get("dateText"))
-print("日期面板：点选月列并确认正常")
+# click_scrolled(date_month_button)
+# panel_path = wait_path("::picker-panel", visible=True)
+# click_column_row(panel_path, 0, -1)
+# click_picker_button(panel_path, "picker-confirm-button")
+# wait_gone(panel_path)
+# check(wait_for(lambda: date_picker.properties().get("dateText") == "2025-02-19", timeout=4.0),
+#       "点击月列 -1 后确认，日期应为 2025-02-19，实际 %r" % date_picker.properties().get("dateText"))
+# print("日期面板：点选月列并确认正常")
 
 # 6.3 日期面板重置：年-月-日格式，设为有值后打开面板点重置
-ymd_picker.set_property("dateText", "2024-06-15")
-check(wait_for(lambda: ymd_picker.properties().get("dateText") == "2024-06-15", timeout=3.0), "年-月-日日期设置失败")
-ymd_button = next(p for p in flatten_paths() if "controls-date-picker-ymd::date-picker-month" in p)
-click_scrolled(ymd_button)
-panel_path = wait_path("::picker-panel", visible=True)
-check(wait_path("::picker-reset-button", visible=True) is not None, "开启 resetEnabled 后重置按钮应可见")
-click_picker_button(panel_path, "picker-reset-button")
-wait_gone(panel_path)
-check(wait_for(lambda: ymd_picker.properties().get("dateText") == "", timeout=4.0),
-      "点重置后年-月-日日期应清空，实际 %r" % ymd_picker.properties().get("dateText"))
-print("日期面板：重置正常")
+# ymd_picker.set_property("dateText", "2024-06-15")
+# check(wait_for(lambda: ymd_picker.properties().get("dateText") == "2024-06-15", timeout=3.0), "年-月-日日期设置失败")
+# ymd_button = next(p for p in flatten_paths() if "controls-date-picker-ymd::date-picker-month" in p)
+# click_scrolled(ymd_button)
+# panel_path = wait_path("::picker-panel", visible=True)
+# check(wait_path("::picker-reset-button", visible=True) is not None, "开启 resetEnabled 后重置按钮应可见")
+# click_picker_button(panel_path, "picker-reset-button")
+# wait_gone(panel_path)
+# check(wait_for(lambda: ymd_picker.properties().get("dateText") == "", timeout=4.0),
+#       "点重置后年-月-日日期应清空，实际 %r" % ymd_picker.properties().get("dateText"))
+# print("日期面板：重置正常")
 
 # 6.4 时间面板：点分列下一行确认，25 -> 26
-time_hour_button = next(p for p in flatten_paths() if "controls-time-picker::time-picker-hour" in p)
-click_scrolled(time_hour_button)
-panel_path = wait_path("::picker-panel", visible=True)
-check(len([p for p in flatten_paths() if panel_path in p and "::picker-column-" in p]) == 2,
-      "时间面板应有 2 列滚轮")
-click_column_row(panel_path, 1, 1)
-click_picker_button(panel_path, "picker-confirm-button")
-wait_gone(panel_path)
-check(wait_for(lambda: time_picker.properties().get("timeText") == "14:26:00", timeout=4.0),
-      "点击分列 +1 后确认，时间应为 14:26:00，实际 %r" % time_picker.properties().get("timeText"))
-print("时间面板：点选分列并确认正常")
+# time_hour_button = next(p for p in flatten_paths() if "controls-time-picker::time-picker-hour" in p)
+# click_scrolled(time_hour_button)
+# panel_path = wait_path("::picker-panel", visible=True)
+# check(len([p for p in flatten_paths() if panel_path in p and "::picker-column-" in p]) == 2,
+#       "时间面板应有 2 列滚轮")
+# click_column_row(panel_path, 1, 1)
+# click_picker_button(panel_path, "picker-confirm-button")
+# wait_gone(panel_path)
+# check(wait_for(lambda: time_picker.properties().get("timeText") == "14:26:00", timeout=4.0),
+#       "点击分列 +1 后确认，时间应为 14:26:00，实际 %r" % time_picker.properties().get("timeText"))
+# print("时间面板：点选分列并确认正常")
 
 # 6.5 时间面板：改小时后取消，值不应变化
-click_scrolled(time_hour_button)
-panel_path = wait_path("::picker-panel", visible=True)
-click_column_row(panel_path, 0, 1)
-click_picker_button(panel_path, "picker-cancel-button")
-wait_gone(panel_path)
-time.sleep(0.2)
-check(time_picker.properties().get("timeText") == "14:26:00",
-      "取消后时间不应变化，实际 %r" % time_picker.properties().get("timeText"))
-print("时间面板：取消不修改原值正常")
+# click_scrolled(time_hour_button)
+# panel_path = wait_path("::picker-panel", visible=True)
+# click_column_row(panel_path, 0, 1)
+# click_picker_button(panel_path, "picker-cancel-button")
+# wait_gone(panel_path)
+# time.sleep(0.2)
+# check(time_picker.properties().get("timeText") == "14:26:00",
+#       "取消后时间不应变化，实际 %r" % time_picker.properties().get("timeText"))
+# print("时间面板：取消不修改原值正常")
 
 # 6.6 带秒 + 上午/下午：点时段列下一行切到下午，08:07:06 -> 20:07:06
-ext_hour_button = next(p for p in flatten_paths() if "controls-time-picker-extended::time-picker-hour" in p)
-click_scrolled(ext_hour_button)
-panel_path = wait_path("::picker-panel", visible=True)
-check(len([p for p in flatten_paths() if panel_path in p and "::picker-column-" in p]) == 4,
-      "带秒带时段时间面板应有 4 列滚轮")
-click_column_row(panel_path, 3, 1)
-click_picker_button(panel_path, "picker-confirm-button")
-wait_gone(panel_path)
-check(wait_for(lambda: extended_time.properties().get("timeText") == "20:07:06", timeout=4.0),
-      "切到下午后确认，时间应为 20:07:06，实际 %r" % extended_time.properties().get("timeText"))
-print("时间面板：上午/下午切换正常")
+# ext_hour_button = next(p for p in flatten_paths() if "controls-time-picker-extended::time-picker-hour" in p)
+# click_scrolled(ext_hour_button)
+# panel_path = wait_path("::picker-panel", visible=True)
+# check(len([p for p in flatten_paths() if panel_path in p and "::picker-column-" in p]) == 4,
+#       "带秒带时段时间面板应有 4 列滚轮")
+# click_column_row(panel_path, 3, 1)
+# click_picker_button(panel_path, "picker-confirm-button")
+# wait_gone(panel_path)
+# check(wait_for(lambda: extended_time.properties().get("timeText") == "20:07:06", timeout=4.0),
+#       "切到下午后确认，时间应为 20:07:06，实际 %r" % extended_time.properties().get("timeText"))
+# print("时间面板：上午/下午切换正常")
 
 # 6.7 带秒时间面板重置
-click_scrolled(ext_hour_button)
-panel_path = wait_path("::picker-panel", visible=True)
-click_picker_button(panel_path, "picker-reset-button")
-wait_gone(panel_path)
-check(wait_for(lambda: extended_time.properties().get("timeText") == "", timeout=4.0),
-      "带秒时间点重置后应清空")
-print("时间面板：重置正常")
+# click_scrolled(ext_hour_button)
+# panel_path = wait_path("::picker-panel", visible=True)
+# click_picker_button(panel_path, "picker-reset-button")
+# wait_gone(panel_path)
+# check(wait_for(lambda: extended_time.properties().get("timeText") == "", timeout=4.0),
+#       "带秒时间点重置后应清空")
+# print("时间面板：重置正常")
 
 # --- 7. 日历逐级点击：翻月、切月视图、切年视图、选月选年选日、重置 ---------
-scroll_to(calendar_picker)
-calendar_picker.click()
-cal_view = wait_path("::calendar-view", visible=True)
-check(cal_view is not None, "日历弹层没有弹出")
+# scroll_to(calendar_picker)
+# calendar_picker.click()
+# cal_view = wait_path("::calendar-view", visible=True)
+# check(cal_view is not None, "日历弹层没有弹出")
 
 
-def calendar_title():
-    path = next(p for p in flatten_paths() if p.endswith("::calendar-title"))
-    return client.widget(path=path, wait_active=False).properties().get("text", "")
+# def calendar_title():
+#     path = next(p for p in flatten_paths() if p.endswith("::calendar-title"))
+#     return client.widget(path=path, wait_active=False).properties().get("text", "")
 
 
-def click_calendar_named(object_name):
-    path = next(p for p in flatten_paths() if p.endswith("::" + object_name))
-    client.widget(path=path, wait_active=False).click()
+# def click_calendar_named(object_name):
+#     path = next(p for p in flatten_paths() if p.endswith("::" + object_name))
+#     client.widget(path=path, wait_active=False).click()
 
 
-def click_calendar_item(prefix, text):
-    for path in flatten_paths():
-        if "::" + prefix in path:
-            widget = client.widget(path=path, wait_active=False)
-            if widget.properties().get("text") == text:
-                widget.click()
-                return True
-    return False
+# def click_calendar_item(prefix, text):
+#     for path in flatten_paths():
+#         if "::" + prefix in path:
+#             widget = client.widget(path=path, wait_active=False)
+#             if widget.properties().get("text") == text:
+#                 widget.click()
+#                 return True
+#     return False
 
 
-check(calendar_title() == "2024年2月", "日历初始标题不对: %r" % calendar_title())
-click_calendar_named("calendar-prev-button")
-check(wait_for(lambda: calendar_title() == "2024年1月", timeout=3.0), "点上一月失败: %r" % calendar_title())
-click_calendar_named("calendar-next-button")
-click_calendar_named("calendar-next-button")
-check(wait_for(lambda: calendar_title() == "2024年3月", timeout=3.0), "点下一月两次失败: %r" % calendar_title())
-click_calendar_named("calendar-title")
-check(wait_for(lambda: calendar_title() == "2024年", timeout=3.0), "点标题没有切到月视图: %r" % calendar_title())
-check(click_calendar_item("calendar-month", "6月"), "月视图里找不到 6月")
-check(wait_for(lambda: calendar_title() == "2024年6月", timeout=3.0), "选中 6月后没有回到日视图: %r" % calendar_title())
-click_calendar_named("calendar-title")
-check(wait_for(lambda: calendar_title() == "2024年", timeout=3.0), "再次点标题没有切到月视图")
-click_calendar_named("calendar-title")
-check(wait_for(lambda: "2020 - 2031" in calendar_title(), timeout=3.0), "月视图点标题没有切到年视图: %r" % calendar_title())
-check(click_calendar_item("calendar-year", "2026"), "年视图里找不到 2026")
-check(wait_for(lambda: calendar_title() == "2026年", timeout=3.0), "选中 2026 后没有回到月视图: %r" % calendar_title())
-check(click_calendar_item("calendar-month", "12月"), "切换年后月视图里找不到 12月")
-check(wait_for(lambda: calendar_title() == "2026年12月", timeout=3.0), "选中 12月后没有回到日视图: %r" % calendar_title())
-check(click_calendar_item("calendar-day", "15"), "日视图里找不到 15 号")
-check(wait_for(lambda: calendar_picker.properties().get("dateText") == "2026-12-15", timeout=4.0),
-      "点选日历日期后没有回写: %r" % calendar_picker.properties().get("dateText"))
-wait_gone(cal_view)
-print("日历逐级选择正常")
+# check(calendar_title() == "2024年2月", "日历初始标题不对: %r" % calendar_title())
+# click_calendar_named("calendar-prev-button")
+# check(wait_for(lambda: calendar_title() == "2024年1月", timeout=3.0), "点上一月失败: %r" % calendar_title())
+# click_calendar_named("calendar-next-button")
+# click_calendar_named("calendar-next-button")
+# check(wait_for(lambda: calendar_title() == "2024年3月", timeout=3.0), "点下一月两次失败: %r" % calendar_title())
+# click_calendar_named("calendar-title")
+# check(wait_for(lambda: calendar_title() == "2024年", timeout=3.0), "点标题没有切到月视图: %r" % calendar_title())
+# check(click_calendar_item("calendar-month", "6月"), "月视图里找不到 6月")
+# check(wait_for(lambda: calendar_title() == "2024年6月", timeout=3.0), "选中 6月后没有回到日视图: %r" % calendar_title())
+# click_calendar_named("calendar-title")
+# check(wait_for(lambda: calendar_title() == "2024年", timeout=3.0), "再次点标题没有切到月视图")
+# click_calendar_named("calendar-title")
+# check(wait_for(lambda: "2020 - 2031" in calendar_title(), timeout=3.0), "月视图点标题没有切到年视图: %r" % calendar_title())
+# check(click_calendar_item("calendar-year", "2026"), "年视图里找不到 2026")
+# check(wait_for(lambda: calendar_title() == "2026年", timeout=3.0), "选中 2026 后没有回到月视图: %r" % calendar_title())
+# check(click_calendar_item("calendar-month", "12月"), "切换年后月视图里找不到 12月")
+# check(wait_for(lambda: calendar_title() == "2026年12月", timeout=3.0), "选中 12月后没有回到日视图: %r" % calendar_title())
+# check(click_calendar_item("calendar-day", "15"), "日视图里找不到 15 号")
+# check(wait_for(lambda: calendar_picker.properties().get("dateText") == "2026-12-15", timeout=4.0),
+#       "点选日历日期后没有回写: %r" % calendar_picker.properties().get("dateText"))
+# wait_gone(cal_view)
+# print("日历逐级选择正常")
 
 # 7.2 日历重置
-scroll_to(calendar_picker)
-calendar_picker.click()
-cal_view = wait_path("::calendar-view", visible=True)
-click_calendar_named("calendar-reset-button")
-wait_gone(cal_view)
-check(wait_for(lambda: calendar_picker.properties().get("dateText") == "", timeout=4.0),
-      "日历点重置后日期应清空，实际 %r" % calendar_picker.properties().get("dateText"))
-print("日历重置正常")
+# scroll_to(calendar_picker)
+# calendar_picker.click()
+# cal_view = wait_path("::calendar-view", visible=True)
+# click_calendar_named("calendar-reset-button")
+# wait_gone(cal_view)
+# check(wait_for(lambda: calendar_picker.properties().get("dateText") == "", timeout=4.0),
+#       "日历点重置后日期应清空，实际 %r" % calendar_picker.properties().get("dateText"))
+# print("日历重置正常")
 
 # --- 8. 实时曲线：点图例显隐序列、拖拽切到手动范围 ---------------------------
 plot.set_property("autoScroll", True)

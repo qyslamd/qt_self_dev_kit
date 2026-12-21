@@ -94,7 +94,7 @@ if(WIN32)
     endif()
 endif()
 
-find_package(Qt5 COMPONENTS Widgets Svg Network Test CONFIG REQUIRED)
+find_package(Qt5 COMPONENTS Widgets Svg PrintSupport Network Test CONFIG REQUIRED)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
@@ -120,6 +120,48 @@ include("${CMAKE_SOURCE_DIR}/cmake/patch_dependencies.cmake")
 # 钉死 Qt5：qmsetup 的 qm_find_qt 只在 QT_VERSION_MAJOR 未定义时才做版本无关
 # 查找，那个查找认 QT_DIR，与 local.cmake 只给 Qt5_DIR 的写法对不上
 set(QT_VERSION_MAJOR 5)
+
+#===============================================================================
+# Markdown 渲染依赖：qlitemd core SDK + litehtml/qlitehtml
+#===============================================================================
+
+if(WIN32)
+    if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+        set(QLITEMD_CORE_PLATFORM "win-x64")
+    else()
+        set(QLITEMD_CORE_PLATFORM "win-x86")
+    endif()
+else()
+    if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64)$")
+        set(QLITEMD_CORE_PLATFORM "linux-arm64")
+    else()
+        set(QLITEMD_CORE_PLATFORM "linux-x64")
+    endif()
+endif()
+
+set(QLITEMD_CORE_SDK_ROOT
+    "${CMAKE_SOURCE_DIR}/3rdparty/qlitemd-0.9.2-core-sdk/${QLITEMD_CORE_PLATFORM}")
+if(NOT EXISTS "${QLITEMD_CORE_SDK_ROOT}/lib/cmake/qlitemd/qlitemdConfig.cmake")
+    message(FATAL_ERROR
+        "qlitemd core SDK 未找到：${QLITEMD_CORE_SDK_ROOT}")
+endif()
+list(APPEND CMAKE_PREFIX_PATH "${QLITEMD_CORE_SDK_ROOT}")
+find_package(qlitemd CONFIG REQUIRED)
+
+set(LITEHTML_BUILD_TESTING OFF CACHE BOOL "" FORCE)
+set(CMAKE_SKIP_INSTALL_RULES TRUE)
+add_subdirectory(
+    "${CMAKE_SOURCE_DIR}/3rdparty/litehtml-0.10"
+    "${CMAKE_BINARY_DIR}/3rdparty/litehtml")
+target_include_directories(litehtml SYSTEM INTERFACE
+    "${CMAKE_SOURCE_DIR}/3rdparty/litehtml-0.10/include"
+    "${CMAKE_SOURCE_DIR}/3rdparty/litehtml-0.10/src")
+set(QLITEHTML_LIBRARY_TYPE STATIC CACHE STRING "" FORCE)
+add_subdirectory(
+    "${CMAKE_SOURCE_DIR}/3rdparty/qlitehtml-180e3eb/src"
+    "${CMAKE_BINARY_DIR}/3rdparty/qlitehtml")
+unset(CMAKE_SKIP_INSTALL_RULES)
+set_target_properties(qlitehtml PROPERTIES AUTOMOC ON)
 
 set(QWINDOWKIT_BUILD_STATIC ON CACHE BOOL "把 QWindowKit 编成静态库" FORCE)
 set(QWINDOWKIT_BUILD_WIDGETS ON CACHE BOOL "编 QWindowKit 的 widgets 模块" FORCE)

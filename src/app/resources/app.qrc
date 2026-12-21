@@ -15,6 +15,7 @@
         <file>icons/layout-left.svg</file>
         <file>icons/calendar.svg</file>
         <file>icons/picker_reset.svg</file>
+        <file>icons/markdown.svg</file>
 
         <!-- 底座 QSS 引用的图标；alias 保持 :/resources/icons/svg/ 的 URI 不变 -->
         <file alias="resources/icons/svg/arrow_down.svg">qss-svg/arrow_down.svg</file>
@@ -27,6 +28,12 @@
         <file alias="resources/icons/svg/chevron_right.svg">qss-svg/chevron_right.svg</file>
         <file alias="resources/icons/svg/chevron_up.svg">qss-svg/chevron_up.svg</file>
         <file alias="resources/icons/svg/radio_dot.svg">qss-svg/radio_dot.svg</file>
+        <file alias="resources/icons/svg/search.svg">icons/search.svg</file>
+        <file alias="resources/icons/svg/zoom_in.svg">icons/zoom_in.svg</file>
+        <file alias="resources/icons/svg/zoom_out.svg">icons/zoom_out.svg</file>
+        <file alias="resources/icons/svg/export.svg">icons/export.svg</file>
+        <file alias="resources/icons/svg/print.svg">icons/print.svg</file>
+        <file alias="resources/icons/svg/close.svg">icons/close.svg</file>
         <!-- RadialNavigator 中心开关图标 -->
         <file alias="resources/icons/svg/expand.svg">icons/expand.svg</file>
         <file alias="resources/icons/svg/collapse.svg">icons/collapse.svg</file>

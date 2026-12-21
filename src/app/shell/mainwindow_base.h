@@ -58,8 +58,9 @@ public:
     bool SidePanelDrawer() const;
 
     // 业务页面：按调用顺序进标签条；page 交给本窗口管理。
-    // 第一个页面是首页，始终存在且不可关闭（拖动标签后仍按对象识别）
-    void AddPage(const QString& title, QWidget* page, const QIcon& icon = QIcon());
+    // 第一个页面是首页，始终存在且不可关闭（拖动标签后仍按对象识别）。
+    // wrap_scroll 为 false 时页面直接铺满内容区，不再套外层滚动容器
+    void AddPage(const QString& title, QWidget* page, const QIcon& icon = QIcon(), bool wrap_scroll = true);
     // 关掉一个页面：摘掉标签、从栈里移除并 deleteLater。
     // 关的是当前页时先回到首页，避免栈里出现空位
     void RemovePage(QWidget* page);

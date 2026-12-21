@@ -53,6 +53,7 @@ private:
         QString description;
         QIcon icon;
         std::function<QWidget*()> create;
+        bool wrap_scroll = true;
     };
 
     void OpenPage(const QString& id);

@@ -282,7 +282,7 @@ bool MainWindowBase::TabRipple() const {
     return TabRippleEnabled();
 }
 
-void MainWindowBase::AddPage(const QString& title, QWidget* page, const QIcon& icon) {
+void MainWindowBase::AddPage(const QString& title, QWidget* page, const QIcon& icon, bool wrap_scroll) {
     if (page == nullptr) {
         return;
     }
@@ -290,23 +290,27 @@ void MainWindowBase::AddPage(const QString& title, QWidget* page, const QIcon& i
     if (home_page_ == nullptr) {
         home_page_ = page;
     }
-    // 每个页面各自套一层滚动区：页面的最小高度只影响滚动内容，不再顶住
-    // 整个窗口的最小高度，窗口才能被拖小
-    auto* scroll = new QScrollArea();
-    scroll->setObjectName(page->objectName().isEmpty() ? QStringLiteral("page-scroll")
-                                                       : page->objectName() + QStringLiteral("-scroll"));
-    scroll->setFrameShape(QFrame::NoFrame);
-    scroll->setWidgetResizable(true);
-    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-    scroll->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-    // 用动态属性把"页面滚动容器"和业务自己用的 QScrollArea 区分开：
-    // 底座给 QScrollArea 配了边框和圆角，套在页面外面会在选中标签下方
-    // 多出一条横线。QSS 侧按这个属性覆盖成无边框无底色
-    scroll->setProperty("pageScroll", true);
-    // 容器自己不上底色：页面的背景（或内容区的背景）该透出来
-    scroll->setBackgroundRole(QPalette::NoRole);
-    scroll->viewport()->setAutoFillBackground(false);
-    scroll->setWidget(page);
+    QWidget* scroll = page;
+    if (wrap_scroll) {
+        // 每个页面各自套一层滚动区：页面的最小高度只影响滚动内容，不再顶住
+        // 整个窗口的最小高度，窗口才能被拖小
+        auto* scroll_area = new QScrollArea();
+        scroll_area->setObjectName(page->objectName().isEmpty() ? QStringLiteral("page-scroll")
+                                                                : page->objectName() + QStringLiteral("-scroll"));
+        scroll_area->setFrameShape(QFrame::NoFrame);
+        scroll_area->setWidgetResizable(true);
+        scroll_area->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+        scroll_area->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+        // 用动态属性把"页面滚动容器"和业务自己用的 QScrollArea 区分开：
+        // 底座给 QScrollArea 配了边框和圆角，套在页面外面会在选中标签下方
+        // 多出一条横线。QSS 侧按这个属性覆盖成无边框无底色
+        scroll_area->setProperty("pageScroll", true);
+        // 容器自己不上底色：页面的背景（或内容区的背景）该透出来
+        scroll_area->setBackgroundRole(QPalette::NoRole);
+        scroll_area->viewport()->setAutoFillBackground(false);
+        scroll_area->setWidget(page);
+        scroll = scroll_area;
+    }
 
     pages_.append(PageEntry{title, icon, page, scroll});
     if (stack_ != nullptr) {

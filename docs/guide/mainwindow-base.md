@@ -33,7 +33,8 @@
 ## 公开接口
 
 ```cpp
-void AddPage(const QString& title, QWidget* page, const QIcon& icon = QIcon());
+void AddPage(const QString& title, QWidget* page, const QIcon& icon = QIcon(),
+             bool wrap_scroll = true);
 int PageCount() const;
 QWidget* PageAt(int index) const;
 int CurrentPage() const;
@@ -106,8 +107,10 @@ flowchart LR
 
 ## 页面外面套了滚动区
 
-`AddPage` 会给每个页面套一层 `QScrollArea`（`widgetResizable`、无边框、
-滚动条按需出现），页面放进栈里的是这层容器而不是页面本身。
+`AddPage` 默认会给每个页面套一层 `QScrollArea`（`widgetResizable`、无边框、
+滚动条按需出现），页面放进栈里的是这层容器而不是页面本身。传
+`wrap_scroll = false` 时不套滚动区，页面直接进页面栈；适合自带滚动或
+需要铺满内容区的页面（例如文档中心）。
 
 为什么：页面的最小高度会撑住整个窗口的最小高度，内容一多窗口就再也拖不小。
 套上滚动区之后，页面的最小尺寸只影响滚动内容，窗口本身的最小值降到

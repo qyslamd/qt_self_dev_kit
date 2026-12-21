@@ -15,6 +15,8 @@ set(PATCH_TARGETS
     "QWindowKit=qwindowkit-1.5.0"
     # funq：作为子工程构建、锁 Qt5、去 nose/QtQuick、修别名字符集等
     "funq=funq-master"
+    # qlitehtml：Qt5 兼容、打印、选择、查找标记等本仓行为补丁
+    "qlitehtml=qlitehtml-180e3eb"
 )
 
 if(NOT EXISTS "${PATCHES_DIR}")

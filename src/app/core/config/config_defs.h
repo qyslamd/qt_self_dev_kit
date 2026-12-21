@@ -79,6 +79,14 @@ constexpr int kConfigCursorDefaultSize = 48;
 constexpr int kConfigCursorMinSize = 24;
 constexpr int kConfigCursorMaxSize = 128;
 
+// ===== 文档阅读外观 =====
+constexpr const char* kConfigDocsFontSize = "docs/reader/font_size";
+constexpr const char* kConfigDocsLineHeight = "docs/reader/line_height";
+constexpr const char* kConfigDocsMeasure = "docs/reader/measure";
+constexpr int kConfigDocsDefaultFontSize = 15;
+constexpr int kConfigDocsDefaultLineHeight = 175;
+constexpr int kConfigDocsDefaultMeasure = 860;
+
 // ===== 界面缩放 =====
 // 0 跟随系统，1..4 依次 125%/150%/175%/200%；QT_SCALE_FACTOR 在 main 里
 // 早于 QApplication 注入，所以重启生效
