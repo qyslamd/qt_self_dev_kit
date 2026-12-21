@@ -119,7 +119,9 @@ objectName（`settingsRowBadge` / `restartHintBar` / `restartNowButton` /
   `src/style/resources/styles/`，按 widget → button → input → itemview →
   scrollbar → tab → container → menu → progress → label 的顺序拼接。
   `tab.qss` 只匹配 `QTabWidget` 内部的页签条；主窗口顶部标签栏是自绘
-  `QProxyStyle`，不吃这套规则，不会被盖掉
+  `QProxyStyle`，不吃这套规则，不会被盖掉。`QTabWidget` 面板自身透明无边框、
+  无圆角，背景与圆角交给外层页面容器；页签做成独立软底胶囊（悬停 `@glass-card`、
+  选中 `@glass-soft`），在普通表面和窗口材质上都不会出现嵌套卡片的方形边角
 - 项目层：`qss/app.qss`，本仓标题栏、侧栏、设置页等规则，最后加载，
   objectName 选择器覆盖底座
 - 两层都只有一份文件，深浅主题的差异全部由令牌取值表达（`@accent-*`、
