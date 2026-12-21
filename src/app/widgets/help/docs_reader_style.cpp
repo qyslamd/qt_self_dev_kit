@@ -8,14 +8,21 @@
 namespace {
 
 QString ReaderFontFamily() {
-    QString family;
+    QStringList families;
     if (QCoreApplication::instance() != nullptr) {
-        family = QCoreApplication::instance()->property("uiFontFamily").toString();
+        families = QCoreApplication::instance()->property("uiFontFamilies").toStringList();
     }
-    if (family.isEmpty()) {
-        return QStringLiteral("\"MiSans\", \"Microsoft YaHei\", \"Segoe UI\", sans-serif");
+    if (families.isEmpty()) {
+        families << QStringLiteral("MiSans");
     }
-    return QStringLiteral("\"%1\", \"Microsoft YaHei\", \"Segoe UI\", sans-serif").arg(family);
+    QStringList quoted;
+    for (const QString& family : families) {
+        if (!family.isEmpty()) {
+            quoted << QStringLiteral("\"%1\"").arg(family);
+        }
+    }
+    quoted << QStringLiteral("\"Microsoft YaHei\"") << QStringLiteral("\"Segoe UI\"") << QStringLiteral("sans-serif");
+    return quoted.join(QStringLiteral(", "));
 }
 
 QString CssColor(const QColor& color) {

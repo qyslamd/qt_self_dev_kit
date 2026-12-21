@@ -253,10 +253,13 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     font_combo->setToolTip(QStringLiteral("只列随程序分发的字体；选系统默认时不加载随包字体，回退系统字体"));
     font_combo->addItem(QStringLiteral("系统默认"), QString::fromLatin1(kUiFontDefault));
     font_combo->addItem(QStringLiteral("MiSans"), QString::fromLatin1(kUiFontMiSans));
-    font_combo->addItem(QStringLiteral("Inter"), QString::fromLatin1(kUiFontInter));
-    font_combo->addItem(QStringLiteral("思源黑体 CN"), QString::fromLatin1(kUiFontSourceHanSans));
-    const QString font_value = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigUiFont),
-                                                                      QString::fromLatin1(kConfigUiFontDefault));
+    font_combo->addItem(QStringLiteral("Inter + 思源黑体"), QString::fromLatin1(kUiFontInterSourceHan));
+    QString font_value = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigUiFont),
+                                                                QString::fromLatin1(kConfigUiFontDefault));
+    // 旧配置里的单独 Inter / 思源黑体并入组合字体
+    if (font_value == QLatin1String("inter") || font_value == QLatin1String("source-han-sans")) {
+        font_value = QString::fromLatin1(kUiFontInterSourceHan);
+    }
     font_combo->setCurrentIndex(qMax(0, font_combo->findData(font_value)));
     font_row->addWidget(font_combo);
     layout->addLayout(font_row);

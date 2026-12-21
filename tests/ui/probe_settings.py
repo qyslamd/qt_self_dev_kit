@@ -248,8 +248,8 @@ print("窗口材质下拉正常")
 font_combo = client.widget(alias="settings_ui_font", wait_active=False)
 font_orig = int(font_combo.properties().get("currentIndex"))
 font_count = int(font_combo.properties().get("count") or 0)
-check(font_count == 4, "界面字体下拉应有 4 项（系统默认 + 3 套随包字体）: %r" % font_count)
-font_expected = {1: "MiSans", 2: "Inter", 3: "Source Han Sans CN"}
+check(font_count == 3, "界面字体下拉应有 3 项（系统默认 + MiSans + Inter 思源黑体组合）: %r" % font_count)
+font_expected = {1: "MiSans", 2: "Inter, Source Han Sans CN"}
 font_orig_family = window.properties().get("uiFont")
 try:
     for index, family in font_expected.items():

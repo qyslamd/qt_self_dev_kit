@@ -692,7 +692,7 @@ QString ResolveAccentHex() {
     return QColor(configured).isValid() ? configured : DefaultAccentHex();
 }
 
-QString UiFontFamily() {
+QStringList UiFontFamilies() {
     // 第一次调用时应用还没设置过随包字体，此时拿到的是系统默认字体族；
     // 之后切回“系统默认”要靠它恢复，不能直接读当前 app font
     static const QString system_family = []() {
@@ -701,32 +701,34 @@ QString UiFontFamily() {
         }
         return QStringLiteral("Microsoft YaHei");
     }();
-    const QString configured =
+    QString configured =
         ConfigManager::instance()
             .get<QString>(QString::fromLatin1(kConfigUiFont), QString::fromLatin1(kConfigUiFontDefault))
             .trimmed()
             .toLower();
+    // 旧版本的单独 Inter / 思源黑体选项都并入组合字体
+    if (configured == QLatin1String("inter") || configured == QLatin1String("source-han-sans")) {
+        configured = QString::fromLatin1(kUiFontInterSourceHan);
+    }
     if (configured.isEmpty() || configured == QLatin1String(kUiFontDefault)) {
-        return system_family;
+        return {system_family};
     }
 
     struct FontSpec {
         const char* id;
         QStringList files;
-        QString family;
+        QStringList families;
     };
     static const QVector<FontSpec> specs = {
         {kUiFontMiSans,
          {QStringLiteral("MiSans-Regular.ttf"), QStringLiteral("MiSans-Demibold.ttf")},
-         QStringLiteral("MiSans")},
-        {kUiFontInter,
-         {QStringLiteral("Inter-Regular.ttf"), QStringLiteral("Inter-SemiBold.ttf")},
-         QStringLiteral("Inter")},
-        {kUiFontSourceHanSans,
-         {QStringLiteral("SourceHanSansCN-Regular.ttf"), QStringLiteral("SourceHanSansCN-Bold.ttf")},
-         QStringLiteral("Source Han Sans CN")},
+         {QStringLiteral("MiSans")}},
+        {kUiFontInterSourceHan,
+         {QStringLiteral("Inter-Regular.ttf"), QStringLiteral("Inter-SemiBold.ttf"),
+          QStringLiteral("SourceHanSansCN-Regular.ttf"), QStringLiteral("SourceHanSansCN-Bold.ttf")},
+         {QStringLiteral("Inter"), QStringLiteral("Source Han Sans CN")}},
     };
-    static QHash<QString, QString> resolved;
+    static QHash<QString, QStringList> resolved;
     const auto cached = resolved.constFind(configured);
     if (cached != resolved.constEnd()) {
         return cached.value();
@@ -738,18 +740,18 @@ QString UiFontFamily() {
             continue;
         }
         // 只注册选中的字体，避免未选中的随包字体混进 QFontDatabase 影响回退链
-        bool loaded = false;
+        bool loaded = true;
         for (const QString& file : spec.files) {
-            if (QFontDatabase::addApplicationFont(font_dir.filePath(file)) >= 0) {
-                loaded = true;
+            if (QFontDatabase::addApplicationFont(font_dir.filePath(file)) < 0) {
+                loaded = false;
             }
         }
-        const QString family = loaded ? spec.family : system_family;
-        resolved.insert(configured, family);
-        return family;
+        const QStringList families = loaded ? spec.families : QStringList{system_family};
+        resolved.insert(configured, families);
+        return families;
     }
-    resolved.insert(configured, system_family);
-    return system_family;
+    resolved.insert(configured, {system_family});
+    return {system_family};
 }
 
 bool IsDarkTheme() {
@@ -850,15 +852,21 @@ void ApplyStyleSheet(QApplication& app, const QString& theme_setting, const QStr
     app.setProperty("accentColor", effective_accent);
     app.setProperty("colorScheme", effective_scheme);
     app.setProperty("windowMaterial", material_id);
-    const QString ui_font = UiFontFamily();
-    app.setProperty("uiFontFamily", ui_font);
+    const QStringList ui_font_families = UiFontFamilies();
+    app.setProperty("uiFontFamilies", ui_font_families);
+    app.setProperty("uiFontFamily", ui_font_families.isEmpty() ? QString() : ui_font_families.last());
     system_theme::SetApplyingStyleSheet(true);
     app.setPalette(app_palette);
     system_theme::SetApplyingStyleSheet(false);
 
     // 全局字体走应用默认字体，不在 QSS 里用 `*` 铺 font-family
     QFont app_font = app.font();
-    app_font.setFamily(ui_font);
+#if QT_VERSION >= QT_VERSION_CHECK(5, 13, 0)
+    app_font.setFamilies(ui_font_families);
+#else
+    // Qt 5.12 不支持字体族回退列表，只能退回首族
+    app_font.setFamily(ui_font_families.isEmpty() ? QString() : ui_font_families.first());
+#endif
     app.setFont(app_font);
 
     const QString root = style_root.isEmpty()

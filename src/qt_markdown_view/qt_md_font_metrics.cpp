@@ -12,9 +12,10 @@ QString PickCjkFamily() {
     if (qGuiApp == nullptr) {
         return {};
     }
-    const QString ui_family = qGuiApp->property("uiFontFamily").toString();
-    if (!ui_family.isEmpty()) {
-        return ui_family;
+    const QStringList ui_families = qGuiApp->property("uiFontFamilies").toStringList();
+    if (!ui_families.isEmpty()) {
+        // 组合字体里排在最后的是中文字体（Inter + 思源黑体 CN）
+        return ui_families.last();
     }
     const QStringList candidates = {
         QStringLiteral("MiSans"),

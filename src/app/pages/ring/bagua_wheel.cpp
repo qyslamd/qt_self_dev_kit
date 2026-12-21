@@ -92,7 +92,12 @@ void DrawRadialText(QPainter& painter, const QString& text, qreal radius, qreal 
     painter.rotate(angle_deg);
     QFont font = painter.font();
     font.setPixelSize(qMax(6, qRound(font_px)));
-    font.setFamily(theme_style::UiFontFamily());
+    const QStringList ui_fonts = theme_style::UiFontFamilies();
+#if QT_VERSION >= QT_VERSION_CHECK(5, 13, 0)
+    font.setFamilies(ui_fonts);
+#else
+    font.setFamily(ui_fonts.isEmpty() ? QString() : ui_fonts.last());
+#endif
     painter.setFont(font);
     painter.setPen(color);
     const QFontMetrics metrics(font);

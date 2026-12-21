@@ -1118,7 +1118,7 @@ QString MainWindowBase::BackdropEffect() const {
 }
 
 QString MainWindowBase::UiFont() const {
-    return theme_style::UiFontFamily();
+    return theme_style::UiFontFamilies().join(QStringLiteral(", "));
 }
 
 bool MainWindowBase::SidePanelDrawer() const {

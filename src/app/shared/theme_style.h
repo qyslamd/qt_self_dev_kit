@@ -3,6 +3,7 @@
 
 #include <QColor>
 #include <QString>
+#include <QStringList>
 #include <QVector>
 #include <functional>
 
@@ -167,9 +168,9 @@ bool IsSystemThemeDark();
 // 强调色 hex：环境变量 QWIDGET_ACCENT > 默认值（蓝 #0078D4）
 QString ResolveAccentHex();
 
-// 界面字体族名：按 appearance/ui_font 只注册选中的随包字体；
-// 选系统默认或字体文件缺失时返回系统默认字体族
-QString UiFontFamily();
+// 界面字体族列表：按 appearance/ui_font 只注册选中的随包字体；
+// 选系统默认或字体文件缺失时返回系统默认字体族。组合字体会返回多族回退链
+QStringList UiFontFamilies();
 
 // 当前应用主题是否为深色（读 app 上的 appearanceTheme 属性）
 bool IsDarkTheme();

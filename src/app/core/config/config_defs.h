@@ -50,12 +50,11 @@ constexpr const char* kConfigWindowMaterialDefault = kAppearanceWindowMaterialOf
 constexpr const char* kConfigCustomTooltip = "appearance/custom_tooltip";
 constexpr bool kConfigCustomTooltipDefault = true;
 
-// 界面字体：default 不启用随包字体，回退系统默认；其余只注册选中的随包字体
+// 界面字体：default 不启用随包字体，回退系统默认；其余只注册选中的随包字体组合
 constexpr const char* kConfigUiFont = "appearance/ui_font";
 constexpr const char* kUiFontDefault = "default";
 constexpr const char* kUiFontMiSans = "misans";
-constexpr const char* kUiFontInter = "inter";
-constexpr const char* kUiFontSourceHanSans = "source-han-sans";
+constexpr const char* kUiFontInterSourceHan = "inter-source-han";
 constexpr const char* kConfigUiFontDefault = kUiFontMiSans;
 
 // 横幅位置：贴在内容列顶部还是底部；改完即时重排
