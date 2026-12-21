@@ -585,7 +585,7 @@ void MultiRingMenu::DrawTrack(QPainter& painter, const theme_style::ThemePalette
         fill = fill.darker(104);
     }
     painter.save();
-    painter.setBrush(WithAlpha(fill, theme.dark ? 205 : 255));
+    painter.setBrush(theme.HasMaterial() ? theme.glass_panel : WithAlpha(fill, theme.dark ? 205 : 255));
     painter.setPen(QPen(WithAlpha(theme.border, theme.dark ? 170 : 220), 1.0));
     for (const QPainterPath& path : ring_paths_) {
         painter.drawPath(path);

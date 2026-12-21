@@ -799,7 +799,55 @@ QMainWindow[backdrop="true"] {
     border-right: 1px solid @border;
 }
 
+/* 材质下侧栏是透明底，固定按钮的已选中态不能再压暗强调色：
+   深色底配深色图标读不清；改成和设置页选中项一致的浅强调色底 */
+#tab-side-panel[backdrop="true"] QToolButton#side-pin-button:checked,
+#tab-side-panel[backdrop="true"] QToolButton#side-pin-button:checked:hover {
+    background-color: @accent-soft;
+}
+
+#tab-side-panel[backdrop="true"] QToolButton#side-pin-button:hover {
+    background-color: @glass-card;
+}
+
 QMainWindow[backdrop="true"] QScrollArea[pageScroll="true"] {
-    background-color: @surface-backdrop;
+    background-color: @glass-canvas;
     border: 1px solid @border;
+}
+
+/* 设置页内部的分类滚动区不再叠第二层玻璃，统一透出外层页面容器的底 */
+QMainWindow[backdrop="true"] #settings-stack QScrollArea[pageScroll="true"] {
+    background-color: transparent;
+    border: none;
+}
+
+/* 页面里的卡片套一层轻玻璃底 + 描边：材质从卡片下面透出来，同时保留分组层级；
+   输入框、按钮、菜单、弹层仍保持实色，保证对比度与操作反馈 */
+QMainWindow[backdrop="true"] #settings-card,
+QMainWindow[backdrop="true"] #settings-nav-buttons,
+QMainWindow[backdrop="true"] #about-card,
+QMainWindow[backdrop="true"] #tetris-side-card,
+QMainWindow[backdrop="true"] #donut-stage,
+QMainWindow[backdrop="true"] #radial-stage,
+QMainWindow[backdrop="true"] #radial-v1-stage,
+QMainWindow[backdrop="true"] #multi-ring-stage,
+QMainWindow[backdrop="true"] #bagua-stage,
+QMainWindow[backdrop="true"] #tile-grid-stage,
+QMainWindow[backdrop="true"] #donut-panel,
+QMainWindow[backdrop="true"] #radial-inspector-panel,
+QMainWindow[backdrop="true"] #radial-v1-inspector-panel,
+QMainWindow[backdrop="true"] #bagua-inspector-panel,
+QMainWindow[backdrop="true"] #tile-grid-inspector-panel,
+QMainWindow[backdrop="true"] #guide-card,
+QMainWindow[backdrop="true"] #toolbox-card,
+QMainWindow[backdrop="true"] #toolbox-toast-card,
+QMainWindow[backdrop="true"] #controls-progress-card,
+QMainWindow[backdrop="true"] #controls-datetime-card,
+QMainWindow[backdrop="true"] #controls-chart-card,
+QMainWindow[backdrop="true"] #controls-scroll-card {
+    background-color: @glass-card;
+}
+
+QMainWindow[backdrop="true"] #guide-target-card {
+    background-color: @glass-soft;
 }

@@ -1008,8 +1008,15 @@ QVariant MainWindowBase::RemovePage(const QVariant& page) {
 }
 
 void MainWindowBase::ApplyAppearance() {
+    // 样式层的材质档位按实际生效的效果走：mica 用云母透明度，
+    // acrylic-material 与 Win10 退回的 dwm-blur 都用更实的亚克力透明度
+    QString material = QString::fromLatin1(kAppearanceWindowMaterialOff);
+    if (backdrop_active_) {
+        material = backdrop_effect_ == QStringLiteral("mica") ? QString::fromLatin1(kAppearanceWindowMaterialMica)
+                                                              : QString::fromLatin1(kAppearanceWindowMaterialAcrylic);
+    }
     theme_style::ApplyStyleSheet(*qApp, theme_style::ResolveThemeSetting(), QString(), theme_style::ResolveAccentHex(),
-                                 theme_style::ResolveColorSchemeId());
+                                 theme_style::ResolveColorSchemeId(), material);
 #ifdef Q_OS_WIN
     // 窗口材质跟随应用内深浅主题，否则手动深色配系统浅色时云母会和内容撞色
     if (window_agent_ != nullptr && !backdrop_effect_.isEmpty()) {
@@ -1068,11 +1075,19 @@ void MainWindowBase::ApplyWindowMaterial() {
         }
     }
     const bool active = !backdrop_effect_.isEmpty();
-    changed = active != backdrop_active_;
+    const QString effective_material =
+        active ? (backdrop_effect_ == QStringLiteral("mica") ? QString::fromLatin1(kAppearanceWindowMaterialMica)
+                                                             : QString::fromLatin1(kAppearanceWindowMaterialAcrylic))
+               : QString::fromLatin1(kAppearanceWindowMaterialOff);
+    changed = active != backdrop_active_ || effective_material != applied_material_;
 #else
     backdrop_effect_.clear();
-    changed = backdrop_active_;
+    changed = backdrop_active_ || applied_material_ != QString::fromLatin1(kAppearanceWindowMaterialOff);
 #endif
+    applied_material_ = backdrop_effect_.isEmpty() ? QString::fromLatin1(kAppearanceWindowMaterialOff)
+                                                   : (backdrop_effect_ == QStringLiteral("mica")
+                                                          ? QString::fromLatin1(kAppearanceWindowMaterialMica)
+                                                          : QString::fromLatin1(kAppearanceWindowMaterialAcrylic));
     backdrop_active_ = !backdrop_effect_.isEmpty();
     if (changed) {
         setProperty("backdrop", backdrop_active_);

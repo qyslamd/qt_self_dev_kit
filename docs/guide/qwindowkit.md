@@ -79,6 +79,83 @@ AddTitleBarWidget(button);  // 加进扩展区并放行鼠标事件
 8. 第一次编译若报找不到 `QWKWidgets/widgetwindowagent.h`，先确认
    `QWINDOWKIT_BUILD_WIDGETS` 是 ON 且 add_subdirectory 真的执行了。
 
+## 窗口材质与样式分层
+
+开启 `appearance/window_material` 后，主窗口带动态属性 `backdrop="true"`，
+QWK 原生材质铺在窗口背后；样式表只要不画不透明底色，材质就能透出来。材质
+模式通过令牌维度进入主题解析，而不是在样式表里到处写覆盖值：
+
+1. `MainWindowBase::ApplyWindowMaterial()` 根据实际生效的效果确定档位：
+   `mica` 对应云母；`acrylic-material` 与 Win10 退回的 `dwm-blur` 都按亚克力
+   处理；关闭时为 `off`。
+2. `ApplyAppearance()` 把档位传给 `theme_style::ApplyStyleSheet()`；后者把档位
+   写进 `qApp` 的动态属性 `windowMaterial`，并解析出 `ThemePalette` 里的玻璃
+   令牌。`CurrentThemePalette()` 读取同一个属性，自绘控件因此拿到和 QSS 一致
+   的颜色。
+3. 云母与亚克力切换时 `backdrop` 仍然为真，所以 `ApplyWindowMaterial()` 还
+   记录上一次套用的档位 `applied_material_`，档位变化也触发重套样式表。
+
+### 玻璃令牌
+
+`MaterialMode` 有 `Off / Mica / Acrylic` 三档。`Off` 时所有玻璃令牌保持不透明，
+与原实色等价；开启材质后按档位与深浅主题取不同 alpha：
+
+| 令牌 | `ThemePalette` 字段 | 用途 | 云母（深 / 浅） | 亚克力（深 / 浅） |
+| --- | --- | --- | --- | --- |
+| `@glass-canvas` | `glass_canvas` | 页面滚动容器、舞台大底 | 150 / 174 | 182 / 202 |
+| `@glass-card` | `glass_card` | QSS 卡片、磁贴、分区容器 | 56 / 72 | 84 / 100 |
+| `@glass-soft` | `glass_soft` | 强调色染底玻璃（软色磁贴、提示卡） | 84 / 100 | 104 / 120 |
+| `@glass-panel` | `glass_panel` | 页内浮起的自绘面板（图表、环形菜单面板等） | 196 / 212 | 222 / 236 |
+
+取值依据：云母取的是桌面壁纸，画面稳定，可以更透；亚克力会随窗口背后的内容
+变化，读文字时背景一直在动，所以给更高的不透明度。浅色主题在深色壁纸上比
+深色主题更容易发灰，浅色档统一比深色档更实一点。四档透明度按层级递增，卡片
+叠在页面容器上、面板叠在卡片上，合成后的不透明度逐层提高，不会出现多层半透明
+叠得比实色还闷的情况。
+
+### 样式表分层
+
+| 层级 | 样式做法 |
+| --- | --- |
+| 窗口壳 | 主窗口、标题栏、侧栏透明；侧栏悬停抽屉例外，仍用 `@surface` 实色，避免下面的文字透出来 |
+| 页面容器 | `QScrollArea[pageScroll="true"]` 用 `@glass-canvas`，配 1px 描边 |
+| 页面卡片 | `#settings-card`、`#about-card`、`#toolbox-card`、`#controls-*-card`、`#tetris-side-card`、`#donut-panel`、各 `*-stage` 等用 `@glass-card` + 1px 描边；`#guide-target-card` 用 `@glass-soft` |
+| 控件与弹层 | 输入框、按钮、下拉列表、日期/时间/日历弹层、Toast、tooltip 保持实色；它们是独立顶层窗口或需要稳定对比度的操作件 |
+
+实现要点：
+
+- 覆盖规则统一挂在 `QMainWindow[backdrop="true"]` 后代选择器下；关闭材质时属性变
+  `false`，规则自动失效，原有实色样式不受影响。
+- 设置页内部还有一层分类滚动区，也带 `pageScroll="true"`。它在外层页面容器里，
+  必须单独覆盖成透明，否则两层半透明叠加会把材质又盖回去。
+- 顶层弹层（`Qt::Popup`、`ToolTip`）不是主窗口后代，既不会被这些规则命中，
+  也不该透明：它们背后没有主窗口材质，透明后直接露出桌面。
+- 材质下侧栏是透明底，`side-pin-button` 的 `:checked` 不能沿用 `@accent-selected`：
+  那是把强调色压暗 20% 的色值，配深色图标读不清，换任何强调色都会发暗；
+  统一改成与设置页选中项一致的 `@accent-soft`，悬停用 `@glass-card`。
+
+### 接入的自绘控件
+
+- `TileCard`：`Surface` 磁贴用 `glass_card`，`Soft` 磁贴用 `glass_soft`；
+  `Accent` 磁贴保持强调色实底，作为主要入口不降对比度。
+- `RealtimePlotWidget`：绘图区和数据点圆心改用 `glass_panel`。
+- `BaguaWheel`：外层环带用 `glass_card`，八卦环带用 `glass_soft`，内圈仍用
+  半透明 `surface_alt`。
+- `MultiRingMenu`：环形菜单轨道底色用 `glass_panel`。
+- `RadialNavigatorV1`：圆盘背景、按钮底色与中心开关用 `glass_panel`。
+- `TetrisBoardWidget`：棋盘底用 `glass_panel`，网格和方块颜色不变。
+- 这些控件都监听 `StyleChange` / `PaletteChange` 触发重绘，材质切换时即时
+  更新；`Off` 模式仍走原来的实色分支，不改变无材质时的外观。
+- 输入框、开关、按钮、日期/时间/日历等操作件和弹层不接玻璃令牌，保持实色。
+
+验证方法：系统截图（`ImageGrab.grab`）抓不到 QWidget 背后的原生材质，必须用
+`SetWindowPos(HWND_TOPMOST)` 把主窗口置顶后抓屏幕区域；在云母/亚克力与亮/暗
+主题下各截一次设置页、控件工具箱、首页磁贴、磁贴网格、俄罗斯方块和环形菜单
+各标签，确认云母比亚克力更透、材质能从页面容器和卡片里透出、自绘磁贴与面板
+跟着换肤色且文字控件仍清楚。`funq_settings`、`funq_controls`、`funq_toolbox`、
+`funq_ring`、`funq_tilegrid`、`funq_pages`、`funq_shell`、`funq_home`、
+`funq_smoke` 通过。
+
 ## 换图标/改主题
 
 - 图标在 `src/app/resources/window-bar/`，登记在 `src/app/resources/app.qrc`；

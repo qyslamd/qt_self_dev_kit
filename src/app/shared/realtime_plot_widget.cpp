@@ -47,6 +47,13 @@ qreal NiceStep(qreal range, int ticks) {
     return factor * magnitude;
 }
 
+QColor PlotBackground(const theme_style::ThemePalette& theme) {
+    if (theme.HasMaterial()) {
+        return theme.glass_panel;
+    }
+    return theme.dark ? QColor(28, 28, 30) : theme.surface;
+}
+
 }  // namespace
 
 RealtimePlotWidget::RealtimePlotWidget(QWidget* parent) : QWidget(parent) {
@@ -467,7 +474,7 @@ void RealtimePlotWidget::paintEvent(QPaintEvent* event) {
 void RealtimePlotWidget::DrawPlot(QPainter& painter) {
     const theme_style::ThemePalette theme = theme_style::CurrentThemePalette();
     const QRectF outer = QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5);
-    QColor background = theme.dark ? QColor(28, 28, 30) : theme.surface;
+    const QColor background = PlotBackground(theme);
     painter.setPen(QPen(theme.border, 1));
     painter.setBrush(background);
     painter.drawRoundedRect(outer, design_tokens::kRadiusMd, design_tokens::kRadiusMd);
@@ -712,7 +719,7 @@ void RealtimePlotWidget::DrawCrosshair(QPainter& painter, const QRectF& plot, qr
         const qreal px = plot.left() + (nearest->x() - x_min) / x_span * plot.width();
         const qreal py = plot.bottom() - (nearest->y() - y_min) / y_span * plot.height();
         painter.setPen(QPen(series.color, 1.5));
-        painter.setBrush(theme.dark ? QColor(28, 28, 30) : theme.surface);
+        painter.setBrush(PlotBackground(theme));
         painter.drawEllipse(QPointF(px, py), 4.0, 4.0);
     }
 }
@@ -880,7 +887,7 @@ void RealtimePlotWidget::leaveEvent(QEvent* event) {
 
 void RealtimePlotWidget::changeEvent(QEvent* event) {
     const QEvent::Type type = event->type();
-    if (type == QEvent::PaletteChange || type == QEvent::ApplicationPaletteChange) {
+    if (type == QEvent::PaletteChange || type == QEvent::ApplicationPaletteChange || type == QEvent::StyleChange) {
         update();
     }
     QWidget::changeEvent(event);

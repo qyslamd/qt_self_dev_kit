@@ -33,7 +33,10 @@
 `@titlebar-border`、`@badge-restart-*`、`@info-card-*`、`@code-bg`，底座层的
 `@base-surface` / `@base-control` / `@base-hover` / `@base-control-pressed` /
 `@base-border` / `@base-ink` / `@base-input-bg` / `@danger` / `@success` 等角色，
-以及横幅的 `@banner-info-*` / `@banner-warning-*` / `@banner-action-*`，取值
+以及横幅的 `@banner-info-*` / `@banner-warning-*` / `@banner-action-*`；窗口
+材质开启时另有 `@glass-canvas` / `@glass-card` / `@glass-soft` / `@glass-panel`
+四个玻璃令牌，按云母/亚克力与深浅主题取不同透明度（见
+[qwindowkit.md](qwindowkit.md)），取值
 来自主题与配色方案（见 [color-schemes.md](color-schemes.md)）；下拉箭头图标的
 `@icon-arrow-up` / `@icon-arrow-down` 按深浅主题替换成两套 SVG 路径：
 

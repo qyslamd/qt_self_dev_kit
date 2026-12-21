@@ -109,13 +109,13 @@ void TileCard::paintEvent(QPaintEvent* event) {
         muted = WithAlpha(foreground, 200);
         break;
     case TileTone::Soft:
-        background = theme.accent.soft;
+        background = theme.HasMaterial() ? theme.glass_soft : theme.accent.soft;
         border = WithAlpha(theme.accent.accent, 135);
         foreground = theme.ink;
         muted = theme.ink_muted;
         break;
     case TileTone::Surface:
-        background = theme.surface_alt;
+        background = theme.HasMaterial() ? theme.glass_card : theme.surface_alt;
         border = theme.border;
         foreground = theme.ink;
         muted = theme.ink_muted;

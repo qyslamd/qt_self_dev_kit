@@ -279,7 +279,11 @@ void RadialNavigatorV1::drawBackdrop(QPainter* painter) {
     const qreal radius = qMin(width(), height()) / 2.0 - 6.0;
     drawGlow(painter, center, radius + 4.0, QColor(0, 0, 0, theme.dark ? 80 : 30));
     QColor backdrop = theme.card;
-    backdrop.setAlpha(theme.dark ? 210 : 220);
+    if (theme.HasMaterial()) {
+        backdrop = theme.glass_panel;
+    } else {
+        backdrop.setAlpha(theme.dark ? 210 : 220);
+    }
     painter->setPen(QPen(WithAlpha(theme.border, 200), 1));
     painter->setBrush(backdrop);
     painter->drawEllipse(center, radius, radius);
@@ -304,7 +308,11 @@ void RadialNavigatorV1::drawButton(QPainter* painter, int index) {
 
     // 主体
     QColor bg = theme.card;
-    bg.setAlpha(theme.dark ? 225 : 235);
+    if (theme.HasMaterial()) {
+        bg = theme.glass_panel;
+    } else {
+        bg.setAlpha(theme.dark ? 225 : 235);
+    }
     if (btn.hover) {
         bg = theme.accent.accent;
         bg.setAlpha(theme.dark ? 80 : 36);
@@ -355,7 +363,11 @@ void RadialNavigatorV1::drawSwitch(QPainter* painter) {
     const qreal r = itemSize() / 2.0;
     drawGlow(painter, center, r + 4.0, QColor(0, 0, 0, theme.dark ? 70 : 30));
     QColor fill = theme.card;
-    fill.setAlpha(theme.dark ? 235 : 245);
+    if (theme.HasMaterial()) {
+        fill = theme.glass_panel;
+    } else {
+        fill.setAlpha(theme.dark ? 235 : 245);
+    }
     painter->setBrush(fill);
     painter->setPen(switchHover_ ? QPen(theme.accent.accent, 1.5) : QPen(WithAlpha(theme.border, 220), 1.0));
     painter->drawEllipse(center, r, r);

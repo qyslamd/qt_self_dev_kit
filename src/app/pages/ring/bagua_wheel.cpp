@@ -255,13 +255,13 @@ void BaguaWheel::DrawWheel(QPainter& painter) const {
 
     // 环带底色
     painter.setPen(QPen(WithAlpha(theme.border, 200), 1.0));
-    painter.setBrush(WithAlpha(theme.surface_alt, theme.dark ? 205 : 235));
+    painter.setBrush(theme.HasMaterial() ? theme.glass_card : WithAlpha(theme.surface_alt, theme.dark ? 205 : 235));
     painter.drawPath(RingPath(r_scale_outer, r_scale_inner));
 
     painter.setBrush(WithAlpha(theme.surface_alt, theme.dark ? 90 : 110));
     painter.drawPath(RingPath(r_scale_inner, r_solar_inner));
 
-    painter.setBrush(WithAlpha(theme.accent.soft, theme.dark ? 125 : 145));
+    painter.setBrush(theme.HasMaterial() ? theme.glass_soft : WithAlpha(theme.accent.soft, theme.dark ? 125 : 145));
     painter.drawPath(RingPath(r_trigram_outer, r_trigram_inner));
 
     // 外圈刻度不旋转，作为角度参考

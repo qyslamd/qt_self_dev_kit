@@ -182,6 +182,8 @@ private:
     // 进入全屏前是否最大化：退出全屏按原状态恢复
     bool fullscreen_was_maximized_ = false;
     QString window_material_ = QStringLiteral("off");
+    // 上一次实际套进样式表的材质档位：mica/acrylic 切换时 backdrop 仍然为真，也要重套样式
+    QString applied_material_ = QStringLiteral("off");
     bool backdrop_active_ = false;
     QString backdrop_effect_;
 };

@@ -26,6 +26,16 @@ struct AccentPalette {
     QColor text;
 };
 
+// 窗口材质模式：Off 无材质，Mica/Acrylic 对应 QWK 的云母/亚克力；
+// 样式层据此选择不同透明度的玻璃令牌
+enum class MaterialMode {
+    Off,
+    Mica,
+    Acrylic,
+};
+
+MaterialMode ParseMaterialMode(const QString& material);
+
 // 一套内置配色方案：显式给几个锚点，其余留空按规则推导。
 // 用户只能在设置页选方案，不能自己配颜色
 struct ColorScheme {
@@ -108,6 +118,16 @@ struct ThemePalette {
     QColor banner_action_secondary_ink;
     QColor banner_action_secondary_border;
     QColor banner_action_secondary_hover_bg;
+
+    // 窗口材质开启时的玻璃令牌。Off 时保持不透明，与原来的实色等价；
+    // 云母更透（壁纸稳定）、亚克力更实（背后内容会动）
+    MaterialMode material = MaterialMode::Off;
+    QColor glass_canvas;  // 页面容器、舞台大底
+    QColor glass_card;    // 卡片、磁贴、分区容器
+    QColor glass_soft;    // 强调色染底的玻璃（软色磁贴、提示卡）
+    QColor glass_panel;   // 页内浮起的自绘面板（图表、环形菜单面板等）
+
+    bool HasMaterial() const { return material != MaterialMode::Off; }
 };
 
 const QVector<AccentPreset>& AccentPresets();
@@ -116,7 +136,8 @@ const QVector<ColorScheme>& ColorSchemes();
 const ColorScheme* FindColorScheme(const QString& id);
 
 // 按主题、强调色、方案 id 解析出一整套颜色；"auto" 等价于旧行为
-ThemePalette ResolveThemePalette(const QString& theme_id, const QString& accent_hex, const QString& scheme_id);
+ThemePalette ResolveThemePalette(const QString& theme_id, const QString& accent_hex, const QString& scheme_id,
+                                 MaterialMode material = MaterialMode::Off);
 // 从应用当前配置解析（自绘控件用，和 QSS 的 token 保持一致）
 ThemePalette CurrentThemePalette();
 QString ResolveColorSchemeId();
@@ -160,7 +181,8 @@ AccentPalette CurrentAccentPalette();
 // accent_hex / scheme_id；传 light / dark 时按主题 + 强调色 / 配色方案构造调色板。
 // 样式放盘上而不是 qrc：改样式不用重编。
 void ApplyStyleSheet(QApplication& app, const QString& theme_setting, const QString& style_root = QString(),
-                     const QString& accent_hex = QString(), const QString& scheme_id = QString());
+                     const QString& accent_hex = QString(), const QString& scheme_id = QString(),
+                     const QString& window_material = QString());
 
 // 额外样式表提供者：在项目层之后追加（原始 QSS，同样参与令牌替换）。
 // 用于项目级库自带样式（如 tour），主题重套时也会一并刷新。

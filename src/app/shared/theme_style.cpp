@@ -145,12 +145,48 @@ QColor PaletteColorOr(const QPalette& palette, QPalette::ColorRole role, const Q
     return color.isValid() ? color : fallback;
 }
 
+// 玻璃令牌的 alpha 决定材质透出多少。云母取桌面壁纸、相对稳定，可以更透；
+// 亚克力会随背后内容变化，文字可读性风险更高，所以更实。每层同时给出
+// 深色/浅色两套值，浅色底在深色壁纸上更容易发灰，保留稍高的不透明度
+void ResolveGlassColors(ThemePalette* palette) {
+    palette->glass_canvas = palette->surface;
+    palette->glass_card = palette->surface_alt;
+    palette->glass_soft = palette->accent.soft;
+    palette->glass_panel = palette->dark ? QColor(0x1C, 0x1C, 0x1E) : palette->surface;
+
+    int canvas_alpha = 255;
+    int card_alpha = 255;
+    int soft_alpha = 255;
+    int panel_alpha = 255;
+    switch (palette->material) {
+    case MaterialMode::Mica:
+        canvas_alpha = palette->dark ? 150 : 174;
+        card_alpha = palette->dark ? 56 : 72;
+        soft_alpha = palette->dark ? 84 : 100;
+        panel_alpha = palette->dark ? 196 : 212;
+        break;
+    case MaterialMode::Acrylic:
+        canvas_alpha = palette->dark ? 182 : 202;
+        card_alpha = palette->dark ? 84 : 100;
+        soft_alpha = palette->dark ? 104 : 120;
+        panel_alpha = palette->dark ? 222 : 236;
+        break;
+    case MaterialMode::Off:
+        break;
+    }
+    palette->glass_canvas.setAlpha(canvas_alpha);
+    palette->glass_card.setAlpha(card_alpha);
+    palette->glass_soft.setAlpha(soft_alpha);
+    palette->glass_panel.setAlpha(panel_alpha);
+}
+
 // 把系统 QPalette 的角色简单映射成 ThemePalette：强调色直接取系统 Highlight/系统
 // accent，其余表面/文字/边框也取系统角色，只对缺失角色和派生令牌做兜底混合
-ThemePalette ResolveSystemThemePalette(const QPalette& palette, const system_theme::Info& info) {
+ThemePalette ResolveSystemThemePalette(const QPalette& palette, const system_theme::Info& info, MaterialMode material) {
     ThemePalette result;
     result.dark = info.dark;
     result.explicit_roles = false;
+    result.material = material;
 
     const QColor window =
         PaletteColorOr(palette, QPalette::Window, info.dark ? QColor(0x1E, 0x1E, 0x1E) : QColor(0xF0, 0xF0, 0xF0));
@@ -233,6 +269,7 @@ ThemePalette ResolveSystemThemePalette(const QPalette& palette, const system_the
     result.banner_action_secondary_ink = result.banner_action_ink;
     result.banner_action_secondary_border = Blend(result.banner_action_ink, result.banner_action_bg, 0.35);
     result.banner_action_secondary_hover_bg = Blend(result.banner_action_ink, result.banner_action_bg, 0.12);
+    ResolveGlassColors(&result);
     return result;
 }
 
@@ -299,8 +336,10 @@ const ColorScheme* FindColorScheme(const QString& id) {
     return nullptr;
 }
 
-ThemePalette ResolveThemePalette(const QString& theme_id, const QString& accent_hex, const QString& scheme_id) {
+ThemePalette ResolveThemePalette(const QString& theme_id, const QString& accent_hex, const QString& scheme_id,
+                                 MaterialMode material) {
     ThemePalette result;
+    result.material = material;
     const ColorScheme* scheme = FindColorScheme(scheme_id);
     if (scheme != nullptr && scheme->explicit_roles) {
         result.explicit_roles = true;
@@ -376,6 +415,7 @@ ThemePalette ResolveThemePalette(const QString& theme_id, const QString& accent_
         result.danger = result.dark ? QColor(0xF8, 0x51, 0x49) : QColor(0xD1, 0x34, 0x38);
         result.danger_soft = result.dark ? QColor(0x3A, 0x20, 0x24) : QColor(0xFA, 0xE3, 0xE4);
         result.success = result.dark ? QColor(0x56, 0xD3, 0x64) : QColor(0x1E, 0x7B, 0x34);
+        ResolveGlassColors(&result);
         return result;
     }
 
@@ -487,6 +527,7 @@ ThemePalette ResolveThemePalette(const QString& theme_id, const QString& accent_
         result.danger_soft = QColor(0xFA, 0xE3, 0xE4);
         result.success = QColor(0x1E, 0x7B, 0x34);
     }
+    ResolveGlassColors(&result);
     return result;
 }
 
@@ -517,9 +558,6 @@ AccentPalette MakeAccentPalette(const QString& accent_hex, bool dark_theme) {
 
 QString ApplyStyleTokens(const QString& qss, const ThemePalette& palette) {
     QString result = qss;
-    // 毛玻璃开启时页面卡片用半透明表面，让窗口材质透出来；没开时这套 token 不会被规则引用
-    QColor backdrop_surface = palette.surface;
-    backdrop_surface.setAlpha(palette.dark ? 185 : 205);
     // 长 token 必须排在短 token 前面
     const QPair<QString, QString> replacements[] = {
         {QStringLiteral("@accent-selected"), palette.accent.selected.name()},
@@ -539,9 +577,12 @@ QString ApplyStyleTokens(const QString& qss, const ThemePalette& palette) {
         {QStringLiteral("@badge-restart-bg"), palette.badge_restart_bg.name()},
         {QStringLiteral("@badge-restart-ink"), palette.badge_restart_ink.name()},
         {QStringLiteral("@code-bg"), palette.code_bg.name()},
+        {QStringLiteral("@glass-canvas"), CssColor(palette.glass_canvas)},
+        {QStringLiteral("@glass-card"), CssColor(palette.glass_card)},
+        {QStringLiteral("@glass-soft"), CssColor(palette.glass_soft)},
+        {QStringLiteral("@glass-panel"), CssColor(palette.glass_panel)},
         {QStringLiteral("@card"), palette.card.name()},
         {QStringLiteral("@canvas"), palette.canvas.name()},
-        {QStringLiteral("@surface-backdrop"), CssColor(backdrop_surface)},
         {QStringLiteral("@surface-alt"), palette.surface_alt.name()},
         {QStringLiteral("@surface"), palette.surface.name()},
         {QStringLiteral("@border"), palette.border.name()},
@@ -663,6 +704,17 @@ QString ResolveColorSchemeId() {
     return configured.isEmpty() ? QString::fromLatin1(kConfigColorSchemeDefault) : configured;
 }
 
+MaterialMode ParseMaterialMode(const QString& material) {
+    const QString normalized = material.trimmed().toLower();
+    if (normalized == QLatin1String(kAppearanceWindowMaterialMica)) {
+        return MaterialMode::Mica;
+    }
+    if (normalized == QLatin1String(kAppearanceWindowMaterialAcrylic)) {
+        return MaterialMode::Acrylic;
+    }
+    return MaterialMode::Off;
+}
+
 QString CurrentAccentHex() {
     if (qApp != nullptr) {
         const QString accent = qApp->property("accentColor").toString();
@@ -678,15 +730,16 @@ ThemePalette CurrentThemePalette() {
         return ResolveThemePalette(QString::fromLatin1(kThemeLight), DefaultAccentHex(),
                                    QString::fromLatin1(kConfigColorSchemeDefault));
     }
+    const MaterialMode material = ParseMaterialMode(qApp->property("windowMaterial").toString());
     const QString theme = qApp->property("appearanceTheme").toString();
     if (qApp->property("themeSource").toString() == QLatin1String("system")) {
         const system_theme::Info info = system_theme::CurrentInfo();
-        return ResolveSystemThemePalette(system_theme::PaletteFor(info), info);
+        return ResolveSystemThemePalette(system_theme::PaletteFor(info), info, material);
     }
     const QString accent = qApp->property("accentColor").toString();
     const QString scheme = qApp->property("colorScheme").toString();
     return ResolveThemePalette(theme.isEmpty() ? QString::fromLatin1(kThemeLight) : theme,
-                               accent.isEmpty() ? DefaultAccentHex() : accent, scheme);
+                               accent.isEmpty() ? DefaultAccentHex() : accent, scheme, material);
 }
 
 AccentPalette CurrentAccentPalette() {
@@ -694,10 +747,15 @@ AccentPalette CurrentAccentPalette() {
 }
 
 void ApplyStyleSheet(QApplication& app, const QString& theme_setting, const QString& style_root,
-                     const QString& accent_hex, const QString& scheme_id) {
+                     const QString& accent_hex, const QString& scheme_id, const QString& window_material) {
     system_theme::CaptureBasePalette(app);
     const QString setting = theme_setting.trimmed().toLower();
     const bool system_mode = !IsKnownTheme(setting);
+    const MaterialMode material_mode = ParseMaterialMode(window_material);
+    const QString material_id =
+        material_mode == MaterialMode::Mica
+            ? QStringLiteral("mica")
+            : (material_mode == MaterialMode::Acrylic ? QStringLiteral("acrylic") : QStringLiteral("off"));
 
     ThemePalette palette;
     QPalette app_palette;
@@ -708,14 +766,14 @@ void ApplyStyleSheet(QApplication& app, const QString& theme_setting, const QStr
         // 系统主题：保留系统 QPalette，不切配色方案/强调色；只做深色最小适配
         const system_theme::Info info = system_theme::CurrentInfo();
         app_palette = system_theme::PaletteFor(info);
-        palette = ResolveSystemThemePalette(app_palette, info);
+        palette = ResolveSystemThemePalette(app_palette, info, material_mode);
         theme = info.dark ? QString::fromLatin1(kThemeDark) : QString::fromLatin1(kThemeLight);
         effective_accent = palette.accent.accent.name();
         effective_scheme = QStringLiteral("system");
     } else {
         const QString scheme_value = scheme_id.isEmpty() ? ResolveColorSchemeId() : scheme_id;
         const QString effective_accent_hex = accent_hex.isEmpty() ? ResolveAccentHex() : accent_hex;
-        palette = ResolveThemePalette(setting, effective_accent_hex, scheme_value);
+        palette = ResolveThemePalette(setting, effective_accent_hex, scheme_value, material_mode);
         theme = palette.dark ? QString::fromLatin1(kThemeDark) : QString::fromLatin1(kThemeLight);
         app_palette = palette.explicit_roles
                           ? MakeSchemePalette(palette)
@@ -729,6 +787,7 @@ void ApplyStyleSheet(QApplication& app, const QString& theme_setting, const QStr
     app.setProperty("appearanceTheme", theme);
     app.setProperty("accentColor", effective_accent);
     app.setProperty("colorScheme", effective_scheme);
+    app.setProperty("windowMaterial", material_id);
     system_theme::SetApplyingStyleSheet(true);
     app.setPalette(app_palette);
     system_theme::SetApplyingStyleSheet(false);

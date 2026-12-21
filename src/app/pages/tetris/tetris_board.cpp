@@ -341,7 +341,8 @@ void TetrisBoardWidget::DrawOverlay(QPainter& painter, const QString& title, con
 
 void TetrisBoardWidget::paintEvent(QPaintEvent* event) {
     Q_UNUSED(event);
-    const bool dark = theme_style::IsDarkTheme();
+    const theme_style::ThemePalette theme = theme_style::CurrentThemePalette();
+    const bool dark = theme.dark;
     const QRectF board = BoardRect();
     const qreal cell = CellSize();
 
@@ -350,10 +351,14 @@ void TetrisBoardWidget::paintEvent(QPaintEvent* event) {
 
     QColor border = BorderColor(dark);
     if (hasFocus()) {
-        border = theme_style::CurrentAccentPalette().accent;
+        border = theme.accent.accent;
+    }
+    QColor board_fill = BoardColor(dark);
+    if (theme.HasMaterial()) {
+        board_fill = theme.glass_panel;
     }
     painter.setPen(QPen(border, hasFocus() ? 2.0 : 1.0));
-    painter.setBrush(BoardColor(dark));
+    painter.setBrush(board_fill);
     painter.drawRoundedRect(board.adjusted(-4, -4, 4, 4), 8, 8);
 
     // 网格
@@ -427,6 +432,14 @@ void TetrisNextWidget::SetPiece(tetris::PieceType type) {
 
 QSize TetrisNextWidget::sizeHint() const {
     return QSize(96, 72);
+}
+
+void TetrisBoardWidget::changeEvent(QEvent* event) {
+    const QEvent::Type type = event->type();
+    if (type == QEvent::PaletteChange || type == QEvent::ApplicationPaletteChange || type == QEvent::StyleChange) {
+        update();
+    }
+    QWidget::changeEvent(event);
 }
 
 void TetrisNextWidget::paintEvent(QPaintEvent* event) {
