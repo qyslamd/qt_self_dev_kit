@@ -8,6 +8,7 @@
 #include <QEvent>
 #include <QEventLoop>
 #include <QPainter>
+#include <QPen>
 #include <QTimer>
 
 namespace {
@@ -232,12 +233,17 @@ void ClickFeedback::paintEvent(QPaintEvent* event) {
     // X11 下窗口管理器可能只更新了宿主 frameGeometry 而没先投递 Move 事件，
     // 首帧绘制前再对齐一次，避免反馈圆画在窗口旧位置上
     SyncHostGeometry();
-    const QColor color = design_tokens::AutomationColor();
+    // 强调色从应用调色板取：随主题、配色方案即时变化，单元测试也不用链入 theme_style
+    const QColor accent = palette().color(QPalette::Highlight);
+    const bool dark = palette().color(QPalette::Window).lightness() < 128;
+    const QColor color = design_tokens::AutomationColor(accent, dark);
+    // 浅色主题用深色描边、深色主题用浅色描边，保证落在同类强调色或相近底上仍有轮廓
+    const QColor outline = dark ? QColor(255, 255, 255, 190) : QColor(0, 0, 0, 120);
     bool started_any = false;
     {
         QPainter painter(this);
         painter.setRenderHint(QPainter::Antialiasing, true);
-        painter.setPen(Qt::NoPen);
+        painter.setPen(QPen(outline, 1.5));
         painter.setBrush(color);
 
         for (Feedback& feedback : feedbacks_) {
@@ -246,7 +252,7 @@ void ClickFeedback::paintEvent(QPaintEvent* event) {
                 started_any = true;
             }
             const QPointF center = feedback.position + QPointF(0.5, 0.5);
-            painter.drawEllipse(center, kCircleRadius, kCircleRadius);
+            painter.drawEllipse(center, kCircleRadius - 0.75, kCircleRadius - 0.75);
         }
     }
     if (started_any) {

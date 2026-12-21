@@ -19,7 +19,7 @@
 | 圆角 | `kRadiusSm` 6、`kRadiusMd` 8、`kRadiusLg` 12 |
 | 字号 | `kFontCaption` 12、`kFontBody` 13、`kFontTitle` 16、`kFontHeading` 20 |
 | 动效 | `kDurationFast` 120、`kDurationNormal` 160、`kDurationSlow` 220、`kDurationGuide` 260、`kDurationClickFeedback` 90、`kDurationFadeIn` 140、`kDurationFadeOut` 200 |
-| 语义色 | `SuccessColor()`、`WarningColor()`、`ErrorColor()`、`InfoColor()`、`AutomationColor()` |
+| 语义色 | `SuccessColor()`、`WarningColor()`、`ErrorColor()`、`InfoColor()`、`AutomationColor(accent, dark)` |
 
 间距一律 4 的倍数，字号只有四档，动效只有几档——这是刻意的约束，档位一多就
 等于没有体系。
@@ -55,7 +55,10 @@ Qt 的样式表没有变量语法，只能做字符串替换；替换表在
 
 **代码**：自绘控件（开关、悬停按钮、Toast、点击反馈、引导遮罩）直接读常量，
 不再写魔法数字。例如点击反馈的保持时长从 `90` 改成 `design_tokens::kDurationClickFeedback`，
-黄色的写法从 `QColor(0xFF, 0xD6, 0x0A)` 改成 `design_tokens::AutomationColor()`。
+反馈圆的颜色从固定 `QColor(0xFF, 0xD6, 0x0A)` 改成
+`design_tokens::AutomationColor(theme.accent.accent, theme.dark)`：取强调色的互补色，
+强调色是黄色时得到蓝色，强调色是蓝色时得到橙色，避免和当前强调色撞色；同时按主题
+深浅取不同明度，并配一圈反差描边，落在强调色按钮或普通底色上都看得见。
 
 ## 界面缩放
 

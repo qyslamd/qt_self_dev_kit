@@ -153,10 +153,16 @@ class Demo:
         theme = self.client.widget(alias="settings_theme", wait_active=False)
         accent = self.client.widget(alias="settings_accent", wait_active=False)
         position = self.client.widget(alias="settings_tab_position", wait_active=False)
+        scheme = self.client.widget(alias="settings_color_scheme", wait_active=False)
         theme_before = int(theme.properties().get("currentIndex"))
         accent_before = accent.properties().get("currentIndex")
         position_before = position.properties().get("currentIndex")
+        scheme_before = int(scheme.properties().get("currentIndex"))
         try:
+            # 配色方案不是「自动」时强调色下拉会置灰：先临时切回自动，结束时还原
+            if scheme_before != 0:
+                scheme.set_property("currentIndex", 0)
+                time.sleep(0.4)
             # 主题三态：点对应分段（系统 / 亮色 / 暗色），从当前态切到另一种
             theme_target = 1 if theme_before != 1 else 2
             w = self.client.widget(alias="settings_theme", wait_active=False)
@@ -202,6 +208,7 @@ class Demo:
             position.set_property("currentIndex", position_before)
             accent.set_property("currentIndex", accent_before)
             theme.set_property("currentIndex", theme_before)
+            scheme.set_property("currentIndex", scheme_before)
             time.sleep(0.8)
 
         self.report("外观已还原成原样，演示结束")

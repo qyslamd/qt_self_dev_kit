@@ -45,9 +45,11 @@ def status_text():
 theme = client.widget(alias="settings_theme", wait_active=False)
 accent = client.widget(alias="settings_accent", wait_active=False)
 position = client.widget(alias="settings_tab_position", wait_active=False)
+scheme = client.widget(alias="settings_color_scheme", wait_active=False)
 theme_orig = int(theme.properties().get("currentIndex"))
 accent_orig = int(accent.properties().get("currentIndex"))
 position_orig = int(position.properties().get("currentIndex"))
+scheme_orig = int(scheme.properties().get("currentIndex"))
 
 start = client.widget(alias="funq_demo_start_button")
 check(bool(start.properties().get("enabled")), "演示按钮初始不可用")
@@ -88,6 +90,7 @@ check(wait_for(lambda: bool(start.properties().get("enabled"))
 check(int(theme.properties().get("currentIndex")) == theme_orig, "演示后主题未还原")
 check(int(accent.properties().get("currentIndex")) == accent_orig, "演示后强调色未还原")
 check(int(position.properties().get("currentIndex")) == position_orig, "演示后标签位置未还原")
+check(int(scheme.properties().get("currentIndex")) == scheme_orig, "演示后配色方案未还原")
 
 suffix_widget("::funq-demo-close").click()
 check(wait_for(lambda: not bool(hud.properties().get("visible")), timeout=3.0),

@@ -59,9 +59,26 @@ inline QColor ErrorColor() {
 inline QColor InfoColor() {
     return QColor(0x1F, 0x29, 0x33, 235);
 }
-// 外部驱动（funq）的可视化色：和界面主色无关，刻意醒目
-inline QColor AutomationColor() {
-    return QColor(0xFF, 0xD6, 0x0A);
+// 外部驱动（funq）的点击反馈色：取强调色的互补色并拉开明度。
+// 固定黄色在强调色也是黄/橙时会和底层融为一体；互补色保证和强调色区分，
+// 深浅主题选不同明度让圆点在浅色或深色底上都醒目
+inline QColor AutomationColor(const QColor& accent, bool dark_theme) {
+    if (!accent.isValid()) {
+        return QColor(0xFF, 0xD6, 0x0A);
+    }
+    int h = 0;
+    int s = 0;
+    int v = 0;
+    int a = 0;
+    accent.getHsv(&h, &s, &v, &a);
+    if (h < 0) {
+        // 灰度强调色没有色相，沿用原自动化黄的互补方向
+        h = 45;
+    }
+    const int hue = (h + 180) % 360;
+    const int saturation = qBound(200, s, 255);
+    const int value = dark_theme ? 245 : 190;
+    return QColor::fromHsv(hue, saturation, value);
 }
 
 }  // namespace design_tokens
