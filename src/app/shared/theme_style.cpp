@@ -13,6 +13,8 @@
 #include <QDir>
 #include <QFile>
 #include <QFont>
+#include <QFontDatabase>
+#include <QHash>
 #include <QPalette>
 #include <cmath>
 #include <utility>
@@ -690,6 +692,66 @@ QString ResolveAccentHex() {
     return QColor(configured).isValid() ? configured : DefaultAccentHex();
 }
 
+QString UiFontFamily() {
+    // 第一次调用时应用还没设置过随包字体，此时拿到的是系统默认字体族；
+    // 之后切回“系统默认”要靠它恢复，不能直接读当前 app font
+    static const QString system_family = []() {
+        if (qApp != nullptr) {
+            return QApplication::font().family();
+        }
+        return QStringLiteral("Microsoft YaHei");
+    }();
+    const QString configured =
+        ConfigManager::instance()
+            .get<QString>(QString::fromLatin1(kConfigUiFont), QString::fromLatin1(kConfigUiFontDefault))
+            .trimmed()
+            .toLower();
+    if (configured.isEmpty() || configured == QLatin1String(kUiFontDefault)) {
+        return system_family;
+    }
+
+    struct FontSpec {
+        const char* id;
+        QStringList files;
+        QString family;
+    };
+    static const QVector<FontSpec> specs = {
+        {kUiFontMiSans,
+         {QStringLiteral("MiSans-Regular.ttf"), QStringLiteral("MiSans-Demibold.ttf")},
+         QStringLiteral("MiSans")},
+        {kUiFontInter,
+         {QStringLiteral("Inter-Regular.ttf"), QStringLiteral("Inter-SemiBold.ttf")},
+         QStringLiteral("Inter")},
+        {kUiFontSourceHanSans,
+         {QStringLiteral("SourceHanSansCN-Regular.ttf"), QStringLiteral("SourceHanSansCN-Bold.ttf")},
+         QStringLiteral("Source Han Sans CN")},
+    };
+    static QHash<QString, QString> resolved;
+    const auto cached = resolved.constFind(configured);
+    if (cached != resolved.constEnd()) {
+        return cached.value();
+    }
+
+    const QDir font_dir(QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("fonts")));
+    for (const FontSpec& spec : specs) {
+        if (configured != QLatin1String(spec.id)) {
+            continue;
+        }
+        // 只注册选中的字体，避免未选中的随包字体混进 QFontDatabase 影响回退链
+        bool loaded = false;
+        for (const QString& file : spec.files) {
+            if (QFontDatabase::addApplicationFont(font_dir.filePath(file)) >= 0) {
+                loaded = true;
+            }
+        }
+        const QString family = loaded ? spec.family : system_family;
+        resolved.insert(configured, family);
+        return family;
+    }
+    resolved.insert(configured, system_family);
+    return system_family;
+}
+
 bool IsDarkTheme() {
     return qApp != nullptr && qApp->property("appearanceTheme").toString() == QLatin1String(kThemeDark);
 }
@@ -788,13 +850,15 @@ void ApplyStyleSheet(QApplication& app, const QString& theme_setting, const QStr
     app.setProperty("accentColor", effective_accent);
     app.setProperty("colorScheme", effective_scheme);
     app.setProperty("windowMaterial", material_id);
+    const QString ui_font = UiFontFamily();
+    app.setProperty("uiFontFamily", ui_font);
     system_theme::SetApplyingStyleSheet(true);
     app.setPalette(app_palette);
     system_theme::SetApplyingStyleSheet(false);
 
     // 全局字体走应用默认字体，不在 QSS 里用 `*` 铺 font-family
     QFont app_font = app.font();
-    app_font.setFamily(QStringLiteral("Microsoft YaHei"));
+    app_font.setFamily(ui_font);
     app.setFont(app_font);
 
     const QString root = style_root.isEmpty()

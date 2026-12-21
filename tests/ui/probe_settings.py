@@ -244,6 +244,32 @@ finally:
     time.sleep(0.35)
 print("窗口材质下拉正常")
 
+# --- 5d. 界面字体下拉：随包字体与系统默认即时切换 ---------------------------
+font_combo = client.widget(alias="settings_ui_font", wait_active=False)
+font_orig = int(font_combo.properties().get("currentIndex"))
+font_count = int(font_combo.properties().get("count") or 0)
+check(font_count == 4, "界面字体下拉应有 4 项（系统默认 + 3 套随包字体）: %r" % font_count)
+font_expected = {1: "MiSans", 2: "Inter", 3: "Source Han Sans CN"}
+font_orig_family = window.properties().get("uiFont")
+try:
+    for index, family in font_expected.items():
+        font_combo.set_property("currentIndex", index)
+        check(wait_for(lambda i=index: int(font_combo.properties().get("currentIndex")) == i, timeout=3.0),
+              "界面字体下拉没有切到第 %d 项" % index)
+        check(wait_for(lambda f=family: window.properties().get("uiFont") == f, timeout=5.0),
+              "界面字体没有切到 %s: %r" % (family, window.properties().get("uiFont")))
+    font_combo.set_property("currentIndex", 0)
+    check(wait_for(lambda: window.properties().get("uiFont") not in font_expected.values(), timeout=5.0),
+          "切到系统默认后仍在用随包字体: %r" % window.properties().get("uiFont"))
+finally:
+    font_combo.set_property("currentIndex", font_orig)
+    check(wait_for(lambda: int(font_combo.properties().get("currentIndex")) == font_orig, timeout=3.0),
+          "界面字体下拉没有还原")
+    check(wait_for(lambda: window.properties().get("uiFont") == font_orig_family, timeout=5.0),
+          "界面字体没有还原")
+    time.sleep(0.35)
+print("界面字体下拉正常")
+
 # --- 6. 自定义指针开关与尺寸 -------------------------------------------------
 cursor_switch = client.widget(alias="settings_cursor_enabled", wait_active=False)
 cursor_size = client.widget(alias="settings_cursor_size", wait_active=False)

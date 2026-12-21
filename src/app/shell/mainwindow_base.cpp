@@ -201,7 +201,7 @@ MainWindowBase::MainWindowBase(QWidget* parent) : QMainWindow(parent) {
     // 延后一拍：别在设置页自己的信号栈里重抛光它正在用的控件
     connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
         if (key == QLatin1String(kConfigAppearanceTheme) || key == QLatin1String(kConfigAppearanceAccent) ||
-            key == QLatin1String(kConfigColorScheme)) {
+            key == QLatin1String(kConfigColorScheme) || key == QLatin1String(kConfigUiFont)) {
             QTimer::singleShot(0, this, &MainWindowBase::ApplyAppearance);
         }
     });
@@ -1115,6 +1115,10 @@ bool MainWindowBase::BackdropActive() const {
 
 QString MainWindowBase::BackdropEffect() const {
     return backdrop_effect_;
+}
+
+QString MainWindowBase::UiFont() const {
+    return theme_style::UiFontFamily();
 }
 
 bool MainWindowBase::SidePanelDrawer() const {

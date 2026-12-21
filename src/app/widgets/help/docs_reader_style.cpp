@@ -1,9 +1,22 @@
 #include "widgets/help/docs_reader_style.h"
 
+#include <QCoreApplication>
 #include <QPair>
+#include <QVariant>
 #include <QtGlobal>
 
 namespace {
+
+QString ReaderFontFamily() {
+    QString family;
+    if (QCoreApplication::instance() != nullptr) {
+        family = QCoreApplication::instance()->property("uiFontFamily").toString();
+    }
+    if (family.isEmpty()) {
+        return QStringLiteral("\"MiSans\", \"Microsoft YaHei\", \"Segoe UI\", sans-serif");
+    }
+    return QStringLiteral("\"%1\", \"Microsoft YaHei\", \"Segoe UI\", sans-serif").arg(family);
+}
 
 QString CssColor(const QColor& color) {
     if (color.alpha() == 255) {
@@ -64,7 +77,7 @@ QString ReaderCssTemplate() {
 
 body {
   background-color: @BG;
-  font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+  font-family: @FONT_FAMILY;
   font-size: @FONT_SIZEpx;
   line-height: @LINE_HEIGHT;
   color: @FG;
@@ -387,6 +400,7 @@ QString DocsReaderStyleSheet(const DocsReaderPreferences& preferences, const the
         {QStringLiteral("@CAUTION_BD"), caution_bd},
         {QStringLiteral("@CAUTION_BG"), caution_bg},
         {QStringLiteral("@CAUTION_FG"), caution_fg},
+        {QStringLiteral("@FONT_FAMILY"), ReaderFontFamily()},
         {QStringLiteral("@FONT_SIZE"), QString::number(font_size)},
         {QStringLiteral("@LINE_HEIGHT"), QString::number(line_height / 100.0, 'f', 2)},
         {QStringLiteral("@MEASURE"), measure},

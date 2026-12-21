@@ -38,6 +38,7 @@ class MainWindowBase : public QMainWindow {
     Q_PROPERTY(QString windowMaterial READ WindowMaterial)
     Q_PROPERTY(bool backdropActive READ BackdropActive)
     Q_PROPERTY(QString backdropEffect READ BackdropEffect)
+    Q_PROPERTY(QString uiFont READ UiFont)
     Q_PROPERTY(bool sidePanelDrawer READ SidePanelDrawer)
 public:
     explicit MainWindowBase(QWidget* parent = nullptr);
@@ -54,6 +55,8 @@ public:
     QString WindowMaterial() const;
     bool BackdropActive() const;
     QString BackdropEffect() const;
+    // 当前实际生效的界面字体族名（随包字体或系统默认），供 funq 断言
+    QString UiFont() const;
     // 侧栏当前是否作为悬浮抽屉盖在内容上（未固定且展开）
     bool SidePanelDrawer() const;
 

@@ -92,7 +92,7 @@ void DrawRadialText(QPainter& painter, const QString& text, qreal radius, qreal 
     painter.rotate(angle_deg);
     QFont font = painter.font();
     font.setPixelSize(qMax(6, qRound(font_px)));
-    font.setFamily(QStringLiteral("Microsoft YaHei"));
+    font.setFamily(theme_style::UiFontFamily());
     painter.setFont(font);
     painter.setPen(color);
     const QFontMetrics metrics(font);

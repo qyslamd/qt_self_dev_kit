@@ -57,6 +57,14 @@ AboutPage::AboutPage(QWidget* parent) : QWidget(parent) {
     desc->setWordWrap(true);
     layout->addWidget(desc);
 
+    // 随包字体许可要求注明使用了对应字体
+    auto* font_note = new QLabel(
+        QStringLiteral("内置字体：MiSans（小米 MiSans 字体许可）、Inter（SIL OFL 1.1）、思源黑体 CN（SIL OFL 1.1）"),
+        card);
+    font_note->setObjectName(QStringLiteral("about-text"));
+    font_note->setWordWrap(true);
+    layout->addWidget(font_note);
+
     layout->addStretch(1);
     root->addWidget(card, 1);
 }

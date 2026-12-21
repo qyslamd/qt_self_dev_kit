@@ -31,6 +31,11 @@
       "category": "配置与主题"
     },
     {
+      "title": "界面字体与随包字体",
+      "file": "guide/fonts.md",
+      "category": "配置与主题"
+    },
+    {
       "title": "控件工具箱（含 Toast 浮层演示）",
       "file": "guide/controls-toolbox.md",
       "category": "控件指南"

@@ -12,11 +12,19 @@ QString PickCjkFamily() {
     if (qGuiApp == nullptr) {
         return {};
     }
+    const QString ui_family = qGuiApp->property("uiFontFamily").toString();
+    if (!ui_family.isEmpty()) {
+        return ui_family;
+    }
     const QStringList candidates = {
+        QStringLiteral("MiSans"),
+        QStringLiteral("Inter"),
+        QStringLiteral("Source Han Sans CN"),
         QStringLiteral("Microsoft YaHei"),     // Windows
         QStringLiteral("Noto Sans CJK SC"),    // Linux
         QStringLiteral("Source Han Sans SC"),  // 思源黑体
-        QStringLiteral("WenQuanYi Micro Hei"), QStringLiteral("SimHei"),
+        QStringLiteral("WenQuanYi Micro Hei"),
+        QStringLiteral("SimHei"),
     };
     const QFontDatabase database;
     const QStringList families = database.families();

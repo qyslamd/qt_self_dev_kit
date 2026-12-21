@@ -244,6 +244,22 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     accent_combo_ = accent_combo;
     accent_row->addWidget(accent_combo);
     layout->addLayout(accent_row);
+
+    auto* font_row = new QHBoxLayout();
+    font_row->addWidget(MakeRowLabel(QStringLiteral("界面字体"), card));
+    font_row->addStretch(1);
+    auto* font_combo = new NoShadowQComboBox(card);
+    font_combo->setObjectName(QStringLiteral("settings-ui-font"));
+    font_combo->setToolTip(QStringLiteral("只列随程序分发的字体；选系统默认时不加载随包字体，回退系统字体"));
+    font_combo->addItem(QStringLiteral("系统默认"), QString::fromLatin1(kUiFontDefault));
+    font_combo->addItem(QStringLiteral("MiSans"), QString::fromLatin1(kUiFontMiSans));
+    font_combo->addItem(QStringLiteral("Inter"), QString::fromLatin1(kUiFontInter));
+    font_combo->addItem(QStringLiteral("思源黑体 CN"), QString::fromLatin1(kUiFontSourceHanSans));
+    const QString font_value = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigUiFont),
+                                                                      QString::fromLatin1(kConfigUiFontDefault));
+    font_combo->setCurrentIndex(qMax(0, font_combo->findData(font_value)));
+    font_row->addWidget(font_combo);
+    layout->addLayout(font_row);
     UpdateThemeControls();
 
     auto* position_row = new QHBoxLayout();
@@ -561,6 +577,7 @@ void SettingsPage::WireAppearanceCard() {
     auto* scheme = findChild<QComboBox*>(QStringLiteral("settings-color-scheme"));
     auto* theme = findChild<ThemeSwitchButton*>(QStringLiteral("settings-theme"));
     auto* accent = findChild<QComboBox*>(QStringLiteral("settings-accent"));
+    auto* ui_font = findChild<QComboBox*>(QStringLiteral("settings-ui-font"));
     auto* position = findChild<QComboBox*>(QStringLiteral("settings-tab-position"));
     auto* tooltip = findChild<QAbstractButton*>(QStringLiteral("settings-custom-tooltip"));
     auto* scale = findChild<QComboBox*>(QStringLiteral("settings-ui-scale"));
@@ -587,6 +604,10 @@ void SettingsPage::WireAppearanceCard() {
     connect(accent, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [accent](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceAccent),
                                                accent->itemData(index).toString());
+        ConfigManager::instance().sync();
+    });
+    connect(ui_font, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [ui_font](int index) {
+        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigUiFont), ui_font->itemData(index).toString());
         ConfigManager::instance().sync();
     });
     connect(position, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [position](int index) {

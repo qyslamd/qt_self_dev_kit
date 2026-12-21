@@ -26,6 +26,7 @@
 | `appearance/tab_appearance` | `chrome` | `chrome`（圆角胶囊）/ `puzzle`（拼图块），即时生效 |
 | `appearance/tab_ripple` | `false` | 标签点击涟漪：点击标签时从落点扩散一圈主题色波纹，即时生效 |
 | `appearance/window_material` | `off` | 窗口材质：`off` 关闭 / `mica` 云母 / `acrylic` 亚克力；Win11 使用对应原生材质，Win10 或设置失败退回 `dwm-blur`；开启后页面容器、卡片、自绘磁贴/面板使用对应档位的玻璃令牌，控件与弹层保持实色，即时生效 |
+| `appearance/ui_font` | `misans` | 界面字体：`default` 系统默认（不加载随包字体）/ `misans` / `inter` / `source-han-sans`；只注册选中的随包字体，即时生效 |
 | `appearance/custom_tooltip` | `true` | 自绘提示气泡；关掉回退到系统默认，即时生效 |
 | `appearance/banner_anchor` | `top` | 横幅组贴内容列顶部还是底部，即时生效 |
 | `appearance/banner_growth` | `down` | 新横幅加在组内下方还是上方，即时生效 |
@@ -56,7 +57,7 @@ run_qwidget_new_ui.bat --config D:\tmp\my.ini
 ## 设置页
 
 - 外观：主题（系统 / 亮色 / 暗色三态分段控件）、强调色（内置预设，带色块）、标签位置（顶部/左侧）、
-  标签外观（胶囊/拼图）、标签点击涟漪、窗口材质（关闭/云母/亚克力）、自绘提示气泡、界面缩放（跟随系统 / 125% / 150% / 175% / 200%，需重启）
+  标签外观（胶囊/拼图）、标签点击涟漪、窗口材质（关闭/云母/亚克力）、界面字体（系统默认 / MiSans / Inter / 思源黑体 CN）、自绘提示气泡、界面缩放（跟随系统 / 125% / 150% / 175% / 200%，需重启）
 - 调试服务：启用内嵌 funq、端口、外部点击反馈、控件拾取模式（PICK）、一键自动化演示
 - 配置来源：INI 路径、当前命令行覆盖、`--set` 用法提示
 

@@ -162,6 +162,13 @@ add_custom_command(TARGET ${TARGET_NAME} POST_BUILD
         "$<TARGET_FILE_DIR:${TARGET_NAME}>/qss"
     COMMENT "复制样式表到 qss/（base/ 与 app.qss）")
 
+# 界面字体放 exe 旁的 fonts/：不编进 qrc，启动时按路径注册，缺失时回退雅黑
+add_custom_command(TARGET ${TARGET_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_CURRENT_SOURCE_DIR}/resources/fonts"
+        "$<TARGET_FILE_DIR:${TARGET_NAME}>/fonts"
+    COMMENT "复制界面字体到 fonts/（MiSans 与许可文件）")
+
 # 应用内文档：构建目录直接运行和安装后运行都读取 exe 旁的 docs/
 set(DOCS_SOURCE_DIR "${CMAKE_SOURCE_DIR}/docs")
 set(DOCS_MANIFEST "${CMAKE_SOURCE_DIR}/docs/user/manifest.json")
