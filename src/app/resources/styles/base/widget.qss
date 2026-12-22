@@ -3,7 +3,7 @@
  * 本文件必须排在其它底座文件之前。QSS 里所有类型选择器具体度相同、后写优先，
  * 宽的选择器排在后面会把窄的盖掉（比如 QWidget 的 border 盖掉 QLineEdit 的）。
  *
- * 底座层语义色板（令牌取值由 theme_style 按主题/配色方案解析）：
+ * 底座层语义色板（令牌取值由 theme_style 按主题/强调色解析）：
  *   文本    主 @base-ink  次 @base-ink-muted  弱 @base-ink-weak  禁用 @base-ink-disabled
  *   背景    面板 @base-surface 浅底 @base-surface-alt 控件底 @base-control 卡片 @base-card
  *   边框    常规 @base-border 浅 @base-border-soft 禁用底 @base-surface-disabled

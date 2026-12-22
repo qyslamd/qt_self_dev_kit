@@ -5,6 +5,7 @@
 #include <QWidget>
 
 class QComboBox;
+class AccentColorGrid;
 class QShowEvent;
 class QSpinBox;
 class QSize;
@@ -50,8 +51,7 @@ private:
     QComboBox* window_size_combo_ = nullptr;
     QSpinBox* funq_port_ = nullptr;
     ThemeSwitchButton* theme_button_ = nullptr;
-    QComboBox* scheme_combo_ = nullptr;
-    QComboBox* accent_combo_ = nullptr;
+    AccentColorGrid* accent_grid_ = nullptr;
 };
 
 #endif  // QWIDGET_NEW_UI_PAGES_SETTINGS_PAGE_H_

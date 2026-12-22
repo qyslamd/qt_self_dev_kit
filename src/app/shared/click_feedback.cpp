@@ -233,7 +233,7 @@ void ClickFeedback::paintEvent(QPaintEvent* event) {
     // X11 下窗口管理器可能只更新了宿主 frameGeometry 而没先投递 Move 事件，
     // 首帧绘制前再对齐一次，避免反馈圆画在窗口旧位置上
     SyncHostGeometry();
-    // 强调色从应用调色板取：随主题、配色方案即时变化，单元测试也不用链入 theme_style
+    // 强调色从应用调色板取：随主题、强调色即时变化，单元测试也不用链入 theme_style
     const QColor accent = palette().color(QPalette::Highlight);
     const bool dark = palette().color(QPalette::Window).lightness() < 128;
     const QColor color = design_tokens::AutomationColor(accent, dark);

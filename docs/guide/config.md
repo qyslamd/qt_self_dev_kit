@@ -9,7 +9,7 @@
 
 - `--set appearance/theme=dark --set appearance/accent=#B91C1C` 启动后
   主题变深、强调色变红，设置页「配置来源」能看到这两条覆盖
-- 设置页改外观三项（主题 / 强调色 / 配色方案），界面当场变，不弹重启提示条
+- 设置页改外观两项（主题 / 强调色），界面当场变，不弹重启提示条
 - 主题三态（系统 / 亮色 / 暗色）直接切换都即时生效；选系统时随系统深浅色实时切
 - 改 funq 的两个键、界面缩放才需要重启，内容区浮出提示条；PICK 拾取模式即时生效
 
@@ -19,9 +19,8 @@
 
 | 键 | 默认值 | 说明 |
 | --- | --- | --- |
-| `appearance/theme` | `system` | `system` 使用系统调色板与系统深浅色（配色方案/强调色不生效） / `light` / `dark`；即时生效 |
+| `appearance/theme` | `system` | `system` 使用系统调色板与系统深浅色（强调色不生效） / `light` / `dark`；即时生效 |
 | `appearance/accent` | `#0078D4` | 强调色 hex，设置页从 Windows 11 强调色调色板（48 色）中选择；即时生效 |
-| `appearance/color_scheme` | `auto` | `auto` = 主题与强调色推导；其余为内置方案 id（如 `night-neon`）；即时生效 |
 | `appearance/tab_position` | `top` | `top`（标签进标题栏，Chrome 风格）/ `left`（左侧可收起抽屉，悬停展开），即时生效 |
 | `appearance/tab_appearance` | `chrome` | `chrome`（圆角胶囊）/ `puzzle`（拼图块），即时生效 |
 | `appearance/tab_ripple` | `false` | 标签点击涟漪：点击标签时从落点扩散一圈主题色波纹，即时生效 |
@@ -56,7 +55,7 @@ run_qwidget_new_ui.bat --config D:\tmp\my.ini
 
 ## 设置页
 
-- 外观：主题（系统 / 亮色 / 暗色三态分段控件）、强调色（内置预设，带色块）、标签位置（顶部/左侧）、
+- 外观：主题（系统 / 亮色 / 暗色三态分段控件）、强调色（QGroupBox + 9 列色块网格，选中色块带勾选标记）、标签位置（顶部/左侧）、
   标签外观（胶囊/拼图）、标签点击涟漪、窗口材质（关闭/云母/亚克力）、界面字体（系统默认 / MiSans / Inter + 思源黑体）、自绘提示气泡、界面缩放（跟随系统 / 125% / 150% / 175% / 200%，需重启）
 - 调试服务：启用内嵌 funq、端口、外部点击反馈、控件拾取模式（PICK）、一键自动化演示
 - 配置来源：INI 路径、当前命令行覆盖、`--set` 用法提示
@@ -65,7 +64,7 @@ run_qwidget_new_ui.bat --config D:\tmp\my.ini
 配置并立即 `sync()` 落盘。现在只剩界面缩放与 funq 服务端需要重启；PICK 模式
 是运行期挂事件过滤器，可以随时开关，也能和内嵌服务端同时使用。
 
-**主题、强调色与配色方案都是即时生效的。** 主窗口订阅 `configChanged`，命中就延后
+**主题与强调色都是即时生效的。** 主窗口订阅 `configChanged`，命中就延后
 一拍重跑 `ApplyStyleSheet`、重算标签条 palette、重染标签图标（延后是为了不在设置页
 自己的信号栈里重抛光它正在用的控件）。单次切换实测 64~95 毫秒，其中约 60 毫秒是
 `setStyleSheet` 让所有控件重新抛光。早先因为不可见页面里的 QScintilla 与九个滚动区
@@ -79,7 +78,7 @@ run_qwidget_new_ui.bat --config D:\tmp\my.ini
 **系统主题沿用系统调色板**：应用启动时先保存平台给的系统调色板，`system`
 模式下直接恢复它（Qt5 Windows 平台 palette 不跟系统深色时，只做一份保留系统
 Highlight 的中性深色适配），ThemePalette 的各个角色也从系统调色板简单映射。
-因此 `system` 模式下「配色方案」和「强调色」下拉框置灰并忽略配置；切到手动
+因此 `system` 模式下「强调色」下拉框置灰并忽略配置；切到手动
 「亮色/暗色」后才启用（配置值会保留，切回手动时恢复）。
 
 - **Windows**：共享的 `system_theme::Watcher` 持有唯一的 `QWK::StyleAgent`，
@@ -127,7 +126,7 @@ objectName（`settingsRowBadge` / `restartHintBar` / `restartNowButton` /
   objectName 选择器覆盖底座
 - 两层都只有一份文件，深浅主题的差异全部由令牌取值表达（`@accent-*`、
   `@base-*`、`@canvas` / `@surface` / `@ink` 等），由 `theme_style.cpp` 按
-  主题与配色方案替换；源文件在 `src/app/resources/styles/`，POST_BUILD 整体
+  主题替换；源文件在 `src/app/resources/styles/`，POST_BUILD 整体
   拷到 exe 旁的 `qss/` 下
 - **只改 QSS 不会触发拷贝**：拷贝挂在 exe 的 POST_BUILD 上，没有源码改动时
   `build.bat` 只会输出 "ninja: no work to do"，跑的仍是旧样式。要么动一下

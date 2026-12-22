@@ -63,6 +63,14 @@ class Demo:
         # 真的点两下：先点开下拉框，再点列表里那一项（通用逻辑在 funq_kit）
         select_combo_row(self.client, self.client.widget(alias=alias), index)
 
+    def pick_accent(self, index):
+        # 强调色是色块网格，直接点击对应的色块按钮
+        suffix = "::settings-accent-swatch-%d" % index
+        path = next((p for p in funq_common.flatten(self.client.widgets_list()) if p.endswith(suffix)), None)
+        if path is None:
+            raise SystemExit("找不到强调色色块: %s" % suffix)
+        self.client.widget(path=path).click()
+
     def tab_position_name(self):
         # 标签位置以界面为准：标题栏里挂的就是顶部，侧栏里挂的就是左侧。
         # 设置页的下拉框不会跟着别处改的配置自动刷新，读它不可靠
@@ -153,16 +161,10 @@ class Demo:
         theme = self.client.widget(alias="settings_theme", wait_active=False)
         accent = self.client.widget(alias="settings_accent", wait_active=False)
         position = self.client.widget(alias="settings_tab_position", wait_active=False)
-        scheme = self.client.widget(alias="settings_color_scheme", wait_active=False)
         theme_before = int(theme.properties().get("currentIndex"))
         accent_before = accent.properties().get("currentIndex")
         position_before = position.properties().get("currentIndex")
-        scheme_before = int(scheme.properties().get("currentIndex"))
         try:
-            # 配色方案不是「自动」时强调色下拉会置灰：先临时切回自动，结束时还原
-            if scheme_before != 0:
-                scheme.set_property("currentIndex", 0)
-                time.sleep(0.4)
             # 主题三态：点对应分段（系统 / 亮色 / 暗色），从当前态切到另一种
             theme_target = 1 if theme_before != 1 else 2
             w = self.client.widget(alias="settings_theme", wait_active=False)
@@ -179,7 +181,7 @@ class Demo:
             self.pause()
 
             accent_count = accent.properties().get("count") or 1
-            self.pick_combo("settings_accent", (accent_before + 3) % accent_count)
+            self.pick_accent((accent_before + 3) % accent_count)
             self.report("强调色换到「%s」" % accent.properties().get("currentText"))
             self.pause()
 
@@ -208,7 +210,6 @@ class Demo:
             position.set_property("currentIndex", position_before)
             accent.set_property("currentIndex", accent_before)
             theme.set_property("currentIndex", theme_before)
-            scheme.set_property("currentIndex", scheme_before)
             time.sleep(0.8)
 
         self.report("外观已还原成原样，演示结束")

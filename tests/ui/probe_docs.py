@@ -33,12 +33,12 @@ check(len(categories) >= 3, "文档树分类数量异常: %r" % len(categories))
 target_item = None
 for category in categories:
     for item in category.items:
-        if item.value == "配色方案":
+        if item.value == "设计令牌与界面缩放":
             target_item = item
             break
-check(target_item is not None, "文档树里找不到「配色方案」")
+check(target_item is not None, "文档树里找不到「设计令牌与界面缩放」")
 docs_list.click_item(target_item)
-check(wait_for(lambda: status.properties().get("text") == "guide/color-schemes.md", timeout=10.0),
+check(wait_for(lambda: status.properties().get("text") == "guide/design-tokens.md", timeout=10.0),
       "点击文档树后没有切换文档: %r" % status.properties().get("text"))
 check(wait_for(lambda: not bool(page.properties().get("rendering")), timeout=15.0),
       "切换文档后仍在渲染")
@@ -58,7 +58,7 @@ check(wait_for(lambda: bool(client.widget(alias="docs_forward_button", wait_acti
                timeout=3.0),
       "后退后前进按钮未启用")
 client.widget(alias="docs_forward_button", wait_active=False).click()
-check(wait_for(lambda: status.properties().get("text") == "guide/color-schemes.md", timeout=10.0),
+check(wait_for(lambda: status.properties().get("text") == "guide/design-tokens.md", timeout=10.0),
       "前进没有回到下一篇文档: %r" % status.properties().get("text"))
 print("前进/后退正常")
 
@@ -66,8 +66,8 @@ client.widget(alias="docs_find_button", wait_active=False).click()
 find_bar = client.widget(alias="docs_find_bar", wait_active=False)
 check(wait_for(lambda: bool(find_bar.properties().get("visible")), timeout=3.0), "点击查找按钮后查找条没有出现")
 find_edit = client.widget(alias="docs_find_edit", wait_active=False)
-find_edit.set_property("text", "配色")
-check(wait_for(lambda: find_edit.properties().get("text") == "配色", timeout=3.0), "查找输入框没有内容")
+find_edit.set_property("text", "令牌")
+check(wait_for(lambda: find_edit.properties().get("text") == "令牌", timeout=3.0), "查找输入框没有内容")
 client.widget(alias="docs_find_next_button", wait_active=False).click()
 time.sleep(0.3)
 client.widget(alias="docs_find_close_button", wait_active=False).click()

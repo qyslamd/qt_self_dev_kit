@@ -37,7 +37,7 @@
 材质开启时另有 `@glass-canvas` / `@glass-card` / `@glass-soft` / `@glass-panel`
 四个玻璃令牌，按云母/亚克力与深浅主题取不同透明度（见
 [qwindowkit.md](qwindowkit.md)），取值
-来自主题与配色方案（见 [color-schemes.md](color-schemes.md)）；下拉箭头图标的
+来自主题与强调色；下拉箭头图标的
 `@icon-arrow-up` / `@icon-arrow-down` 按深浅主题替换成两套 SVG 路径：
 
 ```css

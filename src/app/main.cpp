@@ -59,8 +59,7 @@ int main(int argc, char* argv[]) {
 
     InstallTourTheme();
     theme_style::RegisterStyleSheetProvider([]() { return TourStyle::styleSheet(); });
-    theme_style::ApplyStyleSheet(app, theme_style::ResolveThemeSetting(), QString(), theme_style::ResolveAccentHex(),
-                                 theme_style::ResolveColorSchemeId());
+    theme_style::ApplyStyleSheet(app, theme_style::ResolveThemeSetting(), QString(), theme_style::ResolveAccentHex());
 
     // 外部驱动点击：funq 投递鼠标事件前先显示实心圆并等显示完，保证反馈先于控件动作
     ClickFeedback::Install();

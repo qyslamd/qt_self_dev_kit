@@ -42,6 +42,8 @@ add_executable(${TARGET_NAME}
     pages/guide/tour_topics.h
     pages/home/home_page.cpp
     pages/home/home_page.h
+    pages/settings/accent_color_grid.cpp
+    pages/settings/accent_color_grid.h
     pages/settings/funq_demo_panel.cpp
     pages/settings/funq_demo_panel.h
     pages/settings/settings_page.cpp

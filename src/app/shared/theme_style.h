@@ -37,29 +37,9 @@ enum class MaterialMode {
 
 MaterialMode ParseMaterialMode(const QString& material);
 
-// 一套内置配色方案：显式给几个锚点，其余留空按规则推导。
-// 用户只能在设置页选方案，不能自己配颜色
-struct ColorScheme {
-    QString id;
-    QString name;
-    bool explicit_roles = false;  // false = 旧的「主题 + 强调色」推导模式
-    bool dark_base = false;       // 该方案用深色底座（控件默认外观）
-    QColor canvas;                // 窗口底色
-    QColor surface;               // 内容卡片
-    QColor surface_alt;           // 次要表面；空则按 surface 提亮/压暗
-    QColor border;                // 空则按 ink 与 surface 混合
-    QColor ink;                   // 主文字；空则取 surface 的对比色
-    QColor ink_muted;             // 次要文字；空则按 ink 与 surface 混合
-    QColor accent;                // 高亮
-    QColor accent_hover;          // 空则按 accent 提亮
-    QColor accent_pressed;        // 空则按 accent 压暗
-    QColor accent_text;           // 空则取 accent 的对比色
-};
-
 // 解析结果：QSS 的 @canvas/@surface/@ink 等 token 与 QPalette 都从这里取值
 struct ThemePalette {
     bool dark = false;
-    bool explicit_roles = false;
     QColor canvas;
     // 标题栏/侧栏/窗口 chrome 背景与文字：手动模式 = accent，系统模式跟随
     // Windows 标题栏是否使用强调色（ColorPrevalence）
@@ -133,15 +113,12 @@ struct ThemePalette {
 
 const QVector<AccentPreset>& AccentPresets();
 QString DefaultAccentHex();
-const QVector<ColorScheme>& ColorSchemes();
-const ColorScheme* FindColorScheme(const QString& id);
 
-// 按主题、强调色、方案 id 解析出一整套颜色；"auto" 等价于旧行为
-ThemePalette ResolveThemePalette(const QString& theme_id, const QString& accent_hex, const QString& scheme_id,
+// 按主题与强调色解析出一整套颜色
+ThemePalette ResolveThemePalette(const QString& theme_id, const QString& accent_hex,
                                  MaterialMode material = MaterialMode::Off);
 // 从应用当前配置解析（自绘控件用，和 QSS 的 token 保持一致）
 ThemePalette CurrentThemePalette();
-QString ResolveColorSchemeId();
 
 // 按主题把基础强调色展开成 hover/pressed/soft/selected/text。
 // Qt5 没有 OKLCH，这里用 HSL 固定色相、调亮度，再按对比度选文字色
@@ -183,11 +160,10 @@ AccentPalette CurrentAccentPalette();
 // 装载 <style_root>/base/*.qss 与 <style_root>/app.qss，替换 token，
 // 并把应用 palette 与 ThemePalette 切到解析出的配色；style_root 缺省为 exe 旁的 qss/。
 // theme_setting 传 "system" 时沿用系统 QPalette（仅做深色最小适配），忽略
-// accent_hex / scheme_id；传 light / dark 时按主题 + 强调色 / 配色方案构造调色板。
+// accent_hex；传 light / dark 时按主题 + 强调色构造调色板。
 // 样式放盘上而不是 qrc：改样式不用重编。
 void ApplyStyleSheet(QApplication& app, const QString& theme_setting, const QString& style_root = QString(),
-                     const QString& accent_hex = QString(), const QString& scheme_id = QString(),
-                     const QString& window_material = QString());
+                     const QString& accent_hex = QString(), const QString& window_material = QString());
 
 // 额外样式表提供者：在项目层之后追加（原始 QSS，同样参与令牌替换）。
 // 用于项目级库自带样式（如 tour），主题重套时也会一并刷新。

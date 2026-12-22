@@ -54,8 +54,7 @@ if stack.properties().get("currentIndex") != settings_index:
 print("已切到设置页（currentIndex=%s）" % settings_index)
 
 paths_after = funq_common.flatten(client.widgets_list())
-# 选中内置配色方案时主题三态控件会置灰，不能按默认的"等到 enabled"去找它；
-# 强调色在系统主题下同样置灰（settings_page 的 accent_combo_ 只在手动主题可用）
+# 强调色在系统主题下置灰（settings_page 的 accent_combo_ 只在手动主题可用）
 client.widget(alias="settings_theme", wait_active=False)
 for alias in ("settings_accent", "settings_tab_position"):
     client.widget(alias=alias, wait_active=False)
@@ -132,20 +131,19 @@ def click_theme_segment(index):
 try:
     if not theme.properties().get("enabled"):
         raise SystemExit("主题三态控件应当可用")
-    scheme = client.widget(alias="settings_color_scheme", wait_active=False)
     accent = client.widget(alias="settings_accent", wait_active=False)
     click_theme_segment(0)
     if int(theme.properties().get("currentIndex")) != 0:
         raise SystemExit("点「系统」后 currentIndex=%r，期望 0" % theme.properties().get("currentIndex"))
-    if scheme.properties().get("enabled") or accent.properties().get("enabled"):
-        raise SystemExit("系统主题下配色方案和强调色应当禁用")
+    if accent.properties().get("enabled"):
+        raise SystemExit("系统主题下强调色应当禁用")
     first = 2 if theme_before != 2 else 1
     click_theme_segment(first)
     if int(theme.properties().get("currentIndex")) != first:
         raise SystemExit("点主题分段后 currentIndex=%r，期望 %d"
                          % (theme.properties().get("currentIndex"), first))
-    if not scheme.properties().get("enabled"):
-        raise SystemExit("手动主题下配色方案应当可用")
+    if not accent.properties().get("enabled"):
+        raise SystemExit("手动主题下强调色应当可用")
     # 重启提示条本身会按需创建：没创建就是不弹，别用 alias 去查（查不到会抛错）
     paths_after = funq_common.flatten(client.widgets_list())
     if any(path.endswith("restartHintBar") for path in paths_after):

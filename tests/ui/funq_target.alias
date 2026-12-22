@@ -68,7 +68,6 @@ toast_overlay = MainWindow::toast-overlay
 tetris_page = MainWindow::central-area::content-area::content-stack::tetris-page-scroll::qt_scrollarea_viewport::tetris-page
 
 # 设置页控件
-settings_color_scheme = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-appearance-content-scroll::qt_scrollarea_viewport::settings-nav-appearance-content::settings-card::settings-color-scheme
 settings_theme = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-appearance-content-scroll::qt_scrollarea_viewport::settings-nav-appearance-content::settings-card::settings-theme
 settings_accent = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-appearance-content-scroll::qt_scrollarea_viewport::settings-nav-appearance-content::settings-card::settings-accent
 settings_tab_position = MainWindow::central-area::content-area::content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page::settings-stack::settings-nav-appearance-content-scroll::qt_scrollarea_viewport::settings-nav-appearance-content::settings-card::settings-tab-position

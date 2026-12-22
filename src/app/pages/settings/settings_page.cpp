@@ -3,6 +3,7 @@
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"
 #include "funq_embed/funq_embed.h"
+#include "pages/settings/accent_color_grid.h"
 #include "pages/settings/funq_demo_panel.h"
 #include "shared/no_shadow_combobox.h"
 #include "shared/quick_switch.h"
@@ -12,9 +13,7 @@
 
 #include <QFrame>
 #include <QHBoxLayout>
-#include <QIcon>
 #include <QLabel>
-#include <QPixmap>
 #include <QScrollArea>
 #include <QShowEvent>
 #include <QSignalBlocker>
@@ -196,22 +195,6 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     auto* title = MakeCardTitle(QStringLiteral("外观"), card);
     layout->addWidget(title);
 
-    auto* scheme_row = new QHBoxLayout();
-    scheme_row->addWidget(MakeRowLabel(QStringLiteral("配色方案"), card));
-    scheme_row->addStretch(1);
-    auto* scheme_combo = new NoShadowQComboBox(card);
-    scheme_combo->setObjectName(QStringLiteral("settings-color-scheme"));
-    scheme_combo->addItem(QStringLiteral("自动 · 跟随主题与强调色"), QString::fromLatin1(kConfigColorSchemeAuto));
-    for (const theme_style::ColorScheme& scheme : theme_style::ColorSchemes()) {
-        scheme_combo->addItem(scheme.name, scheme.id);
-    }
-    const QString scheme_value = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigColorScheme),
-                                                                        QString::fromLatin1(kConfigColorSchemeDefault));
-    scheme_combo->setCurrentIndex(qMax(0, scheme_combo->findData(scheme_value)));
-    scheme_combo_ = scheme_combo;
-    scheme_row->addWidget(scheme_combo);
-    layout->addLayout(scheme_row);
-
     auto* theme_row = new QHBoxLayout();
     theme_row->addWidget(MakeRowLabel(QStringLiteral("主题"), card));
     theme_row->addStretch(1);
@@ -226,24 +209,11 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     theme_row->addWidget(theme_button);
     layout->addLayout(theme_row);
 
-    auto* accent_row = new QHBoxLayout();
-    accent_row->addWidget(MakeRowLabel(QStringLiteral("强调色"), card));
-    accent_row->addStretch(1);
-    auto* accent_combo = new NoShadowQComboBox(card);
-    accent_combo->setObjectName(QStringLiteral("settings-accent"));
-    accent_combo->setMaxVisibleItems(12);
-    for (const theme_style::AccentPreset& preset : theme_style::AccentPresets()) {
-        QPixmap swatch(14, 14);
-        swatch.fill(QColor(preset.hex));
-        accent_combo->addItem(QIcon(swatch), preset.name, preset.hex);
-        accent_combo->setItemData(accent_combo->count() - 1, preset.hex, Qt::ToolTipRole);
-    }
+    accent_grid_ = new AccentColorGrid(card);
     const QString accent = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigAppearanceAccent),
                                                                   QString::fromLatin1(kConfigAppearanceAccentDefault));
-    accent_combo->setCurrentIndex(qMax(0, accent_combo->findData(accent)));
-    accent_combo_ = accent_combo;
-    accent_row->addWidget(accent_combo);
-    layout->addLayout(accent_row);
+    accent_grid_->SetCurrentIndex(qMax(0, accent_grid_->IndexOfHex(accent)));
+    layout->addWidget(accent_grid_);
 
     auto* font_row = new QHBoxLayout();
     font_row->addWidget(MakeRowLabel(QStringLiteral("界面字体"), card));
@@ -416,8 +386,8 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     size_row->addWidget(window_size_combo_);
     layout->addLayout(size_row);
 
-    layout->addWidget(MakeNote(QStringLiteral("主题、强调色与配色方案即时生效。系统主题使用系统配色，"
-                                              "配色方案与强调色仅在手动亮色/暗色下可用。"),
+    layout->addWidget(MakeNote(QStringLiteral("主题与强调色即时生效。系统主题使用系统配色，"
+                                              "强调色仅在手动亮色/暗色下可用。"),
                                card));
 
     return card;
@@ -577,9 +547,8 @@ void SettingsPage::InitSignals() {
 // 卡片里控件多，连接统一按 objectName 取回来：初始化只管搭界面，这里只管连信号。
 // 名字与 tests/ui/funq_target.alias 里的一致，探针和 QSS 用的是同一套 id。
 void SettingsPage::WireAppearanceCard() {
-    auto* scheme = findChild<QComboBox*>(QStringLiteral("settings-color-scheme"));
     auto* theme = findChild<ThemeSwitchButton*>(QStringLiteral("settings-theme"));
-    auto* accent = findChild<QComboBox*>(QStringLiteral("settings-accent"));
+    auto* accent = findChild<AccentColorGrid*>(QStringLiteral("settings-accent"));
     auto* ui_font = findChild<QComboBox*>(QStringLiteral("settings-ui-font"));
     auto* position = findChild<QComboBox*>(QStringLiteral("settings-tab-position"));
     auto* tooltip = findChild<QAbstractButton*>(QStringLiteral("settings-custom-tooltip"));
@@ -592,21 +561,14 @@ void SettingsPage::WireAppearanceCard() {
     auto* cursor = findChild<QAbstractButton*>(QStringLiteral("settings-cursor-enabled"));
     auto* cursor_size = findChild<QSpinBox*>(QStringLiteral("settings-cursor-size"));
 
-    connect(scheme, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this, scheme](int index) {
-        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigColorScheme),
-                                               scheme->itemData(index).toString());
-        ConfigManager::instance().sync();
-        UpdateThemeControls();
-    });
     connect(theme, &ThemeSwitchButton::CurrentIndexChanged, this, [this](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceTheme),
                                                ThemeSettingFromIndex(index));
         ConfigManager::instance().sync();
         UpdateThemeControls();
     });
-    connect(accent, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [accent](int index) {
-        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceAccent),
-                                               accent->itemData(index).toString());
+    connect(accent, &AccentColorGrid::CurrentIndexChanged, this, [accent](int index) {
+        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceAccent), accent->HexAt(index));
         ConfigManager::instance().sync();
     });
     connect(ui_font, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [ui_font](int index) {
@@ -717,15 +679,12 @@ void SettingsPage::SyncThemeControls() {
 }
 
 void SettingsPage::UpdateThemeControls() {
-    if (theme_button_ == nullptr || scheme_combo_ == nullptr || accent_combo_ == nullptr) {
+    if (theme_button_ == nullptr || accent_grid_ == nullptr) {
         return;
     }
     const bool system_mode = theme_button_->CurrentIndex() == ThemeSwitchButton::kSystem;
-    const bool scheme_active = scheme_combo_->currentData().toString() != QLatin1String(kConfigColorSchemeAuto);
-    // 系统主题直接用系统配色：方案与强调色置灰；手动亮/暗下方案可用，方案激活时强调色置灰
-    theme_button_->setEnabled(true);
-    scheme_combo_->setEnabled(!system_mode);
-    accent_combo_->setEnabled(!system_mode && !scheme_active);
+    // 系统主题直接用系统配色，强调色置灰；手动亮/暗下可用
+    accent_grid_->setEnabled(!system_mode);
 }
 
 void SettingsPage::SyncWindowSize(const QSize& size) {

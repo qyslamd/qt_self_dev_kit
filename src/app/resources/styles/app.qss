@@ -72,6 +72,35 @@ QMainWindow {
     border-radius: @radius-lg;
 }
 
+/* 强调色色块网格：沿用设置卡片的圆角描边，不画实底让材质透出来 */
+QGroupBox#settings-accent {
+    background-color: transparent;
+    border: 1px solid @border;
+    border-radius: @radius-lg;
+    margin-top: 0px;
+    padding: 26px 14px 14px 14px;
+    color: @ink;
+}
+
+QGroupBox#settings-accent::title {
+    subcontrol-origin: padding;
+    subcontrol-position: top left;
+    left: 12px;
+    top: 8px;
+    padding: 0 4px;
+    color: @ink-muted;
+    font-size: @font-caption;
+    font-weight: 600;
+}
+
+QGroupBox#settings-accent:hover {
+    border-color: @border;
+}
+
+QGroupBox#settings-accent:disabled {
+    color: @ink-faint;
+}
+
 #settings-title {
     color: @ink;
     font-size: 15px;
@@ -176,7 +205,7 @@ QMainWindow {
 /* ---------- 横幅 ---------- */
 /* 默认外观按 BannerBar 类 + bannerKind 属性给：任何 AddBanner 加进来的条目
    先有这套底色和字色；需要特殊配色时按 id 覆盖（id 选择器优先级更高）。
-   颜色来自配色方案：info 用强调色染底，warning 用语义警告色，action 用次要表面 */
+   颜色来自主题与强调色：info 用强调色染底，warning 用语义警告色，action 用次要表面 */
 BannerBar {
     background-color: @banner-info-bg;
     border: none;

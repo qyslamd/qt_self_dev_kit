@@ -197,11 +197,11 @@ MainWindowBase::MainWindowBase(QWidget* parent) : QMainWindow(parent) {
     // 自绘提示气泡：拦下 QEvent::ToolTip，配置关掉就回退到 Qt 默认
     TooltipBubble::Install();
 
-    // 主题、强调色与配色方案即时生效：重套样式表，再让按配色生成的标签图标重新染色。
+    // 主题、强调色与界面字体即时生效：重套样式表，再让按配色生成的标签图标重新染色。
     // 延后一拍：别在设置页自己的信号栈里重抛光它正在用的控件
     connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
         if (key == QLatin1String(kConfigAppearanceTheme) || key == QLatin1String(kConfigAppearanceAccent) ||
-            key == QLatin1String(kConfigColorScheme) || key == QLatin1String(kConfigUiFont)) {
+            key == QLatin1String(kConfigUiFont)) {
             QTimer::singleShot(0, this, &MainWindowBase::ApplyAppearance);
         }
     });
@@ -1020,7 +1020,7 @@ void MainWindowBase::ApplyAppearance() {
                                                               : QString::fromLatin1(kAppearanceWindowMaterialAcrylic);
     }
     theme_style::ApplyStyleSheet(*qApp, theme_style::ResolveThemeSetting(), QString(), theme_style::ResolveAccentHex(),
-                                 theme_style::ResolveColorSchemeId(), material);
+                                 material);
 #ifdef Q_OS_WIN
     // 窗口材质跟随应用内深浅主题，否则手动深色配系统浅色时云母会和内容撞色
     if (window_agent_ != nullptr && !backdrop_effect_.isEmpty()) {

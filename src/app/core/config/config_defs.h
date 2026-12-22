@@ -5,8 +5,8 @@
 constexpr int kConfigVersion = 1;
 
 // ===== 外观 =====
-// system：沿用系统调色板与系统深浅色，配色方案/强调色不生效；
-// light / dark：手动指定并启用配色方案/强调色。QSS 位于 exe 旁的 qss/app.qss 与 qss/base/，改完即时重套样式表
+// system：沿用系统调色板与系统深浅色，强调色不生效；
+// light / dark：手动指定并启用强调色。QSS 位于 exe 旁的 qss/app.qss 与 qss/base/，改完即时重套样式表
 constexpr const char* kConfigAppearanceTheme = "appearance/theme";
 constexpr const char* kAppearanceThemeSystem = "system";
 constexpr const char* kAppearanceThemeLight = "light";
@@ -16,12 +16,6 @@ constexpr const char* kConfigAppearanceThemeDefault = kAppearanceThemeSystem;
 // 强调色：存预设的 hex，设置页只允许选内置预设
 constexpr const char* kConfigAppearanceAccent = "appearance/accent";
 constexpr const char* kConfigAppearanceAccentDefault = "#0078D4";
-
-// 配色方案：auto = 跟随主题与强调色；其余是内置方案的 id（只能选，不能配）。
-// 方案自带画布/表面/文字与强调色，改完即时生效
-constexpr const char* kConfigColorScheme = "appearance/color_scheme";
-constexpr const char* kConfigColorSchemeAuto = "auto";
-constexpr const char* kConfigColorSchemeDefault = kConfigColorSchemeAuto;
 
 // 标签条位置：top（顶部 Chrome 风格）/ left（左侧竖排），改完即时重建
 constexpr const char* kConfigTabPosition = "appearance/tab_position";

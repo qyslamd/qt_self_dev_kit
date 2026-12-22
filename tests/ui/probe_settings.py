@@ -100,47 +100,30 @@ override_text = client.widget(alias="override_label").properties().get("text", "
 check(override_text.startswith("命令行覆盖（--set）："), "覆盖说明标签不对: %s" % override_text)
 print("配置来源卡片正常")
 
-# --- 4. 外观：主题、配色方案、强调色、标签外观 ------------------------------
+# --- 4. 外观：主题与强调色联动 ---------------------------------------------
 client.widget(alias="settings_nav_appearance").click()
 check(wait_for(lambda: client.widget(alias="settings_stack").properties().get("currentIndex") == 0),
       "没有切回外观分类")
 time.sleep(0.25)
 
 theme = client.widget(alias="settings_theme", wait_active=False)
-scheme = client.widget(alias="settings_color_scheme", wait_active=False)
 accent = client.widget(alias="settings_accent", wait_active=False)
 tab_appearance = client.widget(alias="settings_tab_appearance", wait_active=False)
 ui_scale = client.widget(alias="settings_ui_scale", wait_active=False)
 
 theme_orig = int(theme.properties().get("currentIndex"))
-scheme_orig = int(scheme.properties().get("currentIndex"))
 accent_orig = int(accent.properties().get("currentIndex"))
 tab_orig = int(tab_appearance.properties().get("currentIndex"))
 scale_orig = int(ui_scale.properties().get("currentIndex"))
-scheme_count = int(scheme.properties().get("count") or 0)
 accent_count = int(accent.properties().get("count") or 0)
-check(scheme_count >= 1 and accent_count >= 48,
-      "配色或强调色下拉为空/选项不足: scheme=%d accent=%d" % (scheme_count, accent_count))
+check(accent_count >= 48, "强调色下拉为空/选项不足: %d" % accent_count)
 
 try:
-    scheme.set_property("currentIndex", 0)
     theme.set_property("currentIndex", 2)  # 暗色
     check(wait_for(lambda: bool(window.properties().get("darkTheme")), timeout=4.0),
           "切到暗色主题后 darkTheme 仍为 false")
-    check(wait_for(lambda: bool(scheme.properties().get("enabled"))),
-          "手动主题下配色方案应可用")
     check(wait_for(lambda: bool(accent.properties().get("enabled"))),
-          "选自动方案时强调色应可用")
-
-    if scheme_count > 1:
-        scheme.set_property("currentIndex", 1)
-        check(wait_for(lambda: int(scheme.properties().get("currentIndex")) == 1),
-              "配色方案没有切到第 1 项")
-        check(wait_for(lambda: not bool(accent.properties().get("enabled"))),
-              "选中内置配色方案后强调色应置灰")
-        scheme.set_property("currentIndex", 0)
-        check(wait_for(lambda: bool(accent.properties().get("enabled"))),
-              "切回自动方案后强调色应恢复可用")
+          "手动主题下强调色应可用")
 
     if accent_count > 1:
         chrome_before = window.properties().get("chromeColor")
@@ -156,16 +139,13 @@ try:
           "切到亮色主题后 darkTheme 仍为 true")
 
     theme.set_property("currentIndex", 0)  # 系统
-    check(wait_for(lambda: not bool(scheme.properties().get("enabled"))),
-          "系统主题下配色方案应置灰")
     check(wait_for(lambda: not bool(accent.properties().get("enabled"))),
           "系统主题下强调色应置灰")
 finally:
-    scheme.set_property("currentIndex", scheme_orig)
     accent.set_property("currentIndex", accent_orig)
     theme.set_property("currentIndex", theme_orig)
     time.sleep(0.4)
-print("主题、配色方案与强调色联动正常")
+print("主题与强调色联动正常")
 
 # --- 5. 标签外观即时换绘制实现 ---------------------------------------------
 tabs = funq_common.main_tabs(client)
