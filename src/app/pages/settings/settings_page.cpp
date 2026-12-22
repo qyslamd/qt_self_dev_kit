@@ -280,6 +280,21 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     accent_grid_->SetCurrentIndex(qMax(0, accent_grid_->IndexOfHex(accent)));
     layout->addWidget(accent_grid_);
 
+    auto* material_row = new QHBoxLayout();
+    material_row->addWidget(MakeRowLabel(QStringLiteral("窗口材质"), card));
+    material_row->addStretch(1);
+    auto* material =
+        new SegmentedSwitch({QStringLiteral("关闭"), QStringLiteral("云母"), QStringLiteral("亚克力")}, card);
+    material->setObjectName(QStringLiteral("settings-window-material"));
+    material->setToolTip(
+        QStringLiteral("云母（Mica）取桌面壁纸色调，亚克力（Acrylic）更通透；Win10 或不支持时回退到模糊背景"));
+    material->setAccessibleName(QStringLiteral("窗口材质"));
+    const QString material_value = ConfigManager::instance().get<QString>(
+        QString::fromLatin1(kConfigWindowMaterial), QString::fromLatin1(kConfigWindowMaterialDefault));
+    material->SetCurrentIndex(MaterialIndexFromSetting(material_value), false);
+    material_row->addWidget(material);
+    layout->addLayout(material_row);
+
     auto* font_row = new QHBoxLayout();
     font_row->addWidget(MakeRowLabel(QStringLiteral("界面字体"), card));
     font_row->addStretch(1);
@@ -300,20 +315,6 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     layout->addLayout(font_row);
     UpdateThemeControls();
 
-    auto* position_row = new QHBoxLayout();
-    position_row->addWidget(MakeRowLabel(QStringLiteral("标签位置"), card));
-    position_row->addStretch(1);
-    auto* position_switch =
-        new SegmentedSwitch({QStringLiteral("顶部"), QStringLiteral("左侧"), QStringLiteral("右侧")}, card);
-    position_switch->setObjectName(QStringLiteral("settings-tab-position"));
-    position_switch->setToolTip(QStringLiteral("顶部横向 / 左侧竖排 / 右侧竖排"));
-    position_switch->setAccessibleName(QStringLiteral("标签位置"));
-    const QString position = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigTabPosition),
-                                                                    QString::fromLatin1(kConfigTabPositionDefault));
-    position_switch->SetCurrentIndex(TabPositionIndexFromSetting(position), false);
-    position_row->addWidget(position_switch);
-    layout->addLayout(position_row);
-
     // 界面缩放：QT_SCALE_FACTOR 在 QApplication 之前注入，只能重启生效
     auto* scale_row = new QHBoxLayout();
     scale_row->addWidget(MakeRowLabel(QStringLiteral("界面缩放"), card));
@@ -332,6 +333,20 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     scale_row->addWidget(scale_combo);
     layout->addLayout(scale_row);
 
+    auto* position_row = new QHBoxLayout();
+    position_row->addWidget(MakeRowLabel(QStringLiteral("标签位置"), card));
+    position_row->addStretch(1);
+    auto* position_switch =
+        new SegmentedSwitch({QStringLiteral("顶部"), QStringLiteral("左侧"), QStringLiteral("右侧")}, card);
+    position_switch->setObjectName(QStringLiteral("settings-tab-position"));
+    position_switch->setToolTip(QStringLiteral("顶部横向 / 左侧竖排 / 右侧竖排"));
+    position_switch->setAccessibleName(QStringLiteral("标签位置"));
+    const QString position = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigTabPosition),
+                                                                    QString::fromLatin1(kConfigTabPositionDefault));
+    position_switch->SetCurrentIndex(TabPositionIndexFromSetting(position), false);
+    position_row->addWidget(position_switch);
+    layout->addLayout(position_row);
+
     auto* appearance_picker = new TabAppearancePicker(card);
     const QString tab_appearance = ConfigManager::instance().get<QString>(
         QString::fromLatin1(kConfigTabAppearance), QString::fromLatin1(kConfigTabAppearanceDefault));
@@ -348,21 +363,6 @@ QWidget* SettingsPage::BuildAppearanceCard() {
         ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigTabRipple), kConfigTabRippleDefault));
     ripple_row->addWidget(ripple);
     layout->addLayout(ripple_row);
-
-    auto* material_row = new QHBoxLayout();
-    material_row->addWidget(MakeRowLabel(QStringLiteral("窗口材质"), card));
-    material_row->addStretch(1);
-    auto* material =
-        new SegmentedSwitch({QStringLiteral("关闭"), QStringLiteral("云母"), QStringLiteral("亚克力")}, card);
-    material->setObjectName(QStringLiteral("settings-window-material"));
-    material->setToolTip(
-        QStringLiteral("云母（Mica）取桌面壁纸色调，亚克力（Acrylic）更通透；Win10 或不支持时回退到模糊背景"));
-    material->setAccessibleName(QStringLiteral("窗口材质"));
-    const QString material_value = ConfigManager::instance().get<QString>(
-        QString::fromLatin1(kConfigWindowMaterial), QString::fromLatin1(kConfigWindowMaterialDefault));
-    material->SetCurrentIndex(MaterialIndexFromSetting(material_value), false);
-    material_row->addWidget(material);
-    layout->addLayout(material_row);
 
     auto* banner_anchor_row = new QHBoxLayout();
     banner_anchor_row->addWidget(MakeRowLabel(QStringLiteral("横幅位置"), card));
