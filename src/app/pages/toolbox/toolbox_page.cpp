@@ -1,6 +1,7 @@
 #include "toolbox_page.h"
 
 #include "shared/hover_button.h"
+#include "shared/md3_button.h"
 #include "shared/no_shadow_combobox.h"
 #include "shared/quick_switch.h"
 #include "shared/toast.h"
@@ -43,14 +44,15 @@ ToolboxPage::ToolboxPage(QWidget* parent) : QWidget(parent) {
     root->setSpacing(14);
 
     root->addWidget(MakeLabel(QStringLiteral("控件工具箱"), QStringLiteral("toolbox-title"), this));
-    auto* desc = MakeLabel(QStringLiteral("通用自绘控件与临时提示示例：开关、悬停按钮、无阴影下拉、Toast 浮层。"
-                                          "配色取 QPalette，可直接拷到其它项目使用。"),
+    auto* desc = MakeLabel(QStringLiteral("通用自绘控件与临时提示示例：开关、悬停按钮、Material 3 按钮、无阴影下拉、"
+                                          "Toast 浮层。配色跟随当前主题，可直接拷到其它项目使用。"),
                            QStringLiteral("toolbox-desc"), this);
     desc->setWordWrap(true);
     root->addWidget(desc);
 
     root->addWidget(MakeSwitchCard());
     root->addWidget(MakeButtonCard());
+    root->addWidget(MakeMd3ButtonCard());
     root->addWidget(MakeComboCard());
     root->addWidget(MakeToastCard());
     root->addWidget(MakeNoteCard());
@@ -124,6 +126,62 @@ QWidget* ToolboxPage::MakeButtonCard() {
     };
     connect(primary, &QAbstractButton::clicked, this, count_click);
     connect(secondary, &QAbstractButton::clicked, this, count_click);
+    return card;
+}
+
+QWidget* ToolboxPage::MakeMd3ButtonCard() {
+    auto* card = MakeCard(this);
+    // 独立 objectName，避免插入新卡片打乱既有 toolbox-card-N 的别名路径
+    card->setObjectName(QStringLiteral("toolbox-md3-card"));
+    auto* layout = new QVBoxLayout(card);
+    layout->setContentsMargins(18, 16, 18, 16);
+    layout->setSpacing(10);
+    layout->addWidget(MakeSectionTitle(QStringLiteral("Material 3 按钮 Md3Button"), card));
+
+    struct VariantSpec {
+        const char* object_name;
+        const char* text;
+        Md3Button::Variant variant;
+        const char* tooltip;
+    };
+    const VariantSpec specs[] = {
+        {"toolbox-md3-filled", "填充", Md3Button::Variant::Filled, "Filled：主色实心容器"},
+        {"toolbox-md3-tonal", "色调", Md3Button::Variant::FilledTonal, "Filled Tonal：强调色浅底"},
+        {"toolbox-md3-elevated", "浮起", Md3Button::Variant::Elevated, "Elevated：卡片底加柔和阴影"},
+        {"toolbox-md3-outlined", "描边", Md3Button::Variant::Outlined, "Outlined：透明底加边框"},
+        {"toolbox-md3-text", "文本", Md3Button::Variant::Text, "Text：无容器文字按钮"},
+    };
+    auto* row = new QHBoxLayout();
+    row->setContentsMargins(0, 0, 0, 0);
+    row->setSpacing(10);
+    for (const VariantSpec& spec : specs) {
+        auto* button = new Md3Button(QString::fromUtf8(spec.text), card);
+        button->setObjectName(QString::fromLatin1(spec.object_name));
+        button->SetVariant(spec.variant);
+        button->setToolTip(QString::fromUtf8(spec.tooltip));
+        connect(button, &QAbstractButton::clicked, this, [this]() {
+            ++md3_clicks_;
+            md3_click_count_->setText(QStringLiteral("点击次数：%1").arg(md3_clicks_));
+        });
+        row->addWidget(button);
+    }
+    row->addStretch(1);
+    layout->addLayout(row);
+
+    auto* disabled_row = new QHBoxLayout();
+    disabled_row->setContentsMargins(0, 0, 0, 0);
+    disabled_row->setSpacing(10);
+    disabled_row->addWidget(MakeLabel(QStringLiteral("禁用态"), QStringLiteral("toolbox-row-label"), card));
+    auto* disabled = new Md3Button(QStringLiteral("描边"), card);
+    disabled->setObjectName(QStringLiteral("toolbox-md3-disabled"));
+    disabled->SetVariant(Md3Button::Variant::Outlined);
+    disabled->setEnabled(false);
+    disabled_row->addWidget(disabled);
+    disabled_row->addStretch(1);
+    layout->addLayout(disabled_row);
+
+    md3_click_count_ = MakeLabel(QStringLiteral("点击次数：0"), QStringLiteral("toolbox-md3-value"), card);
+    layout->addWidget(md3_click_count_);
     return card;
 }
 

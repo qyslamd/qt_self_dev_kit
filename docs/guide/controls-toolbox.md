@@ -4,14 +4,15 @@
 
 `控件工具箱` 一页把可复用的自绘控件和临时提示集中展示，Toast 浮层直接放在控件工具箱页的卡片里，不再单独占一个页面：
 
-- 开关、悬停按钮是自绘控件：动画与手绘元素 QSS 表达不了，所以继承
-  `QAbstractButton` 自己画，颜色从 `QPalette` 取
+- 开关、悬停按钮、Material 3 按钮是自绘控件：动画、水波纹、状态层与手绘元素
+  QSS 表达不了，所以继承 `QAbstractButton` 自己画
 - 下拉复用 `NoShadowQComboBox`：只解决系统弹窗阴影问题，外观仍交给 QSS
 - Toast 是宿主窗口上的浮层，不是页面子控件；切换页签、窗口缩放都跟随正确
 
 验证过的内容：
 
-- `funq_toolbox`：点亮开关、点两个按钮（计数到 2）、切换下拉，状态同步
+- `funq_toolbox`：点亮开关、点两个悬停按钮（计数到 2）、点五个 Md3Button（计数到 5）、
+  切换下拉，状态同步
 - `funq_toast`：在控件工具箱里点信息提示出现浮层且文案正确，2.8 秒后自动消失；错误提示
   文案切换正常
 
@@ -38,6 +39,19 @@
 
 坑：`paintEvent` 里不要起动画；动画只在 `enterEvent/leaveEvent` 触发，
 否则每帧重启动画，进度永远到不了 1。
+
+## Md3Button（`shared/md3_button.*`）
+
+- Material Design 3 的 Filled / FilledTonal / Elevated / Outlined / Text 五种变体
+- 悬停 0.08、键盘焦点 0.10、按下 0.10 的状态层叠加在容器之上；按下时从落点扩散
+  400ms 水波纹，裁剪到圆角路径内
+- 键盘 Tab 焦点画虚线环，鼠标点击得到的焦点不画；禁用态整体 0.38 透明度
+- 默认配色不写死 MD3 紫色，而是随主题令牌变化：Filled 用 `accent` / `accent.text`，
+  FilledTonal 用 `accent.soft`，Elevated 用 `card` + 柔和阴影，Outlined 用 `border`；
+  可用 `SetContainerColor` / `SetContentColor` / `SetStateLayerColor` / `SetOutlineColor` 覆盖，
+  切换变体会清空覆盖恢复主题默认
+- 固定高度 40，圆角默认全圆角（高度/2），可用 `SetCornerRadius` 改半径
+- 工具箱卡片 `toolbox-md3-card` 展示五种变体、禁用态和点击计数
 
 ## Toast（`shared/toast.*`）
 
@@ -69,6 +83,8 @@ void ShowToast(QWidget* host, const QString& text, ToastKind kind = ToastKind::k
 
 ```
 toolbox_page / toolbox_switch / toolbox_primary / toolbox_secondary / toolbox_combo
+toolbox_md3_filled / toolbox_md3_tonal / toolbox_md3_elevated / toolbox_md3_outlined /
+toolbox_md3_text / toolbox_md3_disabled / toolbox_md3_value
 toolbox_toast_info / toolbox_toast_success / toolbox_toast_warning / toolbox_toast_error
 toast_overlay
 ```

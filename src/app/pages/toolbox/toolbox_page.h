@@ -15,6 +15,7 @@ public:
 private:
     QWidget* MakeSwitchCard();
     QWidget* MakeButtonCard();
+    QWidget* MakeMd3ButtonCard();
     QWidget* MakeComboCard();
     QWidget* MakeToastCard();
     QWidget* MakeNoteCard();
@@ -22,8 +23,10 @@ private:
     QuickSwitch* switch_ = nullptr;
     QLabel* switch_state_ = nullptr;
     QLabel* click_count_ = nullptr;
+    QLabel* md3_click_count_ = nullptr;
     QLabel* combo_state_ = nullptr;
     int clicks_ = 0;
+    int md3_clicks_ = 0;
 };
 
 #endif  // QWIDGET_NEW_UI_TOOLBOX_PAGE_H_

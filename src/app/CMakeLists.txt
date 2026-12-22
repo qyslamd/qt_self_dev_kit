@@ -84,6 +84,8 @@ add_executable(${TARGET_NAME}
     shared/cursor_theme_manager.h
     shared/hover_button.cpp
     shared/hover_button.h
+    shared/md3_button.cpp
+    shared/md3_button.h
     shared/no_shadow_combobox.cpp
     shared/no_shadow_combobox.h
     shared/quick_switch.cpp

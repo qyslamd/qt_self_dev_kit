@@ -56,6 +56,13 @@ toolbox_primary = MainWindow::central-area::content-area::content-stack::toolbox
 toolbox_secondary = MainWindow::central-area::content-area::content-stack::toolbox-page-scroll::qt_scrollarea_viewport::toolbox-page::toolbox-card-1::toolbox-secondary
 toolbox_combo = MainWindow::central-area::content-area::content-stack::toolbox-page-scroll::qt_scrollarea_viewport::toolbox-page::toolbox-card-2::toolbox-combo
 toolbox_value = MainWindow::central-area::content-area::content-stack::toolbox-page-scroll::qt_scrollarea_viewport::toolbox-page::toolbox-card-1::toolbox-value
+toolbox_md3_value = MainWindow::central-area::content-area::content-stack::toolbox-page-scroll::qt_scrollarea_viewport::toolbox-page::toolbox-md3-card::toolbox-md3-value
+toolbox_md3_filled = MainWindow::central-area::content-area::content-stack::toolbox-page-scroll::qt_scrollarea_viewport::toolbox-page::toolbox-md3-card::toolbox-md3-filled
+toolbox_md3_tonal = MainWindow::central-area::content-area::content-stack::toolbox-page-scroll::qt_scrollarea_viewport::toolbox-page::toolbox-md3-card::toolbox-md3-tonal
+toolbox_md3_elevated = MainWindow::central-area::content-area::content-stack::toolbox-page-scroll::qt_scrollarea_viewport::toolbox-page::toolbox-md3-card::toolbox-md3-elevated
+toolbox_md3_outlined = MainWindow::central-area::content-area::content-stack::toolbox-page-scroll::qt_scrollarea_viewport::toolbox-page::toolbox-md3-card::toolbox-md3-outlined
+toolbox_md3_text = MainWindow::central-area::content-area::content-stack::toolbox-page-scroll::qt_scrollarea_viewport::toolbox-page::toolbox-md3-card::toolbox-md3-text
+toolbox_md3_disabled = MainWindow::central-area::content-area::content-stack::toolbox-page-scroll::qt_scrollarea_viewport::toolbox-page::toolbox-md3-card::toolbox-md3-disabled
 
 toolbox_toast_info = MainWindow::central-area::content-area::content-stack::toolbox-page-scroll::qt_scrollarea_viewport::toolbox-page::toolbox-toast-card::toolbox-toast-info
 toolbox_toast_success = MainWindow::central-area::content-area::content-stack::toolbox-page-scroll::qt_scrollarea_viewport::toolbox-page::toolbox-toast-card::toolbox-toast-success
