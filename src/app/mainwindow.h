@@ -1,8 +1,8 @@
 #ifndef QWIDGET_NEW_UI_MAINWINDOW_H_
 #define QWIDGET_NEW_UI_MAINWINDOW_H_
 
-#include "mainwindow_base.h"
 #include "shared/window_size_tracker.h"
+#include "shell/mainwindow_base.h"
 
 #include <QHash>
 #include <QIcon>

@@ -7,19 +7,20 @@
 #include "pages/controls/controls_page.h"
 #include "pages/grid/tile_grid_page.h"
 #include "pages/guide/tour_topics.h"
+#include "pages/help_doc/docs_viewer_page.h"
 #include "pages/home/home_page.h"
 #include "pages/ring/ring_page.h"
 #include "pages/settings/settings_page.h"
 #include "pages/tetris/tetris_page.h"
 #include "pages/toolbox/toolbox_page.h"
 #include "shared/toast.h"
+#include "shell/mainwindow_base.h"
 #include "tour/tour_bridge.h"
 #include "tour/tour_controller.h"
 #include "tour/tour_homepage.h"
 #include "tour/tour_overlay.h"
 #include "tour/tour_overlay_presenter.h"
 #include "tour/tour_widget_resolver.h"
-#include "widgets/help/docs_viewer_page.h"
 
 #include <QGuiApplication>
 #include <QLabel>

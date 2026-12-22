@@ -1,12 +1,12 @@
-#include "widgets/help/docs_viewer_page.h"
+#include "pages/help_doc/docs_viewer_page.h"
 
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"
 #include "qt_markdown_view.h"
 #include "shared/svg_icon.h"
 #include "shared/theme_style.h"
-#include "widgets/help/docs_sidebar.h"
-#include "widgets/help/image_lightbox.h"
+#include "pages/help_doc/docs_sidebar.h"
+#include "pages/help_doc/image_lightbox.h"
 
 #include <QAction>
 #include <QActionGroup>

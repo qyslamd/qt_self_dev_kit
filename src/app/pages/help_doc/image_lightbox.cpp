@@ -1,4 +1,4 @@
-#include "widgets/help/image_lightbox.h"
+#include "pages/help_doc/image_lightbox.h"
 
 #include <QFrame>
 #include <QGraphicsPixmapItem>

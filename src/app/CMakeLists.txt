@@ -102,8 +102,8 @@ add_executable(${TARGET_NAME}
     shared/tour_theme_bridge.cpp
     shared/tour_theme_bridge.h
     shared/window_size_tracker.h
-    shell/mainwindow.cpp
-    shell/mainwindow.h
+    mainwindow.cpp
+    mainwindow.h
     shell/banner.cpp
     shell/mainwindow_base.cpp
     shell/mainwindow_base.h
@@ -115,19 +115,19 @@ add_executable(${TARGET_NAME}
     shell/titlebar.h
     shell/systembutton.cpp
     shell/systembutton.h
-    widgets/help/docs_catalog.cpp
-    widgets/help/docs_catalog.h
-    widgets/help/docs_navigation_history.h
-    widgets/help/docs_reader_style.cpp
-    widgets/help/docs_reader_style.h
-    widgets/help/docs_sidebar.cpp
-    widgets/help/docs_sidebar.h
-    widgets/help/docs_viewer_page.cpp
-    widgets/help/docs_viewer_page.h
-    widgets/help/image_lightbox.cpp
-    widgets/help/image_lightbox.h
-    widgets/help/markdown_outline_widget.cpp
-    widgets/help/markdown_outline_widget.h
+    pages/help_doc/docs_catalog.cpp
+    pages/help_doc/docs_catalog.h
+    pages/help_doc/docs_navigation_history.h
+    pages/help_doc/docs_reader_style.cpp
+    pages/help_doc/docs_reader_style.h
+    pages/help_doc/docs_sidebar.cpp
+    pages/help_doc/docs_sidebar.h
+    pages/help_doc/docs_viewer_page.cpp
+    pages/help_doc/docs_viewer_page.h
+    pages/help_doc/image_lightbox.cpp
+    pages/help_doc/image_lightbox.h
+    pages/help_doc/markdown_outline_widget.cpp
+    pages/help_doc/markdown_outline_widget.h
     resources/app.qrc)
 
 # src/app 内用 "pages/..."、"shared/..." 这类顶层包含；src 给 "funq_embed/..."

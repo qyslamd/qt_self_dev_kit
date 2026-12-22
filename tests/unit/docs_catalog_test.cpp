@@ -1,4 +1,4 @@
-#include "widgets/help/docs_catalog.h"
+#include "pages/help_doc/docs_catalog.h"
 
 #include <QDir>
 #include <QFile>

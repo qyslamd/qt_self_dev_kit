@@ -1,6 +1,6 @@
 #include "pages/guide/tour_topics.h"
 
-#include "shell/mainwindow.h"
+#include "mainwindow.h"
 #include "tour/tour_catalog.h"
 #include "tour/tour_controller.h"
 

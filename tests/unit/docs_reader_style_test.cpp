@@ -1,4 +1,4 @@
-#include "widgets/help/docs_reader_style.h"
+#include "pages/help_doc/docs_reader_style.h"
 
 #include <gtest/gtest.h>
 

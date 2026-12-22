@@ -1,11 +1,11 @@
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"
 #include "funq_embed/funq_embed.h"
+#include "mainwindow.h"
 #include "shared/click_feedback.h"
 #include "shared/cursor_theme_manager.h"
 #include "shared/theme_style.h"
 #include "shared/tour_theme_bridge.h"
-#include "shell/mainwindow.h"
 #include "tour/tour_style.h"
 
 #include <QApplication>

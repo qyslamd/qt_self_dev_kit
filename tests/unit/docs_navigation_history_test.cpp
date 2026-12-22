@@ -1,4 +1,4 @@
-#include "widgets/help/docs_navigation_history.h"
+#include "pages/help_doc/docs_navigation_history.h"
 
 #include <gtest/gtest.h>
 

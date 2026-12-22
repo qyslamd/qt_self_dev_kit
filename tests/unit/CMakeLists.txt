@@ -82,7 +82,7 @@ add_unit_test(NAME tab_palette_test
 add_unit_test(NAME docs_catalog_test
     SOURCES
         docs_catalog_test.cpp
-        "${CMAKE_SOURCE_DIR}/src/app/widgets/help/docs_catalog.cpp"
+        "${CMAKE_SOURCE_DIR}/src/app/pages/help_doc/docs_catalog.cpp"
     INCLUDES
         "${CMAKE_SOURCE_DIR}/src/app"
     QT_MODULES Core)
@@ -97,7 +97,7 @@ add_unit_test(NAME docs_navigation_history_test
 add_unit_test(NAME docs_reader_style_test
     SOURCES
         docs_reader_style_test.cpp
-        "${CMAKE_SOURCE_DIR}/src/app/widgets/help/docs_reader_style.cpp"
+        "${CMAKE_SOURCE_DIR}/src/app/pages/help_doc/docs_reader_style.cpp"
     INCLUDES
         "${CMAKE_SOURCE_DIR}/src/app"
     QT_MODULES Gui Core)
@@ -105,7 +105,7 @@ add_unit_test(NAME docs_reader_style_test
 add_unit_test(NAME markdown_outline_widget_test
     SOURCES
         markdown_outline_widget_test.cpp
-        "${CMAKE_SOURCE_DIR}/src/app/widgets/help/markdown_outline_widget.cpp"
+        "${CMAKE_SOURCE_DIR}/src/app/pages/help_doc/markdown_outline_widget.cpp"
     INCLUDES
         "${CMAKE_SOURCE_DIR}/src/app"
         "${CMAKE_SOURCE_DIR}/src/qt_markdown_view"

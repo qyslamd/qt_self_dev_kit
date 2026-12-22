@@ -1,4 +1,4 @@
-#include "widgets/help/docs_sidebar.h"
+#include "pages/help_doc/docs_sidebar.h"
 
 #include "markdown_outline_widget.h"
 

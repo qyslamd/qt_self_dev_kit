@@ -1,4 +1,4 @@
-#include "widgets/help/markdown_outline_widget.h"
+#include "pages/help_doc/markdown_outline_widget.h"
 
 #include <QApplication>
 #include <QTreeWidgetItem>

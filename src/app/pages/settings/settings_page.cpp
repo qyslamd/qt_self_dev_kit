@@ -3,6 +3,7 @@
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"
 #include "funq_embed/funq_embed.h"
+#include "mainwindow.h"
 #include "pages/settings/accent_color_grid.h"
 #include "pages/settings/funq_demo_panel.h"
 #include "pages/settings/tab_appearance_picker.h"
@@ -10,7 +11,6 @@
 #include "shared/quick_switch.h"
 #include "shared/segmented_switch.h"
 #include "shared/theme_style.h"
-#include "shell/mainwindow.h"
 
 #include <QFrame>
 #include <QHBoxLayout>
