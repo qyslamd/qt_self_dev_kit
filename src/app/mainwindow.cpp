@@ -5,6 +5,7 @@
 #include "funq_embed/funq_embed.h"
 #include "pages/about/about_page.h"
 #include "pages/controls/controls_page.h"
+#include "pages/gauges/gauges_page.h"
 #include "pages/grid/tile_grid_page.h"
 #include "pages/guide/tour_topics.h"
 #include "pages/help_doc/docs_viewer_page.h"
@@ -130,6 +131,9 @@ void MainWindow::InitHomePage() {
         {QStringLiteral("controls"), QStringLiteral("Fluent 控件"),
          QStringLiteral("进度条、日期时间选择器、图表与平滑滚动的本仓移植演示。"),
          QIcon(QStringLiteral(":/icons/toolbox.svg")), [this]() { return new ControlsPage(this); }},
+        {QStringLiteral("gauges"), QStringLiteral("仪表盘"),
+         QStringLiteral("仪表盘族与自绘进度条：圆弧、圆环、半圆、指针、姿态仪等主题适配控件。"),
+         QIcon(QStringLiteral(":/icons/gauge.svg")), [this]() { return new GaugesPage(this); }},
         {QStringLiteral("docs"), QStringLiteral("文档中心"),
          QStringLiteral("应用内 Markdown 文档阅读器：文档树、大纲、查找、缩放与阅读外观。"),
          QIcon(QStringLiteral(":/icons/markdown.svg")), [this]() { return new DocsViewerPage(this); }, false},
@@ -295,6 +299,7 @@ void MainWindow::OpenPage(const QString& id) {
                      "donut",
                      "tilegrid",
                      "controls",
+                     "gauges",
                      "docs",
                      "about",
                      "settings",

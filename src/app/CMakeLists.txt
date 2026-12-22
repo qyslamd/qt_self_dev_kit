@@ -26,6 +26,8 @@ add_executable(${TARGET_NAME}
     pages/grid/tile_grid_page.h
     pages/grid/tile_grid_widget.cpp
     pages/grid/tile_grid_widget.h
+    pages/gauges/gauges_page.cpp
+    pages/gauges/gauges_page.h
     pages/ring/bagua_wheel.cpp
     pages/ring/bagua_wheel.h
     pages/ring/donut_menu.cpp
@@ -58,6 +60,31 @@ add_executable(${TARGET_NAME}
     pages/tetris/tetris_page.h
     pages/toolbox/toolbox_page.cpp
     pages/toolbox/toolbox_page.h
+    shared/arc_gauge.cpp
+    shared/arc_gauge.h
+    shared/attitude_indicator.cpp
+    shared/attitude_indicator.h
+    shared/circle_progress.cpp
+    shared/circle_progress.h
+    shared/dot_circle_progress.cpp
+    shared/dot_circle_progress.h
+    shared/gauge_base.cpp
+    shared/gauge_base.h
+    shared/half_gauge.cpp
+    shared/half_gauge.h
+    shared/hourglass_progress.cpp
+    shared/hourglass_progress.h
+    shared/needle_gauge.cpp
+    shared/needle_gauge.h
+    shared/progress_base.cpp
+    shared/progress_base.h
+    shared/ring_gauge.cpp
+    shared/ring_gauge.h
+    shared/theme_paint.h
+    shared/water_progress.cpp
+    shared/water_progress.h
+    shared/win10_progress.cpp
+    shared/win10_progress.h
     shared/click_feedback.cpp
     shared/click_feedback.h
     shared/calendar_picker.cpp

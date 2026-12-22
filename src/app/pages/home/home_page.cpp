@@ -14,7 +14,7 @@ struct TilePreset {
     TileTone tone = TileTone::Surface;
 };
 
-// 首页磁贴尺寸按页面权重分配；11 项合计 19 格，排进 7x3 网格
+// 首页磁贴尺寸按页面权重分配；12 项合计 20 格，排进 7x3 网格
 TilePreset PresetFor(const QString& id) {
     if (id == QLatin1String("guide")) {
         return TilePreset{2, 2, TileTone::Accent};

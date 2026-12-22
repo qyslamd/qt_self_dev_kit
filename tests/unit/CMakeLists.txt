@@ -157,6 +157,8 @@ funq_tests_add_probe(NAME funq_settings PORT 9032 TIMEOUT 150
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_settings.py")
 funq_tests_add_probe(NAME funq_controls PORT 9043 TIMEOUT 240
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_controls.py")
+funq_tests_add_probe(NAME funq_gauges PORT 9045 TIMEOUT 120
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_gauges.py")
 funq_tests_add_probe(NAME funq_docs PORT 9044 TIMEOUT 120
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_docs.py")
 funq_tests_add_probe(NAME funq_tooltip PORT 9034 TIMEOUT 60

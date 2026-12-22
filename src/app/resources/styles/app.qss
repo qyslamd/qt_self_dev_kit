@@ -374,7 +374,9 @@ BannerBar[bannerKind="action"] > QLabel {
 #radial-inspector,
 #radial-v1-inspector,
 #bagua-inspector,
-#tile-grid-inspector {
+#tile-grid-inspector,
+#gauges-inspector,
+#gauges-progress-inspector {
     background-color: transparent;
     border: none;
 }
@@ -382,7 +384,9 @@ BannerBar[bannerKind="action"] > QLabel {
 #radial-inspector-panel,
 #radial-v1-inspector-panel,
 #bagua-inspector-panel,
-#tile-grid-inspector-panel {
+#tile-grid-inspector-panel,
+#gauges-inspector-panel,
+#gauges-progress-inspector-panel {
     background-color: @card;
     border: 1px solid @border;
     border-radius: @radius-lg;
@@ -626,6 +630,61 @@ QScrollArea[pageScroll="true"] QScrollBar:horizontal {
 #controls-scroll-row {
     color: @ink;
     font-size: @font-body;
+}
+
+/* ---------- 仪表盘页 ---------- */
+#gauges-page {
+    background-color: transparent;
+}
+
+#gauges-title {
+    color: @ink;
+    font-size: @font-heading;
+    font-weight: 600;
+}
+
+#gauges-desc {
+    color: @ink-muted;
+    font-size: @font-body;
+}
+
+#gauges-card, #gauges-progress-card {
+    background-color: @card;
+    border: 1px solid @border;
+    border-radius: @radius-lg;
+}
+
+#gauges-section-title {
+    color: @ink;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#gauges-note, #gauges-caption {
+    color: @ink-muted;
+    font-size: @font-caption;
+}
+
+#gauges-row-label {
+    color: @ink;
+    font-size: @font-body;
+}
+
+QLabel[gaugeRole="field"] {
+    color: @ink-muted;
+    font-size: @font-caption;
+}
+
+QLabel[gaugeRole="value"] {
+    color: @ink;
+    font-size: @font-caption;
+    font-weight: 600;
+}
+
+QToolButton[gaugeRole="color"] {
+    text-align: left;
+    font-family: Consolas, monospace;
+    font-size: 11px;
 }
 
 /* 日期 / 时间选择器：三段按钮共用一层外框 */
@@ -872,13 +931,17 @@ QMainWindow[backdrop="true"] #radial-inspector-panel,
 QMainWindow[backdrop="true"] #radial-v1-inspector-panel,
 QMainWindow[backdrop="true"] #bagua-inspector-panel,
 QMainWindow[backdrop="true"] #tile-grid-inspector-panel,
+QMainWindow[backdrop="true"] #gauges-inspector-panel,
+QMainWindow[backdrop="true"] #gauges-progress-inspector-panel,
 QMainWindow[backdrop="true"] #guide-card,
 QMainWindow[backdrop="true"] #toolbox-card,
 QMainWindow[backdrop="true"] #toolbox-toast-card,
 QMainWindow[backdrop="true"] #controls-progress-card,
 QMainWindow[backdrop="true"] #controls-datetime-card,
 QMainWindow[backdrop="true"] #controls-chart-card,
-QMainWindow[backdrop="true"] #controls-scroll-card {
+QMainWindow[backdrop="true"] #controls-scroll-card,
+QMainWindow[backdrop="true"] #gauges-card,
+QMainWindow[backdrop="true"] #gauges-progress-card {
     background-color: @glass-card;
 }
 

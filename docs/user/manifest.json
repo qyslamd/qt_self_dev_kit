@@ -46,6 +46,11 @@
       "category": "控件指南"
     },
     {
+      "title": "仪表盘族与自绘进度条",
+      "file": "guide/gauges-progress.md",
+      "category": "控件指南"
+    },
+    {
       "title": "关于页字标：半色调大字",
       "file": "guide/about-banner.md",
       "category": "控件指南"

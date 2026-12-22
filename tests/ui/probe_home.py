@@ -26,7 +26,7 @@ def suffix_widget(suffix, wait_active=False):
 
 
 tabs = funq_common.main_tabs(client)
-expected_pages = ("引导演示", "控件工具箱", "俄罗斯方块", "环形菜单", "磁贴网格", "Fluent 控件", "文档中心", "关于", "设置")
+expected_pages = ("引导演示", "控件工具箱", "俄罗斯方块", "环形菜单", "磁贴网格", "Fluent 控件", "仪表盘", "文档中心", "关于", "设置")
 check("首页" in tabs.tab_texts(), "首页标签不存在")
 
 # --- 1. 添加所有页面 ---------------------------------------------------------
