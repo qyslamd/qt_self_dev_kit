@@ -33,6 +33,7 @@ def find_path(paths, name):
 
 
 client = funq_common.connect()
+window = client.widget(alias="window", wait_active=False)
 paths = funq_common.flatten(client.widgets_list())
 print("控件路径 %d 个：" % len(paths))
 
@@ -69,17 +70,24 @@ time.sleep(0.3)
 # 标签位置 / 标题栏布局按钮这一段会写真实配置（即时生效并落盘），
 # 统一包在 preserved_combo 里：途中断言失败或 Ctrl+C 也会把 tab_position 还原
 with funq_common.preserved_combo(client, "settings_tab_position") as original_pos:
-    # 标签位置即时生效：切换后中央区重建，左侧底板出现/消失
+    # 标签位置即时生效：顶部 / 左侧 / 右侧循环切换，中央区重建、侧栏底板出现或消失
+    position_names = {0: "top", 1: "left", 2: "right"}
+    position_labels = {"top": "顶部", "left": "左侧", "right": "右侧"}
     position = client.widget(alias="settings_tab_position")
-    position.set_property("currentIndex", 1 - original_pos)
-    paths_pos = wait_stable()
-    switched_left = any(path.endswith("tab-side-panel") for path in paths_pos)
-    if switched_left != ((1 - original_pos) == 1):
-        raise SystemExit("标签位置没有即时生效")
-    tabs_now = client.widget(path=find_path(paths_pos, "main-tabs"))
-    if not tabs_now.properties().get("visible"):
-        raise SystemExit("切换位置后标签条不可见")
-    print("标签位置即时生效：%s（无需重启）" % ("左侧" if switched_left else "顶部"))
+    for index in (1, 2, 0):
+        position.set_property("currentIndex", index)
+        paths_pos = wait_stable()
+        expected_pos = position_names[index]
+        if window.properties().get("tabPosition") != expected_pos:
+            raise SystemExit("标签位置没有即时生效: %r != %r"
+                             % (window.properties().get("tabPosition"), expected_pos))
+        has_side = any(path.endswith("tab-side-panel") for path in paths_pos)
+        if has_side != (index != 0):
+            raise SystemExit("标签位置 %s 的侧栏显隐不对" % expected_pos)
+        tabs_now = client.widget(path=find_path(paths_pos, "main-tabs"))
+        if not tabs_now.properties().get("visible"):
+            raise SystemExit("切换位置后标签条不可见")
+        print("标签位置即时生效：%s（无需重启）" % position_labels[expected_pos])
 
     # 还原标签位置
     position = client.widget(alias="settings_tab_position")
@@ -89,14 +97,16 @@ with funq_common.preserved_combo(client, "settings_tab_position") as original_po
     if not tabs_back.properties().get("visible"):
         raise SystemExit("切回原位置后标签条不可见")
 
-    # 标题栏按钮：切换标签位置；左侧模式下再验证侧栏收起/展开
-    at_left_before = any(p.endswith("tab-side-panel") for p in paths_after)
+    # 标题栏按钮：循环切换标签位置；竖排时再验证侧栏收起/展开
+    before_pos = window.properties().get("tabPosition")
     client.widget(alias="layout_button").click()
     paths_btn = wait_stable()
-    at_left_after = any(p.endswith("tab-side-panel") for p in paths_btn)
-    if at_left_after == at_left_before:
-        raise SystemExit("标题栏布局按钮没有切换标签位置")
-    if at_left_after:
+    after_pos = window.properties().get("tabPosition")
+    expected_next = {"top": "left", "left": "right", "right": "top"}[before_pos]
+    if after_pos != expected_next:
+        raise SystemExit("标题栏布局按钮没有切到下一位置: %r -> %r" % (before_pos, after_pos))
+    vertical_after = after_pos in ("left", "right")
+    if vertical_after:
         pin = client.widget(alias="side_pin_button", wait_active=False)
         pin.click()
         time.sleep(0.6)
@@ -108,8 +118,12 @@ with funq_common.preserved_combo(client, "settings_tab_position") as original_po
             raise SystemExit("侧栏固定按钮没有展开侧栏")
     elif any(path.endswith("side-pin-button") for path in paths_btn):
         raise SystemExit("顶部模式不应有侧栏固定按钮")
-    client.widget(alias="layout_button").click()
-    time.sleep(0.9)
+
+    # 显式切回原位置并等重建结束，后面的拖动标签断言看到稳定的标签条
+    position = client.widget(alias="settings_tab_position")
+    position.set_property("currentIndex", original_pos)
+    wait_stable()
+    time.sleep(0.3)
     print("标题栏按钮：布局切换与侧栏收起/展开正常")
 
 # 主题三态即时生效：系统 / 亮色 / 暗色，点分段就切换，不弹重启提示条。

@@ -54,6 +54,11 @@ bool IsVertical(const QStyleOptionTab* tab) {
            shape == QTabBar::TriangularEast;
 }
 
+bool IsRightSide(const QStyleOptionTab* tab) {
+    const auto shape = static_cast<QTabBar::Shape>(tab->shape);
+    return shape == QTabBar::RoundedEast || shape == QTabBar::TriangularEast;
+}
+
 // ============================ 胶囊（chrome） ============================
 class ChromeTabAppearance : public TabAppearance {
 public:
@@ -145,26 +150,32 @@ public:
     // 形成「从内容区伸出来的标签」。第一项上方没有空间，改为顶满
     static QPainterPath ChromeVerticalPath(const QStyleOptionTab* tab) {
         const bool first = tab->position == QStyleOptionTab::Beginning || tab->position == QStyleOptionTab::OnlyOneTab;
-        const QRectF rect = QRectF(tab->rect).adjusted(4, first ? 0 : 3, 0, -3);
+        const bool at_right = IsRightSide(tab);
+        const QRectF tab_rect = tab->rect;
+        const QRectF rect = tab_rect.adjusted(4, first ? 0 : 3, 0, -3);
         const qreal radius = kCornerRadius;
         const qreal fillet = 12.0;
         const qreal k = 0.45 * fillet;
+        // 左侧停靠时右侧向内容区漫出；右侧停靠水平镜像，左侧向内容区漫出
+        const qreal mirror_axis = tab_rect.center().x() * 2.0;
+        const auto x = [at_right, mirror_axis](qreal value) { return at_right ? mirror_axis - value : value; };
 
         QPainterPath path;
-        path.moveTo(rect.left() + radius, rect.top());
+        path.moveTo(x(rect.left() + radius), rect.top());
         if (first) {
-            path.lineTo(rect.right(), rect.top());
+            path.lineTo(x(rect.right()), rect.top());
         } else {
-            path.lineTo(rect.right() - fillet, rect.top());
-            path.cubicTo(rect.right() - k, rect.top(), rect.right(), rect.top() - k, rect.right(), rect.top() - fillet);
+            path.lineTo(x(rect.right() - fillet), rect.top());
+            path.cubicTo(x(rect.right() - k), rect.top(), x(rect.right()), rect.top() - k, x(rect.right()),
+                         rect.top() - fillet);
         }
-        path.lineTo(rect.right(), rect.bottom() + fillet);
-        path.cubicTo(rect.right(), rect.bottom() + k, rect.right() - k, rect.bottom(), rect.right() - fillet,
+        path.lineTo(x(rect.right()), rect.bottom() + fillet);
+        path.cubicTo(x(rect.right()), rect.bottom() + k, x(rect.right() - k), rect.bottom(), x(rect.right() - fillet),
                      rect.bottom());
-        path.lineTo(rect.left() + radius, rect.bottom());
-        path.quadTo(rect.left(), rect.bottom(), rect.left(), rect.bottom() - radius);
-        path.lineTo(rect.left(), rect.top() + radius);
-        path.quadTo(rect.left(), rect.top(), rect.left() + radius, rect.top());
+        path.lineTo(x(rect.left() + radius), rect.bottom());
+        path.quadTo(x(rect.left()), rect.bottom(), x(rect.left()), rect.bottom() - radius);
+        path.lineTo(x(rect.left()), rect.top() + radius);
+        path.quadTo(x(rect.left()), rect.top(), x(rect.left() + radius), rect.top());
         path.closeSubpath();
         return path;
     }

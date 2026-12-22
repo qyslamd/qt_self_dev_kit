@@ -5,8 +5,8 @@
 #
 # 路径为什么稳定：MainWindowBase 给中央区和内容容器固定了 objectName
 # （central-area / content-area），页面栈固定叫 content-stack，页面各自
-# 也有 objectName，所以顶部标签与左侧标签两种布局下路径一致。
-# 唯一会变的是标签条本身：它会在标题栏与左侧面板之间搬，见文件末尾。
+# 也有 objectName，所以顶部标签与左/右侧标签布局下路径一致。
+# 唯一会变的是标签条本身：它会在标题栏与侧边面板之间搬，见文件末尾。
 #
 # 新增页面/控件时顺手补一条，探针和 funq 脚本就能直接用别名驱动。
 
@@ -95,11 +95,11 @@ tetris_next = MainWindow::central-area::content-area::content-stack::tetris-page
 tetris_start_button = MainWindow::central-area::content-area::content-stack::tetris-page-scroll::qt_scrollarea_viewport::tetris-page::tetris-side-card::tetris-start-button
 tetris_pause_button = MainWindow::central-area::content-area::content-stack::tetris-page-scroll::qt_scrollarea_viewport::tetris-page::tetris-side-card::tetris-pause-button
 
-# 左侧标签模式专有：底板与收起按钮
+# 左右竖排标签模式专有：底板与收起按钮
 side_panel = MainWindow::central-area::tab-side-panel
 
-# 标签条会随配置搬家，两个位置各留一条；脚本要位置无关时按 objectName
-# 后缀扫（main-tabs），不要固定用某一条。
+# 标签条会随配置搬家：顶部在标题栏里，左侧和右侧共用侧边面板那条。
+# 脚本要位置无关时按 objectName 后缀扫（main-tabs），不要固定用某一条。
 tabs_top = MainWindow::title-bar::title-extra::TabScrollFrame::tab-scroll-view::main-tabs
 tabs_left = MainWindow::central-area::tab-side-panel::TabScrollFrame::tab-scroll-view::main-tabs
 

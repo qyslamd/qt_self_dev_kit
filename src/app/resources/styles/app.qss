@@ -828,6 +828,11 @@ QMainWindow[backdrop="true"] {
     border-right: 1px solid @border;
 }
 
+#tab-side-panel[backdrop="true"][drawer="true"][anchor="right"] {
+    border-right: none;
+    border-left: 1px solid @border;
+}
+
 /* 材质下侧栏是透明底，固定按钮的已选中态不能再压暗强调色：
    深色底配深色图标读不清；改成和设置页选中项一致的浅强调色底 */
 #tab-side-panel[backdrop="true"] QToolButton#side-pin-button:checked,

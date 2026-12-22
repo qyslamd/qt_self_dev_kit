@@ -63,6 +63,16 @@ class Demo:
         # 真的点两下：先点开下拉框，再点列表里那一项（通用逻辑在 funq_kit）
         select_combo_row(self.client, self.client.widget(alias=alias), index)
 
+    def pick_segmented(self, alias, index):
+        # 分段控件按段中心点一下；主题/标签位置这类三态切换都走这里
+        widget = self.client.widget(alias=alias, wait_active=False)
+        props = widget.properties()
+        width, height = props.get("width"), props.get("height")
+        count = int(props.get("count") or 3)
+        x = int(width * (index + 0.5) / count)
+        y = height // 2
+        widget.drag_n_drop(src_pos=(x, y), dest_pos=(x, y))
+
     def pick_accent(self, index):
         # 强调色是色块网格，直接点击对应的色块按钮
         suffix = "::settings-accent-swatch-%d" % index
@@ -72,10 +82,9 @@ class Demo:
         self.client.widget(path=path).click()
 
     def tab_position_name(self):
-        # 标签位置以界面为准：标题栏里挂的就是顶部，侧栏里挂的就是左侧。
-        # 设置页的下拉框不会跟着别处改的配置自动刷新，读它不可靠
-        paths = funq_common.flatten(self.client.widgets_list())
-        return "左侧" if any(p.endswith("tab-side-panel") for p in paths) else "顶部"
+        # 标签位置以窗口状态为准：设置页的下拉框不会跟着别处改的配置自动刷新，读它不可靠
+        pos = self.client.widget(alias="window", wait_active=False).properties().get("tabPosition")
+        return {"top": "顶部", "left": "左侧", "right": "右侧"}.get(pos, "顶部")
 
     def main_tabs(self):
         paths = funq_common.flatten(self.client.widgets_list())
@@ -195,16 +204,23 @@ class Demo:
                 raise SystemExit("点布局按钮后标签位置没有变化")
             self.report("点标题栏按钮，标签从「%s」切到「%s」" % (was, now))
             self.pause()
-            layout_button = self.client.widget(alias="layout_button")
-            layout_button.click()
-            time.sleep(1.0)
+            for _ in range(2):
+                layout_button = self.client.widget(alias="layout_button")
+                layout_button.click()
+                time.sleep(1.0)
+                if self.tab_position_name() == was:
+                    break
             if self.tab_position_name() != was:
-                raise SystemExit("再点一次没有切回原位置")
+                raise SystemExit("继续点布局按钮没有切回原位置")
             self.pause()
 
-            self.pick_combo("settings_tab_position", 1 - position_before)
+            target_pos = (position_before + 1) % 3
+            self.pick_segmented("settings_tab_position", target_pos)
             time.sleep(0.8)
-            self.report("设置页下拉切到「%s」" % self.tab_position_name())
+            if int(position.properties().get("currentIndex")) != target_pos:
+                raise SystemExit("点标签位置分段后 currentIndex=%r，期望 %d"
+                                 % (position.properties().get("currentIndex"), target_pos))
+            self.report("设置页分段切到「%s」" % self.tab_position_name())
             self.pause()
         finally:
             position.set_property("currentIndex", position_before)

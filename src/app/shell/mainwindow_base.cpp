@@ -144,11 +144,17 @@ private:
     }
 };
 
-// 标签条：固定标签、不带关闭按钮；位置（顶部 / 左侧）由配置决定
-void ConfigureTabBar(QTabBar* bar, bool at_left, bool backdrop) {
+// 标签条：固定标签、不带关闭按钮；位置（顶部 / 左侧 / 右侧）由配置决定
+void ConfigureTabBar(QTabBar* bar, const QString& tab_position, bool backdrop) {
     ReloadTabAppearance();
     bar->setObjectName(QStringLiteral("main-tabs"));
-    bar->setShape(at_left ? QTabBar::RoundedWest : QTabBar::RoundedNorth);
+    if (tab_position == QLatin1String(kAppearanceTabPositionLeft)) {
+        bar->setShape(QTabBar::RoundedWest);
+    } else if (tab_position == QLatin1String(kAppearanceTabPositionRight)) {
+        bar->setShape(QTabBar::RoundedEast);
+    } else {
+        bar->setShape(QTabBar::RoundedNorth);
+    }
     bar->setMovable(true);
     bar->setTabsClosable(false);
     bar->setExpanding(false);
@@ -446,10 +452,16 @@ void MainWindowBase::BuildUi() {
         banner_host_->setParent(nullptr);
     }
 
-    // 标签位置由配置决定，只存在一个标签条：顶部 Chrome 风格或左侧竖排
+    // 标签位置由配置决定，只存在一个标签条：顶部 Chrome 风格或左/右侧竖排
     const QString tab_position = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigTabPosition),
                                                                         QString::fromLatin1(kConfigTabPositionDefault));
     const bool tabs_at_left = tab_position == QLatin1String(kAppearanceTabPositionLeft);
+    const bool tabs_at_right = tab_position == QLatin1String(kAppearanceTabPositionRight);
+    const bool vertical_tabs = tabs_at_left || tabs_at_right;
+    side_panel_at_right_ = tabs_at_right;
+    tab_position_ = tabs_at_right ? QString::fromLatin1(kAppearanceTabPositionRight)
+                                  : (tabs_at_left ? QString::fromLatin1(kAppearanceTabPositionLeft)
+                                                  : QString::fromLatin1(kAppearanceTabPositionTop));
 
     auto* central = new QWidget(this);
     // 固定名字：funq 别名表用稳定路径定位页面
@@ -459,7 +471,7 @@ void MainWindowBase::BuildUi() {
     central_area_layout->setSpacing(0);
 
     auto* tabs = new QTabBar();
-    ConfigureTabBar(tabs, tabs_at_left, backdrop_active_);
+    ConfigureTabBar(tabs, tab_position_, backdrop_active_);
     for (const PageEntry& entry : pages_) {
         tabs->addTab(entry.title);
     }
@@ -499,15 +511,15 @@ void MainWindowBase::BuildUi() {
     // 标签条变宽变窄（侧栏收起/展开）时按钮要跟着重新贴边
     tabs->installEventFilter(this);
 
-    title_bar_->SetLayoutAtLeft(tabs_at_left);
+    title_bar_->SetLayoutPosition(tab_position_);
     title_bar_->setProperty("fullAccent", true);
     title_bar_->SetBackdropActive(backdrop_active_);
 
-    if (tabs_at_left) {
-        // 只记模式：qv 边留白由 UpdateStackInsets 统一写，避免重建时写两遂
-        stack_canvas_inset_ = QMargins(0, 4, 4, 4);
-        // 横幅和卡片共用右侧留白，右边才能对齐
-        banner_margins_ = QMargins(0, 0, 4, 0);
+    if (vertical_tabs) {
+        // 只记模式：四边留白由 UpdateStackInsets 统一写，避免重建时写两遍
+        stack_canvas_inset_ = tabs_at_right ? QMargins(4, 4, 0, 4) : QMargins(0, 4, 4, 4);
+        // 横幅和卡片共用侧栏对侧留白，两边才能对齐
+        banner_margins_ = tabs_at_right ? QMargins(4, 0, 0, 0) : QMargins(0, 0, 4, 0);
         // 竖标签做成可收起的抽屉：布局里只占一条窄活动栏，面板从窗口顶边
         // 悬在标题栏和内容之上，展开时只动它自己的宽度。
         // 标签不在标题栏里，标题栏空着，正好把应用标题显示出来
@@ -522,7 +534,9 @@ void MainWindowBase::BuildUi() {
         side_panel_->setObjectName(QStringLiteral("tab-side-panel"));
         side_panel_->setProperty("backdrop", backdrop_active_);
         side_panel_->setProperty("drawer", false);
-        side_panel_->setFixedWidth(side_pinned_ ? design_tokens::kSideExpandedWidth : kSideRailWidth);
+        side_panel_->setProperty("anchor", tabs_at_right ? QStringLiteral("right") : QStringLiteral("left"));
+        const int initial_side_width = side_pinned_ ? design_tokens::kSideExpandedWidth : kSideRailWidth;
+        side_panel_->setFixedWidth(initial_side_width);
         side_panel_->installEventFilter(this);
 
         auto* side_layout = new QVBoxLayout(side_panel_);
@@ -531,7 +545,6 @@ void MainWindowBase::BuildUi() {
 
         // 顶部固定按钮：固定时侧栏常驻，取消固定后缩成窄栏、悬停展开
         auto* pin_btn_layout = new QHBoxLayout;
-        pin_btn_layout->setContentsMargins(14, 8, 10, 6);
         pin_btn_layout->setSpacing(0);
         side_pin_button_ = new QToolButton(side_panel_);
         side_pin_button_->setObjectName(QStringLiteral("side-pin-button"));
@@ -541,8 +554,15 @@ void MainWindowBase::BuildUi() {
         side_pin_button_->setIconSize(QSize(16, 16));
         side_pin_button_->setCursor(Qt::PointingHandCursor);
         side_pin_button_->setFocusPolicy(Qt::NoFocus);
-        pin_btn_layout->addWidget(side_pin_button_);
-        pin_btn_layout->addStretch(1);
+        if (tabs_at_right) {
+            pin_btn_layout->setContentsMargins(10, 8, 14, 6);
+            pin_btn_layout->addStretch(1);
+            pin_btn_layout->addWidget(side_pin_button_);
+        } else {
+            pin_btn_layout->setContentsMargins(14, 8, 10, 6);
+            pin_btn_layout->addWidget(side_pin_button_);
+            pin_btn_layout->addStretch(1);
+        }
         side_layout->addLayout(pin_btn_layout);
         connect(side_pin_button_, &QToolButton::clicked, this, &MainWindowBase::ToggleSidePanel);
         UpdateSidePinIcon();
@@ -560,6 +580,8 @@ void MainWindowBase::BuildUi() {
                 return;
             }
             side_panel_->setFixedWidth(value.toInt());
+            // 右侧停靠时左边界随宽度变化，需要每帧跟着重新贴边
+            LayoutSidePanel();
             UpdateSidePanelDrawerProperty(side_panel_->width());
             // 固定展开/收起时内容跟着平移；悬停抽屉只动面板
             if (side_reserving_) {
@@ -567,6 +589,7 @@ void MainWindowBase::BuildUi() {
             }
         });
         connect(side_animation_, &QVariantAnimation::finished, this, [this] {
+            LayoutSidePanel();
             if (side_panel_ != nullptr) {
                 UpdateSidePanelDrawerProperty(side_panel_->width());
             }
@@ -577,10 +600,11 @@ void MainWindowBase::BuildUi() {
 
         auto* content = new QWidget(central);
         content->setObjectName(QStringLiteral("content-area"));
-        // 横幅和页面栈同处一列：左侧内边距就是侧栏浮层占用的宽度，
+        // 横幅和页面栈同处一列：侧栏一侧的内边距就是浮层占用的宽度，
         // 两者一起被推开，横幅不会再被面板盖住
         content_layout_ = new QVBoxLayout(content);
-        content_layout_->setContentsMargins(side_pinned_ ? design_tokens::kSideExpandedWidth : kSideRailWidth, 0, 0, 0);
+        content_layout_->setContentsMargins(tabs_at_right ? QMargins(0, 0, initial_side_width, 0)
+                                                          : QMargins(initial_side_width, 0, 0, 0));
         content_layout_->setSpacing(design_tokens::kSpaceXs);
         content_layout_->addWidget(stack_, 1);
         central_area_layout->addWidget(content, 1);
@@ -664,16 +688,17 @@ void MainWindowBase::LayoutSidePanel() {
     if (side_panel_ == nullptr || central_ == nullptr) {
         return;
     }
-    side_panel_->setGeometry(0, 0, side_panel_->width(), central_->height());
+    const int x = side_panel_at_right_ ? central_->width() - side_panel_->width() : 0;
+    side_panel_->setGeometry(x, 0, side_panel_->width(), central_->height());
 }
 
 void MainWindowBase::UpdateContentInset(int width) {
     if (content_layout_ == nullptr) {
         return;
     }
-    // 内容列只有左边给侧栏让位，其余三边固定 0（两种标签模式都是如此），
+    // 内容列只在侧栏所在一侧让位，其余三边固定 0（两种标签模式都是如此），
     // 不再回读现有 margins：侧栏动画每帧都会调进来，回读等于把旧值再写一遍
-    const QMargins margins(width, 0, 0, 0);
+    const QMargins margins = side_panel_at_right_ ? QMargins(0, 0, width, 0) : QMargins(width, 0, 0, 0);
     // 宽度没变就别重设：设一次就要让内容列重排一遍
     if (margins == content_layout_->contentsMargins()) {
         return;
@@ -804,9 +829,14 @@ void MainWindowBase::AnimateSidePanel(int target_width) {
 void MainWindowBase::ToggleTabPosition() {
     const QString current = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigTabPosition),
                                                                    QString::fromLatin1(kConfigTabPositionDefault));
-    const QString next = current == QLatin1String(kAppearanceTabPositionLeft)
-                             ? QString::fromLatin1(kAppearanceTabPositionTop)
-                             : QString::fromLatin1(kAppearanceTabPositionLeft);
+    QString next;
+    if (current == QLatin1String(kAppearanceTabPositionLeft)) {
+        next = QString::fromLatin1(kAppearanceTabPositionRight);
+    } else if (current == QLatin1String(kAppearanceTabPositionRight)) {
+        next = QString::fromLatin1(kAppearanceTabPositionTop);
+    } else {
+        next = QString::fromLatin1(kAppearanceTabPositionLeft);
+    }
     ConfigManager::instance().set(QString::fromLatin1(kConfigTabPosition), next);
     ConfigManager::instance().sync();
 }
@@ -1125,6 +1155,10 @@ bool MainWindowBase::SidePanelDrawer() const {
     return side_panel_ != nullptr && side_panel_->property("drawer").toBool();
 }
 
+QString MainWindowBase::TabPosition() const {
+    return tab_position_;
+}
+
 void MainWindowBase::UpdateTabIcons(QTabBar* bar) {
     if (bar == nullptr) {
         bar = tabs_;
@@ -1157,11 +1191,11 @@ void MainWindowBase::UpdateFullScreenChrome() {
         return;
     }
     const bool full_screen = isFullScreen();
-    const bool tabs_at_left = side_panel_ != nullptr;
+    const bool vertical_tabs = side_panel_ != nullptr;
     // 水平标签只隐藏系统菜单与窗口按钮，保留标题栏和标签；
     // 垂直标签的标签在侧栏里，整条标题栏都可以隐藏
     title_bar_->SetSystemControlsVisible(!full_screen);
-    title_bar_->setVisible(!full_screen || !tabs_at_left);
+    title_bar_->setVisible(!full_screen || !vertical_tabs);
 }
 
 bool MainWindowBase::eventFilter(QObject* watched, QEvent* event) {

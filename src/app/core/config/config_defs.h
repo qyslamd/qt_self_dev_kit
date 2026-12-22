@@ -17,10 +17,11 @@ constexpr const char* kConfigAppearanceThemeDefault = kAppearanceThemeSystem;
 constexpr const char* kConfigAppearanceAccent = "appearance/accent";
 constexpr const char* kConfigAppearanceAccentDefault = "#0078D4";
 
-// 标签条位置：top（顶部 Chrome 风格）/ left（左侧竖排），改完即时重建
+// 标签条位置：top（顶部 Chrome 风格）/ left（左侧竖排）/ right（右侧竖排），改完即时重建
 constexpr const char* kConfigTabPosition = "appearance/tab_position";
 constexpr const char* kAppearanceTabPositionTop = "top";
 constexpr const char* kAppearanceTabPositionLeft = "left";
+constexpr const char* kAppearanceTabPositionRight = "right";
 constexpr const char* kConfigTabPositionDefault = kAppearanceTabPositionTop;
 
 // 标签外观：chrome（圆角胶囊）/ puzzle（拼图块），改完即时重绘

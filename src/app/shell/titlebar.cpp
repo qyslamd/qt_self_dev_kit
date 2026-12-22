@@ -1,5 +1,6 @@
 #include "titlebar.h"
 
+#include "core/config/config_defs.h"
 #include "shared/theme_style.h"
 #include "systembutton.h"
 
@@ -148,13 +149,21 @@ QToolButton* TitleBar::CreateBarButton(const QString& object_name, const QString
     return button;
 }
 
-void TitleBar::SetLayoutAtLeft(bool at_left) {
+void TitleBar::SetLayoutPosition(const QString& position) {
     if (layout_button_ == nullptr) {
         return;
     }
-    layout_at_left_ = at_left;
+    layout_position_ = position;
     UpdateLayoutButtonIcon();
-    layout_button_->setToolTip(at_left ? QStringLiteral("切换到顶部标签") : QStringLiteral("切换到左侧标签"));
+    QString next_tip;
+    if (position == QLatin1String(kAppearanceTabPositionLeft)) {
+        next_tip = QStringLiteral("切换到右侧标签");
+    } else if (position == QLatin1String(kAppearanceTabPositionRight)) {
+        next_tip = QStringLiteral("切换到顶部标签");
+    } else {
+        next_tip = QStringLiteral("切换到左侧标签");
+    }
+    layout_button_->setToolTip(next_tip);
 }
 
 void TitleBar::SetBackdropActive(bool active) {
@@ -175,8 +184,12 @@ void TitleBar::UpdateLayoutButtonIcon() {
     if (layout_button_ == nullptr) {
         return;
     }
-    const QString path =
-        layout_at_left_ ? QStringLiteral(":/icons/layout-left.svg") : QStringLiteral(":/icons/layout-top.svg");
+    QString path = QStringLiteral(":/icons/layout-top.svg");
+    if (layout_position_ == QLatin1String(kAppearanceTabPositionLeft)) {
+        path = QStringLiteral(":/icons/layout-left.svg");
+    } else if (layout_position_ == QLatin1String(kAppearanceTabPositionRight)) {
+        path = QStringLiteral(":/icons/layout-right.svg");
+    }
     layout_button_->setIcon(QIcon(TintedPixmap(path, TitleColor(), 16)));
 }
 

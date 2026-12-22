@@ -28,13 +28,25 @@ def suffix_widget(suffix, wait_active=False):
     return client.widget(path=hit, wait_active=wait_active)
 
 
-# 初始若在左侧标签布局，先切回顶部方便断言系统按钮；结束时还原
-layout_was_left = has_suffix("::tab-side-panel")
-if layout_was_left:
-    client.widget(alias="layout_button").click()
-    check(wait_for(lambda: not has_suffix("::tab-side-panel"), timeout=4.0),
-          "启动时未能切回顶部标签布局")
-    time.sleep(0.5)
+def set_tab_position(target):
+    # 标题栏布局按钮按 顶部 -> 左侧 -> 右侧 -> 顶部 循环，最多点两次就能切到任意位置
+    for _ in range(3):
+        if window.properties().get("tabPosition") == target:
+            time.sleep(0.4)
+            return
+        before = window.properties().get("tabPosition")
+        client.widget(alias="layout_button").click()
+        check(wait_for(lambda: window.properties().get("tabPosition") != before, timeout=4.0),
+              "布局按钮没有切换标签位置")
+        time.sleep(0.4)
+    check(window.properties().get("tabPosition") == target,
+          "无法切到标签位置 %s" % target)
+
+
+# 初始若在竖排标签布局，先切回顶部方便断言系统按钮；结束时还原
+original_tab_pos = window.properties().get("tabPosition")
+if original_tab_pos != "top":
+    set_tab_position("top")
 
 if bool(window.properties().get("fullScreen")):
     window.activate_focus()
@@ -87,10 +99,12 @@ print("最小化与恢复正常")
 # --- 3. 左侧标签：侧栏固定、收起、悬停展开 -----------------------------------
 try:
     client.widget(alias="layout_button").click()
-    check(wait_for(lambda: has_suffix("::tab-side-panel"), timeout=4.0),
+    check(wait_for(lambda: has_suffix("::tab-side-panel") and window.properties().get("tabPosition") == "left",
+                   timeout=4.0),
           "切换到左侧标签失败")
     time.sleep(0.5)
     side = client.widget(alias="side_panel", wait_active=False)
+    check(int(side.properties().get("x")) == 0, "左侧标签面板应贴左边")
     side_pin = client.widget(alias="side_pin_button")
     check(wait_for(lambda: bool(side_pin.properties().get("checked")), timeout=3.0),
           "侧栏默认应为固定展开状态")
@@ -125,16 +139,33 @@ try:
           "重新固定侧栏后没有展开: %r" % side.properties().get("width"))
     check(wait_for(lambda: window.properties().get("sidePanelDrawer") is False, timeout=3.0),
           "重新固定后侧栏不应是悬浮抽屉")
+
+    # 右侧竖排：标签面板贴中央区右边，固定宽度与悬停逻辑保持一致
+    set_tab_position("right")
+    side = client.widget(alias="side_panel", wait_active=False)
+    check(int(side.properties().get("x")) > 0, "右侧标签面板应贴右边")
+    check(int(side.properties().get("width")) >= pinned_width - 4,
+          "右侧标签面板默认宽度异常: %r" % side.properties().get("width"))
+    side_pin = client.widget(alias="side_pin_button")
+    side_pin.click()
+    check(wait_for(lambda: int(side.properties().get("width")) <= 80, timeout=4.0),
+          "右侧侧栏取消固定后没有收成窄栏")
+    check(bool(window.call_slot("HoverSidePanel", True)), "右侧侧栏悬停事件投递失败")
+    check(wait_for(lambda: int(side.properties().get("width")) >= pinned_width - 4, timeout=4.0),
+          "右侧侧栏悬停后没有展开")
+    check(bool(window.call_slot("HoverSidePanel", False)), "右侧侧栏离开事件投递失败")
+    check(wait_for(lambda: int(side.properties().get("width")) <= 80, timeout=4.0),
+          "右侧侧栏离开后没有收回窄栏")
+    side_pin.click()
+    check(wait_for(lambda: bool(side_pin.properties().get("checked")), timeout=3.0),
+          "右侧侧栏重新固定后按钮未选中")
 finally:
-    if not layout_was_left:
-        if has_suffix("::tab-side-panel"):
-            client.widget(alias="layout_button").click()
-            check(wait_for(lambda: not has_suffix("::tab-side-panel"), timeout=4.0),
-                  "还原顶部标签布局失败")
-    time.sleep(0.4)
+    set_tab_position(original_tab_pos)
 print("侧栏固定与悬停抽屉正常")
 
 # --- 4. 顶层标签：鼠标中键关闭 ---------------------------------------------
+# 中键点击的是标签条中心，先切到顶部横向布局，结束后再还原用户原来的位置
+set_tab_position("top")
 funq_common.ensure_page(client, "设置")
 funq_common.ensure_page(client, "关于")
 funq_common.ensure_page(client, "设置")
@@ -157,6 +188,7 @@ check(closed_title != "首页", "标签条中心不应是首页: %r" % (texts,))
 tabs.click(btn="middle")
 check(wait_for(lambda: closed_title not in funq_common.main_tabs(client).tab_texts(), timeout=4.0),
       "鼠标中键点击没有关闭标签: %r -> %r" % (texts, funq_common.main_tabs(client).tab_texts()))
+set_tab_position(original_tab_pos)
 print("顶层标签鼠标中键关闭正常")
 
 print("SHELL OK")

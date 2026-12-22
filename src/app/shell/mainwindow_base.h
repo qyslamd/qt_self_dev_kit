@@ -40,6 +40,7 @@ class MainWindowBase : public QMainWindow {
     Q_PROPERTY(QString backdropEffect READ BackdropEffect)
     Q_PROPERTY(QString uiFont READ UiFont)
     Q_PROPERTY(bool sidePanelDrawer READ SidePanelDrawer)
+    Q_PROPERTY(QString tabPosition READ TabPosition)
 public:
     explicit MainWindowBase(QWidget* parent = nullptr);
     ~MainWindowBase() override;
@@ -59,6 +60,8 @@ public:
     QString UiFont() const;
     // 侧栏当前是否作为悬浮抽屉盖在内容上（未固定且展开）
     bool SidePanelDrawer() const;
+    // 标签位置：top / left / right
+    QString TabPosition() const;
 
     // 业务页面：按调用顺序进标签条；page 交给本窗口管理。
     // 第一个页面是首页，始终存在且不可关闭（拖动标签后仍按对象识别）。
@@ -126,7 +129,7 @@ private:
     void ShowRestartBar();
     void PerformRestart();
     void LayoutSidePanel();
-    // 内容列（页面栈 + 横幅）左侧给侧栏浮层让出的宽度
+    // 内容列（页面栈 + 横幅）在侧栏一侧给浮层让出的宽度
     void UpdateContentInset(int width);
     // 侧栏顶部的固定按钮：固定时是 pin，悬停抽屉时是 un_pin
     void UpdateSidePinIcon();
@@ -173,14 +176,17 @@ private:
     int current_page_ = 0;
     QWidget* side_panel_ = nullptr;
     QToolButton* side_pin_button_ = nullptr;
-    // 内容列的布局：横幅和页面栈都在里面，左侧内边距用来避开侧栏浮层
+    // 内容列的布局：横幅和页面栈都在里面，侧栏一侧的内边距用来避开侧栏浮层
     QVBoxLayout* content_layout_ = nullptr;
     // 卡片四周的画布留白：由标签位置决定，横幅占住的那一侧再抹成 0
     QMargins stack_canvas_inset_;
-    // 横幅内容自身的边距：竖标签时和卡片的右留白对齐
+    // 横幅内容自身的边距：竖标签时和卡片在侧栏对侧的留白对齐
     QMargins banner_margins_;
     QVariantAnimation* side_animation_ = nullptr;
     bool side_pinned_ = true;
+    // 竖标签停靠在哪一侧；顶部模式为 false
+    bool side_panel_at_right_ = false;
+    QString tab_position_ = QStringLiteral("top");
     // 动画期间是否让布局占位跟着面板走：固定展开/收起时跟，悬停抽屉时不跟
     bool side_reserving_ = false;
     // 进入全屏前是否最大化：退出全屏按原状态恢复

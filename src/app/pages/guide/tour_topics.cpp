@@ -53,7 +53,7 @@ void RegisterAppTourTopics(MainWindow* window, TourController* controller) {
             MakeStep(window, controller, QString(), QStringLiteral("main-tabs"),
                      QStringLiteral("标签条：列出已打开的页面，可以拖动重排，点标签上的小叉关闭页面。")),
             MakeStep(window, controller, QString(), QStringLiteral("layout-button"),
-                     QStringLiteral("标题栏布局按钮：点一下在顶部标签和左侧标签之间切换，布局立即重建。")),
+                     QStringLiteral("标题栏布局按钮：点一下在顶部、左侧和右侧标签之间循环切换，布局立即重建。")),
         }));
 
     controller->addTopic(
@@ -75,7 +75,7 @@ void RegisterAppTourTopics(MainWindow* window, TourController* controller) {
                       MakeStep(window, controller, QStringLiteral("settings"), QStringLiteral("settings-accent"),
                                QStringLiteral("强调色：选一个预设，悬停、按下、选中态等都由它推导。")),
                       MakeStep(window, controller, QStringLiteral("settings"), QStringLiteral("settings-tab-position"),
-                               QStringLiteral("标签位置：切到左侧竖排后，侧栏和标题栏会一起重新布局。")),
+                               QStringLiteral("标签位置：切到左侧或右侧竖排后，侧栏和标题栏会一起重新布局。")),
                   }));
 
     controller->addTopic(

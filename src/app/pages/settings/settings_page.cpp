@@ -122,6 +122,28 @@ QString BannerGrowthSettingFromIndex(int index) {
                       : QString::fromLatin1(kAppearanceBannerGrowthDown);
 }
 
+int TabPositionIndexFromSetting(const QString& setting) {
+    const QString value = setting.trimmed().toLower();
+    if (value == QLatin1String(kAppearanceTabPositionLeft)) {
+        return 1;
+    }
+    if (value == QLatin1String(kAppearanceTabPositionRight)) {
+        return 2;
+    }
+    return 0;
+}
+
+QString TabPositionSettingFromIndex(int index) {
+    switch (index) {
+    case 1:
+        return QString::fromLatin1(kAppearanceTabPositionLeft);
+    case 2:
+        return QString::fromLatin1(kAppearanceTabPositionRight);
+    default:
+        return QString::fromLatin1(kAppearanceTabPositionTop);
+    }
+}
+
 QString WindowSizeText(const QSize& size) {
     return QStringLiteral("%1x%2").arg(size.width()).arg(size.height());
 }
@@ -286,14 +308,15 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     auto* position_row = new QHBoxLayout();
     position_row->addWidget(MakeRowLabel(QStringLiteral("标签位置"), card));
     position_row->addStretch(1);
-    auto* position_combo = new NoShadowQComboBox(card);
-    position_combo->setObjectName(QStringLiteral("settings-tab-position"));
-    position_combo->addItem(QStringLiteral("顶部"), QString::fromLatin1(kAppearanceTabPositionTop));
-    position_combo->addItem(QStringLiteral("左侧"), QString::fromLatin1(kAppearanceTabPositionLeft));
+    auto* position_switch =
+        new SegmentedSwitch({QStringLiteral("顶部"), QStringLiteral("左侧"), QStringLiteral("右侧")}, card);
+    position_switch->setObjectName(QStringLiteral("settings-tab-position"));
+    position_switch->setToolTip(QStringLiteral("顶部横向 / 左侧竖排 / 右侧竖排"));
+    position_switch->setAccessibleName(QStringLiteral("标签位置"));
     const QString position = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigTabPosition),
                                                                     QString::fromLatin1(kConfigTabPositionDefault));
-    position_combo->setCurrentIndex(qMax(0, position_combo->findData(position)));
-    position_row->addWidget(position_combo);
+    position_switch->SetCurrentIndex(TabPositionIndexFromSetting(position), false);
+    position_row->addWidget(position_switch);
     layout->addLayout(position_row);
 
     // 界面缩放：QT_SCALE_FACTOR 在 QApplication 之前注入，只能重启生效
@@ -595,7 +618,7 @@ void SettingsPage::WireAppearanceCard() {
     auto* theme = findChild<SegmentedSwitch*>(QStringLiteral("settings-theme"));
     auto* accent = findChild<AccentColorGrid*>(QStringLiteral("settings-accent"));
     auto* ui_font = findChild<QComboBox*>(QStringLiteral("settings-ui-font"));
-    auto* position = findChild<QComboBox*>(QStringLiteral("settings-tab-position"));
+    auto* position = findChild<SegmentedSwitch*>(QStringLiteral("settings-tab-position"));
     auto* tooltip = findChild<QAbstractButton*>(QStringLiteral("settings-custom-tooltip"));
     auto* scale = findChild<QComboBox*>(QStringLiteral("settings-ui-scale"));
     auto* appearance = findChild<QComboBox*>(QStringLiteral("settings-tab-appearance"));
@@ -620,9 +643,9 @@ void SettingsPage::WireAppearanceCard() {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigUiFont), ui_font->itemData(index).toString());
         ConfigManager::instance().sync();
     });
-    connect(position, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [position](int index) {
+    connect(position, &SegmentedSwitch::CurrentIndexChanged, this, [](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigTabPosition),
-                                               position->itemData(index).toString());
+                                               TabPositionSettingFromIndex(index));
         ConfigManager::instance().sync();
     });
     connect(tooltip, &QAbstractButton::toggled, this, [](bool checked) {

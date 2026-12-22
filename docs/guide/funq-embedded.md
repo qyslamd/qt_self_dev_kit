@@ -85,7 +85,7 @@ funq_tooltip / funq_shell / funq_home / funq_demo / funq_close。
 为方便外部断言，外壳与共享组件补了少量只读属性或带参槽：
 
 - `MainWindowBase` 的只读属性：`darkTheme`、`chromeColor`、`alwaysOnTop`、
-  `customCursorActive`、`customCursorSize`
+  `customCursorActive`、`customCursorSize`、`tabPosition`
 - `MainWindow` 的只读属性 `automationClientCount` 与槽 `ApplyWindowSize`（按宽高恢复自定义尺寸）
 - `MainWindowBase::HoverSidePanel`（funq 无法投递 Enter/Leave）与
   `MainWindowBase::RestoreWindow`（funq 的 `call_slot` 只能传一个 QVariant，调不了无参 `showNormal`）
@@ -115,7 +115,7 @@ import funq_common
 
 client = funq_common.connect()
 paths = funq_common.flatten(client.widgets_list())
-# 标签条按 objectName 找（顶部/左侧位置不同，树里的路径也不同，用后缀匹配）
+# 标签条按 objectName 找（顶部/左侧/右侧位置不同，树里的路径也不同，用后缀匹配）
 path = next(p for p in paths if p.endswith("main-tabs"))
 tabs = client.widget(path=path)
 tabs.set_current_tab("设置")          # 按文字切页
@@ -140,7 +140,7 @@ client.widget(alias="tetris_start_button").click()
 
 路径为什么稳定：`MainWindowBase` 给中央区与内容容器固定了 objectName
 （`central-area` / `content-area`），页面栈叫 `content-stack`，各页面与设置页
-控件也都有 objectName，所以顶部标签与左侧标签两种布局下路径完全一致。
+控件也都有 objectName，所以顶部标签与左/右侧标签布局下路径完全一致。
 
 标签条本身会搬家（标题栏 / 左侧面板），别名表留了 `tabs_top`、`tabs_left`
 两条；需要位置无关时仍按 `main-tabs` 后缀扫描。新增页面或控件时顺手补一条，
@@ -151,7 +151,7 @@ client.widget(alias="tetris_start_button").click()
 1. **`widgets_list()` 会把隐藏页也列出来。** 判断"切页成功"不能看某个控件在不在
    树里，要读属性：`QStackedWidget.currentIndex`、按钮的 `checked` / `visible`。
 2. **标签条按 objectName 定位，tab 按文字操作。** 只有一个 `QTabBar`（名字
-   `main-tabs`），位置由配置 `appearance/tab_position` 决定（顶部 / 左侧），
+   `main-tabs`），位置由配置 `appearance/tab_position` 决定（顶部 / 左侧 / 右侧），
    形状不同但对象名不变。用 funq 的 `TabBar` 模型：`tab_texts()` 列标签、
    `set_current_tab("设置")` 切页，再读页面栈的 `currentIndex` 断言。
 3. **端口被占用时服务端起不来，但程序照常运行。** 先 `--kill` 或换端口；

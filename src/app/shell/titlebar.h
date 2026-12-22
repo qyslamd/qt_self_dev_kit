@@ -4,6 +4,7 @@
 #include <QColor>
 #include <QFrame>
 #include <QPoint>
+#include <QString>
 
 class QHBoxLayout;
 class QLabel;
@@ -32,7 +33,7 @@ public:
     // 标题栏左侧的工具按钮：切换标签布局
     QToolButton* layout_button() const { return layout_button_; }
     // 按当前标签位置换图标与提示
-    void SetLayoutAtLeft(bool at_left);
+    void SetLayoutPosition(const QString& position);
     // 窗口毛玻璃开启时标题栏透明，文字/图标改用中性墨色
     void SetBackdropActive(bool active);
 
@@ -69,7 +70,7 @@ private:
     QToolButton* min_button_ = nullptr;
     QToolButton* max_button_ = nullptr;
     QToolButton* close_button_ = nullptr;
-    bool layout_at_left_ = false;
+    QString layout_position_;
 };
 
 #endif  // QWIDGET_NEW_UI_TITLEBAR_H_
