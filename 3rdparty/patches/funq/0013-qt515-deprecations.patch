@@ -13,7 +13,7 @@ diff --git a/server/libFunq/player.cpp b/server/libFunq/player.cpp
  
  #ifdef QT_QUICK_LIB
  #include <QQuickItem>
-@@ -139,11 +135,7 @@
+@@ -139,11 +135,9 @@
      }
      // reverse list
      for (int k = 0, s = path.size(), max = (s / 2); k < max; k++) {
