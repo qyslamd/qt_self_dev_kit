@@ -140,6 +140,11 @@ objectName（`settingsRowBadge` / `restartHintBar` / `restartNowButton` /
 `Shape`（选中/悬停要填充的轮廓）和 `Separator`（未选中时的分隔线），
 `ChromeTabAppearance` 与 `PuzzleTabAppearance` 各实现一份。
 
+`ChromeTabAppearance` 的横排轮廓没有套用同一套矩形外扩：选中与悬停分成两条独立
+路径，都按标签所在位置（首、中、末、唯一）决定左右各借多少圆角空间。选中路径
+顶部内缩 2px；悬停路径不内缩，末位标签左邻被选中时还会再向左多借半格，避免 hover
+轮廓压到选中标签的圆角。竖排仍走单独的 `ChromeVerticalPath`。
+
 新外观的步骤：
 
 1. 在 `tabbar_style.cpp` 里派生一个 `TabAppearance` 子类

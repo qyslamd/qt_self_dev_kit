@@ -64,14 +64,56 @@ public:
         const bool selected = (tab.state & QStyle::State_Selected) != 0;
         return selected ? ChromeSelectedPath(&tab) : ChromeHoveredPath(&tab);
     }
+
+    // 选中标签顶部内缩 2px；左右按所在位置外扩，给相邻标签留出圆角空间
     static QPainterPath ChromeSelectedPath(const QStyleOptionTab* tab) {
-        return RoundedTabPath(ExpandedTabRect(tab, 1.0, 1.0, 0.0));
+        QRectF rect = tab->rect;
+        rect.adjust(0, 2, 0, 0);
+        const qreal len = rect.height() / 3.0;
+        switch (tab->position) {
+        case QStyleOptionTab::Beginning:
+            rect.adjust(-len / 2.0, 0, len, 0);
+            break;
+        case QStyleOptionTab::Middle:
+            rect.adjust(-len, 0, len, 0);
+            break;
+        case QStyleOptionTab::End:
+            rect.adjust(-len, 0, len / 2.0, 0);
+            break;
+        case QStyleOptionTab::OnlyOneTab:
+            rect.adjust(-len / 2.0, 0, len / 2.0, 0);
+            break;
+        default:
+            break;
+        }
+        return RoundedTabPath(rect);
     }
+
+    // 悬停不做顶部内缩；外扩量按位置和相邻选中态分别处理，避免轮廓压到选中标签
     static QPainterPath ChromeHoveredPath(const QStyleOptionTab* tab) {
-        // 悬停不做顶部内缩；右端遇到选中项时少借半格，免得盖住选中的标签
-        const qreal right = tab->selectedPosition == QStyleOptionTab::NextIsSelected ? 0.5 : 1.0;
-        return RoundedTabPath(ExpandedTabRect(tab, 1.0, right, 0.0));
+        QRectF rect = tab->rect;
+        const qreal len = rect.height() / 3.0;
+        switch (tab->position) {
+        case QStyleOptionTab::Beginning:
+            rect.adjust(-len / 2.0, 0, len, 0);
+            break;
+        case QStyleOptionTab::Middle:
+            rect.adjust(-len, 0, len, 0);
+            break;
+        case QStyleOptionTab::End:
+            // 末位标签平时只向外借半格；左邻被选中时，选中标签的右侧外扩会压过来，
+            // 悬停轮廓跟着向左再借半格，两侧圆角才不会互相切掉
+            rect.adjust(-len / 2.0, 0, len / 2.0, 0);
+            if (tab->selectedPosition == QStyleOptionTab::PreviousIsSelected) {
+                rect.adjust(-len / 2.0, 0, 0, 0);
+            }
+            break;
+        default:
+            break;
+        }
+        return RoundedTabPath(rect);
     }
+
     // 四角圆弧路径；选中与悬停的矩形不同，路径本身共用
     static QPainterPath RoundedTabPath(const QRectF& rect) {
         const qreal x = rect.x();
@@ -125,30 +167,6 @@ public:
         path.quadTo(rect.left(), rect.top(), rect.left() + radius, rect.top());
         path.closeSubpath();
         return path;
-    }
-
-    // 按位置向左右外扩：首块只借半格，中间块两侧都借满
-    static QRectF ExpandedTabRect(const QStyleOptionTab* tab, qreal left, qreal right, qreal top) {
-        QRectF rect = tab->rect;
-        rect.adjust(0, top, 0, 0);
-        const qreal len = rect.height() / 3.0;
-        switch (tab->position) {
-        case QStyleOptionTab::Beginning:
-            rect.adjust(-left * len / 2.0, 0, right * len, 0);
-            break;
-        case QStyleOptionTab::Middle:
-            rect.adjust(-left * len, 0, right * len, 0);
-            break;
-        case QStyleOptionTab::End:
-            rect.adjust(-left * len, 0, right * len / 2.0, 0);
-            break;
-        case QStyleOptionTab::OnlyOneTab:
-            rect.adjust(-left * len / 2.0, 0, right * len / 2.0, 0);
-            break;
-        default:
-            break;
-        }
-        return rect;
     }
 };
 
