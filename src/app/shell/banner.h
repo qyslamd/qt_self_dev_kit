@@ -70,13 +70,7 @@ public:
     void AddOrUpdate(const BannerSpec& spec);
     void Remove(const QString& id);
     void SetGrowth(BannerGrowth growth);
-    // 横幅内容自身的边距：和页面卡片的左右留白对齐
-    void SetContentMargins(const QMargins& margins);
     bool HasBanners() const { return !specs_.isEmpty(); }
-
-signals:
-    // 增删或清空后发出：外层据此重算页面栈的留白
-    void changed();
 
 private:
     void RebuildOrder();

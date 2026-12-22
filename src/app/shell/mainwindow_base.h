@@ -129,16 +129,16 @@ private:
     void ShowRestartBar();
     void PerformRestart();
     void LayoutSidePanel();
-    // 内容列（页面栈 + 横幅）在侧栏一侧给浮层让出的宽度
+    // 内容列在侧栏一侧给浮层让出的宽度
     void UpdateContentInset(int width);
+    // 统一计算内容列四边留白：侧栏占位 + 普通窗口的 1px 画布边框
+    void UpdateContentMargins();
     // 侧栏顶部的固定按钮：固定时是 pin，悬停抽屉时是 un_pin
     void UpdateSidePinIcon();
     // 未固定且展开成悬浮抽屉时，侧栏需要不透明底盖住下面的内容
     void UpdateSidePanelDrawerProperty(int width);
     // 按配置把横幅组插到内容列的顶部或底部，并更新组内方向
     void ApplyBannerPlacement();
-    // 横幅增减或换锚点后重算页面栈上下留白：有横幅的一侧不留画布
-    void UpdateStackInsets();
     void AnimateSidePanel(int target_width);
     void ToggleTabPosition();
     void ToggleSidePanel();
@@ -176,12 +176,9 @@ private:
     int current_page_ = 0;
     QWidget* side_panel_ = nullptr;
     QToolButton* side_pin_button_ = nullptr;
-    // 内容列的布局：横幅和页面栈都在里面，侧栏一侧的内边距用来避开侧栏浮层
+    // 内容列的布局：横幅和页面栈都在里面，四边留白统一由 UpdateContentMargins 计算
     QVBoxLayout* content_layout_ = nullptr;
-    // 卡片四周的画布留白：由标签位置决定，横幅占住的那一侧再抹成 0
-    QMargins stack_canvas_inset_;
-    // 横幅内容自身的边距：竖标签时和卡片在侧栏对侧的留白对齐
-    QMargins banner_margins_;
+    int content_side_inset_ = 0;
     QVariantAnimation* side_animation_ = nullptr;
     bool side_pinned_ = true;
     // 竖标签停靠在哪一侧；顶部模式为 false

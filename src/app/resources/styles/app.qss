@@ -59,8 +59,9 @@
 
 /* ---------- 画布与内容卡片 ---------- */
 /* 窗口底色就是强调色：标题栏和左侧栏本来就是主色，三者连成一整块画布。
-   内容区作为圆角卡片浮在上面。留边在 BuildUi 里给内容栈设 contentsMargins，
-   卡片底色和圆角由页面滚动容器画——画在内容栈上会被方形子控件盖住 */
+   内容区作为圆角卡片浮在上面。留边由 UpdateContentMargins 给内容列
+   content_layout_ 设 contentsMargins，卡片底色和圆角由页面滚动容器画——
+   画在内容栈上会被方形子控件盖住 */
 QMainWindow {
     background-color: @canvas;
 }

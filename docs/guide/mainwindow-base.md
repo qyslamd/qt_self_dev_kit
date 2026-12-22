@@ -140,9 +140,10 @@ flowchart LR
 ```mermaid
 flowchart TB
     A["QMainWindow<br/>background-color: @accent"] --> B["central-area<br/>透明"]
-    B --> C["content-stack<br/>透明，留边由 BuildUi 设"]
-    C --> D["页面滚动容器<br/>卡片底色 + 圆角 10"]
-    D --> E["页面<br/>透明"]
+    B --> C["content-area<br/>透明，留边由 UpdateContentMargins 设"]
+    C --> D["content-stack / banner-host<br/>透明"]
+    D --> E["页面滚动容器<br/>卡片底色 + 圆角 10"]
+    E --> F["页面<br/>透明"]
 ```
 
 四个落点，前三处改 QSS（`styles/app.qss`），留边在 C++，都不碰
@@ -151,11 +152,12 @@ flowchart TB
 1. **画布**：`QMainWindow { background-color: @accent; }`。调色板的 `Window`
    保持原值——它管的是"默认控件长什么样"，菜单、输入框都靠它，改它会波及
    所有没声明背景的控件。
-2. **留边**：`BuildUi` 里按标签位置给内容栈设 `setContentsMargins`。左侧标签
-   用 `(0, 8, 10, 10)`：左边贴着同色的侧栏，留了也看不出来，索性不留；顶部
-   标签用 `(0, 0, 0, 0)`，卡片贴住窗口边，只靠圆角在四角切出画布色。QSS 的
-   `margin` 也会落在内容栈的内边距上，和 `contentsMargins` 只能留一处，
-   否则哪一处生效取决于赋值顺序，很难查。
+2. **留边**：内容列 `content-area` 的布局 `content_layout_` 统一设
+   `contentsMargins`，同时管侧栏占位和画布边框：普通窗口四边留 1px，贴标题栏
+   或侧栏的那一边留 0；最大化与全屏时边框全部为 0，只保留侧栏占位。横幅和
+   页面栈共用这层留白，不再分别维护边框边距。QSS 的 `margin` 也会落在内容栈
+   的内边距上，和 `contentsMargins` 只能留一处，否则哪一处生效取决于赋值
+   顺序，很难查。
 3. **卡片**：`QScrollArea[pageScroll="true"] { background-color: 卡片色;
    border-radius: @radius-md; }`。底色和圆角必须画在**滚动容器**上：
    画在内容栈上会被方形的滚动容器连同页面整个盖住，看起来像没生效。
@@ -219,9 +221,9 @@ content_layout_->setContentsMargins(
 占位，横幅不在它后面，左半边就被面板盖住，提示文字从中间开始显示。现在留白
 由内容列统一给，横幅和页面栈一起躲开侧栏。
 
-卡片顶部/底部的画布留白只在没有横幅的那一侧保留：横幅自己已经隔开了画布，
-再留一条就变成两道缝。`UpdateStackInsets` 跟着 `BannerHost::changed` 重算，
-有横幅的一侧置 0，卡片只跟横幅隔开一个 `design_tokens::kSpaceXs`。
+横幅和页面栈都在同一列里，外圈 1px 画布边框由 `UpdateContentMargins` 统一
+加在内容列布局上；横幅出现时只靠内容列自身的间距 `design_tokens::kSpaceXs`
+与下方卡片隔开，不再需要单独计算页面栈上下留白。
 
 ## 首页与按需页面
 

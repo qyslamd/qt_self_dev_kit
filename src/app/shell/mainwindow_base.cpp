@@ -189,7 +189,6 @@ MainWindowBase::MainWindowBase(QWidget* parent) : QMainWindow(parent) {
     // 横幅容器也跨重建存活：横幅内容与显隐状态不随切换标签位置丢失
     banner_host_ = new BannerHost();
     banner_host_->setObjectName(QStringLiteral("banner-host"));
-    connect(banner_host_, &BannerHost::changed, this, &MainWindowBase::UpdateStackInsets);
 
     InstallWindowAgent();
     BuildUi();
@@ -437,6 +436,7 @@ void MainWindowBase::BuildUi() {
         tab_scroll_ = nullptr;
     }
     content_layout_ = nullptr;
+    content_side_inset_ = 0;
     side_reserving_ = false;
     if (side_animation_ != nullptr) {
         side_animation_->stop();
@@ -516,10 +516,6 @@ void MainWindowBase::BuildUi() {
     title_bar_->SetBackdropActive(backdrop_active_);
 
     if (vertical_tabs) {
-        // 只记模式：四边留白由 UpdateStackInsets 统一写，避免重建时写两遍
-        stack_canvas_inset_ = tabs_at_right ? QMargins(4, 4, 0, 4) : QMargins(0, 4, 4, 4);
-        // 横幅和卡片共用侧栏对侧留白，两边才能对齐
-        banner_margins_ = tabs_at_right ? QMargins(4, 0, 0, 0) : QMargins(0, 0, 4, 0);
         // 竖标签做成可收起的抽屉：布局里只占一条窄活动栏，面板从窗口顶边
         // 悬在标题栏和内容之上，展开时只动它自己的宽度。
         // 标签不在标题栏里，标题栏空着，正好把应用标题显示出来
@@ -603,14 +599,11 @@ void MainWindowBase::BuildUi() {
         // 横幅和页面栈同处一列：侧栏一侧的内边距就是浮层占用的宽度，
         // 两者一起被推开，横幅不会再被面板盖住
         content_layout_ = new QVBoxLayout(content);
-        content_layout_->setContentsMargins(tabs_at_right ? QMargins(0, 0, initial_side_width, 0)
-                                                          : QMargins(initial_side_width, 0, 0, 0));
         content_layout_->setSpacing(design_tokens::kSpaceXs);
         content_layout_->addWidget(stack_, 1);
         central_area_layout->addWidget(content, 1);
+        content_side_inset_ = initial_side_width;
     } else {
-        stack_canvas_inset_ = QMargins(4, 0, 4, 4);
-        banner_margins_ = QMargins();
         // 水平标签直接进标题栏：隐藏标题文字，标签占标题栏左侧
         title_bar_->SetTitleVisible(false);
         title_bar_->style()->unpolish(title_bar_);
@@ -631,11 +624,11 @@ void MainWindowBase::BuildUi() {
         auto* content = new QWidget(central);
         content->setObjectName(QStringLiteral("content-area"));
         content_layout_ = new QVBoxLayout(content);
-        content_layout_->setContentsMargins(0, 0, 0, 0);
         content_layout_->setSpacing(design_tokens::kSpaceXs);
         content_layout_->addWidget(stack_, 1);
         central_area_layout->addWidget(content, 1);
     }
+    UpdateContentMargins();
 
     // setCentralWidget 会删掉旧的中央区（页面栈已先摘走，不受影响）
     setCentralWidget(central);
@@ -693,13 +686,33 @@ void MainWindowBase::LayoutSidePanel() {
 }
 
 void MainWindowBase::UpdateContentInset(int width) {
+    content_side_inset_ = width;
+    UpdateContentMargins();
+}
+
+void MainWindowBase::UpdateContentMargins() {
     if (content_layout_ == nullptr) {
         return;
     }
-    // 内容列只在侧栏所在一侧让位，其余三边固定 0（两种标签模式都是如此），
-    // 不再回读现有 margins：侧栏动画每帧都会调进来，回读等于把旧值再写一遍
-    const QMargins margins = side_panel_at_right_ ? QMargins(0, 0, width, 0) : QMargins(width, 0, 0, 0);
-    // 宽度没变就别重设：设一次就要让内容列重排一遍
+    // 一层布局同时管两件事：侧栏浮层占位和画布边框留白。
+    // 普通窗口留 1px 给圆角卡片露出画布底色，贴标题栏/侧栏的一边留 0；
+    // 最大化与全屏时边框全部去掉，只保留侧栏占位。
+    const bool show_border = !isMaximized() && !isFullScreen();
+    QMargins margins;
+    if (show_border) {
+        if (side_panel_ == nullptr) {
+            margins = QMargins(1, 0, 1, 1);
+        } else {
+            margins = side_panel_at_right_ ? QMargins(1, 1, 0, 1) : QMargins(0, 1, 1, 1);
+        }
+    }
+    if (side_panel_ != nullptr) {
+        if (side_panel_at_right_) {
+            margins.setRight(content_side_inset_);
+        } else {
+            margins.setLeft(content_side_inset_);
+        }
+    }
     if (margins == content_layout_->contentsMargins()) {
         return;
     }
@@ -718,7 +731,6 @@ void MainWindowBase::ApplyBannerPlacement() {
                                                                   QString::fromLatin1(kConfigBannerGrowthDefault));
     banner_growth_ = growth == QLatin1String(kAppearanceBannerGrowthUp) ? BannerGrowth::kUp : BannerGrowth::kDown;
     banner_host_->SetGrowth(banner_growth_);
-    banner_host_->SetContentMargins(banner_margins_);
 
     if (content_layout_ != nullptr) {
         content_layout_->removeWidget(banner_host_);
@@ -728,7 +740,6 @@ void MainWindowBase::ApplyBannerPlacement() {
             content_layout_->addWidget(banner_host_);
         }
     }
-    UpdateStackInsets();
 }
 
 void MainWindowBase::UpdateSidePinIcon() {
@@ -761,27 +772,6 @@ void MainWindowBase::UpdateSidePanelDrawerProperty(int width) {
 
 bool MainWindowBase::HasBanner() const {
     return banner_host_ != nullptr && banner_host_->HasBanners();
-}
-
-void MainWindowBase::UpdateStackInsets() {
-    if (stack_ == nullptr) {
-        return;
-    }
-    // 有横幅的一侧，横幅自己就隔开了画布，卡片再留一条会变成两道缝
-    const bool has_banner = HasBanner();
-    QMargins margins = stack_canvas_inset_;
-    if (has_banner && banner_anchor_ == BannerAnchor::kTop) {
-        margins.setTop(0);
-    }
-    if (has_banner && banner_anchor_ == BannerAnchor::kBottom) {
-        margins.setBottom(0);
-    }
-    // 值没变就不要重设：BannerHost 只改文案时也会发 changed，
-    // 给 QStackedWidget 设 margins 会让内容区整列重排一遍
-    if (margins == stack_->contentsMargins()) {
-        return;
-    }
-    stack_->setContentsMargins(margins);
 }
 
 void MainWindowBase::AddBanner(const BannerSpec& spec) {
@@ -1190,6 +1180,7 @@ void MainWindowBase::UpdateFullScreenChrome() {
     if (title_bar_ == nullptr) {
         return;
     }
+    UpdateContentMargins();
     const bool full_screen = isFullScreen();
     const bool vertical_tabs = side_panel_ != nullptr;
     // 水平标签只隐藏系统菜单与窗口按钮，保留标题栏和标签；
