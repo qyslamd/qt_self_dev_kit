@@ -24,6 +24,8 @@ set(QT_MARKDOWN_VIEW_SOURCES
     svg_rasterizer.cpp
     svg_rasterizer.h)
 
+find_package(Threads REQUIRED)
+
 add_library(qt_markdown_view STATIC ${QT_MARKDOWN_VIEW_SOURCES})
 
 target_include_directories(qt_markdown_view PUBLIC
@@ -33,6 +35,7 @@ set(_qt_markdown_view_libs
     Qt${QT_VERSION_MAJOR}::Widgets
     Qt${QT_VERSION_MAJOR}::Gui
     Qt${QT_VERSION_MAJOR}::Core
+    Threads::Threads
     PRIVATE
     qlitehtml
     qlitemd::mdhtml_c
