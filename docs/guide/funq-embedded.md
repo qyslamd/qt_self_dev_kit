@@ -105,8 +105,12 @@ python tests/ui/funq_app.py --probe tests/ui/probe_tetris.py
 python tests/ui/funq_app.py --port 9002 --kill
 ```
 
-ctest 用例用 `--skip-if-running --stop-after-probe`：已有实例在跑时以 77 退出记为
-SKIP；测试结束会停掉自己拉起的实例，不会留下后台进程。
+ctest 用例用 `--skip-if-running --stop-after-probe --isolated-config`：已有实例在跑时以 77
+退出记为 SKIP；测试结束会停掉自己拉起的实例，不会留下后台进程。`--isolated-config`
+会让 launcher 在 `temp/funq-config/port-<端口>/qwidget_new_ui.ini` 建一份空的临时配置，
+通过 `--config` 传给被测程序，探针改写主题、强调色、窗口尺寸等都落在临时 INI，不再
+碰用户的真实配置；测试结束后临时文件删除。手动跑 `funq_app.py --probe ...` 时也可以
+加这个参数。
 
 写自己的探针：
 
@@ -219,8 +223,9 @@ client.widget(alias="tetris_start_button").click()
   `tests/ui/`（含 `funq_kit` 和别名表）和 funq 客户端包一起
   拷到 `bin/funq/`，运行期只认这个目录，不再依赖源码树
 
-演示过程只动内存里的控件状态，不写配置文件。界面上用来观察的别名是
-`funq_demo_hud`（顶层窗口，路径就是 `funq-demo-hud`）与
+演示通过设置页控件切换主题、强调色与标签位置，会写当前配置文件，结束时在
+`finally` 里恢复原值；ctest 下走临时配置隔离，不会动用户真实 INI。界面上用来
+观察的别名是 `funq_demo_hud`（顶层窗口，路径就是 `funq-demo-hud`）与
 `funq_demo_start_button`。
 
 ## 手动跑一遍演示

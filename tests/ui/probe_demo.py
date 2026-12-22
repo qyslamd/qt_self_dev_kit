@@ -5,8 +5,8 @@
     python probe_demo.py --port 9040 [--delay-action 0.9]
 
 每做一个动作（点控件、切标签）就通过 funq 调浮层（funq-demo-hud）的 reportStatus
-报一行进度，然后停 --delay-action 秒再走下一个动作。脚本只动内存里的控件状态，
-不写配置文件，演示失败也不会留下痕迹。
+报一行进度，然后停 --delay-action 秒再走下一个动作。演示通过设置页控件切换外观，
+会写当前配置文件，结束时在 finally 中恢复原值；ctest 下配置文件已隔离。
 """
 
 import argparse

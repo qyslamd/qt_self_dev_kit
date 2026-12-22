@@ -47,7 +47,7 @@ run_qwidget_new_ui.bat --config D:\tmp\my.ini
 ```
 
 - `--set key=value` / `--set=key=value`：只影响本次进程，不写配置文件
-- `--config <file>`：整份配置改用指定 INI
+- `--config <file>`：整份配置改用指定 INI（ctest 的 funq 探针用它在 `temp/funq-config/` 下隔离测试配置）
 - 覆盖值在设置页「配置来源」里逐条列出
 
 环境变量也保留，优先级高于配置：`QWIDGET_THEME`、`QWIDGET_ACCENT`、

@@ -136,14 +136,23 @@ def wait_port(port, timeout=30.0):
     return False
 
 
-def start_app(run_script, port, config):
+def _isolated_config_path(config, port):
+    root = config.repo_root or os.getcwd()
+    # 每个端口一份独立目录，文件名保持应用默认名，探针里的路径断言也能复用
+    directory = os.path.join(root, "temp", "funq-config", "port-%d" % port)
+    os.makedirs(directory, exist_ok=True)
+    return os.path.join(directory, "qwidget_new_ui.ini")
+
+
+def start_app(run_script, port, config, extra_args=None):
     env = os.environ.copy()
     env[config.enable_env] = "1"
     env[config.port_env] = str(port)
+    args = list(extra_args or [])
     if run_script.lower().endswith((".bat", ".cmd")):
-        command = ["cmd", "/c", run_script]
+        command = ["cmd", "/c", run_script] + args
     else:
-        command = [run_script]
+        command = [run_script] + args
     return subprocess.Popen(command, cwd=os.path.dirname(run_script) or None, env=env,
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
@@ -169,6 +178,8 @@ def main(argv=None, config=None):
                         help="已有实例在跑时以 77 退出（ctest 视为 SKIP）")
     parser.add_argument("--stop-after-probe", action="store_true",
                         help="探针结束后停掉本次拉起的实例")
+    parser.add_argument("--isolated-config", action="store_true",
+                        help="用 temp/funq-config/port-<端口>/qwidget_new_ui.ini 临时配置启动，不改真实用户 INI")
     parser.add_argument("--timeout", type=float, default=30.0,
                         help="等待端口就绪的秒数")
     args = parser.parse_args(argv)
@@ -187,7 +198,18 @@ def main(argv=None, config=None):
 
     before_pids = set(running_instances(config.exe_name))
     run_script = find_run_script(config, args.build)
-    app_process = start_app(run_script, args.port, config)
+    config_path = None
+    extra_args = []
+    if args.isolated_config:
+        config_path = _isolated_config_path(config, args.port)
+        if os.path.exists(config_path):
+            os.remove(config_path)
+        # 先建空文件：QSettings 会按默认值读取，probe_settings 也会检查配置文件存在
+        with open(config_path, "w", encoding="utf-8"):
+            pass
+        extra_args = ["--config", config_path]
+        print("临时配置: %s" % config_path)
+    app_process = start_app(run_script, args.port, config, extra_args)
     if not wait_port(args.port, args.timeout):
         raise SystemExit("等了 %.0f 秒端口仍未就绪：看程序是否崩了" % args.timeout)
 
@@ -224,3 +246,8 @@ def main(argv=None, config=None):
                 if started:
                     print("停止本次拉起的实例: %s" % started)
                     kill_pids(started)
+        if config_path is not None and args.stop_after_probe:
+            try:
+                os.remove(config_path)
+            except OSError:
+                pass

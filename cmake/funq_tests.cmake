@@ -43,7 +43,8 @@ function(funq_tests_resolve_python out_var)
 endfunction()
 
 # 注册一条由 funq 驱动的 UI 探针测试：统一加 --build/--port/--skip-if-running/
-# --stop-after-probe，已运行实例以 77 退出由 ctest 记为 SKIP
+# --stop-after-probe/--isolated-config，已运行实例以 77 退出由 ctest 记为 SKIP；
+# 每次探针使用 temp/funq-config 下的独立 INI，不改用户真实配置
 function(funq_tests_add_probe)
     cmake_parse_arguments(FP
     "" "NAME;PORT;PROBE;LAUNCHER;TIMEOUT;BUILD_DIR" "" ${ARGN})
@@ -69,6 +70,7 @@ function(funq_tests_add_probe)
                 --port ${FP_PORT}
                 --skip-if-running
                 --stop-after-probe
+                --isolated-config
                 --probe "${FP_PROBE}"
         WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
     set_tests_properties(${FP_NAME} PROPERTIES
