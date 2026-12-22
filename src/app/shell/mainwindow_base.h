@@ -17,6 +17,7 @@ class QTabBar;
 class QToolButton;
 class QVariantAnimation;
 class QVBoxLayout;
+class TabBarStyle;
 class TabScrollFrame;
 class TitleBar;
 
@@ -163,6 +164,8 @@ private:
     QWidget* central_ = nullptr;
     QStackedWidget* stack_ = nullptr;
     QTabBar* tabs_ = nullptr;
+    // 主标签条的样式对象：切外观时直接替换它持有的外观，不走全局单例
+    TabBarStyle* tab_style_ = nullptr;
     TabScrollFrame* tab_scroll_ = nullptr;
     // 横幅容器：跨布局重建存活，增删与排序都交给它
     BannerHost* banner_host_ = nullptr;

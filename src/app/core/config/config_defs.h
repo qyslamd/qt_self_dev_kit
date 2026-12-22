@@ -24,10 +24,12 @@ constexpr const char* kAppearanceTabPositionLeft = "left";
 constexpr const char* kAppearanceTabPositionRight = "right";
 constexpr const char* kConfigTabPositionDefault = kAppearanceTabPositionTop;
 
-// 标签外观：chrome（圆角胶囊）/ puzzle（拼图块），改完即时重绘
+// 标签外观：chrome（圆角胶囊）/ puzzle（拼图块）/ bookmark（书签）/ firefox（独立圆角按钮），改完即时重绘
 constexpr const char* kConfigTabAppearance = "appearance/tab_appearance";
 constexpr const char* kAppearanceTabChrome = "chrome";
 constexpr const char* kAppearanceTabPuzzle = "puzzle";
+constexpr const char* kAppearanceTabBookmark = "bookmark";
+constexpr const char* kAppearanceTabFirefox = "firefox";
 constexpr const char* kConfigTabAppearanceDefault = kAppearanceTabChrome;
 
 // 标签点击涟漪：点标签时从落点向外扩散一圈主题色波纹；关掉只有选中态变化，即时生效

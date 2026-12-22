@@ -48,6 +48,8 @@ add_executable(${TARGET_NAME}
     pages/settings/funq_demo_panel.h
     pages/settings/settings_page.cpp
     pages/settings/settings_page.h
+    pages/settings/tab_appearance_picker.cpp
+    pages/settings/tab_appearance_picker.h
     pages/tetris/tetris_board.cpp
     pages/tetris/tetris_board.h
     pages/tetris/tetris_model.cpp

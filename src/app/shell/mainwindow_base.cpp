@@ -145,8 +145,7 @@ private:
 };
 
 // 标签条：固定标签、不带关闭按钮；位置（顶部 / 左侧 / 右侧）由配置决定
-void ConfigureTabBar(QTabBar* bar, const QString& tab_position, bool backdrop) {
-    ReloadTabAppearance();
+TabBarStyle* ConfigureTabBar(QTabBar* bar, const QString& tab_position, bool backdrop) {
     bar->setObjectName(QStringLiteral("main-tabs"));
     if (tab_position == QLatin1String(kAppearanceTabPositionLeft)) {
         bar->setShape(QTabBar::RoundedWest);
@@ -160,8 +159,10 @@ void ConfigureTabBar(QTabBar* bar, const QString& tab_position, bool backdrop) {
     bar->setExpanding(false);
     bar->setUsesScrollButtons(false);
     bar->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
-    bar->setStyle(CreateTabBarStyle(bar));
+    auto* style = new TabBarStyle(CreateTabAppearanceFromConfig(), bar);
+    bar->setStyle(style);
     ApplyTabBarPalette(bar, backdrop);
+    return style;
 }
 
 QString NormalizeWindowMaterial(const QString& value) {
@@ -232,10 +233,13 @@ MainWindowBase::MainWindowBase(QWidget* parent) : QMainWindow(parent) {
             QTimer::singleShot(0, this, &MainWindowBase::ApplyWindowMaterial);
         }
     });
-    // 标签外观与点击涟漪只换共享设置，现有标签条重绘一次即可
+    // 标签外观替换样式持有的外观；点击涟漪开关直接读配置，只需重绘
     connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
-        if (key == QLatin1String(kConfigTabAppearance) || key == QLatin1String(kConfigTabRipple)) {
-            ReloadTabAppearance();
+        if (key == QLatin1String(kConfigTabAppearance)) {
+            if (tab_style_ != nullptr) {
+                tab_style_->SetAppearance(CreateTabAppearanceFromConfig());
+            }
+        } else if (key == QLatin1String(kConfigTabRipple)) {
             if (tabs_ != nullptr) {
                 tabs_->update();
             }
@@ -421,6 +425,7 @@ void MainWindowBase::BuildUi() {
         tabs_->setParent(nullptr);
         tabs_->deleteLater();
         tabs_ = nullptr;
+        tab_style_ = nullptr;
     }
     close_buttons_.clear();
     if (side_panel_ != nullptr) {
@@ -471,7 +476,7 @@ void MainWindowBase::BuildUi() {
     central_area_layout->setSpacing(0);
 
     auto* tabs = new QTabBar();
-    ConfigureTabBar(tabs, tab_position_, backdrop_active_);
+    tab_style_ = ConfigureTabBar(tabs, tab_position_, backdrop_active_);
     for (const PageEntry& entry : pages_) {
         tabs->addTab(entry.title);
     }

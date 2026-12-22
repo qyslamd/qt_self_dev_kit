@@ -3,15 +3,20 @@
 
 #include <QLineF>
 #include <QPainterPath>
+#include <QPoint>
+#include <QPointF>
+#include <QProxyStyle>
+#include <QRect>
+#include <QSize>
 #include <memory>
 
-class QObject;
-class QStyle;
+class QPainter;
 class QStyleOptionTab;
 class QTabBar;
+class QVariantAnimation;
 
 // 标签外观接口：只决定形状与分隔线，填充色一律取自标签条自己的 palette。
-// 加一种外观＝派生一个类，再在 MakeTabAppearance 里多一个分支，绘制代码不动。
+// 加一种外观＝派生一个类，再在 CreateTabAppearance 里多一个分支。
 class TabAppearance {
 public:
     virtual ~TabAppearance() = default;
@@ -23,26 +28,59 @@ public:
     virtual QLineF Separator(const QStyleOptionTab& tab, bool vertical) const;
 };
 
-// 按配置（appearance/tab_appearance / appearance/tab_ripple）重新生成当前外观
-// 与点击涟漪开关；换配置后调一次，再让标签条重绘。外观实现是进程内共享的一份，
-// 因为同一时刻只有一条标签条
-void ReloadTabAppearance();
+// 标签条的 QProxyStyle：持有外观实现，负责文字、图标、分隔线、点击涟漪与尺寸。
+// 切换外观只替换 appearance_，不重建样式对象。
+class TabBarStyle : public QProxyStyle {
+    Q_OBJECT
+public:
+    explicit TabBarStyle(std::unique_ptr<TabAppearance> appearance, QObject* parent = nullptr);
+    ~TabBarStyle() override;
+
+    // 替换外观（接管所有权）；为空时回落到胶囊外观
+    void SetAppearance(std::unique_ptr<TabAppearance> appearance);
+    const TabAppearance* Appearance() const { return appearance_.get(); }
+
+    bool eventFilter(QObject* watched, QEvent* event) override;
+    void drawControl(ControlElement element, const QStyleOption* option, QPainter* painter,
+                     const QWidget* widget) const override;
+    QSize sizeFromContents(ContentsType type, const QStyleOption* option, const QSize& size,
+                           const QWidget* widget) const override;
+
+private:
+    void DrawLabel(const QStyleOptionTab* tab, QPainter* painter, const QWidget* widget) const;
+    void DrawTabShape(const QStyleOptionTab* tab, QPainter* painter) const;
+    void DrawRipple(const QStyleOptionTab* tab, QPainter* painter, const QPainterPath& clip) const;
+    void StartRipple(int index);
+
+    std::unique_ptr<TabAppearance> appearance_;
+    QTabBar* bar_ = nullptr;
+    QVariantAnimation* ripple_animation_ = nullptr;
+    QPoint ripple_press_pos_;
+    bool ripple_press_valid_ = false;
+    int ripple_index_ = -1;
+    QRect ripple_rect_;
+    QPointF ripple_origin_;
+    qreal ripple_max_radius_ = 0.0;
+    qreal ripple_progress_ = 0.0;
+};
+
+// 按配置值创建外观实例：chrome / puzzle / bookmark，未知值回落胶囊
+std::unique_ptr<TabAppearance> CreateTabAppearance(const QString& setting);
+// 读取 appearance/tab_appearance 创建当前外观
+std::unique_ptr<TabAppearance> CreateTabAppearanceFromConfig();
+// Firefox 外观：整块圆角、四周留白，像一排独立按钮（页内垂直标签条用）
+std::unique_ptr<TabAppearance> CreateFirefoxTabAppearance();
 
 // 点击涟漪开关当前值；标签条重绘与鼠标事件都按它决定是否出效果
 bool TabRippleEnabled();
 
-// 给标签条造一个专用样式；parent 传标签条本身，QWidget::setStyle 不接管所有权。
-// 不传外观则用配置里的那套（主标签条走这条）
-QStyle* CreateTabBarStyle(QObject* parent = nullptr);
-// 指定外观：样式接管 appearance 的所有权。页内的小标签条用它
-QStyle* CreateTabBarStyle(TabAppearance* appearance, QObject* parent = nullptr);
-// Firefox 外观：整块圆角、四周留白，像一排独立按钮（页内垂直标签条用）
-TabAppearance* CreateFirefoxTabAppearance();
-
 // 给标签条套上主色 palette（背景/选中/悬停/分隔/文字），并去掉基线。
 // 装了自定义样式后 QSS 管不到标签条，颜色只能走 palette。
-// 顶部与左侧两种位置共用同一套配色，切位置时只变形状不变底色。
+// 顶部与左/右侧位置共用同一套配色，切位置时只变形状不变底色。
 // backdrop=true 时条底透明、文字改中性色、选中胶囊半透明，配合窗口毛玻璃
 void ApplyTabBarPalette(QTabBar* bar, bool backdrop = false);
+
+// 用真实外观形状在 rect 内画一组横向标签示例，供设置页预览卡片使用
+void PaintTabAppearancePreview(QPainter* painter, const QRect& rect, const QString& setting);
 
 #endif  // QWIDGET_NEW_UI_SHELL_TABBAR_STYLE_H_

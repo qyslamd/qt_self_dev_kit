@@ -22,7 +22,7 @@
 | `appearance/theme` | `system` | `system` 使用系统调色板与系统深浅色（强调色不生效） / `light` / `dark`；即时生效 |
 | `appearance/accent` | `#0078D4` | 强调色 hex，设置页从 Windows 11 强调色调色板（48 色）中选择；即时生效 |
 | `appearance/tab_position` | `top` | `top`（标签进标题栏，Chrome 风格）/ `left`（左侧可收起抽屉，悬停展开）/ `right`（右侧可收起抽屉，悬停展开），即时生效 |
-| `appearance/tab_appearance` | `chrome` | `chrome`（圆角胶囊）/ `puzzle`（拼图块），即时生效 |
+| `appearance/tab_appearance` | `chrome` | `chrome`（圆角胶囊）/ `puzzle`（拼图块）/ `bookmark`（书签）/ `firefox`（独立圆角按钮），即时生效 |
 | `appearance/tab_ripple` | `false` | 标签点击涟漪：点击标签时从落点扩散一圈主题色波纹，即时生效 |
 | `appearance/window_material` | `off` | 窗口材质：`off` 关闭 / `mica` 云母 / `acrylic` 亚克力；Win11 使用对应原生材质，Win10 或设置失败退回 `dwm-blur`；开启后页面容器、卡片、自绘磁贴/面板使用对应档位的玻璃令牌，控件与弹层保持实色，即时生效 |
 | `appearance/ui_font` | `misans` | 界面字体：`default` 系统默认（不加载随包字体）/ `misans` / `inter-source-han`（Inter 英文 + 思源黑体中文）；只注册选中的随包字体，即时生效 |
@@ -56,7 +56,7 @@ run_qwidget_new_ui.bat --config D:\tmp\my.ini
 ## 设置页
 
 - 外观：主题（系统 / 亮色 / 暗色三态分段控件）、强调色（QGroupBox + 9 列色块网格，选中色块带勾选标记）、标签位置（顶部 / 左侧 / 右侧三态分段控件）、
-  标签外观（胶囊/拼图）、标签点击涟漪、窗口材质（关闭/云母/亚克力三态分段控件）、界面字体（系统默认 / MiSans / Inter + 思源黑体）、横幅位置（顶部/底部分段控件）、横幅增长（向下/向上分段控件）、自绘提示气泡、界面缩放（跟随系统 / 125% / 150% / 175% / 200%，需重启）
+  标签外观（QGroupBox 内用 QPainter 绘制胶囊/拼图/书签/Firefox 预览卡片选择）、标签点击涟漪、窗口材质（关闭/云母/亚克力三态分段控件）、界面字体（系统默认 / MiSans / Inter + 思源黑体）、横幅位置（顶部/底部分段控件）、横幅增长（向下/向上分段控件）、自绘提示气泡、界面缩放（跟随系统 / 125% / 150% / 175% / 200%，需重启）
 - 调试服务：启用内嵌 funq、端口、外部点击反馈、控件拾取模式（PICK）、一键自动化演示
 - 配置来源：INI 路径、当前命令行覆盖、`--set` 用法提示
 
@@ -137,7 +137,18 @@ objectName（`settingsRowBadge` / `restartHintBar` / `restartNowButton` /
 
 标签形状走的是接口，不是枚举：`TabAppearance`（`shell/tabbar_style.h`）只声明
 `Shape`（选中/悬停要填充的轮廓）和 `Separator`（未选中时的分隔线），
-`ChromeTabAppearance` 与 `PuzzleTabAppearance` 各实现一份。
+`ChromeTabAppearance`、`PuzzleTabAppearance`、`BookmarkTabAppearance` 与
+`FirefoxTabAppearance` 各实现一份。
+书签外观的底边中央剪出 V 形缺口，选中缺口最深、悬停次之；横排与竖排共用同一形状。
+
+`TabBarStyle` 自己持有外观实现（`std::unique_ptr<TabAppearance>`），
+`SetAppearance()` 替换外观并重绘所属标签条；主窗口在配置变化时调用
+`CreateTabAppearanceFromConfig()` 重建外观交回给样式对象。外观不再放在全局单例，
+多个标签条可以各自持有不同外观。颜色仍统一来自标签条 palette。
+
+设置页的「标签外观」是 `TabAppearancePicker`（QGroupBox）：每张预览卡片用
+`PaintTabAppearancePreview()` 调真实 `TabAppearance::Shape` 画一组示例标签，
+和实际标题栏标签共用同一套形状与 palette。
 
 `ChromeTabAppearance` 的横排轮廓没有套用同一套矩形外扩：选中与悬停分成两条独立
 路径，都按标签所在位置（首、中、末、唯一）决定左右各借多少圆角空间。选中路径
@@ -147,17 +158,13 @@ objectName（`settingsRowBadge` / `restartHintBar` / `restartNowButton` /
 新外观的步骤：
 
 1. 在 `tabbar_style.cpp` 里派生一个 `TabAppearance` 子类
-2. 在 `ReloadTabAppearance()` 里加一个分支，按配置值挑实现
-3. 在设置页的下拉框、`config_defs.h` 的取值常量里各加一项
+2. 在 `CreateTabAppearance()` 里加一个分支，按配置值挑实现
+3. 在 `config_defs.h` 的取值常量、`TabAppearancePicker` 的选项列表里各加一项
 
 绘制代码不需要动：`TabBarStyle::DrawTabShape` 只负责取 palette 里的颜色、
-调 `SharedAppearance().Shape(...)`、填充。
-
-外观实现是进程内共享的一份（`g_appearance`），因为同一时刻只有一条标签条。
-换外观只替换这份实现，不重建样式对象——早期版本试过 `setStyle` 换样式，
+调 `appearance_->Shape(...)`、填充；预览卡片也会自动复用新外观。
 
 点击涟漪是独立的交互动效，不属于 `TabAppearance`：它需要鼠标事件、按标签裁剪的
 动画绘制与重绘节拍，所以放在 `TabBarStyle` 里，按 `appearance/tab_ripple` 开合。
 动画由 `QTabBar::tabBarClicked` 触发、从按下位置（取不到时用标签中心）向外扩散，
-颜色取被点标签的前景色并随进度淡出，胶囊、拼图与页内 Firefox 标签条都能叠加。
-`setStyle` 之后旧样式仍被 Qt 持有，再手动 `deleteLater` 会崩。
+颜色取被点标签的前景色并随进度淡出，胶囊、拼图、书签与页内 Firefox 标签条都能叠加。

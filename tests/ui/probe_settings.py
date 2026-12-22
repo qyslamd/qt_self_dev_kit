@@ -120,6 +120,8 @@ tab_orig = int(tab_appearance.properties().get("currentIndex"))
 scale_orig = int(ui_scale.properties().get("currentIndex"))
 accent_count = int(accent.properties().get("count") or 0)
 check(accent_count >= 48, "强调色下拉为空/选项不足: %d" % accent_count)
+tab_appearance_count = int(tab_appearance.properties().get("count") or 0)
+check(tab_appearance_count == 4, "标签外观预览项应为 4 个: %d" % tab_appearance_count)
 
 try:
     theme.set_property("currentIndex", 2)  # 暗色
@@ -154,13 +156,22 @@ print("主题与强调色联动正常")
 tabs = funq_common.main_tabs(client)
 try:
     before_grab = tabs.grab()
-    target_tab = 1 if tab_orig == 0 else 0
+    target_tab = 1 if tab_orig != 1 else 2
     tab_appearance.set_property("currentIndex", target_tab)
     check(wait_for(lambda: int(tab_appearance.properties().get("currentIndex")) == target_tab),
-          "标签外观下拉没有切换")
+          "标签外观选择器没有切换")
     time.sleep(0.4)
     after_grab = tabs.grab()
     check(before_grab != after_grab, "切换标签外观后标签条位图没有变化")
+
+    click_target = 3 if target_tab != 3 else 0
+    option_path = next((p for p in all_paths()
+                        if p.endswith("settings-tab-appearance-option-%d" % click_target)), None)
+    check(option_path is not None, "找不到标签外观预览卡片: %d" % click_target)
+    client.widget(path=option_path).click()
+    check(wait_for(lambda: int(tab_appearance.properties().get("currentIndex")) == click_target, timeout=3.0),
+          "点击标签外观预览卡片没有切换")
+    time.sleep(0.4)
 finally:
     tab_appearance.set_property("currentIndex", tab_orig)
     time.sleep(0.4)

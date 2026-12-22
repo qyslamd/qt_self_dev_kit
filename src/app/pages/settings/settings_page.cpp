@@ -5,6 +5,7 @@
 #include "funq_embed/funq_embed.h"
 #include "pages/settings/accent_color_grid.h"
 #include "pages/settings/funq_demo_panel.h"
+#include "pages/settings/tab_appearance_picker.h"
 #include "shared/no_shadow_combobox.h"
 #include "shared/quick_switch.h"
 #include "shared/segmented_switch.h"
@@ -331,18 +332,11 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     scale_row->addWidget(scale_combo);
     layout->addLayout(scale_row);
 
-    auto* appearance_row = new QHBoxLayout();
-    appearance_row->addWidget(MakeRowLabel(QStringLiteral("标签外观"), card));
-    appearance_row->addStretch(1);
-    auto* appearance_combo = new NoShadowQComboBox(card);
-    appearance_combo->setObjectName(QStringLiteral("settings-tab-appearance"));
-    appearance_combo->addItem(QStringLiteral("胶囊"), QString::fromLatin1(kAppearanceTabChrome));
-    appearance_combo->addItem(QStringLiteral("拼图"), QString::fromLatin1(kAppearanceTabPuzzle));
+    auto* appearance_picker = new TabAppearancePicker(card);
     const QString tab_appearance = ConfigManager::instance().get<QString>(
         QString::fromLatin1(kConfigTabAppearance), QString::fromLatin1(kConfigTabAppearanceDefault));
-    appearance_combo->setCurrentIndex(qMax(0, appearance_combo->findData(tab_appearance)));
-    appearance_row->addWidget(appearance_combo);
-    layout->addLayout(appearance_row);
+    appearance_picker->SetCurrentIndex(qMax(0, appearance_picker->IndexOfSetting(tab_appearance)));
+    layout->addWidget(appearance_picker);
 
     auto* ripple_row = new QHBoxLayout();
     ripple_row->addWidget(MakeRowLabel(QStringLiteral("标签点击涟漪"), card));
@@ -611,7 +605,7 @@ void SettingsPage::WireAppearanceCard() {
     auto* position = findChild<SegmentedSwitch*>(QStringLiteral("settings-tab-position"));
     auto* tooltip = findChild<QAbstractButton*>(QStringLiteral("settings-custom-tooltip"));
     auto* scale = findChild<QComboBox*>(QStringLiteral("settings-ui-scale"));
-    auto* appearance = findChild<QComboBox*>(QStringLiteral("settings-tab-appearance"));
+    auto* appearance = findChild<TabAppearancePicker*>(QStringLiteral("settings-tab-appearance"));
     auto* ripple = findChild<QAbstractButton*>(QStringLiteral("settings-tab-ripple"));
     auto* material = findChild<SegmentedSwitch*>(QStringLiteral("settings-window-material"));
     auto* banner_anchor = findChild<SegmentedSwitch*>(QStringLiteral("settings-banner-anchor"));
@@ -646,9 +640,8 @@ void SettingsPage::WireAppearanceCard() {
         ConfigManager::instance().set<int>(QString::fromLatin1(kConfigUiScaleIndex), scale->itemData(index).toInt());
         ConfigManager::instance().sync();
     });
-    connect(appearance, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [appearance](int index) {
-        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigTabAppearance),
-                                               appearance->itemData(index).toString());
+    connect(appearance, &TabAppearancePicker::CurrentIndexChanged, this, [appearance](int index) {
+        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigTabAppearance), appearance->SettingAt(index));
         ConfigManager::instance().sync();
     });
     connect(ripple, &QAbstractButton::toggled, this, [](bool checked) {

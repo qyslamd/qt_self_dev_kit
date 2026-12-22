@@ -43,11 +43,6 @@ constexpr int kMinHorizontalTabHeight = 36;
 // 横排标签整体离标题栏顶端的距离：留一条底色，标签才有"挂在栏上"的边界感
 constexpr int kHorizontalTopInset = 4;
 
-// 当前外观实现；定义在文件末尾（懒初始化要构造具体类）
-TabAppearance& SharedAppearance();
-// 点击涟漪开关，由 ReloadTabAppearance 从配置刷新
-bool g_ripple_enabled = false;
-
 bool IsVertical(const QStyleOptionTab* tab) {
     const auto shape = static_cast<QTabBar::Shape>(tab->shape);
     return shape == QTabBar::RoundedWest || shape == QTabBar::RoundedEast || shape == QTabBar::TriangularWest ||
@@ -250,272 +245,37 @@ public:
     QPainterPath Shape(const QStyleOptionTab& tab, bool vertical) const override { return PuzzlePath(&tab, vertical); }
 };
 
-// ================================ 样式 ================================
-
-class TabBarStyle : public QProxyStyle {
+// 书签外观：顶部圆角，底边中央剪出 V 形缺口；选中缺口最深、悬停次之、普通最浅
+class BookmarkTabAppearance : public TabAppearance {
 public:
-    explicit TabBarStyle(QObject* parent) : QProxyStyle(nullptr) {
-        if (parent != nullptr) {
-            setParent(parent);
-        }
-        bar_ = qobject_cast<QTabBar*>(parent);
-        if (bar_ != nullptr) {
-            bar_->installEventFilter(this);
-            connect(bar_, &QTabBar::tabBarClicked, this, [this](int index) { StartRipple(index); });
-        }
+    QPainterPath Shape(const QStyleOptionTab& tab, bool vertical) const override {
+        Q_UNUSED(vertical);
+        const bool selected = (tab.state & QStyle::State_Selected) != 0;
+        const bool hovered = (tab.state & QStyle::State_MouseOver) != 0;
+        const qreal notch = selected ? 8.0 : (hovered ? 6.0 : 4.0);
+        constexpr qreal kTopRadius = 4.0;
+        constexpr qreal kNotchHalfRatio = 0.22;
+        constexpr qreal kNotchHalfMax = 26.0;
+        const QRectF r = tab.rect;
+        const qreal radius = qMin(kTopRadius, r.width() / 2.0);
+        const qreal half = qMin(r.width() * kNotchHalfRatio, kNotchHalfMax);
+        const qreal cx = r.center().x();
+
+        QPainterPath path;
+        path.moveTo(r.left() + radius, r.top());
+        path.lineTo(r.right() - radius, r.top());
+        path.quadTo(r.right(), r.top(), r.right(), r.top() + radius);
+        path.lineTo(r.right(), r.bottom());
+        path.lineTo(cx + half, r.bottom());
+        path.lineTo(cx, r.bottom() - notch);
+        path.lineTo(cx - half, r.bottom());
+        path.lineTo(r.left(), r.bottom());
+        path.lineTo(r.left(), r.top() + radius);
+        path.quadTo(r.left(), r.top(), r.left() + radius, r.top());
+        path.closeSubpath();
+        return path;
     }
-    TabBarStyle(TabAppearance* appearance, QObject* parent) : TabBarStyle(parent) { appearance_.reset(appearance); }
-
-    bool eventFilter(QObject* watched, QEvent* event) override {
-        if (watched == bar_ && event->type() == QEvent::MouseButtonPress) {
-            const auto* mouse = static_cast<const QMouseEvent*>(event);
-            if (mouse->button() == Qt::LeftButton) {
-                ripple_press_pos_ = mouse->pos();
-                ripple_press_valid_ = true;
-            }
-        }
-        return QProxyStyle::eventFilter(watched, event);
-    }
-
-    void drawControl(ControlElement element, const QStyleOption* option, QPainter* painter,
-                     const QWidget* widget) const override {
-        const auto* tab = qstyleoption_cast<const QStyleOptionTab*>(option);
-        if (tab == nullptr) {
-            QProxyStyle::drawControl(element, option, painter, widget);
-            return;
-        }
-        if (element == CE_TabBarTabLabel) {
-            DrawLabel(tab, painter, widget);
-            return;
-        }
-        if (element != CE_TabBarTabShape) {
-            QProxyStyle::drawControl(element, option, painter, widget);
-            return;
-        }
-        DrawTabShape(tab, painter);
-    }
-
-    QSize sizeFromContents(ContentsType type, const QStyleOption* option, const QSize& size,
-                           const QWidget* widget) const override {
-        QSize result = QProxyStyle::sizeFromContents(type, option, size, widget);
-        const auto* tab = qstyleoption_cast<const QStyleOptionTab*>(option);
-        if (type == CT_TabBarTab && tab != nullptr) {
-            if (IsVertical(tab)) {
-                // 收起成窄栏时标签宽度跟条宽走，展开后回到偏好宽度
-                const int bar_width = widget != nullptr ? widget->width() : 0;
-                if (bar_width > 0 && bar_width < design_tokens::kMinTabWidth) {
-                    result.setWidth(bar_width);
-                } else {
-                    result.setWidth(qMax(result.width(), design_tokens::kMinTabWidth));
-                }
-                // 底座按"图标叠在文字上方"加了一段竖直空间，但本仓竖排是图标、
-                // 文字一行排开，只用一行文字高度 + 上下留白；这样图标有无都不
-                // 影响行高，kMinTabHeight 才是真正的下限
-                const int one_line_height = tab->fontMetrics.height() + 2 * kLabelPadding;
-                result.setHeight(qMax(kMinTabHeight, one_line_height));
-            } else {
-                result.setWidth(qMax(result.width(), kMinHorizontalTabWidth));
-                result.setHeight(qMax(result.height(), kMinHorizontalTabHeight));
-            }
-        }
-        return result;
-    }
-
-private:
-    void DrawLabel(const QStyleOptionTab* tab, QPainter* painter, const QWidget* widget) const {
-        painter->save();
-        const bool selected = (tab->state & QStyle::State_Selected) != 0;
-        const QColor base = tab->palette.color(selected ? QPalette::HighlightedText : QPalette::Text);
-        painter->setPen(base);
-
-        // 不依赖 subElementRect：West/East 下它按旋转文字算，宽度对不上
-        QRect text_rect = tab->rect.adjusted(kLabelPadding, 0, -kLabelPadding, 0);
-        int left = text_rect.left();
-        // 横向时首个/唯一标签的选中形状向左只借半格，内容右移一点才和中间标签对齐
-        if (!IsVertical(tab) &&
-            (tab->position == QStyleOptionTab::Beginning || tab->position == QStyleOptionTab::OnlyOneTab)) {
-            left += 6;
-        }
-
-        // QStyleOptionTab 不一定带 icon；直接从所属标签条取
-        const auto* bar = qobject_cast<const QTabBar*>(widget);
-        const int index = bar != nullptr ? bar->tabAt(tab->rect.center()) : -1;
-        QIcon icon = tab->icon;
-        if (bar != nullptr && index >= 0) {
-            icon = bar->tabIcon(index);
-        }
-        // 收起成窄栏时只画图标，并居中；展开后图标在左、文字在右
-        const bool compact = tab->rect.width() < 90;
-        if (!icon.isNull()) {
-            const QPixmap pixmap = icon.pixmap(QSize(16, 16));
-            // 高 DPI 下位图宽高是设备像素，绘制坐标按逻辑像素算，居中与间距都要先除掉缩放比
-            const qreal dpr = pixmap.devicePixelRatio();
-            const QSizeF icon_size(pixmap.width() / dpr, pixmap.height() / dpr);
-            QPointF top_left;
-            if (compact) {
-                top_left = QPointF(tab->rect.center().x() - icon_size.width() / 2.0,
-                                   tab->rect.center().y() - icon_size.height() / 2.0);
-            } else {
-                top_left = QPointF(left, tab->rect.center().y() - icon_size.height() / 2.0);
-                left += qRound(icon_size.width()) + 6;
-            }
-            painter->drawPixmap(top_left, pixmap);
-        }
-        if (compact) {
-            painter->restore();
-            return;
-        }
-
-        // 标签右边挂了关闭按钮的话，文字要提前收住，别被叉压住
-        const QVariantList close_indices = bar != nullptr ? bar->property("closeTabIndices").toList() : QVariantList();
-        if (!close_indices.isEmpty() && close_indices.contains(index)) {
-            text_rect.adjust(0, 0, -20, 0);
-        }
-        text_rect.setLeft(qMin(left, text_rect.right()));
-        const QString text = painter->fontMetrics().elidedText(tab->text, Qt::ElideRight, text_rect.width());
-        // 文字右端 80% 后渐隐，长标题不会被硬边截断
-        QColor faded = base;
-        faded.setAlpha(0);
-        QLinearGradient gradient(QPointF(text_rect.left(), 0), QPointF(text_rect.right(), 0));
-        gradient.setColorAt(0.8, base);
-        gradient.setColorAt(1.0, faded);
-        painter->setPen(QPen(QBrush(gradient), 0));
-        painter->drawText(text_rect, Qt::AlignLeft | Qt::AlignVCenter | Qt::TextShowMnemonic, text);
-        painter->restore();
-    }
-
-    // 形状与分隔线都交给外观实现；这里只管取色和落笔
-    void DrawTabShape(const QStyleOptionTab* tab, QPainter* painter) const {
-        const bool selected = (tab->state & QStyle::State_Selected) != 0;
-        const bool hovered = (tab->state & QStyle::State_MouseOver) != 0;
-        const bool vertical = IsVertical(tab);
-        const QPalette palette = tab->palette;
-        painter->save();
-        painter->setRenderHint(QPainter::Antialiasing, true);
-        if (selected || hovered) {
-            QStyleOptionTab shape = *tab;
-            if (vertical) {
-                // TODO: 垂直标签的时候，first 和 onlyonetab 如果顶部绘制圆弧也会被裁切，画不出圆弧
-            } else {
-                // 横排整体下移一点：顶部露出标题栏底色，和栏之间有条边
-                shape.rect.adjust(0, kHorizontalTopInset, 0, 0);
-            }
-            const QColor fill = palette.color(selected ? QPalette::Base : QPalette::AlternateBase);
-            const TabAppearance& look = appearance_ ? *appearance_ : SharedAppearance();
-            const QPainterPath path = look.Shape(shape, vertical);
-            painter->fillPath(path, fill);
-            DrawRipple(tab, painter, path);
-        } else {
-            const TabAppearance& look = appearance_ ? *appearance_ : SharedAppearance();
-            const QLineF line = look.Separator(*tab, vertical);
-            if (!line.isNull()) {
-                painter->setPen(QPen(palette.color(QPalette::Mid), 0.5));
-                painter->drawLine(line);
-            }
-        }
-        painter->restore();
-    }
-
-    // 涟漪画在选中块内部，颜色取该标签的前景色，避免在强调色标题栏上撞色
-    void DrawRipple(const QStyleOptionTab* tab, QPainter* painter, const QPainterPath& clip) const {
-        if (!g_ripple_enabled || ripple_index_ < 0 || ripple_progress_ <= 0.0 || tab->rect != ripple_rect_) {
-            return;
-        }
-        const QColor base =
-            tab->palette.color((tab->state & QStyle::State_Selected) != 0 ? QPalette::HighlightedText : QPalette::Text);
-        if (!base.isValid() || ripple_max_radius_ <= 0.0) {
-            return;
-        }
-        const qreal radius = ripple_max_radius_ * ripple_progress_;
-        const int alpha = qRound(140.0 * (1.0 - ripple_progress_ * ripple_progress_));
-        if (radius <= 0.0 || alpha <= 0) {
-            return;
-        }
-        QColor inner = base;
-        inner.setAlpha(alpha);
-        QColor outer = base;
-        outer.setAlpha(qRound(alpha * 0.4));
-        QColor edge = base;
-        edge.setAlpha(0);
-        QRadialGradient gradient(ripple_origin_, radius);
-        gradient.setColorAt(0.0, inner);
-        gradient.setColorAt(0.72, outer);
-        gradient.setColorAt(1.0, edge);
-        painter->save();
-        painter->setClipPath(clip, Qt::IntersectClip);
-        painter->setPen(Qt::NoPen);
-        painter->setBrush(gradient);
-        painter->drawEllipse(ripple_origin_, radius, radius);
-        painter->restore();
-    }
-
-    void StartRipple(int index) {
-        if (!g_ripple_enabled || bar_ == nullptr || index < 0) {
-            return;
-        }
-        const QRect rect = bar_->tabRect(index);
-        if (rect.isEmpty()) {
-            return;
-        }
-        if (ripple_animation_ == nullptr) {
-            ripple_animation_ = new QVariantAnimation(this);
-            ripple_animation_->setDuration(360);
-            ripple_animation_->setStartValue(0.0);
-            ripple_animation_->setEndValue(1.0);
-            ripple_animation_->setEasingCurve(QEasingCurve::OutCubic);
-            connect(ripple_animation_, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) {
-                ripple_progress_ = value.toDouble();
-                if (bar_ != nullptr) {
-                    bar_->update(ripple_rect_);
-                }
-            });
-            connect(ripple_animation_, &QVariantAnimation::finished, this, [this]() {
-                ripple_progress_ = 0.0;
-                ripple_index_ = -1;
-                if (bar_ != nullptr) {
-                    bar_->update(ripple_rect_);
-                }
-            });
-        }
-        if (bar_ != nullptr) {
-            bar_->update(ripple_rect_);
-        }
-        ripple_animation_->stop();
-        ripple_index_ = index;
-        ripple_rect_ = rect;
-        ripple_origin_ = ripple_press_valid_ && rect.contains(ripple_press_pos_) ? QPointF(ripple_press_pos_)
-                                                                                 : QPointF(rect.center());
-        ripple_press_valid_ = false;
-        const qreal dx = qMax(ripple_origin_.x() - rect.left(), rect.right() + 1.0 - ripple_origin_.x());
-        const qreal dy = qMax(ripple_origin_.y() - rect.top(), rect.bottom() + 1.0 - ripple_origin_.y());
-        ripple_max_radius_ = std::sqrt(dx * dx + dy * dy);
-        ripple_progress_ = 0.0;
-        ripple_animation_->start();
-        bar_->update(ripple_rect_);
-    }
-    // 页内标签条自带外观；为空时回落到全局那一套
-    std::unique_ptr<TabAppearance> appearance_;
-    QTabBar* bar_ = nullptr;
-    QVariantAnimation* ripple_animation_ = nullptr;
-    QPoint ripple_press_pos_;
-    bool ripple_press_valid_ = false;
-    int ripple_index_ = -1;
-    QRect ripple_rect_;
-    QPointF ripple_origin_;
-    qreal ripple_max_radius_ = 0.0;
-    qreal ripple_progress_ = 0.0;
 };
-
-// 同一时刻只有一条标签条，外观做成进程内共享的一份：
-// 换外观只换这份实现，标签条本身不用重建
-std::unique_ptr<TabAppearance> g_appearance;
-
-TabAppearance& SharedAppearance() {
-    if (g_appearance == nullptr) {
-        g_appearance = std::make_unique<ChromeTabAppearance>();
-    }
-    return *g_appearance;
-}
 
 }  // namespace
 
@@ -534,41 +294,285 @@ QLineF TabAppearance::Separator(const QStyleOptionTab& tab, bool vertical) const
     return QLineF(rect.left() + kLabelPadding, rect.bottom(), rect.right() - kLabelPadding, rect.bottom());
 }
 
-void ReloadTabAppearance() {
+TabBarStyle::TabBarStyle(std::unique_ptr<TabAppearance> appearance, QObject* parent) : QProxyStyle(nullptr) {
+    if (parent != nullptr) {
+        setParent(parent);
+    }
+    bar_ = qobject_cast<QTabBar*>(parent);
+    if (bar_ != nullptr) {
+        bar_->installEventFilter(this);
+        connect(bar_, &QTabBar::tabBarClicked, this, [this](int index) { StartRipple(index); });
+    }
+    SetAppearance(std::move(appearance));
+}
+
+TabBarStyle::~TabBarStyle() = default;
+
+void TabBarStyle::SetAppearance(std::unique_ptr<TabAppearance> appearance) {
+    appearance_ = std::move(appearance);
+    if (appearance_ == nullptr) {
+        appearance_ = std::make_unique<ChromeTabAppearance>();
+    }
+    if (bar_ != nullptr) {
+        bar_->update();
+    }
+}
+
+bool TabBarStyle::eventFilter(QObject* watched, QEvent* event) {
+    if (watched == bar_ && event->type() == QEvent::MouseButtonPress) {
+        const auto* mouse = static_cast<const QMouseEvent*>(event);
+        if (mouse->button() == Qt::LeftButton) {
+            ripple_press_pos_ = mouse->pos();
+            ripple_press_valid_ = true;
+        }
+    }
+    return QProxyStyle::eventFilter(watched, event);
+}
+
+void TabBarStyle::drawControl(ControlElement element, const QStyleOption* option, QPainter* painter,
+                              const QWidget* widget) const {
+    const auto* tab = qstyleoption_cast<const QStyleOptionTab*>(option);
+    if (tab == nullptr) {
+        QProxyStyle::drawControl(element, option, painter, widget);
+        return;
+    }
+    if (element == CE_TabBarTabLabel) {
+        DrawLabel(tab, painter, widget);
+        return;
+    }
+    if (element != CE_TabBarTabShape) {
+        QProxyStyle::drawControl(element, option, painter, widget);
+        return;
+    }
+    DrawTabShape(tab, painter);
+}
+
+QSize TabBarStyle::sizeFromContents(ContentsType type, const QStyleOption* option, const QSize& size,
+                                    const QWidget* widget) const {
+    QSize result = QProxyStyle::sizeFromContents(type, option, size, widget);
+    const auto* tab = qstyleoption_cast<const QStyleOptionTab*>(option);
+    if (type == CT_TabBarTab && tab != nullptr) {
+        if (IsVertical(tab)) {
+            // 收起成窄栏时标签宽度跟条宽走，展开后回到偏好宽度
+            const int bar_width = widget != nullptr ? widget->width() : 0;
+            if (bar_width > 0 && bar_width < design_tokens::kMinTabWidth) {
+                result.setWidth(bar_width);
+            } else {
+                result.setWidth(qMax(result.width(), design_tokens::kMinTabWidth));
+            }
+            // 底座按"图标叠在文字上方"加了一段竖直空间，但本仓竖排是图标、
+            // 文字一行排开，只用一行文字高度 + 上下留白；这样图标有无都不
+            // 影响行高，kMinTabHeight 才是真正的下限
+            const int one_line_height = tab->fontMetrics.height() + 2 * kLabelPadding;
+            result.setHeight(qMax(kMinTabHeight, one_line_height));
+        } else {
+            result.setWidth(qMax(result.width(), kMinHorizontalTabWidth));
+            result.setHeight(qMax(result.height(), kMinHorizontalTabHeight));
+        }
+    }
+    return result;
+}
+
+void TabBarStyle::DrawLabel(const QStyleOptionTab* tab, QPainter* painter, const QWidget* widget) const {
+    painter->save();
+    const bool selected = (tab->state & QStyle::State_Selected) != 0;
+    const QColor base = tab->palette.color(selected ? QPalette::HighlightedText : QPalette::Text);
+    painter->setPen(base);
+
+    // 不依赖 subElementRect：West/East 下它按旋转文字算，宽度对不上
+    QRect text_rect = tab->rect.adjusted(kLabelPadding, 0, -kLabelPadding, 0);
+    int left = text_rect.left();
+    // 横向时首个/唯一标签的选中形状向左只借半格，内容右移一点才和中间标签对齐
+    if (!IsVertical(tab) &&
+        (tab->position == QStyleOptionTab::Beginning || tab->position == QStyleOptionTab::OnlyOneTab)) {
+        left += 6;
+    }
+
+    // QStyleOptionTab 不一定带 icon；直接从所属标签条取
+    const auto* bar = qobject_cast<const QTabBar*>(widget);
+    const int index = bar != nullptr ? bar->tabAt(tab->rect.center()) : -1;
+    QIcon icon = tab->icon;
+    if (bar != nullptr && index >= 0) {
+        icon = bar->tabIcon(index);
+    }
+    // 收起成窄栏时只画图标，并居中；展开后图标在左、文字在右
+    const bool compact = tab->rect.width() < 90;
+    if (!icon.isNull()) {
+        const QPixmap pixmap = icon.pixmap(QSize(16, 16));
+        // 高 DPI 下位图宽高是设备像素，绘制坐标按逻辑像素算，居中与间距都要先除掉缩放比
+        const qreal dpr = pixmap.devicePixelRatio();
+        const QSizeF icon_size(pixmap.width() / dpr, pixmap.height() / dpr);
+        QPointF top_left;
+        if (compact) {
+            top_left = QPointF(tab->rect.center().x() - icon_size.width() / 2.0,
+                               tab->rect.center().y() - icon_size.height() / 2.0);
+        } else {
+            top_left = QPointF(left, tab->rect.center().y() - icon_size.height() / 2.0);
+            left += qRound(icon_size.width()) + 6;
+        }
+        painter->drawPixmap(top_left, pixmap);
+    }
+    if (compact) {
+        painter->restore();
+        return;
+    }
+
+    // 标签右边挂了关闭按钮的话，文字要提前收住，别被叉压住
+    const QVariantList close_indices = bar != nullptr ? bar->property("closeTabIndices").toList() : QVariantList();
+    if (!close_indices.isEmpty() && close_indices.contains(index)) {
+        text_rect.adjust(0, 0, -20, 0);
+    }
+    text_rect.setLeft(qMin(left, text_rect.right()));
+    const QString text = painter->fontMetrics().elidedText(tab->text, Qt::ElideRight, text_rect.width());
+    // 文字右端 80% 后渐隐，长标题不会被硬边截断
+    QColor faded = base;
+    faded.setAlpha(0);
+    QLinearGradient gradient(QPointF(text_rect.left(), 0), QPointF(text_rect.right(), 0));
+    gradient.setColorAt(0.8, base);
+    gradient.setColorAt(1.0, faded);
+    painter->setPen(QPen(QBrush(gradient), 0));
+    painter->drawText(text_rect, Qt::AlignLeft | Qt::AlignVCenter | Qt::TextShowMnemonic, text);
+    painter->restore();
+}
+
+void TabBarStyle::DrawTabShape(const QStyleOptionTab* tab, QPainter* painter) const {
+    const bool selected = (tab->state & QStyle::State_Selected) != 0;
+    const bool hovered = (tab->state & QStyle::State_MouseOver) != 0;
+    const bool vertical = IsVertical(tab);
+    const QPalette palette = tab->palette;
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing, true);
+    if (selected || hovered) {
+        QStyleOptionTab shape = *tab;
+        if (vertical) {
+            // TODO: 垂直标签的时候，first 和 onlyonetab 如果顶部绘制圆弧也会被裁切，画不出圆弧
+        } else {
+            // 横排整体下移一点：顶部露出标题栏底色，和栏之间有条边
+            shape.rect.adjust(0, kHorizontalTopInset, 0, 0);
+        }
+        const QColor fill = palette.color(selected ? QPalette::Base : QPalette::AlternateBase);
+        const QPainterPath path = appearance_->Shape(shape, vertical);
+        painter->fillPath(path, fill);
+        DrawRipple(tab, painter, path);
+    } else {
+        const QLineF line = appearance_->Separator(*tab, vertical);
+        if (!line.isNull()) {
+            painter->setPen(QPen(palette.color(QPalette::Mid), 0.5));
+            painter->drawLine(line);
+        }
+    }
+    painter->restore();
+}
+
+void TabBarStyle::DrawRipple(const QStyleOptionTab* tab, QPainter* painter, const QPainterPath& clip) const {
+    if (!TabRippleEnabled() || ripple_index_ < 0 || ripple_progress_ <= 0.0 || tab->rect != ripple_rect_) {
+        return;
+    }
+    const QColor base =
+        tab->palette.color((tab->state & QStyle::State_Selected) != 0 ? QPalette::HighlightedText : QPalette::Text);
+    if (!base.isValid() || ripple_max_radius_ <= 0.0) {
+        return;
+    }
+    const qreal radius = ripple_max_radius_ * ripple_progress_;
+    const int alpha = qRound(140.0 * (1.0 - ripple_progress_ * ripple_progress_));
+    if (radius <= 0.0 || alpha <= 0) {
+        return;
+    }
+    QColor inner = base;
+    inner.setAlpha(alpha);
+    QColor outer = base;
+    outer.setAlpha(qRound(alpha * 0.4));
+    QColor edge = base;
+    edge.setAlpha(0);
+    QRadialGradient gradient(ripple_origin_, radius);
+    gradient.setColorAt(0.0, inner);
+    gradient.setColorAt(0.72, outer);
+    gradient.setColorAt(1.0, edge);
+    painter->save();
+    painter->setClipPath(clip, Qt::IntersectClip);
+    painter->setPen(Qt::NoPen);
+    painter->setBrush(gradient);
+    painter->drawEllipse(ripple_origin_, radius, radius);
+    painter->restore();
+}
+
+void TabBarStyle::StartRipple(int index) {
+    if (!TabRippleEnabled() || bar_ == nullptr || index < 0) {
+        return;
+    }
+    const QRect rect = bar_->tabRect(index);
+    if (rect.isEmpty()) {
+        return;
+    }
+    if (ripple_animation_ == nullptr) {
+        ripple_animation_ = new QVariantAnimation(this);
+        ripple_animation_->setDuration(360);
+        ripple_animation_->setStartValue(0.0);
+        ripple_animation_->setEndValue(1.0);
+        ripple_animation_->setEasingCurve(QEasingCurve::OutCubic);
+        connect(ripple_animation_, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) {
+            ripple_progress_ = value.toDouble();
+            if (bar_ != nullptr) {
+                bar_->update(ripple_rect_);
+            }
+        });
+        connect(ripple_animation_, &QVariantAnimation::finished, this, [this]() {
+            ripple_progress_ = 0.0;
+            ripple_index_ = -1;
+            if (bar_ != nullptr) {
+                bar_->update(ripple_rect_);
+            }
+        });
+    }
+    if (bar_ != nullptr) {
+        bar_->update(ripple_rect_);
+    }
+    ripple_animation_->stop();
+    ripple_index_ = index;
+    ripple_rect_ = rect;
+    ripple_origin_ =
+        ripple_press_valid_ && rect.contains(ripple_press_pos_) ? QPointF(ripple_press_pos_) : QPointF(rect.center());
+    ripple_press_valid_ = false;
+    const qreal dx = qMax(ripple_origin_.x() - rect.left(), rect.right() + 1.0 - ripple_origin_.x());
+    const qreal dy = qMax(ripple_origin_.y() - rect.top(), rect.bottom() + 1.0 - ripple_origin_.y());
+    ripple_max_radius_ = std::sqrt(dx * dx + dy * dy);
+    ripple_progress_ = 0.0;
+    ripple_animation_->start();
+    bar_->update(ripple_rect_);
+}
+
+std::unique_ptr<TabAppearance> CreateTabAppearance(const QString& setting) {
+    if (setting == QLatin1String(kAppearanceTabPuzzle)) {
+        return std::make_unique<PuzzleTabAppearance>();
+    }
+    if (setting == QLatin1String(kAppearanceTabBookmark)) {
+        return std::make_unique<BookmarkTabAppearance>();
+    }
+    if (setting == QLatin1String(kAppearanceTabFirefox)) {
+        return std::make_unique<FirefoxTabAppearance>();
+    }
+    return std::make_unique<ChromeTabAppearance>();
+}
+
+std::unique_ptr<TabAppearance> CreateTabAppearanceFromConfig() {
     const QString value = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigTabAppearance),
                                                                  QString::fromLatin1(kConfigTabAppearanceDefault));
-    if (value == QLatin1String(kAppearanceTabPuzzle)) {
-        g_appearance = std::make_unique<PuzzleTabAppearance>();
-    } else {
-        g_appearance = std::make_unique<ChromeTabAppearance>();
-    }
-    g_ripple_enabled =
-        ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigTabRipple), kConfigTabRippleDefault);
+    return CreateTabAppearance(value);
+}
+
+std::unique_ptr<TabAppearance> CreateFirefoxTabAppearance() {
+    return std::make_unique<FirefoxTabAppearance>();
 }
 
 bool TabRippleEnabled() {
-    return g_ripple_enabled;
+    return ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigTabRipple), kConfigTabRippleDefault);
 }
 
-QStyle* CreateTabBarStyle(QObject* parent) {
-    return new TabBarStyle(parent);
-}
+namespace {
 
-QStyle* CreateTabBarStyle(TabAppearance* appearance, QObject* parent) {
-    return new TabBarStyle(appearance, parent);
-}
-
-TabAppearance* CreateFirefoxTabAppearance() {
-    return new FirefoxTabAppearance();
-}
-
-void ApplyTabBarPalette(QTabBar* bar, bool backdrop) {
-    if (bar == nullptr) {
-        return;
-    }
-    const theme_style::ThemePalette theme = theme_style::CurrentThemePalette();
+QPalette BuildTabBarPalette(const theme_style::ThemePalette& theme, bool backdrop) {
     const theme_style::AccentPalette& accent = theme.accent;
-    QPalette palette = bar->palette();
+    QPalette palette;
     if (backdrop) {
         // 毛玻璃下条底透明：选中胶囊直接用强调色，避免深色 surface 贴在深色云母上分不出来
         palette.setColor(QPalette::Window, Qt::transparent);
@@ -577,12 +581,9 @@ void ApplyTabBarPalette(QTabBar* bar, bool backdrop) {
         palette.setColor(QPalette::Mid, theme.border);
         palette.setColor(QPalette::Text, theme.ink_muted);
         palette.setColor(QPalette::HighlightedText, accent.text);
-        bar->setPalette(palette);
-        bar->setDrawBase(false);
-        bar->setAutoFillBackground(false);
-        return;
+        return palette;
     }
-    // 顶部与左侧共用一套 chrome 配色：条底用 chrome、未选文字 chrome_text、
+    // 顶部与左右侧共用一套 chrome 配色：条底用 chrome、未选文字 chrome_text、
     // 选中态用内容色胶囊；手动主题下 chrome 就是 accent
     const bool chrome_is_accent = theme.chrome == accent.accent;
     palette.setColor(QPalette::Window, theme.chrome);
@@ -591,7 +592,81 @@ void ApplyTabBarPalette(QTabBar* bar, bool backdrop) {
     palette.setColor(QPalette::Mid, chrome_is_accent ? accent.pressed : theme.border);
     palette.setColor(QPalette::Text, theme.chrome_text);
     palette.setColor(QPalette::HighlightedText, accent.accent);
-    bar->setPalette(palette);
+    return palette;
+}
+
+}  // namespace
+
+void ApplyTabBarPalette(QTabBar* bar, bool backdrop) {
+    if (bar == nullptr) {
+        return;
+    }
+    const QPalette palette = BuildTabBarPalette(theme_style::CurrentThemePalette(), backdrop);
+    QPalette bar_palette = bar->palette();
+    for (int role : {int(QPalette::Window), int(QPalette::Base), int(QPalette::AlternateBase), int(QPalette::Mid),
+                     int(QPalette::Text), int(QPalette::HighlightedText)}) {
+        bar_palette.setColor(static_cast<QPalette::ColorRole>(role),
+                             palette.color(static_cast<QPalette::ColorRole>(role)));
+    }
+    bar->setPalette(bar_palette);
     bar->setDrawBase(false);
-    bar->setAutoFillBackground(true);
+    bar->setAutoFillBackground(!backdrop);
+}
+
+void PaintTabAppearancePreview(QPainter* painter, const QRect& rect, const QString& setting) {
+    if (painter == nullptr || rect.isEmpty()) {
+        return;
+    }
+    const std::unique_ptr<TabAppearance> appearance = CreateTabAppearance(setting);
+    const QPalette palette = BuildTabBarPalette(theme_style::CurrentThemePalette(), false);
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing, true);
+    QPainterPath clip;
+    clip.addRoundedRect(QRectF(rect), 6.0, 6.0);
+    painter->setClipPath(clip);
+    painter->setPen(Qt::NoPen);
+    painter->setBrush(palette.color(QPalette::Window));
+    painter->drawRect(rect);
+
+    const QStringList titles = {QStringLiteral("首页"), QStringLiteral("设置"), QStringLiteral("关于")};
+    constexpr int kSelectedIndex = 1;
+    const int tab_width = qMax(1, rect.width() / 3);
+    QFont font = painter->font();
+    font.setPixelSize(11);
+    painter->setFont(font);
+    for (int i = 0; i < 3; ++i) {
+        QRect tab_rect(rect.left() + (i * tab_width), rect.top(), tab_width, rect.height());
+        if (i == 2) {
+            tab_rect.setRight(rect.right());
+        }
+        QStyleOptionTab option;
+        option.shape = QTabBar::RoundedNorth;
+        option.rect = tab_rect;
+        if (i == 0) {
+            option.position = QStyleOptionTab::Beginning;
+            option.selectedPosition = QStyleOptionTab::NextIsSelected;
+        } else if (i == 1) {
+            option.position = QStyleOptionTab::Middle;
+            option.selectedPosition = QStyleOptionTab::NotAdjacent;
+        } else {
+            option.position = QStyleOptionTab::End;
+            option.selectedPosition = QStyleOptionTab::PreviousIsSelected;
+        }
+        option.state = QStyle::State_Enabled | QStyle::State_Raised;
+        if (i == kSelectedIndex) {
+            option.state |= QStyle::State_Selected;
+            QStyleOptionTab shape = option;
+            shape.rect.adjust(0, kHorizontalTopInset, 0, 0);
+            painter->fillPath(appearance->Shape(shape, false), palette.color(QPalette::Base));
+        } else {
+            const QLineF line = appearance->Separator(option, false);
+            if (!line.isNull()) {
+                painter->setPen(QPen(palette.color(QPalette::Mid), 0.5));
+                painter->drawLine(line);
+            }
+        }
+        painter->setPen(palette.color(i == kSelectedIndex ? QPalette::HighlightedText : QPalette::Text));
+        painter->drawText(option.rect.adjusted(0, kHorizontalTopInset, 0, 0), Qt::AlignCenter, titles.at(i));
+    }
+    painter->restore();
 }

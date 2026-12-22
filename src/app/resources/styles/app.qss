@@ -74,7 +74,8 @@ QMainWindow {
 }
 
 /* 强调色色块网格：沿用设置卡片的圆角描边，不画实底让材质透出来 */
-QGroupBox#settings-accent {
+QGroupBox#settings-accent,
+QGroupBox#settings-tab-appearance {
     background-color: transparent;
     border: 1px solid @border;
     border-radius: @radius-lg;
@@ -83,7 +84,8 @@ QGroupBox#settings-accent {
     color: @ink;
 }
 
-QGroupBox#settings-accent::title {
+QGroupBox#settings-accent::title,
+QGroupBox#settings-tab-appearance::title {
     subcontrol-origin: padding;
     subcontrol-position: top left;
     left: 12px;
@@ -94,11 +96,13 @@ QGroupBox#settings-accent::title {
     font-weight: 600;
 }
 
-QGroupBox#settings-accent:hover {
+QGroupBox#settings-accent:hover,
+QGroupBox#settings-tab-appearance:hover {
     border-color: @border;
 }
 
-QGroupBox#settings-accent:disabled {
+QGroupBox#settings-accent:disabled,
+QGroupBox#settings-tab-appearance:disabled {
     color: @ink-faint;
 }
 
