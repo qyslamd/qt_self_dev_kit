@@ -48,6 +48,10 @@ void ClickFeedback::Show(QWidget* target, const QPoint& global_pos) {
     if (host_window == nullptr || host_window == g_feedback || !host_window->isVisible()) {
         return;
     }
+    // 宿主窗口未激活（比如用户切到别的程序）时不要浮到别的窗口上面
+    if (!host_window->isActiveWindow() || host_window->isMinimized()) {
+        return;
+    }
     g_feedback->RetargetHost(host_window);
     const QPoint local = global_pos - host_window->frameGeometry().topLeft();
     if (!g_feedback->rect().contains(local)) {
@@ -163,6 +167,9 @@ void ClickFeedback::HandleHostEvent(QEvent* event) {
         if (!feedbacks_.isEmpty()) {
             RaiseOverHost();
         }
+        break;
+    case QEvent::WindowDeactivate:
+        ClearFeedback();
         break;
     default:
         break;

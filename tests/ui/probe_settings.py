@@ -35,7 +35,10 @@ def restart_bar_props():
     path = next((p for p in all_paths() if p.endswith("::restartHintBar")), None)
     if path is None:
         return {}
-    return client.widget(path=path, wait_active=False).properties()
+    try:
+        return client.widget(path=path, wait_active=False).properties()
+    except Exception:  # noqa: BLE001 - 横幅可能在清单与查询之间被移除
+        return {}
 
 
 def set_switch(widget, want):
@@ -373,6 +376,9 @@ try:
           "点击反馈开关没有打开")
     check(wait_for(lambda: feedback.properties().get("feedbackEnabled") is True, timeout=3.0),
           "打开开关后点击反馈未启用")
+    # 点击反馈只在宿主窗口激活时显示，先把应用拉到前台再测耗时
+    window.activate_focus()
+    time.sleep(0.25)
     elapsed_on = click_elapsed()
     check(elapsed_on >= 0.075, "打开反馈后点击没有等待反馈结束: %.3fs" % elapsed_on)
     check(elapsed_on - elapsed_off >= 0.04,

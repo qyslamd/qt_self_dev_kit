@@ -9,6 +9,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import funq_common  # noqa: E402
 
 client = funq_common.connect()
+# 点击反馈只在宿主窗口激活时显示，先把应用拉到前台再测节奏
+window = client.widget(alias="window", wait_active=False)
+window.activate_focus()
+time.sleep(0.25)
 tabs = funq_common.main_tabs(client)
 if "首页" in tabs.tab_texts():
     tabs.set_current_tab("首页")

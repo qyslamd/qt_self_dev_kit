@@ -319,15 +319,16 @@ Shift+Ctrl 会触发拾取输出、输出里包含完整控件路径和属性、
 - `Funq` 暴露 `ClickFeedbackHook`，`mouse_click()`（覆盖 `widget_click`、列表项/表头/图形项点击）和 `DragNDropResponse` 按下前调用 `Funq::notifyClickFeedback(target, globalPos)`
 - 应用在 `main.cpp` 通过 `funq_embed::SetClickFeedbackHook` 注册 `ClickFeedback::Show(widget, globalPos)`
 - `ClickFeedback::Show` 在目标顶层窗口添加实心圆后进入本地 `QEventLoop`，首帧绘制完成（`firstFramePainted`）后保持约 90ms 再隐藏并返回；首帧迟迟不出现时 250ms 超时兜底
+- 目标顶层窗口未激活或已最小化时直接跳过，不显示实心圆也不等待：用户切到其它程序后，浮层不会盖到别的窗口上
 - 钩子返回后 funq 才投递 Press/Release，因此控件动作发生在实心圆消失之后，单次点击延迟约 100ms
-- `ClickFeedback` 的 `eventFilter` 不再从 `MouseButtonPress` 反推反馈，只观察宿主窗口的显隐/移动/销毁
+- `ClickFeedback` 的 `eventFilter` 不再从 `MouseButtonPress` 反推反馈，只观察宿主窗口的显隐、移动、销毁与激活变化；宿主失去激活时立即清掉正在显示的反馈
 
 ### 反馈浮层的窗口形态
 
 `ClickFeedback` 是不依附主窗口的独立无边框顶层窗口（`Qt::Tool | FramelessWindowHint | WindowTransparentForInput | WindowDoesNotAcceptFocus`，半透明、`WA_TransparentForMouseEvents`、`WA_ShowWithoutActivating`）：
 
 - 点击事件落在哪个顶层窗口（主窗口、模态/非模态对话框），浮层就换到那个窗口的 `frameGeometry()` 并 `raise()` 盖住它；旧窗口的反馈圆清掉
-- 应用级事件过滤器同时观察当前宿主的 `Move/Resize/Show/Hide/Close/WindowStateChange/WindowActivate/Destroy`，随宿主显隐、最小化隐藏和收尾
+- 应用级事件过滤器同时观察当前宿主的 `Move/Resize/Show/Hide/Close/WindowStateChange/WindowActivate/WindowDeactivate/Destroy`，随宿主显隐、最小化隐藏、失去激活和收尾
 - 命中换算用 `globalPos - host->frameGeometry().topLeft()`，不要用浮层自己的 `mapFromGlobal`：顶层窗口隐藏期间 `setGeometry` 还没同步到原生窗口位置，连续换宿主时会算偏
 - `click_feedback_test` 用 Windows `GW_HWNDPREV` 断言浮层在宿主/对话框之上，用 `WindowFromPoint` 断言点击穿透；并验证 `Show()` 会等实心圆显示结束才返回
 - 构造时 `winId()` 预建原生窗口，`AddFeedback()` 主动 `update()`；`paintEvent` 只画静态实心圆，不做周期重绘

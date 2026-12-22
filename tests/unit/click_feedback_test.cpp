@@ -22,6 +22,14 @@ namespace {
 bool IsWindowAbove(QWidget* upper, QWidget* lower);
 bool IsClickThrough(QWidget* overlay, const QPoint& global);
 
+// 测试进程不一定能抢到系统前台焦点，直接指定活动窗口让 isActiveWindow 可预测
+void ActivateTestWindow(QWidget* window) {
+    window->raise();
+    window->activateWindow();
+    QApplication::setActiveWindow(window);
+    QTest::qWait(120);
+}
+
 struct FeedbackObservation {
     bool first_painted = false;
     bool visible_at_paint = false;
@@ -105,7 +113,7 @@ TEST(ClickFeedbackTest, OverlayIsTopLevelAndWaitsUntilFinished) {
     host_btn->setGeometry(40, 40, 120, 32);
     host.show();
     EXPECT_TRUE(QTest::qWaitForWindowExposed(&host, 15000));
-    QTest::qWait(120);
+    ActivateTestWindow(&host);
 
     const FeedbackObservation host_obs = ShowAndObserve(feedback, host_btn, QPoint(20, 16), &host);
     EXPECT_TRUE(host_obs.first_painted);
@@ -128,7 +136,7 @@ TEST(ClickFeedbackTest, OverlayIsTopLevelAndWaitsUntilFinished) {
     dialog_btn->setGeometry(30, 30, 120, 32);
     dialog.show();
     EXPECT_TRUE(QTest::qWaitForWindowExposed(&dialog, 15000));
-    QTest::qWait(120);
+    ActivateTestWindow(&dialog);
 
     const FeedbackObservation dialog_obs = ShowAndObserve(feedback, dialog_btn, QPoint(20, 16), &dialog);
     EXPECT_TRUE(dialog_obs.first_painted);
@@ -145,6 +153,52 @@ TEST(ClickFeedbackTest, OverlayIsTopLevelAndWaitsUntilFinished) {
     EXPECT_FALSE(feedback->isVisible());
 
     dialog.hide();
+    host.hide();
+}
+
+TEST(ClickFeedbackTest, HiddenWhenHostInactive) {
+    ConfigManager::instance().setOverride(QString::fromLatin1(kConfigClickFeedback), true);
+    ClickFeedback* feedback = ClickFeedback::Install();
+    ASSERT_NE(feedback, nullptr);
+
+    QWidget host;
+    host.setGeometry(140, 120, 420, 280);
+    auto* host_btn = new QPushButton(QStringLiteral("host"), &host);
+    host_btn->setGeometry(40, 40, 120, 32);
+    host.show();
+    EXPECT_TRUE(QTest::qWaitForWindowExposed(&host, 15000));
+    ActivateTestWindow(&host);
+    ASSERT_TRUE(host.isActiveWindow());
+
+    QWidget other;
+    other.setGeometry(680, 160, 240, 140);
+    other.show();
+    EXPECT_TRUE(QTest::qWaitForWindowExposed(&other, 15000));
+    ActivateTestWindow(&other);
+    ASSERT_FALSE(host.isActiveWindow());
+
+    bool painted = false;
+    const QMetaObject::Connection conn =
+        QObject::connect(feedback, &ClickFeedback::firstFramePainted, [&painted]() { painted = true; });
+    QElapsedTimer timer;
+    timer.start();
+    ClickFeedback::Show(host_btn, host_btn->mapToGlobal(QPoint(20, 16)));
+    const qint64 elapsed_ms = timer.elapsed();
+    QObject::disconnect(conn);
+    EXPECT_FALSE(painted);
+    EXPECT_EQ(feedback->ActiveCount(), 0);
+    EXPECT_FALSE(feedback->isVisible());
+    EXPECT_LT(elapsed_ms, 50);
+
+    ActivateTestWindow(&host);
+    ASSERT_TRUE(host.isActiveWindow());
+    const FeedbackObservation reactivated = ShowAndObserve(feedback, host_btn, QPoint(20, 16), &host);
+    EXPECT_TRUE(reactivated.first_painted);
+    EXPECT_TRUE(reactivated.visible_at_paint);
+    EXPECT_EQ(feedback->ActiveCount(), 0);
+    EXPECT_FALSE(feedback->isVisible());
+
+    other.hide();
     host.hide();
 }
 
@@ -166,7 +220,7 @@ TEST(ClickFeedbackTest, OverlayCoversModalDialog) {
     modal_btn->setGeometry(30, 30, 120, 32);
     modal.show();
     EXPECT_TRUE(QTest::qWaitForWindowExposed(&modal, 15000));
-    QTest::qWait(120);
+    ActivateTestWindow(&modal);
 
     EXPECT_TRUE(host.isVisible());
     EXPECT_TRUE(modal.isVisible());
