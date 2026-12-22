@@ -86,6 +86,8 @@ add_executable(${TARGET_NAME}
     shared/no_shadow_combobox.h
     shared/quick_switch.cpp
     shared/quick_switch.h
+    shared/segmented_switch.cpp
+    shared/segmented_switch.h
     shared/tooltip_bubble.cpp
     shared/tooltip_bubble.h
     shared/theme_style.cpp
@@ -97,8 +99,6 @@ add_executable(${TARGET_NAME}
     shared/tab_palette.h
     shared/tour_theme_bridge.cpp
     shared/tour_theme_bridge.h
-    shared/theme_switch_button.cpp
-    shared/theme_switch_button.h
     shared/window_size_tracker.h
     shell/mainwindow.cpp
     shell/mainwindow.h

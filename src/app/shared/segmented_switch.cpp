@@ -1,30 +1,40 @@
-#include "theme_switch_button.h"
+#include "segmented_switch.h"
 
 #include <QEvent>
 #include <QFocusEvent>
+#include <QFontMetrics>
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPainter>
-#include <QPainterPath>
 #include <QPalette>
 
 namespace {
 
-constexpr int kWidth = 180;
+constexpr int kMinSegmentWidth = 60;
 constexpr int kHeight = 32;
+constexpr int kLabelPixelSize = 12;
+constexpr int kLabelPadding = 20;
 // 轨道与控件边缘之间的留白（留焦点圈）
 constexpr qreal kInset = 3.0;
-constexpr int kSegmentCount = 3;
 constexpr int kAnimationMs = 220;
 
 }  // namespace
 
-ThemeSwitchButton::ThemeSwitchButton(QWidget* parent) : QWidget(parent) {
+SegmentedSwitch::SegmentedSwitch(const QStringList& labels, QWidget* parent) : QWidget(parent), labels_(labels) {
     setCursor(Qt::PointingHandCursor);
     setFocusPolicy(Qt::StrongFocus);
     setMouseTracking(true);
-    setFixedSize(kWidth, kHeight);
-    setAccessibleName(QStringLiteral("主题模式"));
+
+    QFont label_font = font();
+    label_font.setPixelSize(kLabelPixelSize);
+    const QFontMetrics metrics(label_font);
+    int total_width = int(kInset * 2);
+    for (const QString& label : labels_) {
+        const int width = qMax(kMinSegmentWidth, metrics.horizontalAdvance(label) + kLabelPadding);
+        segment_widths_.append(width);
+        total_width += width;
+    }
+    setFixedSize(total_width, kHeight);
 
     animation_.setDuration(kAnimationMs);
     animation_.setEasingCurve(QEasingCurve::OutCubic);
@@ -34,8 +44,8 @@ ThemeSwitchButton::ThemeSwitchButton(QWidget* parent) : QWidget(parent) {
     });
 }
 
-void ThemeSwitchButton::SetCurrentIndex(int index, bool animate) {
-    if (index < kSystem || index > kDark) {
+void SegmentedSwitch::SetCurrentIndex(int index, bool animate) {
+    if (index < 0 || index >= Count()) {
         return;
     }
     const bool changed = current_ != index;
@@ -52,37 +62,68 @@ void ThemeSwitchButton::SetCurrentIndex(int index, bool animate) {
     }
 }
 
-QSize ThemeSwitchButton::sizeHint() const {
-    return QSize(kWidth, kHeight);
-}
-
-QString ThemeSwitchButton::LabelFor(int index) const {
-    switch (index) {
-    case kSystem:
-        return QStringLiteral("系统");
-    case kLight:
-        return QStringLiteral("亮色");
-    case kDark:
-        return QStringLiteral("暗色");
+QSize SegmentedSwitch::sizeHint() const {
+    int total_width = int(kInset * 2);
+    for (const int width : segment_widths_) {
+        total_width += width;
     }
-    return QString();
+    return QSize(total_width, kHeight);
 }
 
-QRectF ThemeSwitchButton::TrackRect() const {
+QRectF SegmentedSwitch::TrackRect() const {
     return QRectF(rect()).adjusted(kInset, kInset, -kInset, -kInset);
 }
 
-int ThemeSwitchButton::IndexAt(const QPointF& pos) const {
+QRectF SegmentedSwitch::SegmentRect(int index) const {
     const QRectF track = TrackRect();
-    if (!track.contains(pos)) {
-        return -1;
+    qreal x = track.left();
+    for (int i = 0; i < index && i < segment_widths_.size(); ++i) {
+        x += segment_widths_.at(i);
     }
-    const qreal slot_width = track.width() / kSegmentCount;
-    const int index = int((pos.x() - track.left()) / slot_width);
-    return qBound(0, index, kSegmentCount - 1);
+    const int width = (index >= 0 && index < segment_widths_.size()) ? segment_widths_.at(index) : 0;
+    return QRectF(x, track.top(), width, track.height());
 }
 
-void ThemeSwitchButton::StartAnimation() {
+QRectF SegmentedSwitch::SegmentInnerRect(int index) const {
+    return SegmentRect(index).adjusted(2.0, 2.0, -2.0, -2.0);
+}
+
+QRectF SegmentedSwitch::IndicatorRect(qreal position) const {
+    const int count = Count();
+    if (count <= 0) {
+        return QRectF();
+    }
+    const int index = qBound(0, int(position), count - 1);
+    const QRectF from = SegmentInnerRect(index);
+    if (index >= count - 1) {
+        return from;
+    }
+    const qreal fraction = qBound(qreal(0.0), position - index, qreal(1.0));
+    if (qFuzzyIsNull(fraction)) {
+        return from;
+    }
+    const QRectF to = SegmentInnerRect(index + 1);
+    return QRectF(from.left() + (to.left() - from.left()) * fraction, from.top(),
+                  from.width() + (to.width() - from.width()) * fraction, from.height());
+}
+
+int SegmentedSwitch::IndexAt(const QPointF& pos) const {
+    const QRectF track = TrackRect();
+    const int count = Count();
+    if (!track.contains(pos) || count <= 0) {
+        return -1;
+    }
+    qreal x = track.left();
+    for (int i = 0; i < count; ++i) {
+        x += segment_widths_.at(i);
+        if (pos.x() < x) {
+            return i;
+        }
+    }
+    return count - 1;
+}
+
+void SegmentedSwitch::StartAnimation() {
     animation_.stop();
     if (qFuzzyCompare(indicator_ + 1.0, current_ + 1.0)) {
         indicator_ = current_;
@@ -93,7 +134,7 @@ void ThemeSwitchButton::StartAnimation() {
     animation_.start();
 }
 
-void ThemeSwitchButton::changeEvent(QEvent* event) {
+void SegmentedSwitch::changeEvent(QEvent* event) {
     QWidget::changeEvent(event);
     if (event->type() == QEvent::EnabledChange) {
         if (!isEnabled()) {
@@ -104,19 +145,19 @@ void ThemeSwitchButton::changeEvent(QEvent* event) {
     }
 }
 
-void ThemeSwitchButton::focusInEvent(QFocusEvent* event) {
+void SegmentedSwitch::focusInEvent(QFocusEvent* event) {
     QWidget::focusInEvent(event);
     focus_visible_ = event->reason() != Qt::MouseFocusReason;
     update();
 }
 
-void ThemeSwitchButton::focusOutEvent(QFocusEvent* event) {
+void SegmentedSwitch::focusOutEvent(QFocusEvent* event) {
     QWidget::focusOutEvent(event);
     focus_visible_ = false;
     update();
 }
 
-void ThemeSwitchButton::mousePressEvent(QMouseEvent* event) {
+void SegmentedSwitch::mousePressEvent(QMouseEvent* event) {
     if (!isEnabled() || event->button() != Qt::LeftButton) {
         QWidget::mousePressEvent(event);
         return;
@@ -131,7 +172,7 @@ void ThemeSwitchButton::mousePressEvent(QMouseEvent* event) {
     event->accept();
 }
 
-void ThemeSwitchButton::mouseReleaseEvent(QMouseEvent* event) {
+void SegmentedSwitch::mouseReleaseEvent(QMouseEvent* event) {
     if (!isEnabled() || event->button() != Qt::LeftButton || !pressed_) {
         QWidget::mouseReleaseEvent(event);
         return;
@@ -146,7 +187,7 @@ void ThemeSwitchButton::mouseReleaseEvent(QMouseEvent* event) {
     event->accept();
 }
 
-void ThemeSwitchButton::mouseMoveEvent(QMouseEvent* event) {
+void SegmentedSwitch::mouseMoveEvent(QMouseEvent* event) {
     if (!isEnabled()) {
         QWidget::mouseMoveEvent(event);
         return;
@@ -159,7 +200,7 @@ void ThemeSwitchButton::mouseMoveEvent(QMouseEvent* event) {
     QWidget::mouseMoveEvent(event);
 }
 
-void ThemeSwitchButton::leaveEvent(QEvent* event) {
+void SegmentedSwitch::leaveEvent(QEvent* event) {
     if (hovered_ != -1) {
         hovered_ = -1;
         update();
@@ -167,20 +208,20 @@ void ThemeSwitchButton::leaveEvent(QEvent* event) {
     QWidget::leaveEvent(event);
 }
 
-void ThemeSwitchButton::keyPressEvent(QKeyEvent* event) {
+void SegmentedSwitch::keyPressEvent(QKeyEvent* event) {
     int next = current_;
     switch (event->key()) {
     case Qt::Key_Left:
-        next = qMax(int(kSystem), current_ - 1);
+        next = qMax(0, current_ - 1);
         break;
     case Qt::Key_Right:
-        next = qMin(int(kDark), current_ + 1);
+        next = qMin(Count() - 1, current_ + 1);
         break;
     case Qt::Key_Home:
-        next = kSystem;
+        next = 0;
         break;
     case Qt::Key_End:
-        next = kDark;
+        next = Count() - 1;
         break;
     default:
         QWidget::keyPressEvent(event);
@@ -190,8 +231,12 @@ void ThemeSwitchButton::keyPressEvent(QKeyEvent* event) {
     event->accept();
 }
 
-void ThemeSwitchButton::paintEvent(QPaintEvent* event) {
+void SegmentedSwitch::paintEvent(QPaintEvent* event) {
     Q_UNUSED(event);
+    const int count = Count();
+    if (count <= 0) {
+        return;
+    }
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing, true);
     if (!isEnabled()) {
@@ -201,7 +246,6 @@ void ThemeSwitchButton::paintEvent(QPaintEvent* event) {
     const QPalette pal = palette();
     const QRectF track = TrackRect();
     const qreal radius = 8.0;
-    const qreal slot_width = track.width() / kSegmentCount;
     const QColor highlight = pal.color(QPalette::Highlight);
     const QColor border = pal.color(QPalette::Mid);
     const QColor text = pal.color(QPalette::Text);
@@ -214,9 +258,10 @@ void ThemeSwitchButton::paintEvent(QPaintEvent* event) {
 
     // 分隔符：插在相邻分段之间，不贴上下边
     painter.setPen(QPen(border, 1.0));
-    for (int i = 1; i < kSegmentCount; ++i) {
-        const qreal x = track.left() + slot_width * i;
-        painter.drawLine(QPointF(x, track.top() + 6.0), QPointF(x, track.bottom() - 6.0));
+    qreal separator_x = track.left();
+    for (int i = 0; i < count - 1; ++i) {
+        separator_x += segment_widths_.at(i);
+        painter.drawLine(QPointF(separator_x, track.top() + 6.0), QPointF(separator_x, track.bottom() - 6.0));
     }
 
     // 悬停分段给一点很轻的提示
@@ -225,26 +270,21 @@ void ThemeSwitchButton::paintEvent(QPaintEvent* event) {
         hover.setAlpha(28);
         painter.setPen(Qt::NoPen);
         painter.setBrush(hover);
-        painter.drawRoundedRect(QRectF(track.left() + hovered_ * slot_width + 2.0, track.top() + 2.0, slot_width - 4.0,
-                                       track.height() - 4.0),
-                                radius - 2.0, radius - 2.0);
+        painter.drawRoundedRect(SegmentInnerRect(hovered_), radius - 2.0, radius - 2.0);
     }
 
     // 当前分段的滑块：在分段之间滑动
-    const QRectF indicator(track.left() + indicator_ * slot_width + 2.0, track.top() + 2.0, slot_width - 4.0,
-                           track.height() - 4.0);
     painter.setPen(Qt::NoPen);
     painter.setBrush(highlight);
-    painter.drawRoundedRect(indicator, radius - 2.0, radius - 2.0);
+    painter.drawRoundedRect(IndicatorRect(indicator_), radius - 2.0, radius - 2.0);
 
-    // 三段文字
+    // 分段文字
     QFont label_font = font();
-    label_font.setPixelSize(12);
+    label_font.setPixelSize(kLabelPixelSize);
     painter.setFont(label_font);
-    for (int i = 0; i < kSegmentCount; ++i) {
-        const QRectF slot(track.left() + i * slot_width, track.top(), slot_width, track.height());
+    for (int i = 0; i < count; ++i) {
         painter.setPen(i == current_ ? highlight_text : text);
-        painter.drawText(slot, Qt::AlignCenter, LabelFor(i));
+        painter.drawText(SegmentRect(i), Qt::AlignCenter, labels_.at(i));
     }
 
     // 键盘焦点圈

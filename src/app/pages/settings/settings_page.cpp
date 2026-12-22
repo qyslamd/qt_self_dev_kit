@@ -7,8 +7,8 @@
 #include "pages/settings/funq_demo_panel.h"
 #include "shared/no_shadow_combobox.h"
 #include "shared/quick_switch.h"
+#include "shared/segmented_switch.h"
 #include "shared/theme_style.h"
-#include "shared/theme_switch_button.h"
 #include "shell/mainwindow.h"
 
 #include <QFrame>
@@ -53,26 +53,73 @@ QLabel* MakeRestartBadge(QWidget* parent) {
     return badge;
 }
 
+constexpr int kThemeSystem = 0;
+constexpr int kThemeLight = 1;
+constexpr int kThemeDark = 2;
+constexpr int kMaterialOff = 0;
+constexpr int kMaterialMica = 1;
+constexpr int kMaterialAcrylic = 2;
+
 int ThemeIndexFromSetting(const QString& setting) {
     const QString value = setting.trimmed().toLower();
     if (value == QLatin1String(kAppearanceThemeLight)) {
-        return ThemeSwitchButton::kLight;
+        return kThemeLight;
     }
     if (value == QLatin1String(kAppearanceThemeDark)) {
-        return ThemeSwitchButton::kDark;
+        return kThemeDark;
     }
-    return ThemeSwitchButton::kSystem;
+    return kThemeSystem;
 }
 
 QString ThemeSettingFromIndex(int index) {
     switch (index) {
-    case ThemeSwitchButton::kLight:
+    case kThemeLight:
         return QString::fromLatin1(kAppearanceThemeLight);
-    case ThemeSwitchButton::kDark:
+    case kThemeDark:
         return QString::fromLatin1(kAppearanceThemeDark);
     default:
         return QString::fromLatin1(kAppearanceThemeSystem);
     }
+}
+
+int MaterialIndexFromSetting(const QString& setting) {
+    const QString value = setting.trimmed().toLower();
+    if (value == QLatin1String(kAppearanceWindowMaterialMica)) {
+        return kMaterialMica;
+    }
+    if (value == QLatin1String(kAppearanceWindowMaterialAcrylic)) {
+        return kMaterialAcrylic;
+    }
+    return kMaterialOff;
+}
+
+QString MaterialSettingFromIndex(int index) {
+    switch (index) {
+    case kMaterialMica:
+        return QString::fromLatin1(kAppearanceWindowMaterialMica);
+    case kMaterialAcrylic:
+        return QString::fromLatin1(kAppearanceWindowMaterialAcrylic);
+    default:
+        return QString::fromLatin1(kAppearanceWindowMaterialOff);
+    }
+}
+
+int BannerAnchorIndexFromSetting(const QString& setting) {
+    return setting.trimmed().toLower() == QLatin1String(kAppearanceBannerAnchorBottom) ? 1 : 0;
+}
+
+QString BannerAnchorSettingFromIndex(int index) {
+    return index == 1 ? QString::fromLatin1(kAppearanceBannerAnchorBottom)
+                      : QString::fromLatin1(kAppearanceBannerAnchorTop);
+}
+
+int BannerGrowthIndexFromSetting(const QString& setting) {
+    return setting.trimmed().toLower() == QLatin1String(kAppearanceBannerGrowthUp) ? 1 : 0;
+}
+
+QString BannerGrowthSettingFromIndex(int index) {
+    return index == 1 ? QString::fromLatin1(kAppearanceBannerGrowthUp)
+                      : QString::fromLatin1(kAppearanceBannerGrowthDown);
 }
 
 QString WindowSizeText(const QSize& size) {
@@ -198,7 +245,8 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     auto* theme_row = new QHBoxLayout();
     theme_row->addWidget(MakeRowLabel(QStringLiteral("主题"), card));
     theme_row->addStretch(1);
-    auto* theme_button = new ThemeSwitchButton(card);
+    auto* theme_button =
+        new SegmentedSwitch({QStringLiteral("系统"), QStringLiteral("亮色"), QStringLiteral("暗色")}, card);
     theme_button->setObjectName(QStringLiteral("settings-theme"));
     theme_button->setToolTip(QStringLiteral("系统 / 亮色 / 暗色主题"));
     theme_button->setAccessibleName(QStringLiteral("主题模式"));
@@ -293,43 +341,40 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     auto* material_row = new QHBoxLayout();
     material_row->addWidget(MakeRowLabel(QStringLiteral("窗口材质"), card));
     material_row->addStretch(1);
-    auto* material = new NoShadowQComboBox(card);
+    auto* material =
+        new SegmentedSwitch({QStringLiteral("关闭"), QStringLiteral("云母"), QStringLiteral("亚克力")}, card);
     material->setObjectName(QStringLiteral("settings-window-material"));
     material->setToolTip(
         QStringLiteral("云母（Mica）取桌面壁纸色调，亚克力（Acrylic）更通透；Win10 或不支持时回退到模糊背景"));
-    material->addItem(QStringLiteral("关闭"), QString::fromLatin1(kAppearanceWindowMaterialOff));
-    material->addItem(QStringLiteral("云母（Mica）"), QString::fromLatin1(kAppearanceWindowMaterialMica));
-    material->addItem(QStringLiteral("亚克力（Acrylic）"), QString::fromLatin1(kAppearanceWindowMaterialAcrylic));
+    material->setAccessibleName(QStringLiteral("窗口材质"));
     const QString material_value = ConfigManager::instance().get<QString>(
         QString::fromLatin1(kConfigWindowMaterial), QString::fromLatin1(kConfigWindowMaterialDefault));
-    material->setCurrentIndex(qMax(0, material->findData(material_value)));
+    material->SetCurrentIndex(MaterialIndexFromSetting(material_value), false);
     material_row->addWidget(material);
     layout->addLayout(material_row);
 
     auto* banner_anchor_row = new QHBoxLayout();
     banner_anchor_row->addWidget(MakeRowLabel(QStringLiteral("横幅位置"), card));
     banner_anchor_row->addStretch(1);
-    auto* banner_anchor_combo = new NoShadowQComboBox(card);
-    banner_anchor_combo->setObjectName(QStringLiteral("settings-banner-anchor"));
-    banner_anchor_combo->addItem(QStringLiteral("顶部"), QString::fromLatin1(kAppearanceBannerAnchorTop));
-    banner_anchor_combo->addItem(QStringLiteral("底部"), QString::fromLatin1(kAppearanceBannerAnchorBottom));
-    const QString banner_anchor = ConfigManager::instance().get<QString>(
+    auto* banner_anchor = new SegmentedSwitch({QStringLiteral("顶部"), QStringLiteral("底部")}, card);
+    banner_anchor->setObjectName(QStringLiteral("settings-banner-anchor"));
+    banner_anchor->setAccessibleName(QStringLiteral("横幅位置"));
+    const QString banner_anchor_value = ConfigManager::instance().get<QString>(
         QString::fromLatin1(kConfigBannerAnchor), QString::fromLatin1(kConfigBannerAnchorDefault));
-    banner_anchor_combo->setCurrentIndex(qMax(0, banner_anchor_combo->findData(banner_anchor)));
-    banner_anchor_row->addWidget(banner_anchor_combo);
+    banner_anchor->SetCurrentIndex(BannerAnchorIndexFromSetting(banner_anchor_value), false);
+    banner_anchor_row->addWidget(banner_anchor);
     layout->addLayout(banner_anchor_row);
 
     auto* banner_growth_row = new QHBoxLayout();
     banner_growth_row->addWidget(MakeRowLabel(QStringLiteral("横幅增长"), card));
     banner_growth_row->addStretch(1);
-    auto* banner_growth_combo = new NoShadowQComboBox(card);
-    banner_growth_combo->setObjectName(QStringLiteral("settings-banner-growth"));
-    banner_growth_combo->addItem(QStringLiteral("向下"), QString::fromLatin1(kAppearanceBannerGrowthDown));
-    banner_growth_combo->addItem(QStringLiteral("向上"), QString::fromLatin1(kAppearanceBannerGrowthUp));
-    const QString banner_growth = ConfigManager::instance().get<QString>(
+    auto* banner_growth = new SegmentedSwitch({QStringLiteral("向下"), QStringLiteral("向上")}, card);
+    banner_growth->setObjectName(QStringLiteral("settings-banner-growth"));
+    banner_growth->setAccessibleName(QStringLiteral("横幅增长"));
+    const QString banner_growth_value = ConfigManager::instance().get<QString>(
         QString::fromLatin1(kConfigBannerGrowth), QString::fromLatin1(kConfigBannerGrowthDefault));
-    banner_growth_combo->setCurrentIndex(qMax(0, banner_growth_combo->findData(banner_growth)));
-    banner_growth_row->addWidget(banner_growth_combo);
+    banner_growth->SetCurrentIndex(BannerGrowthIndexFromSetting(banner_growth_value), false);
+    banner_growth_row->addWidget(banner_growth);
     layout->addLayout(banner_growth_row);
 
     auto* tooltip_row = new QHBoxLayout();
@@ -547,7 +592,7 @@ void SettingsPage::InitSignals() {
 // 卡片里控件多，连接统一按 objectName 取回来：初始化只管搭界面，这里只管连信号。
 // 名字与 tests/ui/funq_target.alias 里的一致，探针和 QSS 用的是同一套 id。
 void SettingsPage::WireAppearanceCard() {
-    auto* theme = findChild<ThemeSwitchButton*>(QStringLiteral("settings-theme"));
+    auto* theme = findChild<SegmentedSwitch*>(QStringLiteral("settings-theme"));
     auto* accent = findChild<AccentColorGrid*>(QStringLiteral("settings-accent"));
     auto* ui_font = findChild<QComboBox*>(QStringLiteral("settings-ui-font"));
     auto* position = findChild<QComboBox*>(QStringLiteral("settings-tab-position"));
@@ -555,13 +600,13 @@ void SettingsPage::WireAppearanceCard() {
     auto* scale = findChild<QComboBox*>(QStringLiteral("settings-ui-scale"));
     auto* appearance = findChild<QComboBox*>(QStringLiteral("settings-tab-appearance"));
     auto* ripple = findChild<QAbstractButton*>(QStringLiteral("settings-tab-ripple"));
-    auto* material = findChild<QComboBox*>(QStringLiteral("settings-window-material"));
-    auto* banner_anchor = findChild<QComboBox*>(QStringLiteral("settings-banner-anchor"));
-    auto* banner_growth = findChild<QComboBox*>(QStringLiteral("settings-banner-growth"));
+    auto* material = findChild<SegmentedSwitch*>(QStringLiteral("settings-window-material"));
+    auto* banner_anchor = findChild<SegmentedSwitch*>(QStringLiteral("settings-banner-anchor"));
+    auto* banner_growth = findChild<SegmentedSwitch*>(QStringLiteral("settings-banner-growth"));
     auto* cursor = findChild<QAbstractButton*>(QStringLiteral("settings-cursor-enabled"));
     auto* cursor_size = findChild<QSpinBox*>(QStringLiteral("settings-cursor-size"));
 
-    connect(theme, &ThemeSwitchButton::CurrentIndexChanged, this, [this](int index) {
+    connect(theme, &SegmentedSwitch::CurrentIndexChanged, this, [this](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceTheme),
                                                ThemeSettingFromIndex(index));
         ConfigManager::instance().sync();
@@ -597,19 +642,19 @@ void SettingsPage::WireAppearanceCard() {
         ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigTabRipple), checked);
         ConfigManager::instance().sync();
     });
-    connect(material, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [material](int index) {
+    connect(material, &SegmentedSwitch::CurrentIndexChanged, this, [](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigWindowMaterial),
-                                               material->itemData(index).toString());
+                                               MaterialSettingFromIndex(index));
         ConfigManager::instance().sync();
     });
-    connect(banner_anchor, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [banner_anchor](int index) {
+    connect(banner_anchor, &SegmentedSwitch::CurrentIndexChanged, this, [](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigBannerAnchor),
-                                               banner_anchor->itemData(index).toString());
+                                               BannerAnchorSettingFromIndex(index));
         ConfigManager::instance().sync();
     });
-    connect(banner_growth, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [banner_growth](int index) {
+    connect(banner_growth, &SegmentedSwitch::CurrentIndexChanged, this, [](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigBannerGrowth),
-                                               banner_growth->itemData(index).toString());
+                                               BannerGrowthSettingFromIndex(index));
         ConfigManager::instance().sync();
     });
     connect(cursor, &QAbstractButton::toggled, this, [](bool checked) {
@@ -682,7 +727,7 @@ void SettingsPage::UpdateThemeControls() {
     if (theme_button_ == nullptr || accent_grid_ == nullptr) {
         return;
     }
-    const bool system_mode = theme_button_->CurrentIndex() == ThemeSwitchButton::kSystem;
+    const bool system_mode = theme_button_->CurrentIndex() == kThemeSystem;
     // 系统主题直接用系统配色，强调色置灰；手动亮/暗下可用
     accent_grid_->setEnabled(!system_mode);
 }

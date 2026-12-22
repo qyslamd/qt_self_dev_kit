@@ -12,7 +12,7 @@ class QSize;
 class QStackedWidget;
 class QToolButton;
 class QVBoxLayout;
-class ThemeSwitchButton;
+class SegmentedSwitch;
 
 // 设置页：左侧分类导航，右侧分页内容（外观 / 调试 / 配置）。
 // 设置项只会越加越多，一条长滚动条不好找，分类翻页更稳；
@@ -50,7 +50,7 @@ private:
     QVector<QToolButton*> nav_buttons_;
     QComboBox* window_size_combo_ = nullptr;
     QSpinBox* funq_port_ = nullptr;
-    ThemeSwitchButton* theme_button_ = nullptr;
+    SegmentedSwitch* theme_button_ = nullptr;
     AccentColorGrid* accent_grid_ = nullptr;
 };
 

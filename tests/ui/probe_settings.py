@@ -177,11 +177,11 @@ finally:
     time.sleep(0.25)
 print("标签点击涟漪开关正常")
 
-# --- 5c. 窗口材质下拉即时生效（关闭 / 云母 / 亚克力） -----------------------
+# --- 5c. 窗口材质分段控件即时生效（关闭 / 云母 / 亚克力） -----------------------
 material = client.widget(alias="settings_window_material", wait_active=False)
 material_orig = int(material.properties().get("currentIndex"))
 material_count = int(material.properties().get("count") or 0)
-check(material_count >= 3, "窗口材质下拉选项不足: %r" % material_count)
+check(material_count >= 3, "窗口材质分段选项不足: %r" % material_count)
 expected_values = {0: "off", 1: "mica", 2: "acrylic"}
 
 
@@ -193,7 +193,7 @@ try:
     for index in (1, 2, 0):
         material.set_property("currentIndex", index)
         check(wait_for(lambda: int(material.properties().get("currentIndex")) == index, timeout=3.0),
-              "窗口材质下拉没有切到第 %d 项" % index)
+              "窗口材质分段没有切到第 %d 项" % index)
         check(wait_for(lambda: window.properties().get("windowMaterial") == expected_values[index], timeout=3.0),
               "窗口材质配置没有跟随: %r != %r" % (window.properties().get("windowMaterial"), expected_values[index]))
         if os.name == "nt":
@@ -215,14 +215,14 @@ try:
 finally:
     material.set_property("currentIndex", material_orig)
     check(wait_for(lambda: int(material.properties().get("currentIndex")) == material_orig, timeout=3.0),
-          "窗口材质下拉没有还原")
+          "窗口材质分段没有还原")
     check(wait_for(lambda: window.properties().get("windowMaterial") == expected_values[material_orig], timeout=3.0),
           "窗口材质配置没有还原")
     if os.name == "nt":
         check(wait_for(lambda: material_active() == (material_orig != 0), timeout=5.0),
               "恢复窗口材质后原生材质状态没有还原")
     time.sleep(0.35)
-print("窗口材质下拉正常")
+print("窗口材质分段正常")
 
 # --- 5d. 界面字体下拉：随包字体与系统默认即时切换 ---------------------------
 font_combo = client.widget(alias="settings_ui_font", wait_active=False)
