@@ -155,11 +155,6 @@ QGroupBox#settings-accent:disabled {
     font-weight: 600;
 }
 
-#settings-nav-foot {
-    color: @ink-muted;
-    font-size: 11px;
-}
-
 #saved-label {
     color: @accent;
     font-size: @font-caption;

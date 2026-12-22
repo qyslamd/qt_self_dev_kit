@@ -197,12 +197,6 @@ QWidget* SettingsPage::BuildNavPane() {
     nav_layout_->setSpacing(4);
     nav_layout->addWidget(nav_buttons);
     nav_layout->addStretch(1);
-
-    // 没有确定/取消：每项改完即写盘，底部只负责提醒重启语义
-    auto* foot = new QLabel(QStringLiteral("设置即时保存\n重启生效项会标记并提示重启"), nav_pane);
-    foot->setObjectName(QStringLiteral("settings-nav-foot"));
-    foot->setWordWrap(true);
-    nav_layout->addWidget(foot);
     return nav_pane;
 }
 
@@ -453,10 +447,6 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     }
     size_row->addWidget(window_size_combo_);
     layout->addLayout(size_row);
-
-    layout->addWidget(MakeNote(QStringLiteral("主题与强调色即时生效。系统主题使用系统配色，"
-                                              "强调色仅在手动亮色/暗色下可用。"),
-                               card));
 
     return card;
 }
