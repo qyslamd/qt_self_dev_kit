@@ -164,6 +164,8 @@ class Demo:
         self.pause()
 
         self.click_tab("设置", "点「设置」标签")
+        # 设置页可能停在调试/配置分类，先切回外观，否则主题色色块在隐藏页里点不到
+        self.act(self.client.widget(alias="settings_nav_appearance"), "切到设置页「外观」分类")
 
         # 外观三项演示：切过去停一拍让人看清，再切回来。
         # 用 try/finally 保证探针中途失败也不会把用户的配色和布局留在改过的状态

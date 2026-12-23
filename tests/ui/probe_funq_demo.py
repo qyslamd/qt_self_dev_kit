@@ -54,8 +54,7 @@ check(bool(start.properties().get("enabled")), "演示按钮初始不可用")
 check(start.properties().get("text") == "运行自动化演示", "演示按钮初始文案不对")
 
 start.click()
-# 探针要操作外观控件，而启动按钮在调试分类里；点完立刻切回外观分类，避免外观控件被隐藏
-client.widget(alias="settings_nav_appearance").click()
+# 启动按钮在调试分类里，演示脚本自己需要切回外观分类再操作主题色等控件
 check(wait_for(lambda: start.properties().get("text") == "演示进行中..."
                and start.properties().get("enabled") is False, timeout=3.0),
       "点击后按钮未进入演示中状态")
