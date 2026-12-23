@@ -28,7 +28,7 @@
 | 类别 | 取值 |
 | --- | --- |
 | 间距 | `kSpaceXs` 4、`kSpaceSm` 8、`kSpaceMd` 12、`kSpaceLg` 18、`kSpaceXl` 24 |
-| 圆角 | `kRadiusSm` 6、`kRadiusMd` 8、`kRadiusLg` 12 |
+| 圆角 | `kRadiusXs` 4、`kRadiusSm` 6、`kRadiusMd` 8、`kRadiusLg` 12 |
 | 字号 | `kFontCaption` 12、`kFontBody` 13、`kFontTitle` 16、`kFontHeading` 20 |
 | 动效 | `kDurationFast` 120、`kDurationNormal` 160、`kDurationSlow` 220、`kDurationGuide` 260、`kDurationClickFeedback` 90、`kDurationFadeIn` 140、`kDurationFadeOut` 200 |
 

@@ -102,6 +102,11 @@ target_link_libraries(my_app PRIVATE qt_self_dev_kit)
 - `ribbon.qss` 用 SARibbon 类型选择器限定范围，并显式覆盖会级联进功能区
   标准控件子类的底座规则（`QMenuBar`、`QTabBar`、`QToolButton`、`QListView`
   等）；普通页面控件仍由 `qss/base/*.qss` 与 `app.qss` 控制。
+- 功能区层级参考 `eph2805-new` 的覆盖样式：栏/分类用 `@md-surface-container`，
+  面板用 `@md-surface-container-high` + 1px 描边 + `@radius-sm` 圆角卡片，
+  面板内按钮组用 `@md-surface-container-highest` + `@radius-sm`，组内按钮和
+  功能按钮用 `@radius-xs`（4px），悬停/按下用 `@md-surface-bright-hover/pressed`；
+  页签只保留顶部圆角，面板间距 6px。
 - 配置 `appearance/theme`、`appearance/accent`、`appearance/ui_font` 或系统
   深浅色变化时自动刷新；应用若在 `qApp` 上重新 `setStyleSheet()`，可以再调用
   `ApplyRibbonAppearance()` 让功能区样式重新生效。

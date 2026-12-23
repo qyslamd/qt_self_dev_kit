@@ -67,6 +67,8 @@ void FillStateRoles(Md3Palette* palette) {
     palette->surface_container_high_hover = Blend(palette->surface_container_high, palette->on_surface, kStateHover);
     palette->surface_container_high_pressed =
         Blend(palette->surface_container_high, palette->on_surface, kStatePressed);
+    palette->surface_bright_hover = Blend(palette->surface_bright, palette->on_surface, kStateHover);
+    palette->surface_bright_pressed = Blend(palette->surface_bright, palette->on_surface, kStatePressed);
     palette->disabled_container = Blend(palette->surface, palette->on_surface, kDisabledContainer);
     palette->disabled_content = Blend(palette->surface, palette->on_surface, kDisabledContent);
 }

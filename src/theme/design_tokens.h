@@ -20,6 +20,7 @@ constexpr int kSpaceLg = 18;
 constexpr int kSpaceXl = 24;
 
 // ---------- 圆角 ----------
+constexpr int kRadiusXs = 4;  // 面板内小按钮、徽章这类紧凑控件
 constexpr int kRadiusSm = 6;
 constexpr int kRadiusMd = 8;  // Windows 11 的窗口圆角半径在 100% 显示缩放下为 8 像素 (px)
 constexpr int kRadiusLg = 12;

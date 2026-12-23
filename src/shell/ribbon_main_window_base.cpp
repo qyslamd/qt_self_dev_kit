@@ -77,6 +77,10 @@ RibbonMainWindowBase::RibbonMainWindowBase(QWidget* parent, SARibbonMainWindowSt
     d_ptr->window_agent_ = framelessWindowAgent();
     d_ptr->window_material_ = NormalizeWindowMaterial(ConfigManager::instance().get<QString>(
         QString::fromLatin1(kConfigWindowMaterial), QString::fromLatin1(kConfigWindowMaterialDefault)));
+    // 面板在 QSS 里是圆角卡片，留出 6px 间隔才看得出一张张卡片
+    if (auto* bar = ribbonBar()) {
+        bar->setPanelSpacing(6);
+    }
 
     connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
         if (key == QLatin1String(kConfigAppearanceTheme) || key == QLatin1String(kConfigAppearanceAccent) ||

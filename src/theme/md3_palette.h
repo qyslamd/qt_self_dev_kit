@@ -96,6 +96,8 @@ struct Md3Palette {
     QColor surface_container_pressed;
     QColor surface_container_high_hover;
     QColor surface_container_high_pressed;
+    QColor surface_bright_hover;
+    QColor surface_bright_pressed;
 
     // MD3 disabled 规则：容器 onSurface 12%，内容 onSurface 38%，预先叠到 surface 上。
     QColor disabled_container;

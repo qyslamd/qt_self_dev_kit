@@ -371,6 +371,8 @@ QString ApplyStyleTokens(const QString& qss, const ThemePalette& palette) {
     add_color("@md-surface-container-pressed", md3.surface_container_pressed);
     add_color("@md-surface-container-high-hover", md3.surface_container_high_hover);
     add_color("@md-surface-container-high-pressed", md3.surface_container_high_pressed);
+    add_color("@md-surface-bright-hover", md3.surface_bright_hover);
+    add_color("@md-surface-bright-pressed", md3.surface_bright_pressed);
     add_color("@md-disabled-container", md3.disabled_container);
     add_color("@md-disabled-content", md3.disabled_content);
     add_color("@md-media-background", md3.media_background);
@@ -457,6 +459,7 @@ QString ApplyStyleTokens(const QString& qss, const ThemePalette& palette) {
     add_text("@space-md", QString::number(design_tokens::kSpaceMd) + QStringLiteral("px"));
     add_text("@space-lg", QString::number(design_tokens::kSpaceLg) + QStringLiteral("px"));
     add_text("@space-xl", QString::number(design_tokens::kSpaceXl) + QStringLiteral("px"));
+    add_text("@radius-xs", QString::number(design_tokens::kRadiusXs) + QStringLiteral("px"));
     add_text("@radius-sm", QString::number(design_tokens::kRadiusSm) + QStringLiteral("px"));
     add_text("@radius-md", QString::number(design_tokens::kRadiusMd) + QStringLiteral("px"));
     add_text("@radius-lg", QString::number(design_tokens::kRadiusLg) + QStringLiteral("px"));

@@ -21,22 +21,28 @@ SARibbonApplicationWidget {
 }
 
 SARibbonCategory {
-  background-color: @md-surface;
+  background-color: @md-surface-container;
   border-top: 1px solid @md-outline-variant;
 }
 SARibbonCategory:focus {
   outline: none;
 }
 
+/* 面板做成比功能区底色更浅的圆角卡片，与 eph2805-new 的层级一致 */
 SARibbonPanel {
-  background-color: @md-surface;
-  border: none;
-  color: @md-on-surface-variant;
+  background-color: @md-surface-container-high;
+  border: 1px solid @md-outline-variant;
+  border-radius: @radius-sm;
+  color: @md-on-surface;
 }
 
 SARibbonPanelLabel {
   background-color: transparent;
+  border: none;
   color: @md-on-surface-variant;
+  font-size: @font-caption;
+  font-weight: 600;
+  padding: 2px 6px;
 }
 
 SARibbonPanelOptionButton {
@@ -45,7 +51,7 @@ SARibbonPanelOptionButton {
   color: @md-on-surface-variant;
 }
 SARibbonPanelOptionButton:hover {
-  background-color: @md-surface-hover;
+  background-color: @md-surface-bright-hover;
 }
 
 SARibbonSeparatorWidget {
@@ -62,7 +68,7 @@ SARibbonPanel > SARibbonSeparatorWidget {
 }
 
 SARibbonStackedWidget {
-  background-color: @md-surface;
+  background-color: @md-surface-container;
   border: none;
 }
 SARibbonStackedWidget:focus {
@@ -112,21 +118,28 @@ SARibbonBar SARibbonTabBar::tab {
   background-color: transparent;
   color: @md-on-surface-variant;
   border: 1px solid transparent;
-  border-radius: @radius-sm @radius-sm 0 0;
+  border-radius: 0;
+  border-top-left-radius: @radius-sm;
+  border-top-right-radius: @radius-sm;
   margin: 0 0 0 5px;
   min-width: 50px;
-  padding: 4px 10px;
+  padding: 0 8px;
+  font-weight: normal;
 }
 SARibbonBar SARibbonTabBar::tab:selected {
-  background-color: @md-surface;
-  color: @md-primary;
+  background-color: @md-surface-container-high;
+  color: @md-on-surface;
   border: 1px solid @md-outline-variant;
-  border-bottom-color: @md-surface;
-  font-weight: 600;
+  border-bottom: none;
+  font-weight: normal;
 }
 SARibbonBar SARibbonTabBar::tab:hover:!selected {
   background-color: @md-surface-hover;
   color: @md-on-surface;
+  border-top: 1px solid @md-outline-variant;
+  border-right: 1px solid @md-outline-variant;
+  border-left: 1px solid @md-outline-variant;
+  border-bottom: 1px solid transparent;
 }
 SARibbonBar SARibbonTabBar::tab:!selected {
   color: @md-on-surface-variant;
@@ -135,17 +148,17 @@ SARibbonBar SARibbonTabBar::tab:!selected {
 /* ---------- 功能区按钮 ---------- */
 SARibbonToolButton {
   border: none;
-  border-radius: @radius-sm;
-  background-color: @md-surface;
+  border-radius: @radius-xs;
+  background-color: @md-surface-container-high;
   color: @md-on-surface;
 }
 SARibbonToolButton:hover {
-  background-color: @md-surface-hover;
+  background-color: @md-surface-bright-hover;
   color: @md-on-surface;
   border: none;
 }
 SARibbonToolButton:pressed {
-  background-color: @md-surface-pressed;
+  background-color: @md-surface-bright-pressed;
   color: @md-on-surface;
   border: none;
 }
@@ -201,22 +214,25 @@ SARibbonButtonGroupWidget > QToolButton[popupMode="0"] {
   padding: 0 2px;
 }
 
+/* 面板内的分段按钮组：比面板再浅一档的圆角容器 */
 SARibbonPanel > SARibbonButtonGroupWidget {
-  background-color: transparent;
+  background-color: @md-surface-container-highest;
   border: 1px solid @md-outline-variant;
   border-radius: @radius-sm;
 }
 SARibbonPanel > SARibbonButtonGroupWidget > QToolButton {
   border: none;
-  border-radius: 0;
+  border-radius: @radius-xs;
   background-color: transparent;
   color: @md-on-surface;
+  padding: 3px 6px;
+  margin: 1px;
 }
 SARibbonPanel > SARibbonButtonGroupWidget > QToolButton:hover {
-  background-color: @md-surface-hover;
+  background-color: @md-surface-bright-hover;
 }
 SARibbonPanel > SARibbonButtonGroupWidget > QToolButton:pressed {
-  background-color: @md-surface-pressed;
+  background-color: @md-surface-bright-pressed;
 }
 SARibbonPanel > SARibbonButtonGroupWidget > QToolButton:checked {
   background-color: @md-primary;
@@ -225,7 +241,7 @@ SARibbonPanel > SARibbonButtonGroupWidget > QToolButton:checked {
 
 /* ---------- 功能区菜单 / 画廊 ---------- */
 SARibbonMenu {
-  background-color: @md-surface;
+  background-color: @md-surface-container-high;
   color: @md-on-surface;
   border: 1px solid @md-outline-variant;
   border-radius: @radius-md;
@@ -250,7 +266,7 @@ SARibbonMenu::icon {
 }
 
 SARibbonGallery {
-  background-color: @md-surface;
+  background-color: @md-surface-container-high;
   color: @md-on-surface;
   border: 1px solid @md-outline-variant;
   border-radius: @radius-sm;
@@ -281,14 +297,14 @@ SARibbonGalleryGroup::item:selected {
 }
 
 SARibbonGalleryButton {
-  background-color: @md-surface;
+  background-color: @md-surface-container-high;
   color: @md-on-surface;
   border: 1px solid @md-outline-variant;
   border-radius: @radius-sm;
 }
 
 SARibbonGalleryViewport {
-  background-color: @md-surface;
+  background-color: @md-surface-container-high;
 }
 
 /* ---------- 功能区里的常用输入控件 ---------- */
@@ -410,6 +426,10 @@ SARibbonMainWindow[backdrop="true"] SARibbonApplicationWidget,
 SARibbonMainWindow[backdrop="true"] SARibbonCategory,
 SARibbonMainWindow[backdrop="true"] SARibbonPanel {
   background-color: @glass-panel;
+}
+SARibbonMainWindow[backdrop="true"] SARibbonPanel > SARibbonButtonGroupWidget {
+  background-color: @glass-card;
+  border-color: @md-outline-variant;
 }
 SARibbonMainWindow[backdrop="true"] SARibbonToolButton {
   background-color: transparent;
