@@ -821,18 +821,19 @@ void MainWindowBase::AnimateSidePanel(int target_width) {
     side_animation_->start();
 }
 
-void MainWindowBase::ToggleTabPosition() {
+void MainWindowBase::SetTabPosition(const QString& position) {
+    QString normalized = QString::fromLatin1(kAppearanceTabPositionTop);
+    if (position == QLatin1String(kAppearanceTabPositionLeft)) {
+        normalized = QString::fromLatin1(kAppearanceTabPositionLeft);
+    } else if (position == QLatin1String(kAppearanceTabPositionRight)) {
+        normalized = QString::fromLatin1(kAppearanceTabPositionRight);
+    }
     const QString current = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigTabPosition),
                                                                    QString::fromLatin1(kConfigTabPositionDefault));
-    QString next;
-    if (current == QLatin1String(kAppearanceTabPositionLeft)) {
-        next = QString::fromLatin1(kAppearanceTabPositionRight);
-    } else if (current == QLatin1String(kAppearanceTabPositionRight)) {
-        next = QString::fromLatin1(kAppearanceTabPositionTop);
-    } else {
-        next = QString::fromLatin1(kAppearanceTabPositionLeft);
+    if (current == normalized) {
+        return;
     }
-    ConfigManager::instance().set(QString::fromLatin1(kConfigTabPosition), next);
+    ConfigManager::instance().set(QString::fromLatin1(kConfigTabPosition), normalized);
     ConfigManager::instance().sync();
 }
 
@@ -1257,8 +1258,8 @@ void MainWindowBase::InstallWindowAgent() {
     window_agent_->setTitleBar(title_bar_);
     window_agent_->setHitTestVisible(title_bar_->icon_widget(), true);
     window_agent_->setHitTestVisible(title_bar_->pin_button(), true);
-    window_agent_->setHitTestVisible(title_bar_->layout_button(), true);
-    connect(title_bar_, &TitleBar::LayoutToggleRequested, this, &MainWindowBase::ToggleTabPosition);
+    window_agent_->setHitTestVisible(title_bar_->layout_switch(), true);
+    connect(title_bar_, &TitleBar::LayoutPositionRequested, this, &MainWindowBase::SetTabPosition);
     // 应用图标左键：交给 QWindowKit 弹 Windows 原生系统菜单
     connect(title_bar_, &TitleBar::SystemMenuRequested, this,
             [this](const QPoint& global_pos) { window_agent_->showSystemMenu(global_pos); });

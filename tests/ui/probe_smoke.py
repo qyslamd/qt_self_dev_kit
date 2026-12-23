@@ -10,6 +10,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import funq_common  # noqa: E402
+from funq_kit.session import check, wait_for  # noqa: E402
 
 
 def wait_stable(timeout=6.0):
@@ -97,14 +98,19 @@ with funq_common.preserved_combo(client, "settings_tab_position") as original_po
     if not tabs_back.properties().get("visible"):
         raise SystemExit("切回原位置后标签条不可见")
 
-    # 标题栏按钮：循环切换标签位置；竖排时再验证侧栏收起/展开
+    # 标题栏布局图标：顶部 / 左侧 / 右侧三个图标直接切换；竖排时再验证侧栏收起/展开
     before_pos = window.properties().get("tabPosition")
-    client.widget(alias="layout_button").click()
+    before_index = funq_common.TAB_POSITION_INDEX[before_pos]
+    target_index = (before_index + 1) % 3
+    funq_common.click_segmented(client, "layout_button", target_index)
     paths_btn = wait_stable()
     after_pos = window.properties().get("tabPosition")
-    expected_next = {"top": "left", "left": "right", "right": "top"}[before_pos]
+    expected_next = funq_common.TAB_POSITION_NAMES[target_index]
     if after_pos != expected_next:
-        raise SystemExit("标题栏布局按钮没有切到下一位置: %r -> %r" % (before_pos, after_pos))
+        raise SystemExit("标题栏布局图标没有切到目标位置: %r -> %r" % (before_pos, after_pos))
+    settings_position = client.widget(alias="settings_tab_position", wait_active=False)
+    check(wait_for(lambda: int(settings_position.properties().get("currentIndex")) == target_index, timeout=3.0),
+          "标题栏切换标签位置后设置页没有同步")
     vertical_after = after_pos in ("left", "right")
     if vertical_after:
         pin = client.widget(alias="side_pin_button", wait_active=False)
@@ -123,8 +129,11 @@ with funq_common.preserved_combo(client, "settings_tab_position") as original_po
     position = client.widget(alias="settings_tab_position")
     position.set_property("currentIndex", original_pos)
     wait_stable()
+    layout_switch = client.widget(alias="layout_button", wait_active=False)
+    check(wait_for(lambda: int(layout_switch.properties().get("currentIndex")) == original_pos, timeout=3.0),
+          "设置页切换标签位置后标题栏图标没有同步")
     time.sleep(0.3)
-    print("标题栏按钮：布局切换与侧栏收起/展开正常")
+    print("标题栏图标：布局切换、同步与侧栏收起/展开正常")
 
 # 主题三态即时生效：系统 / 亮色 / 暗色，点分段就切换，不弹重启提示条。
 # 这一段会改用户配置，失败也要还原，所以放 try/finally

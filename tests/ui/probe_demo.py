@@ -197,24 +197,25 @@ class Demo:
             self.report("主题色换到「%s」" % accent.properties().get("currentText"))
             self.pause()
 
-            # 标签位置两种切法：先点标题栏那个按钮（带涟漪），再用设置页下拉
+            # 标签位置两种切法：先点标题栏三个布局图标，再用设置页分段（图标 + 文字）
+            was_pos = self.client.widget(alias="window", wait_active=False).properties().get("tabPosition")
             was = self.tab_position_name()
-            layout_button = self.client.widget(alias="layout_button")
-            layout_button.click()
+            was_index = funq_common.TAB_POSITION_INDEX.get(was_pos, 0)
+            target_layout = (was_index + 1) % 3
+            funq_common.click_segmented(self.client, "layout_button", target_layout)
             time.sleep(1.0)
             now = self.tab_position_name()
             if now == was:
-                raise SystemExit("点布局按钮后标签位置没有变化")
-            self.report("点标题栏按钮，标签从「%s」切到「%s」" % (was, now))
+                raise SystemExit("点标题栏布局图标后标签位置没有变化")
+            settings_position = self.client.widget(alias="settings_tab_position", wait_active=False)
+            if int(settings_position.properties().get("currentIndex")) != target_layout:
+                raise SystemExit("标题栏切换标签位置后设置页分段没有同步")
+            self.report("点标题栏布局图标，标签从「%s」切到「%s」" % (was, now))
             self.pause()
-            for _ in range(2):
-                layout_button = self.client.widget(alias="layout_button")
-                layout_button.click()
-                time.sleep(1.0)
-                if self.tab_position_name() == was:
-                    break
+            funq_common.click_segmented(self.client, "layout_button", was_index)
+            time.sleep(1.0)
             if self.tab_position_name() != was:
-                raise SystemExit("继续点布局按钮没有切回原位置")
+                raise SystemExit("点标题栏布局图标没有切回原位置")
             self.pause()
 
             target_pos = (position_before + 1) % 3
@@ -223,6 +224,9 @@ class Demo:
             if int(position.properties().get("currentIndex")) != target_pos:
                 raise SystemExit("点标签位置分段后 currentIndex=%r，期望 %d"
                                  % (position.properties().get("currentIndex"), target_pos))
+            layout_switch = self.client.widget(alias="layout_button", wait_active=False)
+            if int(layout_switch.properties().get("currentIndex")) != target_pos:
+                raise SystemExit("设置页切换标签位置后标题栏图标没有同步")
             self.report("设置页分段切到「%s」" % self.tab_position_name())
             self.pause()
         finally:

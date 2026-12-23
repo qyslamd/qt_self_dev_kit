@@ -513,15 +513,13 @@ BannerBar[bannerKind="action"] > QLabel {
     font-size: 11px;
 }
 
-/* 标题栏左侧工具按钮：切换标签布局、收起/展开侧栏 */
-#title-bar > QToolButton#layout-button,
+/* 标题栏左侧工具按钮：收起/展开侧栏；标签布局是自绘分段控件 */
 #title-bar > QToolButton#side-rail-button {
     background-color: transparent;
     border: none;
     border-radius: @radius-sm;
 }
 
-#title-bar > QToolButton#layout-button:hover,
 #title-bar > QToolButton#side-rail-button:hover {
     background-color: @md-primary-hover;
 }

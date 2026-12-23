@@ -41,6 +41,7 @@ private:
     void WireAppearanceCard();
     void WireDebugCard();
     void SyncThemeControls();
+    void SyncTabPositionControl();
     void UpdateThemeControls();
     // 「窗口大小」下拉同步当前窗口尺寸：匹配预设就选中，否则第 0 项显示「自定义 WxH」
     void SyncWindowSize(const QSize& size);
@@ -51,6 +52,7 @@ private:
     QComboBox* window_size_combo_ = nullptr;
     QSpinBox* funq_port_ = nullptr;
     SegmentedSwitch* theme_button_ = nullptr;
+    SegmentedSwitch* position_switch_ = nullptr;
     AccentColorGrid* accent_grid_ = nullptr;
 };
 

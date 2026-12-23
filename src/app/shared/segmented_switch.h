@@ -7,13 +7,15 @@
 #include <QWidget>
 
 // 自绘分段选择控件：分隔符 + 滑块高亮，分段数量由 labels 决定。
-// 每段宽度按文字自适应，值直接对应各配置项的枚举字符串，切换即时生效。
+// 每段宽度按文字和可选图标自适应，值直接对应各配置项的枚举字符串，切换即时生效。
+// icons 与 labels 按下标对应，空字符串表示该段没有图标；只有图标时按紧凑图标按钮宽度绘制。
 class SegmentedSwitch : public QWidget {
     Q_OBJECT
     Q_PROPERTY(int currentIndex READ CurrentIndex WRITE SetCurrentIndex NOTIFY CurrentIndexChanged)
     Q_PROPERTY(int count READ Count)
 public:
     explicit SegmentedSwitch(const QStringList& labels, QWidget* parent = nullptr);
+    SegmentedSwitch(const QStringList& labels, const QStringList& icons, QWidget* parent = nullptr);
 
     int CurrentIndex() const { return current_; }
     int Count() const { return static_cast<int>(labels_.size()); }
@@ -46,6 +48,7 @@ private:
     void StartAnimation();
 
     QStringList labels_;
+    QStringList icons_;
     QVector<int> segment_widths_;
     QVariantAnimation animation_;
     int current_ = 0;

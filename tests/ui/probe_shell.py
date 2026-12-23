@@ -29,18 +29,14 @@ def suffix_widget(suffix, wait_active=False):
 
 
 def set_tab_position(target):
-    # 标题栏布局按钮按 顶部 -> 左侧 -> 右侧 -> 顶部 循环，最多点两次就能切到任意位置
-    for _ in range(3):
-        if window.properties().get("tabPosition") == target:
-            time.sleep(0.4)
-            return
-        before = window.properties().get("tabPosition")
-        client.widget(alias="layout_button").click()
-        check(wait_for(lambda: window.properties().get("tabPosition") != before, timeout=4.0),
-              "布局按钮没有切换标签位置")
+    # 标题栏布局分段控件三个图标分别对应 顶部 / 左侧 / 右侧
+    if window.properties().get("tabPosition") == target:
         time.sleep(0.4)
-    check(window.properties().get("tabPosition") == target,
-          "无法切到标签位置 %s" % target)
+        return
+    funq_common.click_segmented(client, "layout_button", funq_common.TAB_POSITION_INDEX[target])
+    check(wait_for(lambda: window.properties().get("tabPosition") == target, timeout=4.0),
+          "布局图标没有切到标签位置 %s" % target)
+    time.sleep(0.4)
 
 
 # 初始若在竖排标签布局，先切回顶部方便断言系统按钮；结束时还原
@@ -98,7 +94,7 @@ print("最小化与恢复正常")
 
 # --- 3. 左侧标签：侧栏固定、收起、悬停展开 -----------------------------------
 try:
-    client.widget(alias="layout_button").click()
+    set_tab_position("left")
     check(wait_for(lambda: has_suffix("::tab-side-panel") and window.properties().get("tabPosition") == "left",
                    timeout=4.0),
           "切换到左侧标签失败")

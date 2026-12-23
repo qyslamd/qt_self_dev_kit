@@ -78,6 +78,15 @@ def has_path(suffix):
     return any(p.endswith(suffix) for p in funq_common.flatten(client.widgets_list()))
 
 
+def set_tab_position(target):
+    if props().get("tabPosition") == target:
+        return
+    funq_common.click_segmented(client, "layout_button", funq_common.TAB_POSITION_INDEX[target])
+    check(wait_for(lambda: props().get("tabPosition") == target, timeout=4.0),
+          "标题栏布局图标未能切到 %s" % target)
+    time.sleep(0.4)
+
+
 def switch_tab(title):
     tabs = funq_common.main_tabs(client)
     check(tabs.properties().get("visible"), "全屏下标签条不可见，无法切页")
@@ -93,11 +102,8 @@ check(len(funq_common.main_tabs(client).tab_texts()) >= 2, "切页测试需要�
 normalize_window()
 # 上一轮探针若在垂直标签状态下中断，配置会把应用直接拉成垂直启动；
 # 先自愈切回水平再断言初始布局（与收尾处的还原是同一套动作）
-while has_path("::tab-side-panel"):
-    before_pos = props().get("tabPosition")
-    client.widget(alias="layout_button").click()
-    check(wait_for(lambda: props().get("tabPosition") != before_pos), "启动时未能切换标签位置")
-    time.sleep(0.4)
+if has_path("::tab-side-panel"):
+    set_tab_position("top")
 check(props().get("fullScreen") is False, "初始不应是全屏")
 check(props().get("maximized") is False, "测试前应还原为普通窗口")
 before = (props().get("x"), props().get("y"), props().get("width"), props().get("height"))
@@ -144,11 +150,10 @@ print("最大化窗口 F11 进入/退出全屏后保持最大化")
 # C. 垂直标签：左右两侧都验证，全屏隐藏整条标题栏，侧栏标签保持可见并可切页
 normalize_window()
 for side_name, label in (("left", "左侧"), ("right", "右侧")):
-    before_pos = props().get("tabPosition")
-    client.widget(alias="layout_button").click()
+    set_tab_position(side_name)
     check(wait_for(lambda: has_path("::tab-side-panel")
                    and props().get("tabPosition") == side_name),
-          "切换到%s垂直标签失败: %r -> %r" % (label, before_pos, props().get("tabPosition")))
+          "切换到%s垂直标签失败: %r" % (label, props().get("tabPosition")))
     time.sleep(0.5)
     expect_visible("::title-bar", True, "%s垂直标签普通状态" % label)
     expect_visible("::tab-side-panel", True, "%s垂直标签普通状态" % label)
@@ -171,11 +176,7 @@ for side_name, label in (("left", "左侧"), ("right", "右侧")):
     print("%s垂直标签：全屏隐藏整条标题栏，侧栏标签可见且切页正常" % label)
 
 # 收尾：切回水平标签并还原普通窗口
-while has_path("::tab-side-panel"):
-    before_pos = props().get("tabPosition")
-    client.widget(alias="layout_button").click()
-    check(wait_for(lambda: props().get("tabPosition") != before_pos), "还原水平标签布局失败")
-    time.sleep(0.4)
+set_tab_position("top")
 check(has_path("::main-tabs") and not has_path("::tab-side-panel"), "还原水平标签布局失败")
 normalize_window()
 check(props().get("fullScreen") is False and props().get("maximized") is False,

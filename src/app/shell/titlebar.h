@@ -9,6 +9,7 @@
 class QHBoxLayout;
 class QLabel;
 class QToolButton;
+class SegmentedSwitch;
 
 // 自绘标题栏：左边标题，中间是给业务控件预留的扩展区，右边是系统按钮。
 // 扩展区的控件必须经 MainWindow::AddTitleBarWidget() 加入，否则会被标题栏的
@@ -30,9 +31,9 @@ public:
     // 左上角应用图标：宿主需要把它登记成可点击区域
     QWidget* icon_widget() const;
 
-    // 标题栏左侧的工具按钮：切换标签布局
-    QToolButton* layout_button() const { return layout_button_; }
-    // 按当前标签位置换图标与提示
+    // 标题栏左侧的布局分段控件：顶部 / 左侧 / 右侧三个图标
+    QWidget* layout_switch() const;
+    // 按当前标签位置同步选中图标与提示
     void SetLayoutPosition(const QString& position);
     // 窗口毛玻璃开启时标题栏透明，文字/图标改用中性墨色
     void SetBackdropActive(bool active);
@@ -45,7 +46,7 @@ public:
 Q_SIGNALS:
     // 点击左上角应用图标：宿主用窗口代理弹原生系统菜单
     void SystemMenuRequested(const QPoint& global_pos);
-    void LayoutToggleRequested();
+    void LayoutPositionRequested(const QString& position);
     void PinRequested(bool pin);
     void MinimizeRequested();
     void MaximizeRequested(bool max);
@@ -56,21 +57,18 @@ protected:
 
 private:
     QToolButton* CreateButton(const QString& object_name);
-    QToolButton* CreateBarButton(const QString& object_name, const QString& tooltip);
     QColor TitleColor() const;
-    void UpdateLayoutButtonIcon();
 
     QWidget* host_ = nullptr;
     QHBoxLayout* layout_ = nullptr;
     QHBoxLayout* extra_layout_ = nullptr;
     QLabel* icon_label_ = nullptr;
     QLabel* title_label_ = nullptr;
-    QToolButton* layout_button_ = nullptr;
+    SegmentedSwitch* layout_switch_ = nullptr;
     QToolButton* pin_button_ = nullptr;
     QToolButton* min_button_ = nullptr;
     QToolButton* max_button_ = nullptr;
     QToolButton* close_button_ = nullptr;
-    QString layout_position_;
 };
 
 #endif  // QWIDGET_NEW_UI_TITLEBAR_H_

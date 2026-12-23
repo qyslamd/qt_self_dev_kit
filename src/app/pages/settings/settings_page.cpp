@@ -263,8 +263,11 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     auto* theme_row = new QHBoxLayout();
     theme_row->addWidget(MakeRowLabel(QStringLiteral("主题"), card));
     theme_row->addStretch(1);
-    auto* theme_button =
-        new SegmentedSwitch({QStringLiteral("系统"), QStringLiteral("亮色"), QStringLiteral("暗色")}, card);
+    auto* theme_button = new SegmentedSwitch(
+        QStringList{QStringLiteral("系统"), QStringLiteral("亮色"), QStringLiteral("暗色")},
+        QStringList{QStringLiteral(":/icons/theme-system.svg"), QStringLiteral(":/icons/theme-light.svg"),
+                    QStringLiteral(":/icons/theme-dark.svg")},
+        card);
     theme_button->setObjectName(QStringLiteral("settings-theme"));
     theme_button->setToolTip(QStringLiteral("系统 / 亮色 / 暗色主题"));
     theme_button->setAccessibleName(QStringLiteral("主题模式"));
@@ -288,7 +291,11 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     material_row->addWidget(MakeRowLabel(QStringLiteral("窗口材质"), card));
     material_row->addStretch(1);
     auto* material =
-        new SegmentedSwitch({QStringLiteral("关闭"), QStringLiteral("云母"), QStringLiteral("亚克力")}, card);
+        new SegmentedSwitch(QStringList{QStringLiteral("关闭"), QStringLiteral("云母"), QStringLiteral("亚克力")},
+                            QStringList{QStringLiteral(":/icons/window-material-off.svg"),
+                                        QStringLiteral(":/icons/window-material-mica.svg"),
+                                        QStringLiteral(":/icons/window-material-acrylic.svg")},
+                            card);
     material->setObjectName(QStringLiteral("settings-window-material"));
     material->setToolTip(
         QStringLiteral("云母（Mica）取桌面壁纸色调，亚克力（Acrylic）更通透；Win10 或不支持时回退到模糊背景"));
@@ -340,14 +347,18 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     auto* position_row = new QHBoxLayout();
     position_row->addWidget(MakeRowLabel(QStringLiteral("标签位置"), card));
     position_row->addStretch(1);
-    auto* position_switch =
-        new SegmentedSwitch({QStringLiteral("顶部"), QStringLiteral("左侧"), QStringLiteral("右侧")}, card);
+    auto* position_switch = new SegmentedSwitch(
+        QStringList{QStringLiteral("顶部"), QStringLiteral("左侧"), QStringLiteral("右侧")},
+        QStringList{QStringLiteral(":/icons/layout-top.svg"), QStringLiteral(":/icons/layout-left.svg"),
+                    QStringLiteral(":/icons/layout-right.svg")},
+        card);
     position_switch->setObjectName(QStringLiteral("settings-tab-position"));
     position_switch->setToolTip(QStringLiteral("顶部横向 / 左侧竖排 / 右侧竖排"));
     position_switch->setAccessibleName(QStringLiteral("标签位置"));
     const QString position = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigTabPosition),
                                                                     QString::fromLatin1(kConfigTabPositionDefault));
     position_switch->SetCurrentIndex(TabPositionIndexFromSetting(position), false);
+    position_switch_ = position_switch;
     position_row->addWidget(position_switch);
     layout->addLayout(position_row);
 
@@ -371,7 +382,9 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     auto* banner_anchor_row = new QHBoxLayout();
     banner_anchor_row->addWidget(MakeRowLabel(QStringLiteral("横幅位置"), card));
     banner_anchor_row->addStretch(1);
-    auto* banner_anchor = new SegmentedSwitch({QStringLiteral("顶部"), QStringLiteral("底部")}, card);
+    auto* banner_anchor = new SegmentedSwitch(
+        QStringList{QStringLiteral("顶部"), QStringLiteral("底部")},
+        QStringList{QStringLiteral(":/icons/banner-top.svg"), QStringLiteral(":/icons/banner-bottom.svg")}, card);
     banner_anchor->setObjectName(QStringLiteral("settings-banner-anchor"));
     banner_anchor->setAccessibleName(QStringLiteral("横幅位置"));
     const QString banner_anchor_value = ConfigManager::instance().get<QString>(
@@ -383,7 +396,10 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     auto* banner_growth_row = new QHBoxLayout();
     banner_growth_row->addWidget(MakeRowLabel(QStringLiteral("横幅增长"), card));
     banner_growth_row->addStretch(1);
-    auto* banner_growth = new SegmentedSwitch({QStringLiteral("向下"), QStringLiteral("向上")}, card);
+    auto* banner_growth = new SegmentedSwitch(
+        QStringList{QStringLiteral("向下"), QStringLiteral("向上")},
+        QStringList{QStringLiteral(":/icons/banner-grow-down.svg"), QStringLiteral(":/icons/banner-grow-up.svg")},
+        card);
     banner_growth->setObjectName(QStringLiteral("settings-banner-growth"));
     banner_growth->setAccessibleName(QStringLiteral("横幅增长"));
     const QString banner_growth_value = ConfigManager::instance().get<QString>(
@@ -593,6 +609,12 @@ void SettingsPage::InitSignals() {
     WireAppearanceCard();
     WireDebugCard();
 
+    // 标题栏图标改标签位置时设置页也要对齐（页面可能正开着）
+    connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
+        if (key == QLatin1String(kConfigTabPosition)) {
+            SyncTabPositionControl();
+        }
+    });
     // 手动拖拽窗口时 MainWindow 发信号回来，下拉跟着同步
     if (auto* main_window = qobject_cast<MainWindow*>(window())) {
         connect(main_window, &MainWindow::WindowSizeChanged, this, &SettingsPage::SyncWindowSize);
@@ -744,6 +766,17 @@ void SettingsPage::SyncThemeControls() {
     UpdateThemeControls();
 }
 
+void SettingsPage::SyncTabPositionControl() {
+    if (position_switch_ == nullptr) {
+        return;
+    }
+    const QString setting = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigTabPosition),
+                                                                   QString::fromLatin1(kConfigTabPositionDefault));
+    // 标题栏图标或外部配置改了标签位置：对齐设置页分段控件，屏蔽信号避免回写
+    const QSignalBlocker blocker(position_switch_);
+    position_switch_->SetCurrentIndex(TabPositionIndexFromSetting(setting), false);
+}
+
 void SettingsPage::UpdateThemeControls() {
     if (theme_button_ == nullptr || accent_grid_ == nullptr) {
         return;
@@ -773,4 +806,5 @@ void SettingsPage::SyncWindowSize(const QSize& size) {
 void SettingsPage::showEvent(QShowEvent* event) {
     QWidget::showEvent(event);
     SyncThemeControls();
+    SyncTabPositionControl();
 }

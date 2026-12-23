@@ -46,14 +46,14 @@ void RegisterAppTourTopics(MainWindow* window, TourController* controller) {
     }
 
     controller->addTopic(MakeTopic(
-        QStringLiteral("窗口导航"), QStringLiteral("首页卡片、标签条与标题栏布局按钮"), true,
+        QStringLiteral("窗口导航"), QStringLiteral("首页卡片、标签条与标题栏布局图标"), true,
         {
             MakeStep(window, controller, QStringLiteral("home"), QStringLiteral("home-card-settings"),
                      QStringLiteral("首页卡片：点哪张就按需创建并打开对应页面，页面关闭后再次点卡片会重新构造。")),
             MakeStep(window, controller, QString(), QStringLiteral("main-tabs"),
                      QStringLiteral("标签条：列出已打开的页面，可以拖动重排，点标签上的小叉关闭页面。")),
             MakeStep(window, controller, QString(), QStringLiteral("layout-button"),
-                     QStringLiteral("标题栏布局按钮：点一下在顶部、左侧和右侧标签之间循环切换，布局立即重建。")),
+                     QStringLiteral("标题栏布局图标：顶部、左侧、右侧三个图标分别切换标签布局，设置页的标签位置会同步。")),
         }));
 
     controller->addTopic(
@@ -75,7 +75,7 @@ void RegisterAppTourTopics(MainWindow* window, TourController* controller) {
                       MakeStep(window, controller, QStringLiteral("settings"), QStringLiteral("settings-accent"),
                                QStringLiteral("主题色：选一个预设或自定义颜色，悬停、按下、选中态等都由它推导。")),
                       MakeStep(window, controller, QStringLiteral("settings"), QStringLiteral("settings-tab-position"),
-                               QStringLiteral("标签位置：切到左侧或右侧竖排后，侧栏和标题栏会一起重新布局。")),
+                               QStringLiteral("标签位置：图标加文字显示顶部/左侧/右侧，切换后侧栏和标题栏会一起重新布局。")),
                   }));
 
     controller->addTopic(

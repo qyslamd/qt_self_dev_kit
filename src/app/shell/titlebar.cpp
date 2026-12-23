@@ -1,6 +1,7 @@
 #include "titlebar.h"
 
 #include "core/config/config_defs.h"
+#include "shared/segmented_switch.h"
 #include "shared/theme_style.h"
 #include "systembutton.h"
 
@@ -12,6 +13,7 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPalette>
+#include <QSignalBlocker>
 #include <QSizePolicy>
 #include <QToolButton>
 #include <QVariant>
@@ -23,6 +25,27 @@ constexpr int kBarHeight = 36;
 constexpr int kButtonWidth = 46;
 // 标签条与系统按钮之间留出的空白：标签再多也要能按住标题栏拖窗口
 constexpr int kTabDragGap = 40;
+
+int LayoutIndexFromPosition(const QString& position) {
+    if (position == QLatin1String(kAppearanceTabPositionLeft)) {
+        return 1;
+    }
+    if (position == QLatin1String(kAppearanceTabPositionRight)) {
+        return 2;
+    }
+    return 0;
+}
+
+QString LayoutPositionFromIndex(int index) {
+    switch (index) {
+    case 1:
+        return QString::fromLatin1(kAppearanceTabPositionLeft);
+    case 2:
+        return QString::fromLatin1(kAppearanceTabPositionRight);
+    default:
+        return QString::fromLatin1(kAppearanceTabPositionTop);
+    }
+}
 
 // 白色线稿按给定颜色重染：标题栏底色是主色，图标要跟标题文字同色
 QPixmap TintedPixmap(const QString& path, const QColor& color, int size) {
@@ -91,11 +114,20 @@ TitleBar::TitleBar(QWidget* host, QWidget* parent) : QFrame(parent), host_(host)
     layout_->addWidget(icon_label_);
     layout_->addSpacing(8);
 
-    // 左侧按钮区：切换标签布局；侧栏固定按钮在侧栏自己的顶部
-    layout_button_ = CreateBarButton(QStringLiteral("layout-button"), QStringLiteral("切换标签位置"));
-    layout_->addWidget(layout_button_);
+    // 左侧布局分段控件：顶部 / 左侧 / 右侧三个图标；侧栏固定按钮在侧栏自己的顶部
+    layout_switch_ = new SegmentedSwitch(
+        QStringList{QString(), QString(), QString()},
+        QStringList{QStringLiteral(":/icons/layout-top.svg"), QStringLiteral(":/icons/layout-left.svg"),
+                    QStringLiteral(":/icons/layout-right.svg")},
+        this);
+    layout_switch_->setObjectName(QStringLiteral("layout-button"));
+    layout_switch_->setAccessibleName(QStringLiteral("标签位置"));
+    layout_switch_->setToolTip(QStringLiteral("标签位置：顶部 / 左侧 / 右侧"));
+    layout_switch_->setFocusPolicy(Qt::NoFocus);
+    layout_->addWidget(layout_switch_);
     layout_->addSpacing(6);
-    connect(layout_button_, &QToolButton::clicked, this, &TitleBar::LayoutToggleRequested);
+    connect(layout_switch_, &SegmentedSwitch::CurrentIndexChanged, this,
+            [this](int index) { emit LayoutPositionRequested(LayoutPositionFromIndex(index)); });
 
     title_label_ = new QLabel(this);
     title_label_->setObjectName(QStringLiteral("title-label"));
@@ -138,32 +170,16 @@ TitleBar::TitleBar(QWidget* host, QWidget* parent) : QFrame(parent), host_(host)
     RefreshTitleColor();
 }
 
-QToolButton* TitleBar::CreateBarButton(const QString& object_name, const QString& tooltip) {
-    auto* button = new QToolButton(this);
-    button->setObjectName(object_name);
-    button->setFixedSize(26, 26);
-    button->setIconSize(QSize(16, 16));
-    button->setToolTip(tooltip);
-    button->setCursor(Qt::PointingHandCursor);
-    button->setFocusPolicy(Qt::NoFocus);
-    return button;
+QWidget* TitleBar::layout_switch() const {
+    return layout_switch_;
 }
 
 void TitleBar::SetLayoutPosition(const QString& position) {
-    if (layout_button_ == nullptr) {
+    if (layout_switch_ == nullptr) {
         return;
     }
-    layout_position_ = position;
-    UpdateLayoutButtonIcon();
-    QString next_tip;
-    if (position == QLatin1String(kAppearanceTabPositionLeft)) {
-        next_tip = QStringLiteral("切换到右侧标签");
-    } else if (position == QLatin1String(kAppearanceTabPositionRight)) {
-        next_tip = QStringLiteral("切换到顶部标签");
-    } else {
-        next_tip = QStringLiteral("切换到左侧标签");
-    }
-    layout_button_->setToolTip(next_tip);
+    const QSignalBlocker blocker(layout_switch_);
+    layout_switch_->SetCurrentIndex(LayoutIndexFromPosition(position), false);
 }
 
 void TitleBar::SetBackdropActive(bool active) {
@@ -178,19 +194,6 @@ void TitleBar::SetBackdropActive(bool active) {
 QColor TitleBar::TitleColor() const {
     const theme_style::ThemePalette theme = theme_style::CurrentThemePalette();
     return property("backdrop").toBool() ? theme.ink : theme.chrome_text;
-}
-
-void TitleBar::UpdateLayoutButtonIcon() {
-    if (layout_button_ == nullptr) {
-        return;
-    }
-    QString path = QStringLiteral(":/icons/layout-top.svg");
-    if (layout_position_ == QLatin1String(kAppearanceTabPositionLeft)) {
-        path = QStringLiteral(":/icons/layout-left.svg");
-    } else if (layout_position_ == QLatin1String(kAppearanceTabPositionRight)) {
-        path = QStringLiteral(":/icons/layout-right.svg");
-    }
-    layout_button_->setIcon(QIcon(TintedPixmap(path, TitleColor(), 16)));
 }
 
 TitleBar::~TitleBar() {
@@ -234,7 +237,9 @@ void TitleBar::RefreshTitleColor() {
     for (QToolButton* button : {pin_button_, min_button_, max_button_, close_button_}) {
         ConfigureSystemButtonIcons(button, color);
     }
-    UpdateLayoutButtonIcon();
+    if (layout_switch_ != nullptr) {
+        layout_switch_->update();
+    }
 }
 
 QToolButton* TitleBar::CreateButton(const QString& object_name) {

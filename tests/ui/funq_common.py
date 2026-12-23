@@ -40,6 +40,20 @@ PAGE_IDS = {
 }
 PAGE_ORDER = ["引导演示", "控件工具箱", "俄罗斯方块", "Fluent 控件", "仪表盘", "文档中心", "关于", "设置"]
 
+TAB_POSITION_INDEX = {"top": 0, "left": 1, "right": 2}
+TAB_POSITION_NAMES = {0: "top", 1: "left", 2: "right"}
+
+
+def click_segmented(client, alias, index):
+    """点击 SegmentedSwitch 指定分段；分段等宽时按整体宽高估算中心点。"""
+    widget = client.widget(alias=alias, wait_active=False)
+    props = widget.properties()
+    width, height = props.get("width"), props.get("height")
+    count = int(props.get("count") or 3)
+    x = int(width * (index + 0.5) / count)
+    y = height // 2
+    widget.drag_n_drop(src_pos=(x, y), dest_pos=(x, y))
+
 
 def main_tabs(client):
     paths = flatten(client.widgets_list())

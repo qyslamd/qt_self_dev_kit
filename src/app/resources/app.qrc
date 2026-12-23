@@ -15,6 +15,16 @@
         <file>icons/layout-top.svg</file>
         <file>icons/layout-left.svg</file>
         <file>icons/layout-right.svg</file>
+        <file>icons/theme-system.svg</file>
+        <file>icons/theme-light.svg</file>
+        <file>icons/theme-dark.svg</file>
+        <file>icons/window-material-off.svg</file>
+        <file>icons/window-material-mica.svg</file>
+        <file>icons/window-material-acrylic.svg</file>
+        <file>icons/banner-top.svg</file>
+        <file>icons/banner-bottom.svg</file>
+        <file>icons/banner-grow-down.svg</file>
+        <file>icons/banner-grow-up.svg</file>
         <file>icons/calendar.svg</file>
         <file>icons/picker_reset.svg</file>
         <file>icons/markdown.svg</file>

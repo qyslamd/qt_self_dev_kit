@@ -3,10 +3,13 @@
 #include <QEvent>
 #include <QFocusEvent>
 #include <QFontMetrics>
+#include <QHash>
+#include <QIcon>
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPalette>
+#include <QPixmap>
 
 namespace {
 
@@ -14,13 +17,46 @@ constexpr int kMinSegmentWidth = 60;
 constexpr int kHeight = 32;
 constexpr int kLabelPixelSize = 12;
 constexpr int kLabelPadding = 20;
+constexpr int kIconSize = 16;
+constexpr int kIconTextGap = 6;
+constexpr int kIconOnlySegmentWidth = 30;
 // 轨道与控件边缘之间的留白（留焦点圈）
 constexpr qreal kInset = 3.0;
 constexpr int kAnimationMs = 220;
 
+// 线稿图标按前景色重染，选中与未选中保持与文字一致的对比度
+QPixmap TintedIconPixmap(const QString& path, const QColor& color, int size) {
+    if (path.isEmpty()) {
+        return QPixmap();
+    }
+    const QString key =
+        path + QLatin1Char('|') + color.name(QColor::HexArgb) + QLatin1Char('|') + QString::number(size);
+    static QHash<QString, QPixmap> cache;
+    const auto hit = cache.constFind(key);
+    if (hit != cache.constEnd()) {
+        return hit.value();
+    }
+    const QPixmap source = QIcon(path).pixmap(QSize(size, size));
+    if (source.isNull()) {
+        return QPixmap();
+    }
+    QPixmap result(source.size());
+    result.fill(Qt::transparent);
+    QPainter painter(&result);
+    painter.drawPixmap(0, 0, source);
+    painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
+    painter.fillRect(result.rect(), color);
+    cache.insert(key, result);
+    return result;
+}
+
 }  // namespace
 
-SegmentedSwitch::SegmentedSwitch(const QStringList& labels, QWidget* parent) : QWidget(parent), labels_(labels) {
+SegmentedSwitch::SegmentedSwitch(const QStringList& labels, QWidget* parent)
+    : SegmentedSwitch(labels, QStringList(), parent) {}
+
+SegmentedSwitch::SegmentedSwitch(const QStringList& labels, const QStringList& icons, QWidget* parent)
+    : QWidget(parent), labels_(labels), icons_(icons) {
     setCursor(Qt::PointingHandCursor);
     setFocusPolicy(Qt::StrongFocus);
     setMouseTracking(true);
@@ -29,8 +65,26 @@ SegmentedSwitch::SegmentedSwitch(const QStringList& labels, QWidget* parent) : Q
     label_font.setPixelSize(kLabelPixelSize);
     const QFontMetrics metrics(label_font);
     int total_width = int(kInset * 2);
-    for (const QString& label : labels_) {
-        const int width = qMax(kMinSegmentWidth, metrics.horizontalAdvance(label) + kLabelPadding);
+    for (int i = 0; i < labels_.size(); ++i) {
+        const QString& label = labels_.at(i);
+        const bool has_icon = i < icons_.size() && !icons_.at(i).isEmpty();
+        const bool has_label = !label.isEmpty();
+        int width = 0;
+        if (!has_label && has_icon) {
+            width = kIconOnlySegmentWidth;
+        } else {
+            int content_width = 0;
+            if (has_icon) {
+                content_width += kIconSize;
+                if (has_label) {
+                    content_width += kIconTextGap;
+                }
+            }
+            if (has_label) {
+                content_width += metrics.horizontalAdvance(label);
+            }
+            width = qMax(kMinSegmentWidth, content_width + kLabelPadding);
+        }
         segment_widths_.append(width);
         total_width += width;
     }
@@ -141,6 +195,8 @@ void SegmentedSwitch::changeEvent(QEvent* event) {
             hovered_ = -1;
             pressed_ = false;
         }
+        update();
+    } else if (event->type() == QEvent::PaletteChange || event->type() == QEvent::StyleChange) {
         update();
     }
 }
@@ -278,13 +334,37 @@ void SegmentedSwitch::paintEvent(QPaintEvent* event) {
     painter.setBrush(highlight);
     painter.drawRoundedRect(IndicatorRect(indicator_), radius - 2.0, radius - 2.0);
 
-    // 分段文字
+    // 分段内容：可选图标 + 文字；只有图标时居中，有文字时图标与文字作为一组居中
     QFont label_font = font();
     label_font.setPixelSize(kLabelPixelSize);
     painter.setFont(label_font);
+    const QFontMetrics metrics(label_font);
     for (int i = 0; i < count; ++i) {
-        painter.setPen(i == current_ ? highlight_text : text);
-        painter.drawText(SegmentRect(i), Qt::AlignCenter, labels_.at(i));
+        const QString label = labels_.at(i);
+        const QString icon_path = i < icons_.size() ? icons_.at(i) : QString();
+        const bool has_icon = !icon_path.isEmpty();
+        const bool has_label = !label.isEmpty();
+        const QColor foreground = i == current_ ? highlight_text : text;
+        const QRectF segment = SegmentRect(i);
+        if (!has_icon) {
+            painter.setPen(foreground);
+            painter.drawText(segment, Qt::AlignCenter, label);
+            continue;
+        }
+        const int text_width = has_label ? metrics.horizontalAdvance(label) : 0;
+        const int gap = has_label ? kIconTextGap : 0;
+        const int content_width = kIconSize + gap + text_width;
+        const qreal left = segment.center().x() - content_width / 2.0;
+        const QRectF icon_rect(left, segment.center().y() - kIconSize / 2.0, kIconSize, kIconSize);
+        const QPixmap pixmap = TintedIconPixmap(icon_path, foreground, kIconSize);
+        if (!pixmap.isNull()) {
+            painter.drawPixmap(icon_rect.topLeft(), pixmap);
+        }
+        if (has_label) {
+            painter.setPen(foreground);
+            const QRectF text_rect(icon_rect.right() + gap, segment.top(), text_width + 1.0, segment.height());
+            painter.drawText(text_rect, Qt::AlignLeft | Qt::AlignVCenter, label);
+        }
     }
 
     // 键盘焦点圈

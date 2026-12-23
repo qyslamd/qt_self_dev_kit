@@ -141,7 +141,7 @@ private:
     // 按配置把横幅组插到内容列的顶部或底部，并更新组内方向
     void ApplyBannerPlacement();
     void AnimateSidePanel(int target_width);
-    void ToggleTabPosition();
+    void SetTabPosition(const QString& position);
     void ToggleSidePanel();
     // 显式传标签条：重建期间成员 tabs_ 还指着旧对象/为空，不能依赖它
     // 按当前配置重套样式表，并刷新依赖配色的位图
