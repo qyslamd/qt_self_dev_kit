@@ -20,6 +20,7 @@ jobs:
     timeout-minutes: 45
     env:
       BUILD_DIR: build/msvc2019-ninja-x64-relwithdebinfo
+      PYTHONIOENCODING: utf-8
 
     steps:
       - name: Checkout
