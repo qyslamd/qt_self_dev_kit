@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_SHELL_BANNER_H_
 #define QWIDGET_NEW_UI_SHELL_BANNER_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QFrame>
 #include <QHash>
 #include <QList>
@@ -44,10 +46,10 @@ struct BannerSpec {
     QList<BannerAction> actions;
 };
 
-QString BannerKindName(BannerKind kind);
+QT_SELF_DEV_KIT_API QString BannerKindName(BannerKind kind);
 
 // 一条横幅：一行文字 + 可选按钮，配色由 objectName 与 bannerKind 属性决定
-class BannerBar : public QFrame {
+class QT_SELF_DEV_KIT_API BannerBar : public QFrame {
     Q_OBJECT
 public:
     explicit BannerBar(const BannerSpec& spec, QWidget* parent = nullptr);
@@ -61,7 +63,7 @@ private:
 };
 
 // 横幅容器：负责增删、排序、空时隐藏；本身不关心放在内容列哪一头
-class BannerHost : public QWidget {
+class QT_SELF_DEV_KIT_API BannerHost : public QWidget {
     Q_OBJECT
 public:
     explicit BannerHost(QWidget* parent = nullptr);

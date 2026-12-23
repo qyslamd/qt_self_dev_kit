@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_SHELL_SYSTEMBUTTON_H_
 #define QWIDGET_NEW_UI_SHELL_SYSTEMBUTTON_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QIcon>
 #include <QToolButton>
 
@@ -9,7 +11,7 @@
 // QToolButton 只有一套 icon，而最大化按钮要在"最大化/还原"之间换图标、
 // 固定按钮要在选中前后换图标。这里补三个 Q_PROPERTY，QSS 里继续用
 // qproperty-iconNormal / iconChecked 声明资源，状态变化时自己挑一个。
-class SystemButton : public QToolButton {
+class QT_SELF_DEV_KIT_API SystemButton : public QToolButton {
     Q_OBJECT
     Q_PROPERTY(QIcon iconNormal READ IconNormal WRITE SetIconNormal FINAL)
     Q_PROPERTY(QIcon iconChecked READ IconChecked WRITE SetIconChecked FINAL)

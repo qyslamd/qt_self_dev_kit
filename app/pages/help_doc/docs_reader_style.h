@@ -1,7 +1,7 @@
 #ifndef QWIDGET_NEW_UI_SRC_APP_WIDGETS_HELP_DOCS_READER_STYLE_H_
 #define QWIDGET_NEW_UI_SRC_APP_WIDGETS_HELP_DOCS_READER_STYLE_H_
 
-#include "core/config/config_defs.h"
+#include "config/app_config_defs.h"
 #include "theme/theme_style.h"
 
 #include <QColor>

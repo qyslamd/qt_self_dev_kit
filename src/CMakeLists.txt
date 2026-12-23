@@ -1,8 +1,5 @@
-# 项目级库（阶段 1 先用静态库验证目录和依赖边界）
-add_subdirectory(tour)
-add_subdirectory(qt_markdown_view)
-
 set(FUNQ_SERVER_DIR "${CMAKE_SOURCE_DIR}/3rdparty/funq-master/server/libFunq")
+find_package(Threads REQUIRED)
 
 set(QT_SELF_DEV_KIT_SOURCES
     core/config/config_defs.h
@@ -98,6 +95,68 @@ set(QT_SELF_DEV_KIT_SOURCES
     shell/titlebar.cpp
     shell/titlebar.h
 
+    tour/tour_bridge.cpp
+    tour/tour_bridge.h
+    tour/tour_bubble_placer.cpp
+    tour/tour_bubble_placer.h
+    tour/tour_bubble_view.cpp
+    tour/tour_bubble_view.h
+    tour/tour_catalog.cpp
+    tour/tour_catalog.h
+    tour/tour_colors.cpp
+    tour/tour_colors.h
+    tour/tour_controller.cpp
+    tour/tour_controller.h
+    tour/tour_countdown.cpp
+    tour/tour_countdown.h
+    tour/tour_highlight_presenter.h
+    tour/tour_highlight_request.cpp
+    tour/tour_highlight_request.h
+    tour/tour_highlight_service.cpp
+    tour/tour_highlight_service.h
+    tour/tour_homepage.cpp
+    tour/tour_homepage.h
+    tour/tour_mask_geometry.cpp
+    tour/tour_mask_geometry.h
+    tour/tour_menu.cpp
+    tour/tour_menu.h
+    tour/tour_overlay.cpp
+    tour/tour_overlay.h
+    tour/tour_overlay_mask.cpp
+    tour/tour_overlay_mask.h
+    tour/tour_overlay_presenter.cpp
+    tour/tour_overlay_presenter.h
+    tour/tour_style.cpp
+    tour/tour_style.h
+    tour/tour_target_resolver.h
+    tour/tour_widget_resolver.cpp
+    tour/tour_widget_resolver.h
+
+    qt_markdown_view/html_escape.cpp
+    qt_markdown_view/html_escape.h
+    qt_markdown_view/markdown_render_context.cpp
+    qt_markdown_view/markdown_render_context.h
+    qt_markdown_view/markdown_render_context_internal.h
+    qt_markdown_view/markdown_theme.cpp
+    qt_markdown_view/markdown_theme.h
+    qt_markdown_view/markdown_types.h
+    qt_markdown_view/qt_markdown_view.cpp
+    qt_markdown_view/qt_markdown_view.h
+    qt_markdown_view/mdhtml_c_client.cpp
+    qt_markdown_view/mdhtml_c_client.h
+    qt_markdown_view/mermaid_svg_cleanup.cpp
+    qt_markdown_view/mermaid_svg_cleanup.h
+    qt_markdown_view/qt_md_font_metrics.cpp
+    qt_markdown_view/qt_md_font_metrics.h
+    qt_markdown_view/render_cache.cpp
+    qt_markdown_view/render_cache.h
+    qt_markdown_view/render_diagnostics.cpp
+    qt_markdown_view/render_diagnostics.h
+    qt_markdown_view/render_keys.cpp
+    qt_markdown_view/render_keys.h
+    qt_markdown_view/svg_rasterizer.cpp
+    qt_markdown_view/svg_rasterizer.h
+
     funq_embed/funq_embed.cpp
     funq_embed/funq_embed.h
 
@@ -124,14 +183,19 @@ set(QT_SELF_DEV_KIT_SOURCES
 
 set(CORE_RESOURCES resources/core.qrc)
 qt5_add_resources(CORE_RESOURCES_CPP ${CORE_RESOURCES})
-list(APPEND QT_SELF_DEV_KIT_SOURCES ${CORE_RESOURCES_CPP})
+set(TOUR_RESOURCES tour/tour_res.qrc)
+qt5_add_resources(TOUR_RESOURCES_CPP ${TOUR_RESOURCES})
+list(APPEND QT_SELF_DEV_KIT_SOURCES ${CORE_RESOURCES_CPP} ${TOUR_RESOURCES_CPP})
 
-add_library(qt_self_dev_kit STATIC ${QT_SELF_DEV_KIT_SOURCES})
+add_library(qt_self_dev_kit SHARED ${QT_SELF_DEV_KIT_SOURCES})
 add_library(qt_self_dev_kit::core ALIAS qt_self_dev_kit)
 
 set_target_properties(qt_self_dev_kit PROPERTIES
     AUTOMOC ON
+    AUTOUIC ON
 )
+
+target_compile_definitions(qt_self_dev_kit PRIVATE QT_SELF_DEV_KIT_LIBRARY)
 
 target_include_directories(qt_self_dev_kit
     PUBLIC
@@ -139,7 +203,24 @@ target_include_directories(qt_self_dev_kit
         "${CMAKE_CURRENT_SOURCE_DIR}/qt_markdown_view"
     PRIVATE
         "${FUNQ_SERVER_DIR}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tour"
 )
+
+set(_qt_self_dev_kit_private_libs
+    Qt5::Network
+    Qt5::Test
+    QWindowKit::Widgets
+    material_color_utilities
+    qlitehtml
+    qlitemd::mdhtml_c
+    Threads::Threads
+)
+
+option(QLITEMD_QT_ENABLE_RESVG "Use resvg when the core SDK provides it" ON)
+if(QLITEMD_QT_ENABLE_RESVG AND TARGET qlitemd::resvg)
+    target_compile_definitions(qt_self_dev_kit PRIVATE QLITEMD_QT_HAS_RESVG=1)
+    list(APPEND _qt_self_dev_kit_private_libs qlitemd::resvg)
+endif()
 
 target_link_libraries(qt_self_dev_kit
     PUBLIC
@@ -147,12 +228,7 @@ target_link_libraries(qt_self_dev_kit
         Qt5::Svg
         Qt5::PrintSupport
     PRIVATE
-        Qt5::Network
-        Qt5::Test
-        QWindowKit::Widgets
-        material_color_utilities
-        tour
-        qt_markdown_view
+        ${_qt_self_dev_kit_private_libs}
 )
 
 if(MSVC)

@@ -12,11 +12,24 @@
 #include <QPaintEvent>
 #include <QPainter>
 #include <QPixmap>
+#include <QPointer>
 #include <QScreen>
 #include <QShowEvent>
 #include <variant>
 
+class TourOverlayPrivate {
+public:
+    TourOverlayMask* mask_ = nullptr;
+    TourCountdown* countdown_ = nullptr;
+    TourBubbleView* bubble_ = nullptr;
+    QPointer<QWidget> host_;
+    bool passive_mode_ = false;
+    bool interactive_ = false;
+};
+
 namespace {
+
+constexpr int kHostMargin = 24;
 
 // 控件 → 遮罩局部矩形。锚点与额外靶共用它，免得两处算出不同的框
 QRect RectInOverlay(const QWidget* overlay, const QWidget* widget) {
@@ -47,8 +60,9 @@ QRect RectInOverlay(const QWidget* overlay, const Target& target) {
 
 }  // namespace
 
-TourOverlay::TourOverlay(QWidget* parent)
-    : QWidget(parent), mask_(new TourOverlayMask(this)), countdown_(new TourCountdown(this)), bubble_(nullptr) {
+TourOverlay::TourOverlay(QWidget* parent) : QWidget(parent), d_ptr(new TourOverlayPrivate) {
+    d_func()->mask_ = new TourOverlayMask(this);
+    d_func()->countdown_ = new TourCountdown(this);
     // 独立顶层窗口（无 Qt 父子，宿主由 setHost 记）：无边框、不进任务栏，
     // 半透明让宿主内容透出（遮罩底色自绘）
     setWindowFlags(Qt::Tool | Qt::FramelessWindowHint);
@@ -61,47 +75,51 @@ TourOverlay::TourOverlay(QWidget* parent)
     InitSignals();
 }
 
+TourOverlayPrivate* TourOverlay::d_func() const {
+    return d_ptr.data();
+}
+
 TourOverlay::~TourOverlay() {
     // 气泡可能已被 setParent(nullptr) 摘出父子链（实操模式），不再有人替我们
     // 删它；无条件删一次，两种情况都对
-    delete bubble_;
-    bubble_ = nullptr;
+    delete d_func()->bubble_;
+    d_func()->bubble_ = nullptr;
 }
 
 void TourOverlay::InitUi() {
-    bubble_ = new TourBubbleView(countdown_, this);
+    d_func()->bubble_ = new TourBubbleView(d_func()->countdown_, this);
 }
 
 void TourOverlay::InitSignals() {
     // 遮罩每换一次高亮、动画每走一帧都要重画
-    connect(mask_, &TourOverlayMask::repaintRequested, this, [this] { update(); });
+    connect(d_func()->mask_, &TourOverlayMask::repaintRequested, this, [this] { update(); });
 
     // 按钮点击：先停表再往外发，不然自动挡走到头还会再翻一页
-    connect(bubble_, &TourBubbleView::nextClicked, this, [this] {
-        countdown_->stop();
+    connect(d_func()->bubble_, &TourBubbleView::nextClicked, this, [this] {
+        d_func()->countdown_->stop();
         emit nextClicked();
     });
-    connect(bubble_, &TourBubbleView::prevClicked, this, [this] {
-        countdown_->stop();
+    connect(d_func()->bubble_, &TourBubbleView::prevClicked, this, [this] {
+        d_func()->countdown_->stop();
         emit prevClicked();
     });
-    connect(bubble_, &TourBubbleView::skipClicked, this, [this] {
-        countdown_->stop();
+    connect(d_func()->bubble_, &TourBubbleView::skipClicked, this, [this] {
+        d_func()->countdown_->stop();
         emit skipClicked();
     });
 
     // 自动挡走到头 = 该翻页了。静默那趟不发这个信号（只收显示），
     // 下一步做什么由脚本决定
-    connect(countdown_, &TourCountdown::finished, this, &TourOverlay::nextClicked);
+    connect(d_func()->countdown_, &TourCountdown::finished, this, &TourOverlay::nextClicked);
 }
 
 void TourOverlay::updateUi(TourTopic* const topic, TourStep* const step, bool can_prev, bool can_next) {
     //-------------------------------
     // 气泡
     auto index = topic->steps().indexOf(step) + 1;
-    bubble_->setTitle(QString("%1 (%2/%3)").arg(topic->name()).arg(index).arg(topic->stepCount()));
-    bubble_->setText(QString("%1.%2").arg(index).arg(step->description()));
-    bubble_->setNavigation(can_prev, can_next);
+    d_func()->bubble_->setTitle(QString("%1 (%2/%3)").arg(topic->name()).arg(index).arg(topic->stepCount()));
+    d_func()->bubble_->setText(QString("%1.%2").arg(index).arg(step->description()));
+    d_func()->bubble_->setNavigation(can_prev, can_next);
 
     //--------------------------------
     // 高亮区域
@@ -137,15 +155,15 @@ void TourOverlay::updateUi(TourTopic* const topic, TourStep* const step, bool ca
         }
     }
 
-    mask_->setPixmap(pixmap);
+    d_func()->mask_->setPixmap(pixmap);
     // 要不要动画由"有没有额外靶"决定，见 TourOverlayMask::setHighlight
-    mask_->setHighlight(anchor, extras, /*animated=*/true);
+    d_func()->mask_->setHighlight(anchor, extras, /*animated=*/true);
 
     changeBubblePosition();
 
     // 自动挡：本步起表（起表那一帧的状态刷新在倒计时里）
-    if (countdown_->autoMode()) {
-        countdown_->startAuto();
+    if (d_func()->countdown_->autoMode()) {
+        d_func()->countdown_->startAuto();
     }
 }
 
@@ -153,32 +171,32 @@ void TourOverlay::setIsAutoMode(bool auto_mode) {
     // 纯转发，**但要留着**：控制器只该知道"这一趟是不是自动挡"，不该知道倒计时
     // 是单独一个类（那是演示层的内部结构）。倒计时的复位、停表、显隐都在它自己
     // 那里（见 TourCountdown::setAutoMode）
-    countdown_->setAutoMode(auto_mode);
+    d_func()->countdown_->setAutoMode(auto_mode);
 }
 
 void TourOverlay::updateMouseTransparency() {
     // 该属性的语义是"连同全部子控件"穿透：点击落到下层真实控件（高亮的控件、
     // 页签、滚动条都能操作），点遮罩空白也不再触发 mousePressEvent。
     // 两种模式都要求穿透，所以是**或**
-    setAttribute(Qt::WA_TransparentForMouseEvents, passive_mode_ || interactive_);
+    setAttribute(Qt::WA_TransparentForMouseEvents, d_func()->passive_mode_ || d_func()->interactive_);
 }
 
 void TourOverlay::setInteractive(bool interactive) {
-    if (interactive_ == interactive) {
+    if (d_func()->interactive_ == interactive) {
         return;
     }
-    interactive_ = interactive;
+    d_func()->interactive_ = interactive;
     updateMouseTransparency();
     // 气泡要保持可点，不能留在被穿透的子树里；挂法与坐标原点都由气泡自己收口
     if (interactive) {
-        bubble_->detachToTopLevel();
+        d_func()->bubble_->detachToTopLevel();
     } else {
-        bubble_->attachToOverlay();
+        d_func()->bubble_->attachToOverlay();
     }
 }
 
 void TourOverlay::setHost(QWidget* host, bool inflate) {
-    host_ = host;
+    d_func()->host_ = host;
     if (host == nullptr) {
         return;
     }
@@ -192,7 +210,8 @@ void TourOverlay::setHost(QWidget* host, bool inflate) {
     // 宿主比"最小视口"还小就把遮罩撑大（见 PlaceMask）：气泡的视口就是遮罩的
     // 尺寸，而登录框那种 460×370 的宿主上四向都放不下气泡，只剩"压着目标"。
     // 最小视口从气泡自己的最小尺寸推：**两侧各放得下一个气泡 + 一个钳位边距**
-    const QSize min_viewport = bubble_->minimumSize() * 2 + QSize(2 * kBubbleClampMargin, 2 * kBubbleClampMargin);
+    const QSize min_viewport =
+        d_func()->bubble_->minimumSize() * 2 + QSize(2 * kBubbleClampMargin, 2 * kBubbleClampMargin);
     // 裁到屏幕可用区：不会把遮罩伸到屏幕外，也顺带处理"宿主已占满屏幕"
     const QScreen* screen = QApplication::screenAt(area.center());
     if (screen == nullptr) {
@@ -205,17 +224,17 @@ void TourOverlay::setHost(QWidget* host, bool inflate) {
 }
 
 void TourOverlay::setPassiveMode(bool passive) {
-    passive_mode_ = passive;
+    d_func()->passive_mode_ = passive;
     // "只显示、不交互"：按钮全隐，倒计时一律停——推进由外部给
-    bubble_->setButtonsVisible(!passive);
+    d_func()->bubble_->setButtonsVisible(!passive);
     updateMouseTransparency();
     if (passive) {
-        countdown_->stop();
+        d_func()->countdown_->stop();
     }
 }
 
 void TourOverlay::setBubbleVisible(bool visible) {
-    bubble_->setBubbleVisible(visible);
+    d_func()->bubble_->setBubbleVisible(visible);
 }
 
 void TourOverlay::showHighlight(QWidget* target, const QString& title, const QString& text,
@@ -240,8 +259,8 @@ void TourOverlay::showHighlight(QWidget* target, const QString& title, const QSt
         }
     }
     // 外部驱动：不走动画、也不碰倒计时
-    mask_->setHighlight(RectInOverlay(this, target), extra_rects,
-                        /*animated=*/false);
+    d_func()->mask_->setHighlight(RectInOverlay(this, target), extra_rects,
+                                  /*animated=*/false);
     finishShowHighlight(title, text);
 }
 
@@ -261,16 +280,16 @@ void TourOverlay::showHighlightRect(QWidget* host, const QRect& global_rect, con
             extra_rects.append(r);
         }
     }
-    mask_->setHighlight(QRect(mapFromGlobal(global_rect.topLeft()), global_rect.size()), extra_rects,
-                        /*animated=*/false);
+    d_func()->mask_->setHighlight(QRect(mapFromGlobal(global_rect.topLeft()), global_rect.size()), extra_rects,
+                                  /*animated=*/false);
     finishShowHighlight(title, text);
 }
 
 void TourOverlay::finishShowHighlight(const QString& title, const QString& text) {
-    mask_->setPixmap(QPixmap());
+    d_func()->mask_->setPixmap(QPixmap());
 
-    bubble_->setTitle(title);
-    bubble_->setText(text);
+    d_func()->bubble_->setTitle(title);
+    d_func()->bubble_->setText(text);
     // 外部驱动：不走动画、也不碰倒计时。要倒计时的场合由桥接另外调 showCountdown
     changeBubblePosition();
     update();
@@ -281,63 +300,63 @@ void TourOverlay::finishShowHighlight(const QString& title, const QString& text)
 
 void TourOverlay::showCountdown(int seconds) {
     // 走"静默"那一趟：只显示、不推进
-    countdown_->startSilent(seconds);
+    d_func()->countdown_->startSilent(seconds);
 }
 
 void TourOverlay::clearHighlight() {
     // 一处清：三个成员分着清，漏一个屏幕上就留着孤框
-    mask_->clear();
+    d_func()->mask_->clear();
     hide();
 }
 
 QRect TourOverlay::highlightRect() const {
-    return mask_->anchor();
+    return d_func()->mask_->anchor();
 }
 
 int TourOverlay::highlightCount() const {
     // 锚点 + 额外靶；空锚点（纯讲解步）不算，那一步根本没有框
-    return mask_->count();
+    return d_func()->mask_->count();
 }
 
 void TourOverlay::showEvent(QShowEvent* event) {
     // 气泡的显隐与层级要单独同步（两种挂法都躲不掉，见 syncVisibility）
-    bubble_->syncVisibility();
+    d_func()->bubble_->syncVisibility();
     QWidget::showEvent(event);
 }
 
 void TourOverlay::hideEvent(QHideEvent* event) {
     // 只藏遮罩的话，挂在 viewport 上的气泡会残留成"幽灵气泡"
-    bubble_->setVisible(false);
+    d_func()->bubble_->setVisible(false);
     QWidget::hideEvent(event);
 }
 
 void TourOverlay::mousePressEvent(QMouseEvent* event) {
     // 被动模式由外部驱动，点哪儿都不该把它关掉
-    if (passive_mode_) {
+    if (d_func()->passive_mode_) {
         return;
     }
 
     // 点在靶上：只拦截不退出（逐个矩形判，见 TourOverlayMask::hitTarget）
-    if (mask_->hitTarget(event->pos())) {
+    if (d_func()->mask_->hitTarget(event->pos())) {
         return;
     }
 
     // 点空白 = 退出引导
-    countdown_->stop();
+    d_func()->countdown_->stop();
     emit skipClicked();
     QWidget::mousePressEvent(event);
 }
 
 void TourOverlay::changeBubblePosition() {
     // 定位算法与坐标原点都在气泡那边（见 followAnchor）；靶由这里按次递过去
-    bubble_->followAnchor(mask_->anchor(), size());
+    d_func()->bubble_->followAnchor(d_func()->mask_->anchor(), size());
 }
 
 void TourOverlay::RaiseOverlay() {
     raise();
     // 实操模式气泡是独立顶层窗口，遮罩重新置顶后必须把它再抬回来
-    if (bubble_ != nullptr && bubble_->isWindow()) {
-        bubble_->raise();
+    if (d_func()->bubble_ != nullptr && d_func()->bubble_->isWindow()) {
+        d_func()->bubble_->raise();
     }
 }
 
@@ -347,5 +366,5 @@ void TourOverlay::paintEvent(QPaintEvent* event) {
     QPainter p(this);
     p.setRenderHint(QPainter::Antialiasing);
 
-    mask_->paint(&p, rect());
+    d_func()->mask_->paint(&p, rect());
 }

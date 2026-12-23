@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_SHARED_GAUGE_BASE_H_
 #define QWIDGET_NEW_UI_SHARED_GAUGE_BASE_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QColor>
 #include <QSize>
 #include <QString>
@@ -18,7 +20,7 @@ class QVariantAnimation;
 // 设计坐标系：以控件中心为原点，设计直径 DesignExtent()（默认 200）。
 // 派生类在 DrawGauge 中以 [-extent/2, +extent/2] 为有效绘制区。
 // Preset::Default 会清空具体配色，由绘制时从当前主题令牌解析。
-class GaugeBase : public QWidget {
+class QT_SELF_DEV_KIT_API GaugeBase : public QWidget {
     Q_OBJECT
     Q_PROPERTY(double value READ Value WRITE SetValue NOTIFY ValueChanged)
     Q_PROPERTY(int animationDuration READ AnimationDuration WRITE SetAnimationDuration)

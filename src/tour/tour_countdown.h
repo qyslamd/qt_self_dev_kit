@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_TOUR_TOUR_COUNTDOWN_H_
 #define QWIDGET_NEW_UI_TOUR_TOUR_COUNTDOWN_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QObject>
 #include <QTimer>
 
@@ -9,7 +11,7 @@
 //
 // 两种走法：自动挡（setAutoMode + startAuto）走到头发 finished()，意即
 // "该翻页了"；静默趟（startSilent）**只显示、不推进**，走到头只收显示
-class TourCountdown : public QObject {
+class QT_SELF_DEV_KIT_API TourCountdown : public QObject {
     Q_OBJECT
 
 public:

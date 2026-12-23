@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_SHARED_ATTITUDE_INDICATOR_H_
 #define QWIDGET_NEW_UI_SHARED_ATTITUDE_INDICATOR_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QColor>
 #include <QWidget>
 
@@ -10,7 +12,7 @@ class QPainter;
 // 外壳上的坡度刻度和中央小飞机符号固定不动。
 // 数据驱动、无内部动画：由外部按需 SetPitch / SetRoll。
 // 默认主题色跟随主题色；天空与地面保持航空仪表语义色，可显式覆盖。
-class AttitudeIndicator : public QWidget {
+class QT_SELF_DEV_KIT_API AttitudeIndicator : public QWidget {
     Q_OBJECT
     Q_PROPERTY(qreal pitch READ Pitch WRITE SetPitch)
     Q_PROPERTY(qreal roll READ Roll WRITE SetRoll)

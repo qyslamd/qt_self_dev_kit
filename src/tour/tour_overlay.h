@@ -1,9 +1,11 @@
 #ifndef QWIDGET_NEW_UI_TOUR_TOUR_OVERLAY_H_
 #define QWIDGET_NEW_UI_TOUR_TOUR_OVERLAY_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QList>
-#include <QPointer>
 #include <QRect>
+#include <QScopedPointer>
 #include <QWidget>
 
 class QMouseEvent;
@@ -13,13 +15,14 @@ class QPainter;
 class TourBubbleView;
 class TourOverlayMask;
 class TourCountdown;
+class TourOverlayPrivate;
 class TourTopic;
 class TourStep;
 
 // 演示层的协调者：遮罩 / 气泡 / 倒计时各是一个类（见那三个头文件），本体只
 // 负责把三者摆到一起——三种模式（讲解 / 实操 / 被动）、按步骤刷内容、外部
 // 驱动的高亮、宿主窗口的跟随与层级。自绘颜色见 tour_colors.h
-class TourOverlay : public QWidget {
+class QT_SELF_DEV_KIT_API TourOverlay : public QWidget {
     Q_OBJECT
 
     // 本次高亮框了几处（含锚点）。**必须是静态 Q_PROPERTY**：funq 只枚举元对象
@@ -103,19 +106,9 @@ private:
     // 遮罩吞不吞鼠标由**被动 / 实操两个标志共同决定**，只在这一个出口写
     // WA_TransparentForMouseEvents——两个 setter 各写一句时，后设的会把先设的抹掉
     void updateMouseTransparency();
+    TourOverlayPrivate* d_func() const;
 
-    TourOverlayMask* mask_;
-    TourCountdown* countdown_;
-    TourBubbleView* bubble_;
-
-    // 遮罩跟随的宿主窗口。不设 Qt 父子，用 QPointer 防悬空
-    QPointer<QWidget> host_;
-    // 被动模式（外部驱动）见对应 setter
-    bool passive_mode_ = false;
-    // 实操模式（见 setInteractive）：遮罩子树穿透，气泡挂在 viewport 上
-    bool interactive_ = false;
-    // 遮罩比宿主窗口外扩的像素数，见 setHost
-    static constexpr int kHostMargin = 24;
+    QScopedPointer<TourOverlayPrivate> d_ptr;
 };
 
 #endif  // QWIDGET_NEW_UI_TOUR_TOUR_OVERLAY_H_

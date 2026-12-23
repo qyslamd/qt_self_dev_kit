@@ -1,6 +1,7 @@
 #ifndef QWIDGET_NEW_UI_SHARED_RING_GAUGE_H_
 #define QWIDGET_NEW_UI_SHARED_RING_GAUGE_H_
 
+#include "qt_self_dev_kit_export.h"
 #include "widgets/gauge_base.h"
 
 #include <QColor>
@@ -8,7 +9,7 @@
 
 // 圆环式仪表盘：单圆环轨道 + 双色渐变进度弧 + 中心大数值 + 底部说明文字。
 // 起点在 12 点钟方向，顺时针生长。通用功能由 GaugeBase 提供。
-class RingGauge : public GaugeBase {
+class QT_SELF_DEV_KIT_API RingGauge : public GaugeBase {
     Q_OBJECT
 public:
     explicit RingGauge(QWidget* parent = nullptr);

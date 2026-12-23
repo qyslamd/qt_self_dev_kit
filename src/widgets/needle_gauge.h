@@ -1,13 +1,14 @@
 #ifndef QWIDGET_NEW_UI_SHARED_NEEDLE_GAUGE_H_
 #define QWIDGET_NEW_UI_SHARED_NEEDLE_GAUGE_H_
 
+#include "qt_self_dev_kit_export.h"
 #include "widgets/gauge_base.h"
 
 #include <QColor>
 
 // 经典指针式仪表盘：外圈刻度 + 270° 轨道弧 + 渐变进度弧 + 指针 + 中心毂 + 数值。
 // 通用功能由 GaugeBase 提供。
-class NeedleGauge : public GaugeBase {
+class QT_SELF_DEV_KIT_API NeedleGauge : public GaugeBase {
     Q_OBJECT
 public:
     explicit NeedleGauge(QWidget* parent = nullptr);

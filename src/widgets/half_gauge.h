@@ -1,13 +1,14 @@
 #ifndef QWIDGET_NEW_UI_SHARED_HALF_GAUGE_H_
 #define QWIDGET_NEW_UI_SHARED_HALF_GAUGE_H_
 
+#include "qt_self_dev_kit_export.h"
 #include "widgets/gauge_base.h"
 
 #include <QColor>
 
 // 工业半圆仪表盘：180° 弧 + 外圈刻度 + 指示点 + 中心数值。
 // 起点在 9 点钟方向，顺时针扫到 3 点钟，弧在水平轴上方。通用功能由 GaugeBase 提供。
-class HalfGauge : public GaugeBase {
+class QT_SELF_DEV_KIT_API HalfGauge : public GaugeBase {
     Q_OBJECT
 public:
     explicit HalfGauge(QWidget* parent = nullptr);

@@ -1,13 +1,14 @@
 #ifndef QWIDGET_NEW_UI_SHARED_ARC_GAUGE_H_
 #define QWIDGET_NEW_UI_SHARED_ARC_GAUGE_H_
 
+#include "qt_self_dev_kit_export.h"
 #include "widgets/gauge_base.h"
 
 #include <QColor>
 
 // 模拟圆弧表盘：外圈环 + 弧带 + 刻度盘 + 指针 + 中央数值。
 // 通用功能（值/量程/预设/背景边框/动画）由 GaugeBase 提供。
-class ArcGauge : public GaugeBase {
+class QT_SELF_DEV_KIT_API ArcGauge : public GaugeBase {
     Q_OBJECT
 public:
     enum class PieStyle {

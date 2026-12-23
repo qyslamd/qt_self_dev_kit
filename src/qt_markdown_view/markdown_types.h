@@ -1,6 +1,8 @@
 #ifndef FILE_MARKDOWN_MARKDOWN_TYPES_H_
 #define FILE_MARKDOWN_MARKDOWN_TYPES_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QByteArray>
 #include <QImage>
 #include <QString>
@@ -128,7 +130,7 @@ enum class MarkdownSvgBackend {
 };
 
 // True when the SVG backend is compiled in and usable in this build.
-bool IsSvgBackendAvailable(MarkdownSvgBackend backend);
+QT_SELF_DEV_KIT_API bool IsSvgBackendAvailable(MarkdownSvgBackend backend);
 
 struct MarkdownRenderOptions {
     bool code_line_numbers = false;

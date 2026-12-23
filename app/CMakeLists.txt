@@ -4,6 +4,9 @@ add_executable(${TARGET_NAME}
     main.cpp
     mainwindow.cpp
     mainwindow.h
+    config/app_config_defs.h
+    config/config_cmdline.cpp
+    config/config_cmdline.h
     theme/tour_theme_bridge.cpp
     theme/tour_theme_bridge.h
     util/window_size_tracker.h
@@ -81,6 +84,10 @@ target_include_directories(${TARGET_NAME} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}")
 
 target_link_libraries(${TARGET_NAME} PRIVATE qt_self_dev_kit)
+
+if(MSVC)
+    target_link_options(${TARGET_NAME} PRIVATE "/STACK:33554432")
+endif()
 
 if(COMMAND qlitemd_copy_runtime)
     qlitemd_copy_runtime(${TARGET_NAME} RESVG)

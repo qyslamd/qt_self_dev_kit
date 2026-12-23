@@ -1,13 +1,14 @@
 #ifndef QWIDGET_NEW_UI_SHARED_WATER_PROGRESS_H_
 #define QWIDGET_NEW_UI_SHARED_WATER_PROGRESS_H_
 
+#include "qt_self_dev_kit_export.h"
 #include "widgets/progress_base.h"
 
 #include <QColor>
 
 // 水波进度条：圆形水球，水位随进度上升，水面用双正弦波模拟。
 // 它是本族里唯一常态动画的一个（波浪一直在晃），忙碌态下水位固定在中位。
-class WaterProgress : public ProgressBase {
+class QT_SELF_DEV_KIT_API WaterProgress : public ProgressBase {
     Q_OBJECT
     Q_PROPERTY(QColor waterColor READ WaterColor WRITE SetWaterColor)
     Q_PROPERTY(QColor borderColor READ BorderColor WRITE SetBorderColor)

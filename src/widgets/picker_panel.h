@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_SHARED_PICKER_PANEL_H_
 #define QWIDGET_NEW_UI_SHARED_PICKER_PANEL_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QPointer>
 #include <QStringList>
 #include <QWidget>
@@ -12,7 +14,7 @@ class PickerColumn;
 
 // 选择器弹层：若干滚轮列 + 分隔线 + 确定/重置/取消按钮。
 // 以 Qt::Popup 顶层窗口出现，点外面自动关闭；位置按锚点夹在屏幕可用区内。
-class PickerPanel : public QWidget {
+class QT_SELF_DEV_KIT_API PickerPanel : public QWidget {
     Q_OBJECT
     Q_PROPERTY(bool resetEnabled READ IsResetEnabled WRITE SetResetEnabled)
 public:

@@ -1,13 +1,14 @@
 #ifndef QWIDGET_NEW_UI_SHARED_WIN10_PROGRESS_H_
 #define QWIDGET_NEW_UI_SHARED_WIN10_PROGRESS_H_
 
+#include "qt_self_dev_kit_export.h"
 #include "widgets/progress_base.h"
 
 #include <QColor>
 
 // Win10 加载环：头部亮点沿圆周顺时针跑，身后跟几个等距拖尾点。
 // 进度态下头部停在 Ratio() 处，忙碌态由相位循环驱动。
-class Win10Progress : public ProgressBase {
+class QT_SELF_DEV_KIT_API Win10Progress : public ProgressBase {
     Q_OBJECT
     Q_PROPERTY(QColor color READ Color WRITE SetColor)
     Q_PROPERTY(int lineWidth READ LineWidth WRITE SetLineWidth)

@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_SHELL_TABBAR_STYLE_H_
 #define QWIDGET_NEW_UI_SHELL_TABBAR_STYLE_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QLineF>
 #include <QPainterPath>
 #include <QPoint>
@@ -17,7 +19,7 @@ class QVariantAnimation;
 
 // 标签外观接口：只决定形状与分隔线，填充色一律取自标签条自己的 palette。
 // 加一种外观＝派生一个类，再在 CreateTabAppearance 里多一个分支。
-class TabAppearance {
+class QT_SELF_DEV_KIT_API TabAppearance {
 public:
     virtual ~TabAppearance() = default;
 
@@ -30,7 +32,7 @@ public:
 
 // 标签条的 QProxyStyle：持有外观实现，负责文字、图标、分隔线、点击涟漪与尺寸。
 // 切换外观只替换 appearance_，不重建样式对象。
-class TabBarStyle : public QProxyStyle {
+class QT_SELF_DEV_KIT_API TabBarStyle : public QProxyStyle {
     Q_OBJECT
 public:
     explicit TabBarStyle(std::unique_ptr<TabAppearance> appearance, QObject* parent = nullptr);
@@ -65,22 +67,22 @@ private:
 };
 
 // 按配置值创建外观实例：chrome / puzzle / bookmark，未知值回落胶囊
-std::unique_ptr<TabAppearance> CreateTabAppearance(const QString& setting);
+QT_SELF_DEV_KIT_API std::unique_ptr<TabAppearance> CreateTabAppearance(const QString& setting);
 // 读取 appearance/tab_appearance 创建当前外观
-std::unique_ptr<TabAppearance> CreateTabAppearanceFromConfig();
+QT_SELF_DEV_KIT_API std::unique_ptr<TabAppearance> CreateTabAppearanceFromConfig();
 // Firefox 外观：整块圆角、四周留白，像一排独立按钮（页内垂直标签条用）
-std::unique_ptr<TabAppearance> CreateFirefoxTabAppearance();
+QT_SELF_DEV_KIT_API std::unique_ptr<TabAppearance> CreateFirefoxTabAppearance();
 
 // 点击涟漪开关当前值；标签条重绘与鼠标事件都按它决定是否出效果
-bool TabRippleEnabled();
+QT_SELF_DEV_KIT_API bool TabRippleEnabled();
 
 // 给标签条套上主色 palette（背景/选中/悬停/分隔/文字），并去掉基线。
 // 装了自定义样式后 QSS 管不到标签条，颜色只能走 palette。
 // 顶部与左/右侧位置共用同一套配色，切位置时只变形状不变底色。
 // backdrop=true 时条底透明、文字改中性色、选中胶囊半透明，配合窗口毛玻璃
-void ApplyTabBarPalette(QTabBar* bar, bool backdrop = false);
+QT_SELF_DEV_KIT_API void ApplyTabBarPalette(QTabBar* bar, bool backdrop = false);
 
 // 用真实外观形状在 rect 内画一组横向标签示例，供设置页预览卡片使用
-void PaintTabAppearancePreview(QPainter* painter, const QRect& rect, const QString& setting);
+QT_SELF_DEV_KIT_API void PaintTabAppearancePreview(QPainter* painter, const QRect& rect, const QString& setting);
 
 #endif  // QWIDGET_NEW_UI_SHELL_TABBAR_STYLE_H_

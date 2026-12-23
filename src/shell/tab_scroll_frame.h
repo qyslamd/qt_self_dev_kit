@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_TAB_SCROLL_FRAME_H_
 #define QWIDGET_NEW_UI_TAB_SCROLL_FRAME_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QColor>
 #include <QFrame>
 #include <QString>
@@ -10,7 +12,7 @@ class QToolButton;
 
 // 给标签条套一层可滚动容器：两端按钮由本类提供，标签条自身不画滚动按钮。
 // QTabBar 内建滚动按钮会和标签绘制区域打架，外层容器还能顺带固定按钮样式。
-class TabScrollFrame : public QFrame {
+class QT_SELF_DEV_KIT_API TabScrollFrame : public QFrame {
     Q_OBJECT
 public:
     explicit TabScrollFrame(Qt::Orientation orientation, QWidget* parent = nullptr);

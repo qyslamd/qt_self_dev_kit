@@ -1,6 +1,6 @@
 #include "pages/help_doc/docs_viewer_page.h"
 
-#include "core/config/config_defs.h"
+#include "config/app_config_defs.h"
 #include "core/config/config_manager.h"
 #include "pages/help_doc/docs_sidebar.h"
 #include "pages/help_doc/image_lightbox.h"

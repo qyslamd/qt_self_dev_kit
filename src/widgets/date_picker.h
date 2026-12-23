@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_SHARED_DATE_PICKER_H_
 #define QWIDGET_NEW_UI_SHARED_DATE_PICKER_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QDate>
 #include <QFrame>
 #include <QPointer>
@@ -11,7 +13,7 @@ class PickerPanel;
 
 // 日期选择器：年/月/日三段平铺按钮，点击弹出滚轮面板。
 // 未选值时显示占位文案；dateText 用 ISO 格式（yyyy-MM-dd）方便配置与探针读写。
-class DatePicker : public QFrame {
+class QT_SELF_DEV_KIT_API DatePicker : public QFrame {
     Q_OBJECT
     Q_PROPERTY(QString dateText READ DateText WRITE SetDateText NOTIFY DateChanged)
     Q_PROPERTY(QString dateFormat READ FormatName WRITE SetFormatName)

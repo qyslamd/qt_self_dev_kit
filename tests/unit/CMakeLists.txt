@@ -9,9 +9,10 @@ set(LIB_SOURCE_DIR "${CMAKE_SOURCE_DIR}/src")
 add_unit_test(NAME tour_geometry_test
     SOURCES
         tour_geometry_test.cpp
-        "${CMAKE_SOURCE_DIR}/src/tour/tour_bubble_placer.cpp"
-        "${CMAKE_SOURCE_DIR}/src/tour/tour_mask_geometry.cpp"
+    LIBS
+        qt_self_dev_kit
     INCLUDES
+        "${LIB_SOURCE_DIR}"
         "${CMAKE_SOURCE_DIR}/src/tour"
     QT_MODULES Core)
 
@@ -29,7 +30,10 @@ add_unit_test(NAME tour_overlay_zorder_test
     SOURCES
         tour_overlay_zorder_test.cpp
     LIBS
-        tour
+        qt_self_dev_kit
+    INCLUDES
+        "${LIB_SOURCE_DIR}"
+        "${CMAKE_SOURCE_DIR}/src/tour"
     QT_MODULES
         Widgets Test)
 

@@ -51,6 +51,56 @@
 #include <windows.h>
 #endif
 
+struct PageEntry {
+    QString title;
+    QIcon icon;
+    QWidget* widget = nullptr;
+    // 页面外面套的滚动容器：页面最小高度不再撑住整个窗口
+    QWidget* scroll = nullptr;
+};
+
+class MainWindowBasePrivate {
+public:
+    QWK::WidgetWindowAgent* window_agent_ = nullptr;
+    // 系统深浅色变化的监听：只有配置是 system 时才重套样式表
+    TitleBar* title_bar_ = nullptr;
+    QWidget* central_ = nullptr;
+    QStackedWidget* stack_ = nullptr;
+    QTabBar* tabs_ = nullptr;
+    // 主标签条的样式对象：切外观时直接替换它持有的外观，不走全局单例
+    TabBarStyle* tab_style_ = nullptr;
+    TabScrollFrame* tab_scroll_ = nullptr;
+    // 横幅容器：跨布局重建存活，增删与排序都交给它
+    BannerHost* banner_host_ = nullptr;
+    BannerAnchor banner_anchor_ = BannerAnchor::kTop;
+    BannerGrowth banner_growth_ = BannerGrowth::kDown;
+    // 标签上的自绘关闭按钮，按创建顺序记账，避免按类型查找
+    QList<QWidget*> close_buttons_;
+    QVector<PageEntry> pages_;
+    // 第一个 AddPage 的页面：常驻且不可关闭，拖动标签后仍按对象认
+    QWidget* home_page_ = nullptr;
+    int current_page_ = 0;
+    QWidget* side_panel_ = nullptr;
+    QToolButton* side_pin_button_ = nullptr;
+    // 内容列的布局：横幅和页面栈都在里面，四边留白统一由 UpdateContentMargins 计算
+    QVBoxLayout* content_layout_ = nullptr;
+    int content_side_inset_ = 0;
+    QVariantAnimation* side_animation_ = nullptr;
+    bool side_pinned_ = true;
+    // 竖标签停靠在哪一侧；顶部模式为 false
+    bool side_panel_at_right_ = false;
+    QString tab_position_ = QStringLiteral("top");
+    // 动画期间是否让布局占位跟着面板走：固定展开/收起时跟，悬停抽屉时不跟
+    bool side_reserving_ = false;
+    // 进入全屏前是否最大化：退出全屏按原状态恢复
+    bool fullscreen_was_maximized_ = false;
+    QString window_material_ = QStringLiteral("off");
+    // 上一次实际套进样式表的材质档位：mica/acrylic 切换时 backdrop 仍然为真，也要重套样式
+    QString applied_material_ = QStringLiteral("off");
+    bool backdrop_active_ = false;
+    QString backdrop_effect_;
+};
+
 namespace {
 
 // 左侧竖标签的收起/展开尺寸；布局里只留窄活动栏的占位，面板浮在内容之上
@@ -178,18 +228,18 @@ QString NormalizeWindowMaterial(const QString& value) {
 
 }  // namespace
 
-MainWindowBase::MainWindowBase(QWidget* parent) : QMainWindow(parent) {
+MainWindowBase::MainWindowBase(QWidget* parent) : QMainWindow(parent), d_ptr(new MainWindowBasePrivate) {
     setAttribute(Qt::WA_DontCreateNativeAncestors);
-    window_material_ = NormalizeWindowMaterial(ConfigManager::instance().get<QString>(
+    d_func()->window_material_ = NormalizeWindowMaterial(ConfigManager::instance().get<QString>(
         QString::fromLatin1(kConfigWindowMaterial), QString::fromLatin1(kConfigWindowMaterialDefault)));
 
     // 页面栈跨布局重建存活：业务登记的页面不会因为切换标签位置而重建
-    stack_ = new QStackedWidget();
-    stack_->setObjectName(QStringLiteral("content-stack"));
+    d_func()->stack_ = new QStackedWidget();
+    d_func()->stack_->setObjectName(QStringLiteral("content-stack"));
 
     // 横幅容器也跨重建存活：横幅内容与显隐状态不随切换标签位置丢失
-    banner_host_ = new BannerHost();
-    banner_host_->setObjectName(QStringLiteral("banner-host"));
+    d_func()->banner_host_ = new BannerHost();
+    d_func()->banner_host_->setObjectName(QStringLiteral("banner-host"));
 
     InstallWindowAgent();
     BuildUi();
@@ -236,12 +286,12 @@ MainWindowBase::MainWindowBase(QWidget* parent) : QMainWindow(parent) {
     // 标签外观替换样式持有的外观；点击涟漪开关直接读配置，只需重绘
     connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
         if (key == QLatin1String(kConfigTabAppearance)) {
-            if (tab_style_ != nullptr) {
-                tab_style_->SetAppearance(CreateTabAppearanceFromConfig());
+            if (d_func()->tab_style_ != nullptr) {
+                d_func()->tab_style_->SetAppearance(CreateTabAppearanceFromConfig());
             }
         } else if (key == QLatin1String(kConfigTabRipple)) {
-            if (tabs_ != nullptr) {
-                tabs_->update();
+            if (d_func()->tabs_ != nullptr) {
+                d_func()->tabs_->update();
             }
         }
     });
@@ -251,15 +301,10 @@ MainWindowBase::MainWindowBase(QWidget* parent) : QMainWindow(parent) {
             ApplyBannerPlacement();
         }
     });
-    // 改了需要重启的项就浮出提示条；连一次即可，提示条本身会随重建换新
-    connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
-        for (const char* item : kConfigRestartRequiredKeys) {
-            if (key == QLatin1String(item)) {
-                ShowRestartBar();
-                return;
-            }
-        }
-    });
+}
+
+MainWindowBasePrivate* MainWindowBase::d_func() const {
+    return d_ptr.data();
 }
 
 MainWindowBase::~MainWindowBase() = default;
@@ -296,8 +341,8 @@ void MainWindowBase::AddPage(const QString& title, QWidget* page, const QIcon& i
         return;
     }
     // 第一个加进来的页面是首页：标签可拖动，不能再用下标 0 认它
-    if (home_page_ == nullptr) {
-        home_page_ = page;
+    if (d_func()->home_page_ == nullptr) {
+        d_func()->home_page_ = page;
     }
     QWidget* scroll = page;
     if (wrap_scroll) {
@@ -321,74 +366,74 @@ void MainWindowBase::AddPage(const QString& title, QWidget* page, const QIcon& i
         scroll = scroll_area;
     }
 
-    pages_.append(PageEntry{title, icon, page, scroll});
-    if (stack_ != nullptr) {
-        stack_->addWidget(scroll);
+    d_func()->pages_.append(PageEntry{title, icon, page, scroll});
+    if (d_func()->stack_ != nullptr) {
+        d_func()->stack_->addWidget(scroll);
     }
-    if (tabs_ != nullptr) {
-        tabs_->addTab(title);
+    if (d_func()->tabs_ != nullptr) {
+        d_func()->tabs_->addTab(title);
         UpdateTabIcons();
-        UpdateCloseButtons(tabs_);
-        if (pages_.size() == 1) {
-            tabs_->setCurrentIndex(0);
-            stack_->setCurrentIndex(0);
+        UpdateCloseButtons(d_func()->tabs_);
+        if (d_func()->pages_.size() == 1) {
+            d_func()->tabs_->setCurrentIndex(0);
+            d_func()->stack_->setCurrentIndex(0);
         }
     }
-    if (tab_scroll_ != nullptr) {
-        tab_scroll_->Refresh();
+    if (d_func()->tab_scroll_ != nullptr) {
+        d_func()->tab_scroll_->Refresh();
     }
 }
 
 int MainWindowBase::PageCount() const {
-    return pages_.size();
+    return d_func()->pages_.size();
 }
 
 QWidget* MainWindowBase::PageAt(int index) const {
-    if (index < 0 || index >= pages_.size()) {
+    if (index < 0 || index >= d_func()->pages_.size()) {
         return nullptr;
     }
-    return pages_.at(index).widget;
+    return d_func()->pages_.at(index).widget;
 }
 
 int MainWindowBase::CurrentPage() const {
-    if (stack_ == nullptr) {
-        return current_page_;
+    if (d_func()->stack_ == nullptr) {
+        return d_func()->current_page_;
     }
-    return stack_->currentIndex();
+    return d_func()->stack_->currentIndex();
 }
 
 void MainWindowBase::SetCurrentPage(int index) {
-    if (index < 0 || index >= pages_.size()) {
+    if (index < 0 || index >= d_func()->pages_.size()) {
         return;
     }
-    if (tabs_ != nullptr) {
+    if (d_func()->tabs_ != nullptr) {
         // currentChanged 会把页面栈一起切过去
-        tabs_->setCurrentIndex(index);
+        d_func()->tabs_->setCurrentIndex(index);
         return;
     }
-    stack_->setCurrentIndex(index);
+    d_func()->stack_->setCurrentIndex(index);
 }
 
 void MainWindowBase::SetTitleVisible(bool visible) {
-    if (title_bar_ != nullptr) {
-        title_bar_->SetTitleVisible(visible);
+    if (d_func()->title_bar_ != nullptr) {
+        d_func()->title_bar_->SetTitleVisible(visible);
     }
 }
 
 QTabBar* MainWindowBase::TabBar() const {
-    return tabs_;
+    return d_func()->tabs_;
 }
 
 QVariant MainWindowBase::TabRect(const QVariant& index) const {
     QVariantMap rect;
-    if (tabs_ == nullptr) {
+    if (d_func()->tabs_ == nullptr) {
         return rect;
     }
     const int i = index.toInt();
-    if (i < 0 || i >= tabs_->count()) {
+    if (i < 0 || i >= d_func()->tabs_->count()) {
         return rect;
     }
-    const QRect r = tabs_->tabRect(i);
+    const QRect r = d_func()->tabs_->tabRect(i);
     rect[QStringLiteral("x")] = r.x();
     rect[QStringLiteral("y")] = r.y();
     rect[QStringLiteral("width")] = r.width();
@@ -397,16 +442,16 @@ QVariant MainWindowBase::TabRect(const QVariant& index) const {
 }
 
 QStackedWidget* MainWindowBase::PageStack() const {
-    return stack_;
+    return d_func()->stack_;
 }
 
 QVariant MainWindowBase::HoverSidePanel(const QVariant& hovered) {
-    if (side_panel_ == nullptr) {
+    if (d_func()->side_panel_ == nullptr) {
         return false;
     }
     const QEvent::Type type = hovered.toBool() ? QEvent::Enter : QEvent::Leave;
     QEvent event(type);
-    QCoreApplication::sendEvent(side_panel_, &event);
+    QCoreApplication::sendEvent(d_func()->side_panel_, &event);
     return true;
 }
 
@@ -421,40 +466,40 @@ QVariant MainWindowBase::RestoreWindow(const QVariant& unused) {
 
 void MainWindowBase::BuildUi() {
     // 旧标签条可能挂在标题栏或旧抽屉里，先摘下来再删；抽屉本身也要回收
-    if (tabs_ != nullptr) {
-        tabs_->setParent(nullptr);
-        tabs_->deleteLater();
-        tabs_ = nullptr;
-        tab_style_ = nullptr;
+    if (d_func()->tabs_ != nullptr) {
+        d_func()->tabs_->setParent(nullptr);
+        d_func()->tabs_->deleteLater();
+        d_func()->tabs_ = nullptr;
+        d_func()->tab_style_ = nullptr;
     }
-    close_buttons_.clear();
-    if (side_panel_ != nullptr) {
-        side_panel_->hide();
-        side_panel_->deleteLater();
-        side_panel_ = nullptr;
-        side_pin_button_ = nullptr;
+    d_func()->close_buttons_.clear();
+    if (d_func()->side_panel_ != nullptr) {
+        d_func()->side_panel_->hide();
+        d_func()->side_panel_->deleteLater();
+        d_func()->side_panel_ = nullptr;
+        d_func()->side_pin_button_ = nullptr;
     }
-    if (tab_scroll_ != nullptr) {
+    if (d_func()->tab_scroll_ != nullptr) {
         // 顶部模式下容器挂在标题栏里，不主动删会随着每次重建越积越多
-        tab_scroll_->setParent(nullptr);
-        tab_scroll_->deleteLater();
-        tab_scroll_ = nullptr;
+        d_func()->tab_scroll_->setParent(nullptr);
+        d_func()->tab_scroll_->deleteLater();
+        d_func()->tab_scroll_ = nullptr;
     }
-    content_layout_ = nullptr;
-    content_side_inset_ = 0;
-    side_reserving_ = false;
-    if (side_animation_ != nullptr) {
-        side_animation_->stop();
-        delete side_animation_;
-        side_animation_ = nullptr;
+    d_func()->content_layout_ = nullptr;
+    d_func()->content_side_inset_ = 0;
+    d_func()->side_reserving_ = false;
+    if (d_func()->side_animation_ != nullptr) {
+        d_func()->side_animation_->stop();
+        delete d_func()->side_animation_;
+        d_func()->side_animation_ = nullptr;
     }
     // 页面栈先脱离旧中央区，否则 setCentralWidget 会连它一起删掉
-    if (central_ != nullptr && stack_ != nullptr) {
-        stack_->setParent(nullptr);
+    if (d_func()->central_ != nullptr && d_func()->stack_ != nullptr) {
+        d_func()->stack_->setParent(nullptr);
     }
     // 横幅容器同理：它是在内容列里重建挂载的，不能跟着旧中央区销毁
-    if (banner_host_ != nullptr) {
-        banner_host_->setParent(nullptr);
+    if (d_func()->banner_host_ != nullptr) {
+        d_func()->banner_host_->setParent(nullptr);
     }
 
     // 标签位置由配置决定，只存在一个标签条：顶部 Chrome 风格或左/右侧竖排
@@ -463,10 +508,10 @@ void MainWindowBase::BuildUi() {
     const bool tabs_at_left = tab_position == QLatin1String(kAppearanceTabPositionLeft);
     const bool tabs_at_right = tab_position == QLatin1String(kAppearanceTabPositionRight);
     const bool vertical_tabs = tabs_at_left || tabs_at_right;
-    side_panel_at_right_ = tabs_at_right;
-    tab_position_ = tabs_at_right ? QString::fromLatin1(kAppearanceTabPositionRight)
-                                  : (tabs_at_left ? QString::fromLatin1(kAppearanceTabPositionLeft)
-                                                  : QString::fromLatin1(kAppearanceTabPositionTop));
+    d_func()->side_panel_at_right_ = tabs_at_right;
+    d_func()->tab_position_ = tabs_at_right ? QString::fromLatin1(kAppearanceTabPositionRight)
+                                            : (tabs_at_left ? QString::fromLatin1(kAppearanceTabPositionLeft)
+                                                            : QString::fromLatin1(kAppearanceTabPositionTop));
 
     auto* central = new QWidget(this);
     // 固定名字：funq 别名表用稳定路径定位页面
@@ -476,37 +521,37 @@ void MainWindowBase::BuildUi() {
     central_area_layout->setSpacing(0);
 
     auto* tabs = new QTabBar();
-    tab_style_ = ConfigureTabBar(tabs, tab_position_, backdrop_active_);
-    for (const PageEntry& entry : pages_) {
+    d_func()->tab_style_ = ConfigureTabBar(tabs, d_func()->tab_position_, d_func()->backdrop_active_);
+    for (const PageEntry& entry : d_func()->pages_) {
         tabs->addTab(entry.title);
     }
 
-    connect(tabs, &QTabBar::currentChanged, stack_, &QStackedWidget::setCurrentIndex);
+    connect(tabs, &QTabBar::currentChanged, d_func()->stack_, &QStackedWidget::setCurrentIndex);
 
     // 标签可拖动：顺序变了要把页面按新索引搬过去，并保持当前页不变
     connect(tabs, &QTabBar::tabMoved, this, [this, tabs](int from, int to) {
-        QWidget* page = stack_->widget(from);
+        QWidget* page = d_func()->stack_->widget(from);
         if (page == nullptr) {
             return;
         }
-        QWidget* current = stack_->currentWidget();
-        stack_->removeWidget(page);
-        stack_->insertWidget(to, page);
+        QWidget* current = d_func()->stack_->currentWidget();
+        d_func()->stack_->removeWidget(page);
+        d_func()->stack_->insertWidget(to, page);
         if (current != nullptr) {
-            stack_->setCurrentWidget(current);
+            d_func()->stack_->setCurrentWidget(current);
         }
-        stack_->setCurrentIndex(tabs->currentIndex());
-        if (from >= 0 && from < pages_.size() && to >= 0 && to < pages_.size()) {
-            pages_.move(from, to);
+        d_func()->stack_->setCurrentIndex(tabs->currentIndex());
+        if (from >= 0 && from < d_func()->pages_.size() && to >= 0 && to < d_func()->pages_.size()) {
+            d_func()->pages_.move(from, to);
         }
         // 下标全变了，叉要按新位置重挂；首页也不再固定在下标 0
         UpdateCloseButtons(tabs);
     });
 
-    const int page = qBound(0, current_page_, qMax(0, tabs->count() - 1));
+    const int page = qBound(0, d_func()->current_page_, qMax(0, tabs->count() - 1));
     if (tabs->count() > 0) {
         tabs->setCurrentIndex(page);
-        stack_->setCurrentIndex(page);
+        d_func()->stack_->setCurrentIndex(page);
     }
 
     // 顶部/左侧都带图标：未选白描边，选中染成主色
@@ -516,86 +561,86 @@ void MainWindowBase::BuildUi() {
     // 标签条变宽变窄（侧栏收起/展开）时按钮要跟着重新贴边
     tabs->installEventFilter(this);
 
-    title_bar_->SetLayoutPosition(tab_position_);
-    title_bar_->setProperty("fullAccent", true);
-    title_bar_->SetBackdropActive(backdrop_active_);
+    d_func()->title_bar_->SetLayoutPosition(d_func()->tab_position_);
+    d_func()->title_bar_->setProperty("fullAccent", true);
+    d_func()->title_bar_->SetBackdropActive(d_func()->backdrop_active_);
 
     if (vertical_tabs) {
         // 竖标签做成可收起的抽屉：布局里只占一条窄活动栏，面板从窗口顶边
         // 悬在标题栏和内容之上，展开时只动它自己的宽度。
         // 标签不在标题栏里，标题栏空着，正好把应用标题显示出来
-        title_bar_->SetTitleVisible(true);
-        title_bar_->style()->unpolish(title_bar_);
-        title_bar_->style()->polish(title_bar_);
+        d_func()->title_bar_->SetTitleVisible(true);
+        d_func()->title_bar_->style()->unpolish(d_func()->title_bar_);
+        d_func()->title_bar_->style()->polish(d_func()->title_bar_);
 
         tabs->setMinimumWidth(0);
 
         // 面板挂在中央区里：从标题栏下方开始，不占用标题栏
-        side_panel_ = new QWidget(central);
-        side_panel_->setObjectName(QStringLiteral("tab-side-panel"));
-        side_panel_->setProperty("backdrop", backdrop_active_);
-        side_panel_->setProperty("drawer", false);
-        side_panel_->setProperty("anchor", tabs_at_right ? QStringLiteral("right") : QStringLiteral("left"));
-        const int initial_side_width = side_pinned_ ? design_tokens::kSideExpandedWidth : kSideRailWidth;
-        side_panel_->setFixedWidth(initial_side_width);
-        side_panel_->installEventFilter(this);
+        d_func()->side_panel_ = new QWidget(central);
+        d_func()->side_panel_->setObjectName(QStringLiteral("tab-side-panel"));
+        d_func()->side_panel_->setProperty("backdrop", d_func()->backdrop_active_);
+        d_func()->side_panel_->setProperty("drawer", false);
+        d_func()->side_panel_->setProperty("anchor", tabs_at_right ? QStringLiteral("right") : QStringLiteral("left"));
+        const int initial_side_width = d_func()->side_pinned_ ? design_tokens::kSideExpandedWidth : kSideRailWidth;
+        d_func()->side_panel_->setFixedWidth(initial_side_width);
+        d_func()->side_panel_->installEventFilter(this);
 
-        auto* side_layout = new QVBoxLayout(side_panel_);
+        auto* side_layout = new QVBoxLayout(d_func()->side_panel_);
         side_layout->setContentsMargins(0, 0, 0, 40);
         side_layout->setSpacing(0);
 
         // 顶部固定按钮：固定时侧栏常驻，取消固定后缩成窄栏、悬停展开
         auto* pin_btn_layout = new QHBoxLayout;
         pin_btn_layout->setSpacing(0);
-        side_pin_button_ = new QToolButton(side_panel_);
-        side_pin_button_->setObjectName(QStringLiteral("side-pin-button"));
-        side_pin_button_->setCheckable(true);
-        side_pin_button_->setChecked(side_pinned_);
-        side_pin_button_->setFixedSize(26, 26);
-        side_pin_button_->setIconSize(QSize(16, 16));
-        side_pin_button_->setCursor(Qt::PointingHandCursor);
-        side_pin_button_->setFocusPolicy(Qt::NoFocus);
+        d_func()->side_pin_button_ = new QToolButton(d_func()->side_panel_);
+        d_func()->side_pin_button_->setObjectName(QStringLiteral("side-pin-button"));
+        d_func()->side_pin_button_->setCheckable(true);
+        d_func()->side_pin_button_->setChecked(d_func()->side_pinned_);
+        d_func()->side_pin_button_->setFixedSize(26, 26);
+        d_func()->side_pin_button_->setIconSize(QSize(16, 16));
+        d_func()->side_pin_button_->setCursor(Qt::PointingHandCursor);
+        d_func()->side_pin_button_->setFocusPolicy(Qt::NoFocus);
         if (tabs_at_right) {
             pin_btn_layout->setContentsMargins(10, 8, 14, 6);
             pin_btn_layout->addStretch(1);
-            pin_btn_layout->addWidget(side_pin_button_);
+            pin_btn_layout->addWidget(d_func()->side_pin_button_);
         } else {
             pin_btn_layout->setContentsMargins(14, 8, 10, 6);
-            pin_btn_layout->addWidget(side_pin_button_);
+            pin_btn_layout->addWidget(d_func()->side_pin_button_);
             pin_btn_layout->addStretch(1);
         }
         side_layout->addLayout(pin_btn_layout);
-        connect(side_pin_button_, &QToolButton::clicked, this, &MainWindowBase::ToggleSidePanel);
+        connect(d_func()->side_pin_button_, &QToolButton::clicked, this, &MainWindowBase::ToggleSidePanel);
         UpdateSidePinIcon();
 
-        tab_scroll_ = new TabScrollFrame(Qt::Vertical, side_panel_);
-        tab_scroll_->SetTabBar(tabs);
+        d_func()->tab_scroll_ = new TabScrollFrame(Qt::Vertical, d_func()->side_panel_);
+        d_func()->tab_scroll_->SetTabBar(tabs);
         side_layout->addSpacerItem(new QSpacerItem(1, 5, QSizePolicy::Minimum, QSizePolicy::Fixed));
-        side_layout->addWidget(tab_scroll_, 1);
+        side_layout->addWidget(d_func()->tab_scroll_, 1);
 
-        side_animation_ = new QVariantAnimation(this);
-        side_animation_->setDuration(kSideAnimationMs);
-        side_animation_->setEasingCurve(QEasingCurve::OutCubic);
-        connect(side_animation_, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) {
-            if (side_panel_ == nullptr) {
+        d_func()->side_animation_ = new QVariantAnimation(this);
+        d_func()->side_animation_->setDuration(kSideAnimationMs);
+        d_func()->side_animation_->setEasingCurve(QEasingCurve::OutCubic);
+        connect(d_func()->side_animation_, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) {
+            if (d_func()->side_panel_ == nullptr) {
                 return;
             }
-            side_panel_->setFixedWidth(value.toInt());
+            d_func()->side_panel_->setFixedWidth(value.toInt());
             // 右侧停靠时左边界随宽度变化，需要每帧跟着重新贴边
             LayoutSidePanel();
-            UpdateSidePanelDrawerProperty(side_panel_->width());
+            UpdateSidePanelDrawerProperty(d_func()->side_panel_->width());
             // 固定展开/收起时内容跟着平移；悬停抽屉只动面板
-            if (side_reserving_) {
+            if (d_func()->side_reserving_) {
                 UpdateContentInset(value.toInt());
             }
         });
-        connect(side_animation_, &QVariantAnimation::finished, this, [this] {
+        connect(d_func()->side_animation_, &QVariantAnimation::finished, this, [this] {
             LayoutSidePanel();
-            if (side_panel_ != nullptr) {
-                UpdateSidePanelDrawerProperty(side_panel_->width());
+            if (d_func()->side_panel_ != nullptr) {
+                UpdateSidePanelDrawerProperty(d_func()->side_panel_->width());
             }
-            if (side_reserving_ && side_panel_ != nullptr) {
-                UpdateContentInset(side_panel_->width());
+            if (d_func()->side_reserving_ && d_func()->side_panel_ != nullptr) {
+                UpdateContentInset(d_func()->side_panel_->width());
             }
         });
 
@@ -603,47 +648,47 @@ void MainWindowBase::BuildUi() {
         content->setObjectName(QStringLiteral("content-area"));
         // 横幅和页面栈同处一列：侧栏一侧的内边距就是浮层占用的宽度，
         // 两者一起被推开，横幅不会再被面板盖住
-        content_layout_ = new QVBoxLayout(content);
-        content_layout_->setSpacing(design_tokens::kSpaceXs);
-        content_layout_->addWidget(stack_, 1);
+        d_func()->content_layout_ = new QVBoxLayout(content);
+        d_func()->content_layout_->setSpacing(design_tokens::kSpaceXs);
+        d_func()->content_layout_->addWidget(d_func()->stack_, 1);
         central_area_layout->addWidget(content, 1);
-        content_side_inset_ = initial_side_width;
+        d_func()->content_side_inset_ = initial_side_width;
     } else {
         // 水平标签直接进标题栏：隐藏标题文字，标签占标题栏左侧
-        title_bar_->SetTitleVisible(false);
-        title_bar_->style()->unpolish(title_bar_);
-        title_bar_->style()->polish(title_bar_);
+        d_func()->title_bar_->SetTitleVisible(false);
+        d_func()->title_bar_->style()->unpolish(d_func()->title_bar_);
+        d_func()->title_bar_->style()->polish(d_func()->title_bar_);
         // 标签条套一层滚动容器：溢出时两端出现箭头，标签条本身不再画滚动按钮
-        tab_scroll_ = new TabScrollFrame(Qt::Horizontal, this);
-        tab_scroll_->SetTabBar(tabs);
-        tab_scroll_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-        tab_scroll_->setFixedHeight(kTabStripHeight);
+        d_func()->tab_scroll_ = new TabScrollFrame(Qt::Horizontal, this);
+        d_func()->tab_scroll_->SetTabBar(tabs);
+        d_func()->tab_scroll_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        d_func()->tab_scroll_->setFixedHeight(kTabStripHeight);
         // 只放行可见标签区和两端箭头；容器本身不注册，否则整条标题栏都不能拖
-        if (title_bar_ != nullptr) {
-            title_bar_->AddExtraWidget(tab_scroll_);
-            window_agent_->setHitTestVisible(tab_scroll_->HitTestArea(), true);
-            window_agent_->setHitTestVisible(tab_scroll_->PrevButton(), true);
-            window_agent_->setHitTestVisible(tab_scroll_->NextButton(), true);
+        if (d_func()->title_bar_ != nullptr) {
+            d_func()->title_bar_->AddExtraWidget(d_func()->tab_scroll_);
+            d_func()->window_agent_->setHitTestVisible(d_func()->tab_scroll_->HitTestArea(), true);
+            d_func()->window_agent_->setHitTestVisible(d_func()->tab_scroll_->PrevButton(), true);
+            d_func()->window_agent_->setHitTestVisible(d_func()->tab_scroll_->NextButton(), true);
         }
         // 顶部模式也包一层同名容器，页面栈路径与左侧模式保持一致
         auto* content = new QWidget(central);
         content->setObjectName(QStringLiteral("content-area"));
-        content_layout_ = new QVBoxLayout(content);
-        content_layout_->setSpacing(design_tokens::kSpaceXs);
-        content_layout_->addWidget(stack_, 1);
+        d_func()->content_layout_ = new QVBoxLayout(content);
+        d_func()->content_layout_->setSpacing(design_tokens::kSpaceXs);
+        d_func()->content_layout_->addWidget(d_func()->stack_, 1);
         central_area_layout->addWidget(content, 1);
     }
     UpdateContentMargins();
 
     // setCentralWidget 会删掉旧的中央区（页面栈已先摘走，不受影响）
     setCentralWidget(central);
-    central_ = central;
-    tabs_ = tabs;
-    if (side_panel_ != nullptr) {
+    d_func()->central_ = central;
+    d_func()->tabs_ = tabs;
+    if (d_func()->side_panel_ != nullptr) {
         LayoutSidePanel();
         // 动态重建时新控件默认是隐藏的，setCentralWidget 只显示中央区
-        side_panel_->show();
-        side_panel_->raise();
+        d_func()->side_panel_->show();
+        d_func()->side_panel_->raise();
     }
     // 水平模式下标签挂在标题栏扩展区里，同样需要显式显示
     tabs->show();
@@ -676,27 +721,27 @@ void MainWindowBase::showEvent(QShowEvent* event) {
 }
 
 void MainWindowBase::RebuildUi() {
-    if (tabs_ != nullptr) {
-        current_page_ = tabs_->currentIndex();
+    if (d_func()->tabs_ != nullptr) {
+        d_func()->current_page_ = d_func()->tabs_->currentIndex();
     }
     BuildUi();
 }
 
 void MainWindowBase::LayoutSidePanel() {
-    if (side_panel_ == nullptr || central_ == nullptr) {
+    if (d_func()->side_panel_ == nullptr || d_func()->central_ == nullptr) {
         return;
     }
-    const int x = side_panel_at_right_ ? central_->width() - side_panel_->width() : 0;
-    side_panel_->setGeometry(x, 0, side_panel_->width(), central_->height());
+    const int x = d_func()->side_panel_at_right_ ? d_func()->central_->width() - d_func()->side_panel_->width() : 0;
+    d_func()->side_panel_->setGeometry(x, 0, d_func()->side_panel_->width(), d_func()->central_->height());
 }
 
 void MainWindowBase::UpdateContentInset(int width) {
-    content_side_inset_ = width;
+    d_func()->content_side_inset_ = width;
     UpdateContentMargins();
 }
 
 void MainWindowBase::UpdateContentMargins() {
-    if (content_layout_ == nullptr) {
+    if (d_func()->content_layout_ == nullptr) {
         return;
     }
     // 一层布局同时管两件事：侧栏浮层占位和画布边框留白。
@@ -705,83 +750,85 @@ void MainWindowBase::UpdateContentMargins() {
     const bool show_border = !isMaximized() && !isFullScreen();
     QMargins margins;
     if (show_border) {
-        if (side_panel_ == nullptr) {
+        if (d_func()->side_panel_ == nullptr) {
             margins = QMargins(1, 0, 1, 1);
         } else {
-            margins = side_panel_at_right_ ? QMargins(1, 1, 0, 1) : QMargins(0, 1, 1, 1);
+            margins = d_func()->side_panel_at_right_ ? QMargins(1, 1, 0, 1) : QMargins(0, 1, 1, 1);
         }
     }
-    if (side_panel_ != nullptr) {
-        if (side_panel_at_right_) {
-            margins.setRight(content_side_inset_);
+    if (d_func()->side_panel_ != nullptr) {
+        if (d_func()->side_panel_at_right_) {
+            margins.setRight(d_func()->content_side_inset_);
         } else {
-            margins.setLeft(content_side_inset_);
+            margins.setLeft(d_func()->content_side_inset_);
         }
     }
-    if (margins == content_layout_->contentsMargins()) {
+    if (margins == d_func()->content_layout_->contentsMargins()) {
         return;
     }
-    content_layout_->setContentsMargins(margins);
+    d_func()->content_layout_->setContentsMargins(margins);
 }
 
 void MainWindowBase::ApplyBannerPlacement() {
-    if (banner_host_ == nullptr) {
+    if (d_func()->banner_host_ == nullptr) {
         return;
     }
     const QString anchor = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigBannerAnchor),
                                                                   QString::fromLatin1(kConfigBannerAnchorDefault));
-    banner_anchor_ =
+    d_func()->banner_anchor_ =
         anchor == QLatin1String(kAppearanceBannerAnchorBottom) ? BannerAnchor::kBottom : BannerAnchor::kTop;
     const QString growth = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigBannerGrowth),
                                                                   QString::fromLatin1(kConfigBannerGrowthDefault));
-    banner_growth_ = growth == QLatin1String(kAppearanceBannerGrowthUp) ? BannerGrowth::kUp : BannerGrowth::kDown;
-    banner_host_->SetGrowth(banner_growth_);
+    d_func()->banner_growth_ =
+        growth == QLatin1String(kAppearanceBannerGrowthUp) ? BannerGrowth::kUp : BannerGrowth::kDown;
+    d_func()->banner_host_->SetGrowth(d_func()->banner_growth_);
 
-    if (content_layout_ != nullptr) {
-        content_layout_->removeWidget(banner_host_);
-        if (banner_anchor_ == BannerAnchor::kTop) {
-            content_layout_->insertWidget(0, banner_host_);
+    if (d_func()->content_layout_ != nullptr) {
+        d_func()->content_layout_->removeWidget(d_func()->banner_host_);
+        if (d_func()->banner_anchor_ == BannerAnchor::kTop) {
+            d_func()->content_layout_->insertWidget(0, d_func()->banner_host_);
         } else {
-            content_layout_->addWidget(banner_host_);
+            d_func()->content_layout_->addWidget(d_func()->banner_host_);
         }
     }
 }
 
 void MainWindowBase::UpdateSidePinIcon() {
-    if (side_pin_button_ == nullptr) {
+    if (d_func()->side_pin_button_ == nullptr) {
         return;
     }
     // 侧栏底色是主色时图标按主色反色；毛玻璃下侧栏透明，改取墨色
     const theme_style::ThemePalette theme = theme_style::CurrentThemePalette();
-    const QColor color = backdrop_active_ ? theme.ink : theme.chrome_text;
+    const QColor color = d_func()->backdrop_active_ ? theme.ink : theme.chrome_text;
     const QString path =
-        side_pinned_ ? QStringLiteral(":/window-bar/pin.svg") : QStringLiteral(":/window-bar/un_pin.svg");
-    side_pin_button_->setIcon(QIcon(TintPixmap(QIcon(path).pixmap(16, 16), color)));
-    side_pin_button_->setToolTip(side_pinned_ ? QStringLiteral("取消固定侧栏") : QStringLiteral("固定侧栏"));
+        d_func()->side_pinned_ ? QStringLiteral(":/window-bar/pin.svg") : QStringLiteral(":/window-bar/un_pin.svg");
+    d_func()->side_pin_button_->setIcon(QIcon(TintPixmap(QIcon(path).pixmap(16, 16), color)));
+    d_func()->side_pin_button_->setToolTip(d_func()->side_pinned_ ? QStringLiteral("取消固定侧栏")
+                                                                  : QStringLiteral("固定侧栏"));
 }
 
 void MainWindowBase::UpdateSidePanelDrawerProperty(int width) {
-    if (side_panel_ == nullptr) {
+    if (d_func()->side_panel_ == nullptr) {
         return;
     }
     // 固定时母区域已经让出宽度；未固定且宽于窄轨时是悬浮抽屉，必须有不透明底
-    const bool drawer = !side_pinned_ && width > kSideRailWidth;
-    if (side_panel_->property("drawer").toBool() == drawer) {
+    const bool drawer = !d_func()->side_pinned_ && width > kSideRailWidth;
+    if (d_func()->side_panel_->property("drawer").toBool() == drawer) {
         return;
     }
-    side_panel_->setProperty("drawer", drawer);
-    side_panel_->style()->unpolish(side_panel_);
-    side_panel_->style()->polish(side_panel_);
-    side_panel_->update();
+    d_func()->side_panel_->setProperty("drawer", drawer);
+    d_func()->side_panel_->style()->unpolish(d_func()->side_panel_);
+    d_func()->side_panel_->style()->polish(d_func()->side_panel_);
+    d_func()->side_panel_->update();
 }
 
 bool MainWindowBase::HasBanner() const {
-    return banner_host_ != nullptr && banner_host_->HasBanners();
+    return d_func()->banner_host_ != nullptr && d_func()->banner_host_->HasBanners();
 }
 
 void MainWindowBase::AddBanner(const BannerSpec& spec) {
-    if (banner_host_ != nullptr) {
-        banner_host_->AddOrUpdate(spec);
+    if (d_func()->banner_host_ != nullptr) {
+        d_func()->banner_host_->AddOrUpdate(spec);
     }
 }
 
@@ -801,8 +848,8 @@ QVariant MainWindowBase::AddBanner(const QVariant& params) {
 }
 
 void MainWindowBase::RemoveBanner(const QString& id) {
-    if (banner_host_ != nullptr) {
-        banner_host_->Remove(id);
+    if (d_func()->banner_host_ != nullptr) {
+        d_func()->banner_host_->Remove(id);
     }
 }
 
@@ -812,13 +859,13 @@ QVariant MainWindowBase::RemoveBanner(const QVariant& id) {
 }
 
 void MainWindowBase::AnimateSidePanel(int target_width) {
-    if (side_panel_ == nullptr || side_animation_ == nullptr) {
+    if (d_func()->side_panel_ == nullptr || d_func()->side_animation_ == nullptr) {
         return;
     }
-    side_animation_->stop();
-    side_animation_->setStartValue(side_panel_->width());
-    side_animation_->setEndValue(target_width);
-    side_animation_->start();
+    d_func()->side_animation_->stop();
+    d_func()->side_animation_->setStartValue(d_func()->side_panel_->width());
+    d_func()->side_animation_->setEndValue(target_width);
+    d_func()->side_animation_->start();
 }
 
 void MainWindowBase::SetTabPosition(const QString& position) {
@@ -838,19 +885,19 @@ void MainWindowBase::SetTabPosition(const QString& position) {
 }
 
 void MainWindowBase::ToggleSidePanel() {
-    if (side_panel_ == nullptr) {
+    if (d_func()->side_panel_ == nullptr) {
         return;
     }
-    side_pinned_ = !side_pinned_;
-    side_reserving_ = true;
-    UpdateSidePanelDrawerProperty(side_panel_->width());
-    if (side_pin_button_ != nullptr) {
-        side_pin_button_->setChecked(side_pinned_);
+    d_func()->side_pinned_ = !d_func()->side_pinned_;
+    d_func()->side_reserving_ = true;
+    UpdateSidePanelDrawerProperty(d_func()->side_panel_->width());
+    if (d_func()->side_pin_button_ != nullptr) {
+        d_func()->side_pin_button_->setChecked(d_func()->side_pinned_);
     }
     UpdateSidePinIcon();
     // 先按当前面板宽度定住内边距，避免从悬停抽屉切到固定时内容跳一下
-    UpdateContentInset(side_panel_->width());
-    AnimateSidePanel(side_pinned_ ? design_tokens::kSideExpandedWidth : kSideRailWidth);
+    UpdateContentInset(d_func()->side_panel_->width());
+    AnimateSidePanel(d_func()->side_pinned_ ? design_tokens::kSideExpandedWidth : kSideRailWidth);
 }
 
 void MainWindowBase::ShowRestartBar() {
@@ -896,24 +943,24 @@ void MainWindowBase::UpdateCloseButtons(QTabBar* bar) {
     // 旧按钮先清掉：重建与新增页面都会走到这里。
     // 用成员表管理而不是 findChildren——TabCloseButton 没有 Q_OBJECT，
     // 按类型找会把其它 QAbstractButton 子控件一起捞出来
-    for (QWidget* old_button : close_buttons_) {
+    for (QWidget* old_button : d_func()->close_buttons_) {
         if (old_button->parentWidget() == bar) {
             old_button->hide();
             old_button->deleteLater();
         }
     }
-    close_buttons_.clear();
+    d_func()->close_buttons_.clear();
 
     QVariantList indices;
     for (int i = 0; i < bar->count(); ++i) {
-        if (i < pages_.size()) {
+        if (i < d_func()->pages_.size()) {
             // 标签文字可能被省略，悬停提示给完整标题
-            bar->setTabToolTip(i, pages_.at(i).title);
+            bar->setTabToolTip(i, d_func()->pages_.at(i).title);
         }
         // 第 0 页是首页，不挂关闭按钮
-        QWidget* page = i < pages_.size() ? pages_.at(i).widget : nullptr;
+        QWidget* page = i < d_func()->pages_.size() ? d_func()->pages_.at(i).widget : nullptr;
         // 首页常驻：拖动标签后它可能不在下标 0，按对象认
-        if (page == nullptr || page == home_page_) {
+        if (page == nullptr || page == d_func()->home_page_) {
             continue;
         }
         auto* button = new TabCloseButton(bar);
@@ -924,7 +971,7 @@ void MainWindowBase::UpdateCloseButtons(QTabBar* bar) {
         button->setToolTip(QStringLiteral("关闭"));
         connect(button, &QAbstractButton::clicked, this, [this, page]() { RemovePage(page); });
         button->show();
-        close_buttons_.append(button);
+        d_func()->close_buttons_.append(button);
         indices.append(i);
     }
     // 绘制标签文字时要避开这块区域，告诉样式哪些标签带叉
@@ -938,7 +985,7 @@ void MainWindowBase::RepositionCloseButtons(QTabBar* bar) {
     }
     constexpr int kSize = 16;
     constexpr int kMargin = 8;
-    for (QWidget* widget : close_buttons_) {
+    for (QWidget* widget : d_func()->close_buttons_) {
         if (widget->parentWidget() != bar) {
             continue;
         }
@@ -956,12 +1003,12 @@ void MainWindowBase::RepositionCloseButtons(QTabBar* bar) {
 }
 
 void MainWindowBase::RemovePage(QWidget* page) {
-    if (page == nullptr || pages_.isEmpty() || home_page_ == page) {
+    if (page == nullptr || d_func()->pages_.isEmpty() || d_func()->home_page_ == page) {
         return;
     }
     int index = -1;
-    for (int i = 0; i < pages_.size(); ++i) {
-        if (pages_.at(i).widget == page) {
+    for (int i = 0; i < d_func()->pages_.size(); ++i) {
+        if (d_func()->pages_.at(i).widget == page) {
             index = i;
             break;
         }
@@ -969,18 +1016,18 @@ void MainWindowBase::RemovePage(QWidget* page) {
     if (index < 0) {
         return;
     }
-    const QWidget* scroll = pages_.at(index).scroll;
-    const bool was_current = stack_ != nullptr && stack_->currentWidget() == scroll;
+    const QWidget* scroll = d_func()->pages_.at(index).scroll;
+    const bool was_current = d_func()->stack_ != nullptr && d_func()->stack_->currentWidget() == scroll;
 
-    pages_.removeAt(index);
-    if (stack_ != nullptr && scroll != nullptr) {
-        stack_->removeWidget(const_cast<QWidget*>(scroll));
+    d_func()->pages_.removeAt(index);
+    if (d_func()->stack_ != nullptr && scroll != nullptr) {
+        d_func()->stack_->removeWidget(const_cast<QWidget*>(scroll));
     }
-    if (tabs_ != nullptr) {
-        tabs_->removeTab(index);
+    if (d_func()->tabs_ != nullptr) {
+        d_func()->tabs_->removeTab(index);
         // 后面的标签下标都前移了，叉要按新下标重挂。
         // 不刷新的话旧按钮留在原位置，点它按的是刚删掉的那页，剩下的页就关不掉
-        UpdateCloseButtons(tabs_);
+        UpdateCloseButtons(d_func()->tabs_);
     }
     // 页面连同它的滚动容器一起销毁；先断关系再延后删，避免当前信号栈里用悬空指针
     if (scroll != nullptr) {
@@ -991,17 +1038,17 @@ void MainWindowBase::RemovePage(QWidget* page) {
         // 回首页：它的下标可能被拖动改过
         SetCurrentPage(HomePageIndex());
     }
-    if (tabs_ != nullptr) {
+    if (d_func()->tabs_ != nullptr) {
         UpdateTabIcons();
     }
-    if (tab_scroll_ != nullptr) {
-        tab_scroll_->Refresh();
+    if (d_func()->tab_scroll_ != nullptr) {
+        d_func()->tab_scroll_->Refresh();
     }
 }
 
 int MainWindowBase::HomePageIndex() const {
-    for (int i = 0; i < pages_.size(); ++i) {
-        if (pages_.at(i).widget == home_page_) {
+    for (int i = 0; i < d_func()->pages_.size(); ++i) {
+        if (d_func()->pages_.at(i).widget == d_func()->home_page_) {
             return i;
         }
     }
@@ -1013,24 +1060,24 @@ QVariant MainWindowBase::RemovePage(const QVariant& page) {
     if (page.type() != QVariant::String) {
         // funq 的 JSON 数字到这里可能已经变成 double / long long，统一转下标
         const int index = page.toInt();
-        if (index > 0 && index < pages_.size()) {
+        if (index > 0 && index < d_func()->pages_.size()) {
             target = PageAt(index);
         }
     } else {
         const QString key = page.toString();
-        for (int i = 1; i < pages_.size(); ++i) {
-            QWidget* widget = pages_.at(i).widget;
+        for (int i = 1; i < d_func()->pages_.size(); ++i) {
+            QWidget* widget = d_func()->pages_.at(i).widget;
             if (widget == nullptr) {
                 continue;
             }
-            if (widget->objectName() == key || pages_.at(i).title == key) {
+            if (widget->objectName() == key || d_func()->pages_.at(i).title == key) {
                 target = widget;
                 break;
             }
         }
     }
     // 首页常驻：RemovePage(QWidget*) 里会拒绝，这里要如实返回失败
-    if (target == nullptr || target == home_page_) {
+    if (target == nullptr || target == d_func()->home_page_) {
         return QVariant(false);
     }
     RemovePage(target);
@@ -1041,106 +1088,109 @@ void MainWindowBase::ApplyAppearance() {
     // 样式层的材质档位按实际生效的效果走：mica 用云母透明度，
     // acrylic-material 与 Win10 退回的 dwm-blur 都用更实的亚克力透明度
     QString material = QString::fromLatin1(kAppearanceWindowMaterialOff);
-    if (backdrop_active_) {
-        material = backdrop_effect_ == QStringLiteral("mica") ? QString::fromLatin1(kAppearanceWindowMaterialMica)
-                                                              : QString::fromLatin1(kAppearanceWindowMaterialAcrylic);
+    if (d_func()->backdrop_active_) {
+        material = d_func()->backdrop_effect_ == QStringLiteral("mica")
+                       ? QString::fromLatin1(kAppearanceWindowMaterialMica)
+                       : QString::fromLatin1(kAppearanceWindowMaterialAcrylic);
     }
     theme_style::ApplyStyleSheet(*qApp, theme_style::ResolveThemeSetting(), QString(), theme_style::ResolveAccentHex(),
                                  material);
 #ifdef Q_OS_WIN
     // 窗口材质跟随应用内深浅主题，否则手动深色配系统浅色时云母会和内容撞色
-    if (window_agent_ != nullptr && !backdrop_effect_.isEmpty()) {
-        window_agent_->setWindowAttribute(QStringLiteral("dark-mode"), theme_style::IsDarkTheme());
+    if (d_func()->window_agent_ != nullptr && !d_func()->backdrop_effect_.isEmpty()) {
+        d_func()->window_agent_->setWindowAttribute(QStringLiteral("dark-mode"), theme_style::IsDarkTheme());
     }
 #endif
-    if (title_bar_ != nullptr) {
-        title_bar_->RefreshTitleColor();
+    if (d_func()->title_bar_ != nullptr) {
+        d_func()->title_bar_->RefreshTitleColor();
     }
     // 标签条装了自定义样式，QSS 管不到它，底色只能按新主题重算一遂；
     // 标签图标是按配色染好的位图，不重染也还留着旧主题的颜色
-    ApplyTabBarPalette(tabs_, backdrop_active_);
+    ApplyTabBarPalette(d_func()->tabs_, d_func()->backdrop_active_);
     UpdateTabIcons();
-    if (tab_scroll_ != nullptr) {
+    if (d_func()->tab_scroll_ != nullptr) {
         const theme_style::ThemePalette theme = theme_style::CurrentThemePalette();
-        tab_scroll_->SetIconTint(backdrop_active_ ? theme.ink_muted : QColor());
-        tab_scroll_->Refresh();
+        d_func()->tab_scroll_->SetIconTint(d_func()->backdrop_active_ ? theme.ink_muted : QColor());
+        d_func()->tab_scroll_->Refresh();
     }
-    if (side_panel_ != nullptr && side_pin_button_ != nullptr) {
+    if (d_func()->side_panel_ != nullptr && d_func()->side_pin_button_ != nullptr) {
         UpdateSidePinIcon();
     }
     update();
 }
 
 void MainWindowBase::ApplyWindowMaterial() {
-    window_material_ = NormalizeWindowMaterial(ConfigManager::instance().get<QString>(
+    d_func()->window_material_ = NormalizeWindowMaterial(ConfigManager::instance().get<QString>(
         QString::fromLatin1(kConfigWindowMaterial), QString::fromLatin1(kConfigWindowMaterialDefault)));
     bool changed = false;
 #ifdef Q_OS_WIN
-    const bool native_ready = window_agent_ != nullptr && isVisible();
+    const bool native_ready = d_func()->window_agent_ != nullptr && isVisible();
     if (!native_ready) {
         // 窗口还没显示时原生句柄未就绪，showEvent 会再调一次
         return;
     }
     // 材质深浅先跟随应用主题，云母/亚克力的色调才和内容一致
-    window_agent_->setWindowAttribute(QStringLiteral("dark-mode"), theme_style::IsDarkTheme());
+    d_func()->window_agent_->setWindowAttribute(QStringLiteral("dark-mode"), theme_style::IsDarkTheme());
     QString desired;
-    if (window_material_ == QLatin1String(kAppearanceWindowMaterialMica)) {
+    if (d_func()->window_material_ == QLatin1String(kAppearanceWindowMaterialMica)) {
         desired = QStringLiteral("mica");
-    } else if (window_material_ == QLatin1String(kAppearanceWindowMaterialAcrylic)) {
+    } else if (d_func()->window_material_ == QLatin1String(kAppearanceWindowMaterialAcrylic)) {
         desired = QStringLiteral("acrylic-material");
     }
-    if (desired != backdrop_effect_) {
+    if (desired != d_func()->backdrop_effect_) {
         // 先撤掉当前材质再套新的，避免多个 backdrop 属性叠加
-        if (!backdrop_effect_.isEmpty()) {
-            window_agent_->setWindowAttribute(backdrop_effect_, false);
-            backdrop_effect_.clear();
+        if (!d_func()->backdrop_effect_.isEmpty()) {
+            d_func()->window_agent_->setWindowAttribute(d_func()->backdrop_effect_, false);
+            d_func()->backdrop_effect_.clear();
         }
         if (!desired.isEmpty()) {
-            if (window_agent_->setWindowAttribute(desired, true)) {
-                backdrop_effect_ = desired;
-            } else if (window_agent_->setWindowAttribute(QStringLiteral("dwm-blur"), true)) {
+            if (d_func()->window_agent_->setWindowAttribute(desired, true)) {
+                d_func()->backdrop_effect_ = desired;
+            } else if (d_func()->window_agent_->setWindowAttribute(QStringLiteral("dwm-blur"), true)) {
                 // Win10 或系统不支持请求材质时退回旧式模糊背景
-                backdrop_effect_ = QStringLiteral("dwm-blur");
+                d_func()->backdrop_effect_ = QStringLiteral("dwm-blur");
             }
         }
     }
-    const bool active = !backdrop_effect_.isEmpty();
-    const QString effective_material =
-        active ? (backdrop_effect_ == QStringLiteral("mica") ? QString::fromLatin1(kAppearanceWindowMaterialMica)
-                                                             : QString::fromLatin1(kAppearanceWindowMaterialAcrylic))
-               : QString::fromLatin1(kAppearanceWindowMaterialOff);
-    changed = active != backdrop_active_ || effective_material != applied_material_;
+    const bool active = !d_func()->backdrop_effect_.isEmpty();
+    const QString effective_material = active ? (d_func()->backdrop_effect_ == QStringLiteral("mica")
+                                                     ? QString::fromLatin1(kAppearanceWindowMaterialMica)
+                                                     : QString::fromLatin1(kAppearanceWindowMaterialAcrylic))
+                                              : QString::fromLatin1(kAppearanceWindowMaterialOff);
+    changed = active != d_func()->backdrop_active_ || effective_material != d_func()->applied_material_;
 #else
-    backdrop_effect_.clear();
-    changed = backdrop_active_ || applied_material_ != QString::fromLatin1(kAppearanceWindowMaterialOff);
+    d_func()->backdrop_effect_.clear();
+    changed =
+        d_func()->backdrop_active_ || d_func()->applied_material_ != QString::fromLatin1(kAppearanceWindowMaterialOff);
 #endif
-    applied_material_ = backdrop_effect_.isEmpty() ? QString::fromLatin1(kAppearanceWindowMaterialOff)
-                                                   : (backdrop_effect_ == QStringLiteral("mica")
-                                                          ? QString::fromLatin1(kAppearanceWindowMaterialMica)
-                                                          : QString::fromLatin1(kAppearanceWindowMaterialAcrylic));
-    backdrop_active_ = !backdrop_effect_.isEmpty();
+    d_func()->applied_material_ = d_func()->backdrop_effect_.isEmpty()
+                                      ? QString::fromLatin1(kAppearanceWindowMaterialOff)
+                                      : (d_func()->backdrop_effect_ == QStringLiteral("mica")
+                                             ? QString::fromLatin1(kAppearanceWindowMaterialMica)
+                                             : QString::fromLatin1(kAppearanceWindowMaterialAcrylic));
+    d_func()->backdrop_active_ = !d_func()->backdrop_effect_.isEmpty();
     if (changed) {
-        setProperty("backdrop", backdrop_active_);
-        if (title_bar_ != nullptr) {
-            title_bar_->SetBackdropActive(backdrop_active_);
+        setProperty("backdrop", d_func()->backdrop_active_);
+        if (d_func()->title_bar_ != nullptr) {
+            d_func()->title_bar_->SetBackdropActive(d_func()->backdrop_active_);
         }
-        if (side_panel_ != nullptr) {
-            side_panel_->setProperty("backdrop", backdrop_active_);
+        if (d_func()->side_panel_ != nullptr) {
+            d_func()->side_panel_->setProperty("backdrop", d_func()->backdrop_active_);
         }
         ApplyAppearance();
     }
 }
 
 QString MainWindowBase::WindowMaterial() const {
-    return window_material_;
+    return d_func()->window_material_;
 }
 
 bool MainWindowBase::BackdropActive() const {
-    return backdrop_active_;
+    return d_func()->backdrop_active_;
 }
 
 QString MainWindowBase::BackdropEffect() const {
-    return backdrop_effect_;
+    return d_func()->backdrop_effect_;
 }
 
 QString MainWindowBase::UiFont() const {
@@ -1148,24 +1198,24 @@ QString MainWindowBase::UiFont() const {
 }
 
 bool MainWindowBase::SidePanelDrawer() const {
-    return side_panel_ != nullptr && side_panel_->property("drawer").toBool();
+    return d_func()->side_panel_ != nullptr && d_func()->side_panel_->property("drawer").toBool();
 }
 
 QString MainWindowBase::TabPosition() const {
-    return tab_position_;
+    return d_func()->tab_position_;
 }
 
 void MainWindowBase::UpdateTabIcons(QTabBar* bar) {
     if (bar == nullptr) {
-        bar = tabs_;
+        bar = d_func()->tabs_;
     }
     if (bar == nullptr) {
         return;
     }
     const theme_style::ThemePalette theme = theme_style::CurrentThemePalette();
     const int current = bar->currentIndex();
-    for (int i = 0; i < bar->count() && i < pages_.size(); ++i) {
-        const QIcon& icon = pages_.at(i).icon;
+    for (int i = 0; i < bar->count() && i < d_func()->pages_.size(); ++i) {
+        const QIcon& icon = d_func()->pages_.at(i).icon;
         if (icon.isNull()) {
             continue;
         }
@@ -1183,16 +1233,16 @@ void MainWindowBase::changeEvent(QEvent* event) {
 }
 
 void MainWindowBase::UpdateFullScreenChrome() {
-    if (title_bar_ == nullptr) {
+    if (d_func()->title_bar_ == nullptr) {
         return;
     }
     UpdateContentMargins();
     const bool full_screen = isFullScreen();
-    const bool vertical_tabs = side_panel_ != nullptr;
+    const bool vertical_tabs = d_func()->side_panel_ != nullptr;
     // 水平标签只隐藏系统菜单与窗口按钮，保留标题栏和标签；
     // 垂直标签的标签在侧栏里，整条标题栏都可以隐藏
-    title_bar_->SetSystemControlsVisible(!full_screen);
-    title_bar_->setVisible(!full_screen || !vertical_tabs);
+    d_func()->title_bar_->SetSystemControlsVisible(!full_screen);
+    d_func()->title_bar_->setVisible(!full_screen || !vertical_tabs);
 }
 
 bool MainWindowBase::eventFilter(QObject* watched, QEvent* event) {
@@ -1207,9 +1257,9 @@ bool MainWindowBase::eventFilter(QObject* watched, QEvent* event) {
             if (mouse->button() == Qt::MiddleButton) {
                 if (event->type() == QEvent::MouseButtonRelease) {
                     const int index = bar->tabAt(mouse->pos());
-                    if (index >= 0 && index < pages_.size()) {
-                        QWidget* page = pages_.at(index).widget;
-                        if (page != nullptr && page != home_page_) {
+                    if (index >= 0 && index < d_func()->pages_.size()) {
+                        QWidget* page = d_func()->pages_.at(index).widget;
+                        if (page != nullptr && page != d_func()->home_page_) {
                             RemovePage(page);
                         }
                     }
@@ -1218,24 +1268,24 @@ bool MainWindowBase::eventFilter(QObject* watched, QEvent* event) {
             }
         }
     }
-    if (watched == central_ && event->type() == QEvent::Resize) {
+    if (watched == d_func()->central_ && event->type() == QEvent::Resize) {
         LayoutSidePanel();
         return QMainWindow::eventFilter(watched, event);
     }
-    if (watched == side_panel_) {
+    if (watched == d_func()->side_panel_) {
         // 收起状态下鼠标移入：抽屉展开；移出且没固定时缩回。
         // 悬停抽屉不占内容宽度，内边距一律钉在窄栏宽度：否则收起动画被悬停打断时，
         // 内边距会卡在中间值，面板与内容之间留下一条底色缝
         const auto pin_inset_to_rail = [this]() { UpdateContentInset(kSideRailWidth); };
-        if (event->type() == QEvent::Enter && !side_pinned_ &&
-            side_panel_->width() < design_tokens::kSideExpandedWidth) {
+        if (event->type() == QEvent::Enter && !d_func()->side_pinned_ &&
+            d_func()->side_panel_->width() < design_tokens::kSideExpandedWidth) {
             pin_inset_to_rail();
-            side_reserving_ = false;
+            d_func()->side_reserving_ = false;
             UpdateSidePanelDrawerProperty(design_tokens::kSideExpandedWidth);
             AnimateSidePanel(design_tokens::kSideExpandedWidth);
-        } else if (event->type() == QEvent::Leave && !side_pinned_) {
+        } else if (event->type() == QEvent::Leave && !d_func()->side_pinned_) {
             pin_inset_to_rail();
-            side_reserving_ = false;
+            d_func()->side_reserving_ = false;
             AnimateSidePanel(kSideRailWidth);
         }
     }
@@ -1243,55 +1293,55 @@ bool MainWindowBase::eventFilter(QObject* watched, QEvent* event) {
 }
 
 void MainWindowBase::AddTitleBarWidget(QWidget* widget) {
-    if (!widget || !title_bar_) {
+    if (!widget || !d_func()->title_bar_) {
         return;
     }
-    title_bar_->AddExtraWidget(widget);
-    window_agent_->setHitTestVisible(widget, true);
+    d_func()->title_bar_->AddExtraWidget(widget);
+    d_func()->window_agent_->setHitTestVisible(widget, true);
 }
 
 void MainWindowBase::InstallWindowAgent() {
-    window_agent_ = new QWK::WidgetWindowAgent(this);
-    window_agent_->setup(this);
+    d_func()->window_agent_ = new QWK::WidgetWindowAgent(this);
+    d_func()->window_agent_->setup(this);
 
-    title_bar_ = new TitleBar(this, this);
-    window_agent_->setTitleBar(title_bar_);
-    window_agent_->setHitTestVisible(title_bar_->icon_widget(), true);
-    window_agent_->setHitTestVisible(title_bar_->pin_button(), true);
-    window_agent_->setHitTestVisible(title_bar_->layout_switch(), true);
-    connect(title_bar_, &TitleBar::LayoutPositionRequested, this, &MainWindowBase::SetTabPosition);
+    d_func()->title_bar_ = new TitleBar(this, this);
+    d_func()->window_agent_->setTitleBar(d_func()->title_bar_);
+    d_func()->window_agent_->setHitTestVisible(d_func()->title_bar_->icon_widget(), true);
+    d_func()->window_agent_->setHitTestVisible(d_func()->title_bar_->pin_button(), true);
+    d_func()->window_agent_->setHitTestVisible(d_func()->title_bar_->layout_switch(), true);
+    connect(d_func()->title_bar_, &TitleBar::LayoutPositionRequested, this, &MainWindowBase::SetTabPosition);
     // 应用图标左键：交给 QWindowKit 弹 Windows 原生系统菜单
-    connect(title_bar_, &TitleBar::SystemMenuRequested, this,
-            [this](const QPoint& global_pos) { window_agent_->showSystemMenu(global_pos); });
-    window_agent_->setSystemButton(QWK::WindowAgentBase::Minimize, title_bar_->min_button());
-    window_agent_->setSystemButton(QWK::WindowAgentBase::Maximize, title_bar_->max_button());
-    window_agent_->setSystemButton(QWK::WindowAgentBase::Close, title_bar_->close_button());
+    connect(d_func()->title_bar_, &TitleBar::SystemMenuRequested, this,
+            [this](const QPoint& global_pos) { d_func()->window_agent_->showSystemMenu(global_pos); });
+    d_func()->window_agent_->setSystemButton(QWK::WindowAgentBase::Minimize, d_func()->title_bar_->min_button());
+    d_func()->window_agent_->setSystemButton(QWK::WindowAgentBase::Maximize, d_func()->title_bar_->max_button());
+    d_func()->window_agent_->setSystemButton(QWK::WindowAgentBase::Close, d_func()->title_bar_->close_button());
 
-    setMenuWidget(title_bar_);
+    setMenuWidget(d_func()->title_bar_);
 
-    connect(title_bar_, &TitleBar::PinRequested, this, [this](bool pin) {
+    connect(d_func()->title_bar_, &TitleBar::PinRequested, this, [this](bool pin) {
         if (isHidden() || isMinimized() || isMaximized() || isFullScreen()) {
             return;
         }
         setWindowFlag(Qt::WindowStaysOnTopHint, pin);
         show();
-        title_bar_->pin_button()->setChecked(pin);
+        d_func()->title_bar_->pin_button()->setChecked(pin);
     });
-    connect(title_bar_, &TitleBar::MinimizeRequested, this, &QWidget::showMinimized);
-    connect(title_bar_, &TitleBar::MaximizeRequested, this, [this](bool max) {
+    connect(d_func()->title_bar_, &TitleBar::MinimizeRequested, this, &QWidget::showMinimized);
+    connect(d_func()->title_bar_, &TitleBar::MaximizeRequested, this, [this](bool max) {
         if (max) {
             showMaximized();
         } else {
             showNormal();
         }
-        EmulateLeaveEvent(title_bar_->max_button());
+        EmulateLeaveEvent(d_func()->title_bar_->max_button());
     });
-    connect(title_bar_, &TitleBar::CloseRequested, this, &QWidget::close);
+    connect(d_func()->title_bar_, &TitleBar::CloseRequested, this, &QWidget::close);
 }
 
 void MainWindowBase::ToggleFullScreen() {
     if (isFullScreen()) {
-        if (fullscreen_was_maximized_) {
+        if (d_func()->fullscreen_was_maximized_) {
             showMaximized();
         } else {
             showNormal();
@@ -1299,6 +1349,6 @@ void MainWindowBase::ToggleFullScreen() {
         return;
     }
 
-    fullscreen_was_maximized_ = isMaximized();
+    d_func()->fullscreen_was_maximized_ = isMaximized();
     showFullScreen();
 }

@@ -1,13 +1,15 @@
 #ifndef QWIDGET_NEW_UI_SHARED_REALTIME_PLOT_WIDGET_H_
 #define QWIDGET_NEW_UI_SHARED_REALTIME_PLOT_WIDGET_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QColor>
 #include <QPointF>
 #include <QString>
 #include <QVector>
 #include <QWidget>
 
-class RealtimePlotWidget : public QWidget {
+class QT_SELF_DEV_KIT_API RealtimePlotWidget : public QWidget {
     Q_OBJECT
     Q_PROPERTY(int capacity READ Capacity WRITE SetCapacity NOTIFY CapacityChanged)
     Q_PROPERTY(int sampleCount READ SampleCount NOTIFY SamplesChanged)

@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_SHARED_CURSOR_THEME_MANAGER_H_
 #define QWIDGET_NEW_UI_SHARED_CURSOR_THEME_MANAGER_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QCursor>
 #include <QHash>
 #include <QObject>
@@ -10,7 +12,7 @@ class QWidget;
 // 全局自定义光标：把常用系统形状替换成 Naiwa 点阵主题。
 // 只处理由本类改过的光标；关闭时恢复记录下来的系统形状。
 // 移植自 eph205-new 的 CursorThemeManager，逻辑保持一致。
-class CursorThemeManager : public QObject {
+class QT_SELF_DEV_KIT_API CursorThemeManager : public QObject {
     Q_OBJECT
 public:
     explicit CursorThemeManager(QObject* parent = nullptr);

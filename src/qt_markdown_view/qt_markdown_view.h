@@ -3,21 +3,22 @@
 
 #include "markdown_theme.h"
 #include "markdown_types.h"
+#include "qt_self_dev_kit_export.h"
 
 #include <QColor>
-#include <QElapsedTimer>
 #include <QHash>
 #include <QPixmap>
+#include <QScopedPointer>
 #include <QString>
 #include <QUrl>
 #include <QVector>
 #include <QWidget>
-#include <array>
 #include <memory>
 #include <optional>
 
 class MarkdownRenderContext;
 class MdHtmlJobHandle;
+class QtMarkdownViewPrivate;
 struct MdViewCoreResult;
 struct MdViewCorePrepared;
 class QFileSystemWatcher;
@@ -28,7 +29,7 @@ class QPrinter;
 // 返回空串。抽成自由函数是为了可测：代码块由 qlitehtml 自绘，合成鼠标
 // 事件到不了链接命中判定；"信号之后"的拦截与查表才是本模块的逻辑。
 // 空串 = 别动剪贴板（宁可没反应，也不能把用户剪贴板里原来的东西清掉）
-QString CopyTextForLink(const QUrl& url, const QHash<QString, QString>& blocks);
+QT_SELF_DEV_KIT_API QString CopyTextForLink(const QUrl& url, const QHash<QString, QString>& blocks);
 
 // 资源回调：图片/公式图的 URL → 字节。两道闸：
 //  - data: URI 只认 PNG，解码量上限 16MB（恶意 md 塞 GB 级 base64 会在
@@ -36,11 +37,11 @@ QString CopyTextForLink(const QUrl& url, const QHash<QString, QString>& blocks);
 //  - 本地文件必须落在 base_dir 之内（文档里写 <img src="/etc/passwd"> 或
 //    file:///…/.ssh/id_rsa 不该被读出来）。比对 canonical 路径，符号链接
 //    按解析后的位置算；base 为空时本地文件一律拒绝
-QByteArray ReadResourceForUrl(const QUrl& url, const QString& base_dir);
+QT_SELF_DEV_KIT_API QByteArray ReadResourceForUrl(const QUrl& url, const QString& base_dir);
 
 // 由渲染器缓存 key 生成稳定的图片 token（mj:f/<sha256> / mj:m/<sha256>）。
 // 抽成自由函数是为了可测：token 形态与 qlitehtml 解析出的 QUrl 必须对得上
-QString MakeImageToken(const QString& prefix, const QString& cache_key);
+QT_SELF_DEV_KIT_API QString MakeImageToken(const QString& prefix, const QString& cache_key);
 
 enum class MarkdownImageKind {
     kFormula,
@@ -71,7 +72,7 @@ struct PinnedImage {
 // 内置交互：Ctrl+滚轮 / Ctrl+= / Ctrl+- 缩放（0.3~5.0）、Ctrl+0 复位、
 // Ctrl+C 复制选中文本（QAbstractScrollArea 的默认按键处理会吞掉 Copy，
 // 必须拦）。
-class QtMarkdownView : public QWidget {
+class QT_SELF_DEV_KIT_API QtMarkdownView : public QWidget {
     Q_OBJECT
 
 public:
@@ -97,15 +98,15 @@ public:
     // 换文档/换主题耗时时先给用户明确反馈，避免旧页面看起来像没响应
     void ShowPlaceholder(const QString& text);
     // 最后已提交的文件；派发中的新文件在 renderFinished 后才可见
-    QString current_file() const { return committed_file_; }
+    QString current_file() const;
     // 两种载入都算"有文档"：LoadFile 落 current_file_，SetContent 只落
     // markdown_——只查后者的话文本直载后这里恒为 false
     // 只反映最后已提交代；渲染中的新文档要等 renderFinished
-    bool has_document() const { return has_committed_; }
+    bool has_document() const;
     // 是否有一代正在解析/渲染；宿主据此避免在旧文档上做即时滚动
-    bool is_rendering() const { return rendering_; }
+    bool is_rendering() const;
     // 正在渲染的目标文件（SetContent 无文件时为空）
-    QString pending_file() const { return rendering_ ? current_file_ : QString(); }
+    QString pending_file() const;
     // 取消当前派发；旧结果会被 request_id 过滤，worker 本身仍会跑完
     void CancelPendingRender();
 
@@ -144,30 +145,30 @@ public:
 
     // 代码块行号（默认关）；切换后若有文档立即重渲染并保留滚动位置
     void SetCodeLineNumbers(bool enabled);
-    bool code_line_numbers() const { return code_line_numbers_; }
+    bool code_line_numbers() const;
     // 公式/Mermaid 渲染（默认开）。关闭时不传对应 sink：$…$ 原样显示、
     // mermaid 围栏退回代码块，且不会触发 JS 载荷加载
     void SetFormulaRenderingEnabled(bool enabled);
-    bool formula_rendering_enabled() const { return formula_rendering_enabled_; }
+    bool formula_rendering_enabled() const;
     void SetMermaidRenderingEnabled(bool enabled);
-    bool mermaid_rendering_enabled() const { return mermaid_rendering_enabled_; }
+    bool mermaid_rendering_enabled() const;
     // Mermaid 引擎的运行时选择；切换后有文档立即重渲染并保留滚动。
     void SetMermaidBackend(MarkdownMermaidBackend backend);
-    MarkdownMermaidBackend mermaid_backend() const { return mermaid_backend_; }
+    MarkdownMermaidBackend mermaid_backend() const;
     // 公式引擎的运行时选择；切换后同样立即重渲染并保留滚动。
     void SetFormulaBackend(MarkdownFormulaBackend backend);
-    MarkdownFormulaBackend formula_backend() const { return formula_backend_; }
+    MarkdownFormulaBackend formula_backend() const;
     // SVG 光栅化后端；默认 resvg，可运行时切换到 QtSvg。切换后重渲染。
     void SetSvgBackend(MarkdownSvgBackend backend);
-    MarkdownSvgBackend svg_backend() const { return svg_backend_; }
+    MarkdownSvgBackend svg_backend() const;
     // GitHub admonitions vs MPE callouts. MPE is the default: inline text after
     // the marker is the callout title, matching Markdown Preview Enhanced.
     void SetAdmonitionMode(MarkdownAdmonitionMode mode);
-    MarkdownAdmonitionMode admonition_mode() const { return admonition_mode_; }
+    MarkdownAdmonitionMode admonition_mode() const;
     // 主题（默认 Light）：公式前景色与 Mermaid 主题一起切。切换后有文档立即
     // 重渲染并保留滚动；缓存按 key 自然隔离，不清空。文档 CSS 由宿主注入
     void SetTheme(MarkdownTheme theme);
-    MarkdownTheme theme() const { return theme_; }
+    MarkdownTheme theme() const;
     // 宿主样式：按主题注入完整 CSS；空串清除
     void SetThemeStyleSheet(MarkdownTheme theme, const QString& css);
     // 追加样式：拼在宿主样式之后，用于字号、行距这类局部覆盖；空串清除追加层
@@ -178,7 +179,7 @@ public:
     // 缩放（0.3~5.0）。连续调用只在停手 150ms 后应用一次，避免每档都整篇重排；
     // 换文档/查找/锚点跳转会先把挂起的缩放落地
     void SetZoomFactor(qreal factor);
-    qreal zoom() const { return zoom_; }
+    qreal zoom() const;
     // 按内置步进缩放；按钮与快捷键共用同一档位
     void ZoomIn();
     void ZoomOut();
@@ -201,9 +202,9 @@ public:
     // 共享池实时状态（worker/队列/处理中/JS 堆）；未派发过渲染时为零
     MarkdownServiceStatus render_service_status() const;
     // 最近一次已提交文档的统计、阶段耗时与整个视图的请求历史
-    MarkdownDocumentStats document_stats() const { return document_stats_; }
-    MarkdownRenderTimings last_render_timings() const { return last_render_timings_; }
-    MarkdownRenderHistory render_history() const { return render_history_; }
+    MarkdownDocumentStats document_stats() const;
+    MarkdownRenderTimings last_render_timings() const;
+    MarkdownRenderHistory render_history() const;
     // 诊断：trace 打 qt.markdown.render；dump_directory 落中间产物。
     // 只影响观测，不改变 HTML，因此不触发重渲染
     void SetDiagnostics(const MarkdownDiagnostics& diagnostics);
@@ -211,10 +212,10 @@ public:
 
     // 本次文档的标题大纲（按出现顺序，anchor 可直接传 ScrollToAnchor）；
     // 每次 ApplyDocument 重建并发出 outlineChanged
-    const QVector<MarkdownHeading>& outline() const { return outline_; }
+    const QVector<MarkdownHeading>& outline() const;
     // 本次文档的结构块（与 HTML 同源）。section 是顶级标题序号，
     // 标题之前为 -1；每次 ApplyDocument 重建。
-    const QVector<MarkdownBlock>& blocks() const { return blocks_; }
+    const QVector<MarkdownBlock>& blocks() const;
     // 标题的文档 y 坐标（单位与垂直滚动条一致）。0 合法（标题在文档最顶部），
     // 找不到锚点返回 nullopt
     std::optional<int> AnchorY(const QString& anchor) const;
@@ -290,87 +291,9 @@ private:
     // 锚点 y 的缓存失效：换文档时显式调用；布局变化靠 layoutCount 自动发现
     void InvalidateAnchorYCache();
 
-    // 每视图一份渲染状态（缓存/计数/配置）；引擎由同步入口的线程局部
-    // 默认实例提供，异步 worker 各自持有
-    std::unique_ptr<MarkdownRenderContext> context_;
-    // 当前的 mdhtml C ABI job 句柄；取消/换文档时置 cancel
-    std::shared_ptr<MdHtmlJobHandle> core_job_;
-    std::shared_ptr<MdViewCoreResult> pending_core_result_;
-    std::shared_ptr<MdViewCorePrepared> pending_core_prepared_;
-    QLiteHtmlWidget* html_ = nullptr;
-    QFileSystemWatcher* watcher_ = nullptr;
-    // "先删后建"保存时用来等文件回来，见 OnFileChanged
-    QTimer* reload_timer_ = nullptr;
-    // 缩放合并：连续滚轮/快捷键只应用最后一档
-    QTimer* zoom_timer_ = nullptr;
-    int reload_attempts_ = 0;
-    QString markdown_;
-    QString current_file_;
-    QString committed_file_;
-    QString base_dir_;
-    // 资源回调按最后已提交文档的目录校验；派发期间不能提前换掉
-    QString committed_base_dir_;
-    QString committed_markdown_;
-    QString committed_html_;
-    bool has_committed_ = false;
-    // 占位页只是屏幕上的临时内容；取消派发时用它回滚到已提交页
-    bool placeholder_visible_ = false;
-    int placeholder_scroll_ = 0;
-    // 代码块 id → 原始代码文本，供"复制"链接取用；每次 ApplyDocument 重建
-    QHash<QString, QString> code_blocks_;
-    // 标题 slug → 元素 id，供页内锚点反查；同样每次 ApplyDocument 重建
-    QHash<QString, QString> heading_ids_;
-    // 当前文档的图片 token → pin 图；ApplyDocument 开头清空，provider 只读它
-    QHash<QString, PinnedImage> document_pixmaps_;
-    // 当前文档的 mj: token → 公式/Mermaid 源码
-    QHash<QString, MarkdownImageInfo> image_info_;
-    // 本次文档的标题大纲；与 heading_ids_ 同源
-    QVector<MarkdownHeading> outline_;
-    // 本次文档的结构块；与应用到控件的 HTML 同一次渲染产出
-    QVector<MarkdownBlock> blocks_;
-    // 锚点 → 文档 y。litehtml 的 anchorY 是 DOM 树搜索，滚动处理器按大纲
-    // 反查当前章节时不能每帧每个标题各查一次；首次查询一次性填满
-    mutable QHash<QString, int> anchor_y_cache_;
-    mutable bool anchor_y_cache_dirty_ = true;
-    // 缓存对应的布局代数；纯高度 resize 不会改变它，缓存得以保留
-    mutable int anchor_y_layout_count_ = -1;
-    qreal zoom_ = 1.0;
-    bool code_line_numbers_ = false;
-    bool formula_rendering_enabled_ = true;
-    bool mermaid_rendering_enabled_ = true;
-    MarkdownAdmonitionMode admonition_mode_ = MarkdownAdmonitionMode::kMpe;
-    MarkdownMermaidBackend mermaid_backend_ = MarkdownMermaidBackend::kAuto;
-    MarkdownFormulaBackend formula_backend_ = MarkdownFormulaBackend::kAuto;
-    MarkdownSvgBackend svg_backend_ = MarkdownSvgBackend::kResvg;
-    MarkdownTheme theme_ = MarkdownTheme::Light;
-    // 宿主按主题注入的 CSS；空 = 无文档样式
-    std::array<QString, kMarkdownThemeCount> theme_style_sheets_{};
-    // 追加层：只在渲染时拼接，不改变 SetThemeStyleSheet 的“整份替换”语义
-    std::array<QString, kMarkdownThemeCount> theme_style_sheet_appends_{};
-    QColor page_background_ = Qt::transparent;
-    bool page_background_set_ = false;
-    // 转储时给每次 ApplyDocument 的源/最终 HTML 编号（仅诊断用）
-    int dump_apply_index_ = 0;
+    QtMarkdownViewPrivate* d_func() const;
 
-    // 异步渲染状态。pending_* 只在 GUI 线程读写，提交前不碰已提交表
-    quint64 render_request_id_ = 0;
-    quint64 active_request_id_ = 0;
-    bool rendering_ = false;
-    bool pending_notify_reload_ = false;
-    bool pending_notify_viewport_ = false;
-    bool reload_notify_on_load_ = false;
-    std::optional<int> pending_scroll_;
-    int pending_total_ = 0;
-    int pending_completed_ = 0;
-    int pending_in_flight_ = 0;
-    MarkdownEngineStatus highlight_engine_status_;
-    MarkdownEngineStatus formula_engine_status_;
-    MarkdownEngineStatus mermaid_engine_status_;
-    QElapsedTimer request_clock_;
-    MarkdownRenderTimings pending_timings_;
-    MarkdownRenderTimings last_render_timings_;
-    MarkdownDocumentStats document_stats_;
-    MarkdownRenderHistory render_history_;
+    QScopedPointer<QtMarkdownViewPrivate> d_ptr;
 };
 
 Q_DECLARE_OPERATORS_FOR_FLAGS(QtMarkdownView::FindFlags)

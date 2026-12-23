@@ -15,13 +15,27 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QPen>
+#include <QPropertyAnimation>
 #include <QScreen>
+#include <QStringList>
 #include <QTabBar>
 #include <QTextLayout>
 #include <QTextOption>
+#include <QTimer>
 #include <QToolTip>
 #include <QVector>
 #include <QtMath>
+
+class TooltipBubblePrivate {
+public:
+    QWidget* anchor_ = nullptr;
+    QString text_;
+    QStringList lines_;
+    QTimer hide_timer_;
+    QPropertyAnimation* move_animation_ = nullptr;
+    bool tail_at_top_ = false;
+    int tail_x_ = 0;
+};
 
 namespace {
 
@@ -236,7 +250,17 @@ void DrawBubbleShadow(QPainter* painter, const QPainterPath& path, const QSize& 
 
 }  // namespace
 
-TooltipBubble::TooltipBubble() : QWidget(nullptr) {
+TooltipBubblePrivate* TooltipBubble::d_func() const {
+    return d_ptr.data();
+}
+
+QString TooltipBubble::Text() const {
+    return d_func()->text_;
+}
+
+TooltipBubble::~TooltipBubble() = default;
+
+TooltipBubble::TooltipBubble() : QWidget(nullptr), d_ptr(new TooltipBubblePrivate) {
     setObjectName(QStringLiteral("tooltip-bubble"));
     setWindowFlags(Qt::ToolTip | Qt::FramelessWindowHint | Qt::WindowDoesNotAcceptFocus);
     setAttribute(Qt::WA_TranslucentBackground);
@@ -244,9 +268,9 @@ TooltipBubble::TooltipBubble() : QWidget(nullptr) {
     setAttribute(Qt::WA_ShowWithoutActivating);
     setAttribute(Qt::WA_AlwaysStackOnTop);
 
-    hide_timer_.setSingleShot(true);
-    hide_timer_.setInterval(kHideDelayMs);
-    connect(&hide_timer_, &QTimer::timeout, this, [this]() {
+    d_func()->hide_timer_.setSingleShot(true);
+    d_func()->hide_timer_.setInterval(kHideDelayMs);
+    connect(&d_func()->hide_timer_, &QTimer::timeout, this, [this]() {
         // 指针停在了另一个带提示的控件上：气泡先留着，等它的 ToolTip 事件
         QWidget* under = QApplication::widgetAt(QCursor::pos());
         QString under_text;
@@ -259,15 +283,15 @@ TooltipBubble::TooltipBubble() : QWidget(nullptr) {
             }
         }
         if (!under_text.isEmpty()) {
-            hide_timer_.start();
+            d_func()->hide_timer_.start();
             return;
         }
         HideBubble();
     });
 
-    move_animation_ = new QPropertyAnimation(this, "pos", this);
-    move_animation_->setDuration(180);
-    move_animation_->setEasingCurve(QEasingCurve::OutCubic);
+    d_func()->move_animation_ = new QPropertyAnimation(this, "pos", this);
+    d_func()->move_animation_->setDuration(180);
+    d_func()->move_animation_->setEasingCurve(QEasingCurve::OutCubic);
 }
 
 TooltipBubble* TooltipBubble::Instance() {
@@ -294,7 +318,7 @@ bool TooltipBubble::eventFilter(QObject* watched, QEvent* event) {
     if (isVisible()) {
         switch (event->type()) {
         case QEvent::Leave:
-            hide_timer_.start();
+            d_func()->hide_timer_.start();
             break;
         case QEvent::MouseButtonPress:
         case QEvent::Wheel:
@@ -330,7 +354,7 @@ bool TooltipBubble::eventFilter(QObject* watched, QEvent* event) {
     if (text.isEmpty()) {
         return false;
     }
-    hide_timer_.stop();
+    d_func()->hide_timer_.stop();
     ShowFor(widget, text, anchor_rect);
     // 吃掉事件：原生 QToolTip 不再弹
     return true;
@@ -357,7 +381,7 @@ QVariant TooltipBubble::TriggerFor(const QVariant& target_name) {
     }
     QVariantMap result;
     result[QStringLiteral("visible")] = isVisible();
-    result[QStringLiteral("text")] = isVisible() ? text_ : QString();
+    result[QStringLiteral("text")] = isVisible() ? d_func()->text_ : QString();
     return result;
 }
 
@@ -365,24 +389,24 @@ void TooltipBubble::ShowFor(QWidget* anchor, const QString& text, const QRect& a
     if (anchor == nullptr) {
         return;
     }
-    text_ = text;
-    anchor_ = anchor;
+    d_func()->text_ = text;
+    d_func()->anchor_ = anchor;
 
     QFont label_font = font();
     label_font.setPixelSize(design_tokens::kFontCaption);
     const QFontMetrics metrics(label_font);
 
     const int max_text_width = kMaxWidth - 2 * kPaddingX;
-    lines_ = WrapTooltipText(text, label_font, max_text_width);
+    d_func()->lines_ = WrapTooltipText(text, label_font, max_text_width);
     int text_width = 0;
-    for (const QString& line : lines_) {
+    for (const QString& line : d_func()->lines_) {
         text_width = qMax(text_width, metrics.horizontalAdvance(line));
     }
     text_width = qMin(text_width, max_text_width);
 
     const int line_height = metrics.lineSpacing();
     const int body_width = qMax(kMinBodyWidth, text_width + 2 * kPaddingX);
-    const int body_height = lines_.size() * line_height + 2 * kPaddingY;
+    const int body_height = d_func()->lines_.size() * line_height + 2 * kPaddingY;
     const int win_width = body_width + 2 * kShadowMargin;
     const int win_height = body_height + kTailHeight + 2 * kShadowMargin;
 
@@ -397,7 +421,7 @@ void TooltipBubble::ShowFor(QWidget* anchor, const QString& text, const QRect& a
     // 视觉上尾巴尖离锚点 kAnchorGap；下面放不下才翻到上方
     const int visual_need = kAnchorGap + kTailHeight + body_height;
     const bool below = anchor_global.bottom() + visual_need <= available.bottom() - 2;
-    tail_at_top_ = below;
+    d_func()->tail_at_top_ = below;
 
     int win_y = 0;
     if (below) {
@@ -419,16 +443,16 @@ void TooltipBubble::ShowFor(QWidget* anchor, const QString& text, const QRect& a
     const int tip_body_x = tip_win_x - kShadowMargin;
     const int min_tail_x = kRadius + kTailRootHalfWidth + 1;
     const int max_tail_x = body_width - kRadius - kTailRootHalfWidth - 1;
-    tail_x_ = qBound(min_tail_x, tip_body_x, qMax(min_tail_x, max_tail_x));
+    d_func()->tail_x_ = qBound(min_tail_x, tip_body_x, qMax(min_tail_x, max_tail_x));
 
     const bool was_visible = isVisible();
     setFixedSize(win_width, win_height);
     if (was_visible) {
         // 已经显示着又换了锚点：从当前落点滑过去，别瞬移
-        move_animation_->stop();
-        move_animation_->setStartValue(pos());
-        move_animation_->setEndValue(QPoint(win_x, win_y));
-        move_animation_->start();
+        d_func()->move_animation_->stop();
+        d_func()->move_animation_->setStartValue(pos());
+        d_func()->move_animation_->setEndValue(QPoint(win_x, win_y));
+        d_func()->move_animation_->start();
     } else {
         move(win_x, win_y);
         show();
@@ -438,9 +462,9 @@ void TooltipBubble::ShowFor(QWidget* anchor, const QString& text, const QRect& a
 }
 
 void TooltipBubble::HideBubble() {
-    hide_timer_.stop();
-    move_animation_->stop();
-    anchor_ = nullptr;
+    d_func()->hide_timer_.stop();
+    d_func()->move_animation_->stop();
+    d_func()->anchor_ = nullptr;
     hide();
 }
 
@@ -452,12 +476,12 @@ void TooltipBubble::paintEvent(QPaintEvent* event) {
 
     const BubbleColors colors = CurrentBubbleColors();
 
-    const qreal body_top = kShadowMargin + (tail_at_top_ ? kTailHeight : 0);
+    const qreal body_top = kShadowMargin + (d_func()->tail_at_top_ ? kTailHeight : 0);
     const QRectF body_rect(kShadowMargin, body_top, width() - 2 * kShadowMargin,
                            height() - 2 * kShadowMargin - kTailHeight);
-    const qreal tip_x = kShadowMargin + tail_x_;
+    const qreal tip_x = kShadowMargin + d_func()->tail_x_;
 
-    const QPainterPath path = BuildBubblePath(body_rect, tail_at_top_, tip_x);
+    const QPainterPath path = BuildBubblePath(body_rect, d_func()->tail_at_top_, tip_x);
 
     DrawBubbleShadow(&painter, path, size(), devicePixelRatioF());
 
@@ -474,7 +498,7 @@ void TooltipBubble::paintEvent(QPaintEvent* event) {
     const QFontMetrics metrics(label_font);
     const int line_height = metrics.lineSpacing();
     qreal line_top = body_rect.top() + kPaddingY;
-    for (const QString& line : lines_) {
+    for (const QString& line : d_func()->lines_) {
         const QRectF line_rect(body_rect.left() + kPaddingX, line_top, body_rect.width() - 2 * kPaddingX, line_height);
         painter.drawText(line_rect, Qt::AlignCenter, line);
         line_top += line_height;

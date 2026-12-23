@@ -1,4 +1,5 @@
-#include "core/config/config_defs.h"
+#include "config/app_config_defs.h"
+#include "config/config_cmdline.h"
 #include "core/config/config_manager.h"
 #include "funq_embed/funq_embed.h"
 #include "mainwindow.h"
@@ -50,7 +51,13 @@ int main(int argc, char* argv[]) {
     app.setWindowIcon(QIcon(QStringLiteral(":/icons/app_icon_small.svg")));
 
     // 配置必须在样式之前就绪：主题/主题色从这里读，--set 覆盖也在这时注入
-    ConfigManager::instance(config_cmdline::ConfigFileFromArguments());
+    ConfigManager& config = ConfigManager::instance(config_cmdline::ConfigFileFromArguments());
+    config.registerDefaults({
+        {QString::fromLatin1(kConfigDocsFontSize), kConfigDocsDefaultFontSize},
+        {QString::fromLatin1(kConfigDocsLineHeight), kConfigDocsDefaultLineHeight},
+        {QString::fromLatin1(kConfigDocsMeasure), kConfigDocsDefaultMeasure},
+        {QString::fromLatin1(kConfigUiScaleIndex), kConfigUiScaleIndexDefault},
+    });
     config_cmdline::ApplyCommandLineOverrides();
 
     // 自定义光标：读配置并挂全局事件过滤器（Polish/Show/CursorChange 时换肤），

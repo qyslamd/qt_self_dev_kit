@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_SHARED_SEGMENTED_SWITCH_H_
 #define QWIDGET_NEW_UI_SHARED_SEGMENTED_SWITCH_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QStringList>
 #include <QVariantAnimation>
 #include <QVector>
@@ -9,7 +11,7 @@
 // 自绘分段选择控件：分隔符 + 滑块高亮，分段数量由 labels 决定。
 // 每段宽度按文字和可选图标自适应，值直接对应各配置项的枚举字符串，切换即时生效。
 // icons 与 labels 按下标对应，空字符串表示该段没有图标；只有图标时按紧凑图标按钮宽度绘制。
-class SegmentedSwitch : public QWidget {
+class QT_SELF_DEV_KIT_API SegmentedSwitch : public QWidget {
     Q_OBJECT
     Q_PROPERTY(int currentIndex READ CurrentIndex WRITE SetCurrentIndex NOTIFY CurrentIndexChanged)
     Q_PROPERTY(int count READ Count)

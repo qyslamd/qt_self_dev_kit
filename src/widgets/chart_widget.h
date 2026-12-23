@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_SHARED_CHART_WIDGET_H_
 #define QWIDGET_NEW_UI_SHARED_CHART_WIDGET_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QJsonObject>
 #include <QPointF>
 #include <QString>
@@ -11,7 +13,7 @@ class QVariantAnimation;
 
 // 轻量图表控件：接收类 ECharts 的 JSON option，支持折线/柱状/散点/饼图/雷达/仪表盘/热力图。
 // 不引入脚本引擎，全部在 paintEvent 里用 QPainter 画；配色跟随主题调色板。
-class ChartWidget : public QWidget {
+class QT_SELF_DEV_KIT_API ChartWidget : public QWidget {
     Q_OBJECT
     Q_PROPERTY(QString optionJson READ OptionJson WRITE SetOptionJson NOTIFY OptionChanged)
     Q_PROPERTY(QString chartTheme READ ChartTheme WRITE SetChartTheme NOTIFY ChartThemeChanged)

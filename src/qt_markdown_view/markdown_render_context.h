@@ -2,13 +2,14 @@
 #define FILE_MARKDOWN_MARKDOWN_RENDER_CONTEXT_H_
 
 #include "markdown_types.h"
+#include "qt_self_dev_kit_export.h"
 
 #include <memory>
 
 // 每个 QtMarkdownView 一份的渲染状态：内存缓存、计数、配置。
 // 引擎状态不在这里：同步入口使用线程局部默认引擎，异步 worker 各自持有；
 // 上下文本体限定单线程使用（当前 GUI 线程），不可拷贝。
-class MarkdownRenderContext {
+class QT_SELF_DEV_KIT_API MarkdownRenderContext {
 public:
     MarkdownRenderContext();
     ~MarkdownRenderContext();

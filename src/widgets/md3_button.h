@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_SHARED_MD3_BUTTON_H_
 #define QWIDGET_NEW_UI_SHARED_MD3_BUTTON_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QAbstractButton>
 #include <QColor>
 #include <QPointF>
@@ -10,7 +12,7 @@ class QVariantAnimation;
 
 // Material Design 3 按钮：Filled / FilledTonal / Elevated / Outlined / Text 五种变体。
 // 状态层、点击水波纹与键盘焦点环自绘；默认配色取当前主题令牌，也可逐项覆盖。
-class Md3Button : public QAbstractButton {
+class QT_SELF_DEV_KIT_API Md3Button : public QAbstractButton {
     Q_OBJECT
 public:
     enum class Variant {

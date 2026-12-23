@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_FUNQ_EMBED_FUNQ_EMBED_H_
 #define QWIDGET_NEW_UI_FUNQ_EMBED_FUNQ_EMBED_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QObject>
 #include <QPoint>
 #include <functional>
@@ -13,11 +15,11 @@ namespace funq_embed {
 
 // 点击前反馈钩子：funq 投递模拟鼠标事件前调用，宿主可在此期间先展示点击反馈
 using ClickFeedbackHook = std::function<void(QObject* target, const QPoint& global_pos)>;
-void SetClickFeedbackHook(ClickFeedbackHook hook);
+QT_SELF_DEV_KIT_API void SetClickFeedbackHook(ClickFeedbackHook hook);
 
 // 控件拾取模式（PICK）：按住 Ctrl+Shift 并左键点击界面控件，把控件路径与属性
 // 打印到控制台和 Qt 日志。与服务端互不干扰，可运行中开关。
-class PickMode {
+class QT_SELF_DEV_KIT_API PickMode {
 public:
     static PickMode& Instance();
 
@@ -34,7 +36,7 @@ private:
     QObject* filter_ = nullptr;
 };
 
-class Server : public QObject {
+class QT_SELF_DEV_KIT_API Server : public QObject {
     Q_OBJECT
 public:
     // 进程内单例；不依赖 QApplication，可在 main 里直接使用

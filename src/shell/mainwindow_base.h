@@ -1,13 +1,14 @@
 #ifndef QWIDGET_NEW_UI_MAINWINDOW_BASE_H_
 #define QWIDGET_NEW_UI_MAINWINDOW_BASE_H_
 
+#include "qt_self_dev_kit_export.h"
 #include "shell/banner.h"
 
 #include <QIcon>
 #include <QMainWindow>
+#include <QScopedPointer>
 #include <QString>
 #include <QVariant>
-#include <QVector>
 
 class QFrame;
 class QLabel;
@@ -20,6 +21,7 @@ class QVBoxLayout;
 class TabBarStyle;
 class TabScrollFrame;
 class TitleBar;
+class MainWindowBasePrivate;
 
 namespace QWK {
 class WidgetWindowAgent;
@@ -27,7 +29,7 @@ class WidgetWindowAgent;
 
 // 无边框主窗口基类：窗口代理、标题栏、标签页、侧栏抽屉与重启提示都由这里管，
 // 业务只负责用 AddPage 登记页面、需要时往标题栏塞控件
-class MainWindowBase : public QMainWindow {
+class QT_SELF_DEV_KIT_API MainWindowBase : public QMainWindow {
     Q_OBJECT
     // 只读状态快照：供 funq 断言主题、置顶与自定义光标是否真正生效
     Q_PROPERTY(bool darkTheme READ DarkTheme)
@@ -101,6 +103,9 @@ public:
     // funq 用：call_slot 只支持单个 QVariant 入参，调不了无参的 showNormal
     Q_INVOKABLE QVariant RestoreWindow(const QVariant& unused);
 
+    // 供应用监听需要重启的配置键后弹底部提示条
+    void ShowRestartBar();
+
 signals:
     // 页面被关闭（已经脱离标签与页面栈，随后会被销毁）
     void PageRemoved(QWidget* page);
@@ -115,19 +120,10 @@ protected:
     void RebuildUi();
 
 private:
-    struct PageEntry {
-        QString title;
-        QIcon icon;
-        QWidget* widget = nullptr;
-        // 页面外面套的滚动容器：页面最小高度不再撑住整个窗口
-        QWidget* scroll = nullptr;
-    };
-
     void InstallWindowAgent();
     void ToggleFullScreen();
     void UpdateFullScreenChrome();
     void BuildUi();
-    void ShowRestartBar();
     void PerformRestart();
     void LayoutSidePanel();
     // 内容列在侧栏一侧给浮层让出的宽度
@@ -156,46 +152,9 @@ private:
     // 关闭按钮自己管几何：贴标签右边、垂直居中
     void RepositionCloseButtons(QTabBar* bar);
     bool HasBanner() const;
+    MainWindowBasePrivate* d_func() const;
 
-private:
-    QWK::WidgetWindowAgent* window_agent_ = nullptr;
-    // 系统深浅色变化的监听：只有配置是 system 时才重套样式表
-    TitleBar* title_bar_ = nullptr;
-    QWidget* central_ = nullptr;
-    QStackedWidget* stack_ = nullptr;
-    QTabBar* tabs_ = nullptr;
-    // 主标签条的样式对象：切外观时直接替换它持有的外观，不走全局单例
-    TabBarStyle* tab_style_ = nullptr;
-    TabScrollFrame* tab_scroll_ = nullptr;
-    // 横幅容器：跨布局重建存活，增删与排序都交给它
-    BannerHost* banner_host_ = nullptr;
-    BannerAnchor banner_anchor_ = BannerAnchor::kTop;
-    BannerGrowth banner_growth_ = BannerGrowth::kDown;
-    // 标签上的自绘关闭按钮，按创建顺序记账，避免按类型查找
-    QList<QWidget*> close_buttons_;
-    QVector<PageEntry> pages_;
-    // 第一个 AddPage 的页面：常驻且不可关闭，拖动标签后仍按对象认
-    QWidget* home_page_ = nullptr;
-    int current_page_ = 0;
-    QWidget* side_panel_ = nullptr;
-    QToolButton* side_pin_button_ = nullptr;
-    // 内容列的布局：横幅和页面栈都在里面，四边留白统一由 UpdateContentMargins 计算
-    QVBoxLayout* content_layout_ = nullptr;
-    int content_side_inset_ = 0;
-    QVariantAnimation* side_animation_ = nullptr;
-    bool side_pinned_ = true;
-    // 竖标签停靠在哪一侧；顶部模式为 false
-    bool side_panel_at_right_ = false;
-    QString tab_position_ = QStringLiteral("top");
-    // 动画期间是否让布局占位跟着面板走：固定展开/收起时跟，悬停抽屉时不跟
-    bool side_reserving_ = false;
-    // 进入全屏前是否最大化：退出全屏按原状态恢复
-    bool fullscreen_was_maximized_ = false;
-    QString window_material_ = QStringLiteral("off");
-    // 上一次实际套进样式表的材质档位：mica/acrylic 切换时 backdrop 仍然为真，也要重套样式
-    QString applied_material_ = QStringLiteral("off");
-    bool backdrop_active_ = false;
-    QString backdrop_effect_;
+    QScopedPointer<MainWindowBasePrivate> d_ptr;
 };
 
 #endif  // QWIDGET_NEW_UI_MAINWINDOW_BASE_H_

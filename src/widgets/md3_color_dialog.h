@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_SHARED_MD3_COLOR_DIALOG_H_
 #define QWIDGET_NEW_UI_SHARED_MD3_COLOR_DIALOG_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QColor>
 #include <QDialog>
 
@@ -12,7 +14,7 @@ class Md3ValueSlider;
 
 // MD3 风格的主题色选择对话框：色相/饱和度面板 + 明度滑条 + 新旧预览 + Hex/RGB 输入。
 // 只处理不透明 RGB 颜色，输出统一的 #rrggbb，作为 MD3 source color 使用。
-class Md3ColorDialog : public QDialog {
+class QT_SELF_DEV_KIT_API Md3ColorDialog : public QDialog {
     Q_OBJECT
 public:
     explicit Md3ColorDialog(const QColor& initial_color, QWidget* parent = nullptr);

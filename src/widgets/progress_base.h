@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_SHARED_PROGRESS_BASE_H_
 #define QWIDGET_NEW_UI_SHARED_PROGRESS_BASE_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QWidget>
 
 class QHideEvent;
@@ -11,7 +13,7 @@ class QTimer;
 // 以及归一化进度 Ratio()；定时器只在控件可见且 IsAnimated() 为真时运行，
 // 子类实现 Tick() 推进自己的相位即可。
 // 忙碌态沿用 QProgressBar 的约定：minimum 与 maximum 同为 0（SetRange(0, 0)）。
-class ProgressBase : public QWidget {
+class QT_SELF_DEV_KIT_API ProgressBase : public QWidget {
     Q_OBJECT
     Q_PROPERTY(int value READ Value WRITE SetValue NOTIFY ValueChanged)
     Q_PROPERTY(int minimum READ Minimum WRITE SetMinimum)

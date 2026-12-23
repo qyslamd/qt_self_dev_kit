@@ -22,6 +22,12 @@ if(WIN32)
     endif()
 endif()
 
+# 共享库产物在 bin/，测试程序在 tests/，Windows 需要把 bin/ 放进 PATH
+set(TEST_ENV_MOD_BIN "")
+if(WIN32 AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.22)
+    set(TEST_ENV_MOD_BIN "PATH=path_list_prepend:${CMAKE_BINARY_DIR}/bin")
+endif()
+
 # ============== 全局测试配置 ==============
 # 公共头文件路径：gtest 的 CMake 目标本身会带 INTERFACE 路径，
 # 这里显式列出，方便测试直接用 #include <gtest/gtest.h>
@@ -101,8 +107,9 @@ macro(add_unit_test)
     if(_test_env)
         set_tests_properties(${ETEST_NAME} PROPERTIES ENVIRONMENT "${_test_env}")
     endif()
-    if(TEST_ENV_MOD_QT)
+    set(_test_mod ${TEST_ENV_MOD_BIN} ${TEST_ENV_MOD_QT})
+    if(_test_mod)
         set_tests_properties(${ETEST_NAME} PROPERTIES
-            ENVIRONMENT_MODIFICATION "${TEST_ENV_MOD_QT}")
+            ENVIRONMENT_MODIFICATION "${_test_mod}")
     endif()
 endmacro()

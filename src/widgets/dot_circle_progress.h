@@ -1,13 +1,14 @@
 #ifndef QWIDGET_NEW_UI_SHARED_DOT_CIRCLE_PROGRESS_H_
 #define QWIDGET_NEW_UI_SHARED_DOT_CIRCLE_PROGRESS_H_
 
+#include "qt_self_dev_kit_export.h"
 #include "widgets/progress_base.h"
 
 #include <QColor>
 
 // 圆点拖尾进度条：一个亮点沿圆周运动，身后带渐隐拖尾。
 // 进度态下亮点位置只读 Ratio()；忙碌态下亮点以相位为位置持续绕圈。
-class DotCircleProgress : public ProgressBase {
+class QT_SELF_DEV_KIT_API DotCircleProgress : public ProgressBase {
     Q_OBJECT
     Q_PROPERTY(QColor color READ Color WRITE SetColor)
     Q_PROPERTY(QColor trackColor READ TrackColor WRITE SetTrackColor)

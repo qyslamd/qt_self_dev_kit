@@ -83,21 +83,6 @@ constexpr int kConfigCursorDefaultSize = 48;
 constexpr int kConfigCursorMinSize = 24;
 constexpr int kConfigCursorMaxSize = 128;
 
-// ===== 文档阅读外观 =====
-constexpr const char* kConfigDocsFontSize = "docs/reader/font_size";
-constexpr const char* kConfigDocsLineHeight = "docs/reader/line_height";
-constexpr const char* kConfigDocsMeasure = "docs/reader/measure";
-constexpr int kConfigDocsDefaultFontSize = 15;
-constexpr int kConfigDocsDefaultLineHeight = 175;
-constexpr int kConfigDocsDefaultMeasure = 860;
-
-// ===== 界面缩放 =====
-// 0 跟随系统，1..4 依次 125%/150%/175%/200%；QT_SCALE_FACTOR 在 main 里
-// 早于 QApplication 注入，所以重启生效
-constexpr const char* kConfigUiScaleIndex = "ui/scale_index";
-constexpr int kConfigUiScaleIndexMax = 4;
-constexpr int kConfigUiScaleIndexDefault = 0;
-
 // ===== 内嵌 funq 调试服务 =====
 // 外部驱动的点击反馈：funq 点控件时在落点闪一个黄色实心圆，改完即时生效
 constexpr const char* kConfigClickFeedback = "dev/click_feedback";
@@ -113,14 +98,5 @@ constexpr int kConfigFunqDefaultPort = 9001;
 // 打印到控制台；运行中即时开关，也可和服务端同时开启
 constexpr const char* kConfigPickEnabled = "dev/pick_enabled";
 constexpr bool kConfigPickDefaultEnabled = false;
-
-// 改动后需要重启才生效的键：主窗口据此弹底部的重启提示条。
-// 外观各项都不在此列——主题与主题色重套样式表，标签位置重建布局；
-// 只剩界面缩放与 funq 服务端这类进程启动期才能确定的东西
-constexpr const char* kConfigRestartRequiredKeys[] = {
-    kConfigUiScaleIndex,
-    kConfigFunqEnabled,
-    kConfigFunqPort,
-};
 
 #endif  // QWIDGET_NEW_UI_CORE_CONFIG_CONFIG_DEFS_H_

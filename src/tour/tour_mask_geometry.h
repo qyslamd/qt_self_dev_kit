@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_TOUR_TOUR_MASK_GEOMETRY_H_
 #define QWIDGET_NEW_UI_TOUR_TOUR_MASK_GEOMETRY_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QRect>
 #include <QSize>
 
@@ -14,6 +16,6 @@
 // 宿主本来就比 minimum 大时，结果就是宿主本身——普通窗口（主窗口 1024×900）
 // 的遮罩一点没变。放大的那部分会盖住宿主周围一圈桌面，"点空白 = 退出"的空间
 // 含义随之变大：那正是"点引导区之外就是我不看了"
-QRect PlaceMask(const QRect& host, const QSize& minimum, const QRect& screen_available);
+QT_SELF_DEV_KIT_API QRect PlaceMask(const QRect& host, const QSize& minimum, const QRect& screen_available);
 
 #endif  // QWIDGET_NEW_UI_TOUR_TOUR_MASK_GEOMETRY_H_

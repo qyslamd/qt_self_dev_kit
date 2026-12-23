@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_SHARED_CLICK_RIPPLE_H_
 #define QWIDGET_NEW_UI_SHARED_CLICK_RIPPLE_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QPoint>
 #include <QPointer>
 #include <QVector>
@@ -16,7 +18,7 @@ class QEvent;
 //
 // 载体是独立无边框顶层窗口，不依附于主窗口：点击落在对话框上时，浮层会换到
 // 该对话框的宿主窗口并置顶，盖住模态/非模态对话框；点击穿透不抢焦点。
-class ClickFeedback : public QWidget {
+class QT_SELF_DEV_KIT_API ClickFeedback : public QWidget {
     Q_OBJECT
     // funq 探针据此观察反馈状态：活动数为 0 表示当前没有正在显示的圆圈
     Q_PROPERTY(bool feedbackEnabled READ FeedbackEnabled)

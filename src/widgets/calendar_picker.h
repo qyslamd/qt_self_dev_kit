@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_SHARED_CALENDAR_PICKER_H_
 #define QWIDGET_NEW_UI_SHARED_CALENDAR_PICKER_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QDate>
 #include <QFrame>
 #include <QLocale>
@@ -15,7 +17,7 @@ class QVBoxLayout;
 
 // 日历面板：日 / 月 / 年三级视图，点标题逐级切换，上下箭头或滚轮翻页。
 // 没有用 QCalendarWidget，因为它的选中态、圆角按钮和 Fuw 风格布局都没法用 QSS 精确控制。
-class CalendarView : public QFrame {
+class QT_SELF_DEV_KIT_API CalendarView : public QFrame {
     Q_OBJECT
     Q_PROPERTY(QString dateText READ DateText WRITE SetDateText NOTIFY DateChanged)
     Q_PROPERTY(bool resetEnabled READ IsResetEnabled WRITE SetResetEnabled)
@@ -98,7 +100,7 @@ private:
 };
 
 // 日历选择按钮：显示已选日期，点击弹出 CalendarView
-class CalendarPicker : public QPushButton {
+class QT_SELF_DEV_KIT_API CalendarPicker : public QPushButton {
     Q_OBJECT
     Q_PROPERTY(QString dateText READ DateText WRITE SetDateText NOTIFY DateChanged)
     Q_PROPERTY(bool resetEnabled READ IsResetEnabled WRITE SetResetEnabled)

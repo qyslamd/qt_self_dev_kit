@@ -1,12 +1,13 @@
 #ifndef QWIDGET_NEW_UI_TOUR_TOUR_OVERLAY_PRESENTER_H_
 #define QWIDGET_NEW_UI_TOUR_TOUR_OVERLAY_PRESENTER_H_
 
+#include "qt_self_dev_kit_export.h"
 #include "tour_highlight_presenter.h"
 
 class TourOverlay;
 
 // 用 TourOverlay 实现展示端口；overlay 的生命周期由调用方（TourController）持有
-class TourOverlayPresenter : public TourHighlightPresenter {
+class QT_SELF_DEV_KIT_API TourOverlayPresenter : public TourHighlightPresenter {
 public:
     explicit TourOverlayPresenter(TourOverlay* overlay);
 

@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_TOUR_TOUR_HIGHLIGHT_REQUEST_H_
 #define QWIDGET_NEW_UI_TOUR_TOUR_HIGHLIGHT_REQUEST_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QList>
 #include <QString>
 #include <QVariantMap>
@@ -26,6 +28,6 @@ struct TourHighlightRequest {
 };
 
 // 把 funq 传来的 QVariantMap 解析成请求；失败时返回 false 并填 error
-bool ParseTourHighlightRequest(const QVariantMap& args, TourHighlightRequest* out, QString* error);
+QT_SELF_DEV_KIT_API bool ParseTourHighlightRequest(const QVariantMap& args, TourHighlightRequest* out, QString* error);
 
 #endif  // QWIDGET_NEW_UI_TOUR_TOUR_HIGHLIGHT_REQUEST_H_

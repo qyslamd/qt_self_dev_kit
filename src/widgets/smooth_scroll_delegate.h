@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_SHARED_SMOOTH_SCROLL_DELEGATE_H_
 #define QWIDGET_NEW_UI_SHARED_SMOOTH_SCROLL_DELEGATE_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QObject>
 #include <QTimer>
 #include <deque>
@@ -20,7 +22,7 @@ enum class SmoothScrollMode {
 
 // 挂在 QAbstractScrollArea 的 viewport 上，把整格滚轮拆成多帧小步长，
 // 直接驱动原有的滚动条。不替换滚动条、不改 QSS，和现有滚动区样式天然兼容。
-class SmoothScrollDelegate : public QObject {
+class QT_SELF_DEV_KIT_API SmoothScrollDelegate : public QObject {
     Q_OBJECT
     Q_PROPERTY(int mode READ ModeIndex WRITE SetModeIndex NOTIFY ModeChanged)
     Q_PROPERTY(int durationMs READ DurationMs WRITE SetDurationMs NOTIFY TuningChanged)

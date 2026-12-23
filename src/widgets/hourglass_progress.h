@@ -1,13 +1,14 @@
 #ifndef QWIDGET_NEW_UI_SHARED_HOURGLASS_PROGRESS_H_
 #define QWIDGET_NEW_UI_SHARED_HOURGLASS_PROGRESS_H_
 
+#include "qt_self_dev_kit_export.h"
 #include "widgets/progress_base.h"
 
 #include <QColor>
 
 // 沙漏进度条：上半部分沙子随进度减少，下半部分随进度增多。
 // 忙碌态走"漏空 -> 翻转 180 度 -> 反向漏空 -> 翻回"的循环。
-class HourglassProgress : public ProgressBase {
+class QT_SELF_DEV_KIT_API HourglassProgress : public ProgressBase {
     Q_OBJECT
     Q_PROPERTY(QColor frameColor READ FrameColor WRITE SetFrameColor)
     Q_PROPERTY(QColor sandColor READ SandColor WRITE SetSandColor)

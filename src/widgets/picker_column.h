@@ -1,12 +1,14 @@
 #ifndef QWIDGET_NEW_UI_SHARED_PICKER_COLUMN_H_
 #define QWIDGET_NEW_UI_SHARED_PICKER_COLUMN_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QStringList>
 #include <QWidget>
 
 // 滚轮选择列：固定显示若干行，居中一行是当前值，滚轮/方向键/点击都能改值。
 // 不依赖 QListWidget 的滚动与选中模型，自己画中心高亮，行为可预测也更好测。
-class PickerColumn : public QWidget {
+class QT_SELF_DEV_KIT_API PickerColumn : public QWidget {
     Q_OBJECT
     Q_PROPERTY(QString currentText READ CurrentText WRITE SetCurrentText NOTIFY CurrentTextChanged)
     Q_PROPERTY(int itemCount READ ItemCount)

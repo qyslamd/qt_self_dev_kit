@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_SHARED_TIME_PICKER_H_
 #define QWIDGET_NEW_UI_SHARED_TIME_PICKER_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QFrame>
 #include <QPointer>
 #include <QTime>
@@ -11,7 +13,7 @@ class PickerPanel;
 
 // 时间选择器：时/分（可选秒与上午/下午）按钮，点击弹出滚轮面板。
 // timeText 用 HH:mm:ss（24 小时制），方便配置与探针读写。
-class TimePicker : public QFrame {
+class QT_SELF_DEV_KIT_API TimePicker : public QFrame {
     Q_OBJECT
     Q_PROPERTY(QString timeText READ TimeText WRITE SetTimeText NOTIFY TimeChanged)
     Q_PROPERTY(bool showSeconds READ IsSecondVisible WRITE SetSecondVisible)

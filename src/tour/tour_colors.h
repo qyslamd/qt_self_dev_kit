@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_TOUR_TOUR_COLORS_H_
 #define QWIDGET_NEW_UI_TOUR_TOUR_COLORS_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QColor>
 #include <functional>
 
@@ -15,10 +17,10 @@ enum class TourColorRole {
 
 using TourColorProvider = std::function<QColor(TourColorRole)>;
 
-void SetTourColorProvider(TourColorProvider provider);
+QT_SELF_DEV_KIT_API void SetTourColorProvider(TourColorProvider provider);
 
-QColor TourMaskColor();
-QColor TourBubbleColor();
-QColor TourAccentColor();
+QT_SELF_DEV_KIT_API QColor TourMaskColor();
+QT_SELF_DEV_KIT_API QColor TourBubbleColor();
+QT_SELF_DEV_KIT_API QColor TourAccentColor();
 
 #endif  // QWIDGET_NEW_UI_TOUR_TOUR_COLORS_H_

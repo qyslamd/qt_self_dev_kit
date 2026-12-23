@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_TOUR_TOUR_CATALOG_H_
 #define QWIDGET_NEW_UI_TOUR_TOUR_CATALOG_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QList>
 #include <QPixmap>
 #include <QRect>
@@ -29,7 +31,7 @@ using Target = std::variant<WidgetTarget, GlobalRect>;
 
 // 单个引导步骤：锚点内容 + 标题/描述 + 进入/退出回调。
 // 纯类，无 Q_OBJECT（不依赖元对象系统）。
-class TourStep {
+class QT_SELF_DEV_KIT_API TourStep {
 public:
     using Func = std::function<void()>;
 
@@ -95,7 +97,7 @@ public:
 
 // 一条引导主题（Topic）：图标 + 名称/描述 + 一组 Step + 主题级进入/退出回调。
 // 纯类，无 Q_OBJECT。
-class TourTopic {
+class QT_SELF_DEV_KIT_API TourTopic {
 private:
     QPixmap icon_;
     QString name_;
@@ -153,7 +155,7 @@ public:
 };
 
 // 引导目录：持有全部主题。纯类，无 Q_OBJECT。
-class TourCatalog {
+class QT_SELF_DEV_KIT_API TourCatalog {
 public:
     TourCatalog();
     ~TourCatalog();

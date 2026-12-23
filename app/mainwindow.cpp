@@ -1,6 +1,6 @@
 #include "mainwindow.h"
 
-#include "core/config/config_defs.h"
+#include "config/app_config_defs.h"
 #include "core/config/config_manager.h"
 #include "funq_embed/funq_embed.h"
 #include "pages/about/about_page.h"
@@ -174,6 +174,15 @@ void MainWindow::InitHomePage() {
 
 void MainWindow::InitSignals() {
     InitFunqSignals();
+    // 改了需要重启的项就浮出提示条；配置键清单属于应用层
+    connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
+        for (const char* item : kConfigRestartRequiredKeys) {
+            if (key == QLatin1String(item)) {
+                ShowRestartBar();
+                return;
+            }
+        }
+    });
     // 退出前保存窗口尺寸；析构晚于 aboutToQuit，此刻窗口还活着
     connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, this, [this]() {
         const QSize normal_size = window_size_tracker_.NormalSize();

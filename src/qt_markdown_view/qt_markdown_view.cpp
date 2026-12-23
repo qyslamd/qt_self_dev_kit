@@ -21,6 +21,7 @@
 #include <QDateTime>
 #include <QDebug>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
 #include <QFileSystemWatcher>
@@ -38,12 +39,98 @@
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QWheelEvent>
+#include <array>
 #include <cmath>
 #include <functional>
 #include <limits>
 #include <memory>
 #include <thread>
 #include <utility>
+
+class QtMarkdownViewPrivate {
+public:
+    // 每视图一份渲染状态（缓存/计数/配置）；引擎由同步入口的线程局部
+    // 默认实例提供，异步 worker 各自持有
+    std::unique_ptr<MarkdownRenderContext> context_;
+    // 当前的 mdhtml C ABI job 句柄；取消/换文档时置 cancel
+    std::shared_ptr<MdHtmlJobHandle> core_job_;
+    std::shared_ptr<MdViewCoreResult> pending_core_result_;
+    std::shared_ptr<MdViewCorePrepared> pending_core_prepared_;
+    QLiteHtmlWidget* html_ = nullptr;
+    QFileSystemWatcher* watcher_ = nullptr;
+    // "先删后建"保存时用来等文件回来，见 OnFileChanged
+    QTimer* reload_timer_ = nullptr;
+    // 缩放合并：连续滚轮/快捷键只应用最后一档
+    QTimer* zoom_timer_ = nullptr;
+    int reload_attempts_ = 0;
+    QString markdown_;
+    QString current_file_;
+    QString committed_file_;
+    QString base_dir_;
+    // 资源回调按最后已提交文档的目录校验；派发期间不能提前换掉
+    QString committed_base_dir_;
+    QString committed_markdown_;
+    QString committed_html_;
+    bool has_committed_ = false;
+    // 占位页只是屏幕上的临时内容；取消派发时用它回滚到已提交页
+    bool placeholder_visible_ = false;
+    int placeholder_scroll_ = 0;
+    // 代码块 id → 原始代码文本，供"复制"链接取用；每次 ApplyDocument 重建
+    QHash<QString, QString> code_blocks_;
+    // 标题 slug → 元素 id，供页内锚点反查；同样每次 ApplyDocument 重建
+    QHash<QString, QString> heading_ids_;
+    // 当前文档的图片 token → pin 图；ApplyDocument 开头清空，provider 只读它
+    QHash<QString, PinnedImage> document_pixmaps_;
+    // 当前文档的 mj: token → 公式/Mermaid 源码
+    QHash<QString, MarkdownImageInfo> image_info_;
+    // 本次文档的标题大纲；与 heading_ids_ 同源
+    QVector<MarkdownHeading> outline_;
+    // 本次文档的结构块；与应用到控件的 HTML 同一次渲染产出
+    QVector<MarkdownBlock> blocks_;
+    // 锚点 → 文档 y。litehtml 的 anchorY 是 DOM 树搜索，滚动处理器按大纲
+    // 反查当前章节时不能每帧每个标题各查一次；首次查询一次性填满
+    mutable QHash<QString, int> anchor_y_cache_;
+    mutable bool anchor_y_cache_dirty_ = true;
+    // 缓存对应的布局代数；纯高度 resize 不会改变它，缓存得以保留
+    mutable int anchor_y_layout_count_ = -1;
+    qreal zoom_ = 1.0;
+    bool code_line_numbers_ = false;
+    bool formula_rendering_enabled_ = true;
+    bool mermaid_rendering_enabled_ = true;
+    MarkdownAdmonitionMode admonition_mode_ = MarkdownAdmonitionMode::kMpe;
+    MarkdownMermaidBackend mermaid_backend_ = MarkdownMermaidBackend::kAuto;
+    MarkdownFormulaBackend formula_backend_ = MarkdownFormulaBackend::kAuto;
+    MarkdownSvgBackend svg_backend_ = MarkdownSvgBackend::kResvg;
+    MarkdownTheme theme_ = MarkdownTheme::Light;
+    // 宿主按主题注入的 CSS；空 = 无文档样式
+    std::array<QString, kMarkdownThemeCount> theme_style_sheets_{};
+    // 追加层：只在渲染时拼接，不改变 SetThemeStyleSheet 的“整份替换”语义
+    std::array<QString, kMarkdownThemeCount> theme_style_sheet_appends_{};
+    QColor page_background_ = Qt::transparent;
+    bool page_background_set_ = false;
+    // 转储时给每次 ApplyDocument 的源/最终 HTML 编号（仅诊断用）
+    int dump_apply_index_ = 0;
+
+    // 异步渲染状态。pending_* 只在 GUI 线程读写，提交前不碰已提交表
+    quint64 render_request_id_ = 0;
+    quint64 active_request_id_ = 0;
+    bool rendering_ = false;
+    bool pending_notify_reload_ = false;
+    bool pending_notify_viewport_ = false;
+    bool reload_notify_on_load_ = false;
+    std::optional<int> pending_scroll_;
+    int pending_total_ = 0;
+    int pending_completed_ = 0;
+    int pending_in_flight_ = 0;
+    MarkdownEngineStatus highlight_engine_status_;
+    MarkdownEngineStatus formula_engine_status_;
+    MarkdownEngineStatus mermaid_engine_status_;
+    QElapsedTimer request_clock_;
+    MarkdownRenderTimings pending_timings_;
+    MarkdownRenderTimings last_render_timings_;
+    MarkdownDocumentStats document_stats_;
+    MarkdownRenderHistory render_history_;
+};
 
 namespace {
 
@@ -427,9 +514,10 @@ QByteArray ReadResourceForUrl(const QUrl& url, const QString& base_dir) {
     return file.readAll();
 }
 
-QtMarkdownView::QtMarkdownView(QWidget* parent) : QWidget(parent), context_(new MarkdownRenderContext) {
-    if (!IsSvgBackendAvailable(svg_backend_)) {
-        svg_backend_ = MarkdownSvgBackend::kQtSvg;
+QtMarkdownView::QtMarkdownView(QWidget* parent) : QWidget(parent), d_ptr(new QtMarkdownViewPrivate) {
+    d_func()->context_.reset(new MarkdownRenderContext);
+    if (!IsSvgBackendAvailable(d_func()->svg_backend_)) {
+        d_func()->svg_backend_ = MarkdownSvgBackend::kQtSvg;
     }
     initUi();
     initSignals();
@@ -442,35 +530,111 @@ QString CopyTextForLink(const QUrl& url, const QHash<QString, QString>& blocks) 
     return blocks.value(url.path());
 }
 
+QtMarkdownViewPrivate* QtMarkdownView::d_func() const {
+    return d_ptr.data();
+}
+
+QString QtMarkdownView::current_file() const {
+    return d_func()->committed_file_;
+}
+
+bool QtMarkdownView::has_document() const {
+    return d_func()->has_committed_;
+}
+
+bool QtMarkdownView::is_rendering() const {
+    return d_func()->rendering_;
+}
+
+QString QtMarkdownView::pending_file() const {
+    return d_func()->rendering_ ? d_func()->current_file_ : QString();
+}
+
+bool QtMarkdownView::code_line_numbers() const {
+    return d_func()->code_line_numbers_;
+}
+
+bool QtMarkdownView::formula_rendering_enabled() const {
+    return d_func()->formula_rendering_enabled_;
+}
+
+bool QtMarkdownView::mermaid_rendering_enabled() const {
+    return d_func()->mermaid_rendering_enabled_;
+}
+
+MarkdownMermaidBackend QtMarkdownView::mermaid_backend() const {
+    return d_func()->mermaid_backend_;
+}
+
+MarkdownFormulaBackend QtMarkdownView::formula_backend() const {
+    return d_func()->formula_backend_;
+}
+
+MarkdownSvgBackend QtMarkdownView::svg_backend() const {
+    return d_func()->svg_backend_;
+}
+
+MarkdownAdmonitionMode QtMarkdownView::admonition_mode() const {
+    return d_func()->admonition_mode_;
+}
+
+MarkdownTheme QtMarkdownView::theme() const {
+    return d_func()->theme_;
+}
+
+qreal QtMarkdownView::zoom() const {
+    return d_func()->zoom_;
+}
+
+MarkdownDocumentStats QtMarkdownView::document_stats() const {
+    return d_func()->document_stats_;
+}
+
+MarkdownRenderTimings QtMarkdownView::last_render_timings() const {
+    return d_func()->last_render_timings_;
+}
+
+MarkdownRenderHistory QtMarkdownView::render_history() const {
+    return d_func()->render_history_;
+}
+
+const QVector<MarkdownHeading>& QtMarkdownView::outline() const {
+    return d_func()->outline_;
+}
+
+const QVector<MarkdownBlock>& QtMarkdownView::blocks() const {
+    return d_func()->blocks_;
+}
+
 // 析构写在 .cpp：成员里只有第三方控件的前向声明，需要完整类型才能生成
 QtMarkdownView::~QtMarkdownView() {
-    if (core_job_) {
-        core_job_->Cancel();
+    if (d_func()->core_job_) {
+        d_func()->core_job_->Cancel();
     }
 }
 
 void QtMarkdownView::initUi() {
     setObjectName(QStringLiteral("markdownView"));
 
-    html_ = new QLiteHtmlWidget(this);
-    html_->setObjectName(QStringLiteral("markdownHtml"));
-    html_->setSearchHighlightColor(SearchHighlightColor(theme_));
+    d_func()->html_ = new QLiteHtmlWidget(this);
+    d_func()->html_->setObjectName(QStringLiteral("markdownHtml"));
+    d_func()->html_->setSearchHighlightColor(SearchHighlightColor(d_func()->theme_));
     // 只换族、保留 QLiteHtmlWidget 默认的 16pt 字号：litehtml 拿默认字号的
     // 点数当像素基准，整份替换成应用字体的 9pt 会把没有显式字号的元素
     // （表格等）压小一档
-    QFont document_font = html_->defaultFont();
+    QFont document_font = d_func()->html_->defaultFont();
     document_font.setFamily(font().family());
-    html_->setDefaultFont(document_font);
-    html_->setResourceHandler([this](const QUrl& url) {
+    d_func()->html_->setDefaultFont(document_font);
+    d_func()->html_->setResourceHandler([this](const QUrl& url) {
         // provider 未接住的 token 不当作资源加载失败，避免误报
         if (url.scheme() == QLatin1String("mj")) {
             return QByteArray();
         }
-        const QByteArray data = ReadResourceForUrl(url, committed_base_dir_);
+        const QByteArray data = ReadResourceForUrl(url, d_func()->committed_base_dir_);
         if (data.isEmpty() && url.scheme() != QLatin1String("data")) {
             emit resourceLoadFailed(url);
         }
-        const MarkdownDiagnostics diagnostics = context_->diagnostics();
+        const MarkdownDiagnostics diagnostics = d_func()->context_->diagnostics();
         if (diagnostics.trace) {
             // data URI 的字符串就是整张 PNG，日志里不展开
             const QString label = url.scheme() == QLatin1String("data") ? QStringLiteral("data URI") : url.toString();
@@ -479,13 +643,13 @@ void QtMarkdownView::initUi() {
         return data;
     });
     // 公式/图表图片直供：只处理本模块注册过的 mj: token，其余走 DataCallback
-    html_->setPixmapCallBack([this](const QUrl& url) {
+    d_func()->html_->setPixmapCallBack([this](const QUrl& url) {
         if (url.scheme() != QLatin1String("mj")) {
             return QPixmap();
         }
         const QString token = QString::fromLatin1(url.toEncoded());
-        const auto it = document_pixmaps_.constFind(token);
-        if (it == document_pixmaps_.constEnd()) {
+        const auto it = d_func()->document_pixmaps_.constFind(token);
+        if (it == d_func()->document_pixmaps_.constEnd()) {
             qWarning() << "markdown: pixmap provider miss for" << url;
             return QPixmap();
         }
@@ -493,21 +657,21 @@ void QtMarkdownView::initUi() {
     });
     // 缩放快捷键与 Ctrl+C 要做成控件的内置能力：Wheel 发到 viewport、
     // KeyPress 发到 widget 本身，两处都装（见 eventFilter）
-    html_->setFocusPolicy(Qt::StrongFocus);
-    html_->installEventFilter(this);
-    html_->viewport()->installEventFilter(this);
+    d_func()->html_->setFocusPolicy(Qt::StrongFocus);
+    d_func()->html_->installEventFilter(this);
+    d_func()->html_->viewport()->installEventFilter(this);
 
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
-    layout->addWidget(html_);
+    layout->addWidget(d_func()->html_);
 }
 
 void QtMarkdownView::initSignals() {
     // copy: 是代码块的"复制"链接（渲染层产出），在这里就地处理、不往宿主抛：
     // 它不是导航请求，宿主不需要知道
-    connect(html_, &QLiteHtmlWidget::linkClicked, this, [this](const QUrl& url) {
+    connect(d_func()->html_, &QLiteHtmlWidget::linkClicked, this, [this](const QUrl& url) {
         if (url.scheme() == QLatin1String("copy")) {
-            const QString text = CopyTextForLink(url, code_blocks_);
+            const QString text = CopyTextForLink(url, d_func()->code_blocks_);
             if (!text.isEmpty()) {
                 QGuiApplication::clipboard()->setText(text);
                 emit codeCopied();
@@ -516,25 +680,26 @@ void QtMarkdownView::initSignals() {
         }
         emit linkClicked(url);
     });
-    connect(html_, &QLiteHtmlWidget::imageClicked, this, &QtMarkdownView::imageClicked);
-    connect(html_, &QLiteHtmlWidget::imageContextMenuRequested, this, &QtMarkdownView::imageContextMenuRequested);
+    connect(d_func()->html_, &QLiteHtmlWidget::imageClicked, this, &QtMarkdownView::imageClicked);
+    connect(d_func()->html_, &QLiteHtmlWidget::imageContextMenuRequested, this,
+            &QtMarkdownView::imageContextMenuRequested);
 
     // 滚动联动只报位置，不在这里反查章节：策略归宿主（见 outline()）
-    connect(html_->verticalScrollBar(), &QScrollBar::valueChanged, this, &QtMarkdownView::viewportScrolled);
+    connect(d_func()->html_->verticalScrollBar(), &QScrollBar::valueChanged, this, &QtMarkdownView::viewportScrolled);
 
-    watcher_ = new QFileSystemWatcher(this);
-    connect(watcher_, &QFileSystemWatcher::fileChanged, this, [this](const QString&) { OnFileChanged(); });
+    d_func()->watcher_ = new QFileSystemWatcher(this);
+    connect(d_func()->watcher_, &QFileSystemWatcher::fileChanged, this, [this](const QString&) { OnFileChanged(); });
 
     // 缩放合并：只在停手后排最后一档
-    zoom_timer_ = new QTimer(this);
-    zoom_timer_->setSingleShot(true);
-    zoom_timer_->setInterval(kZoomApplyDelayMs);
-    connect(zoom_timer_, &QTimer::timeout, this, &QtMarkdownView::ApplyPendingZoom);
+    d_func()->zoom_timer_ = new QTimer(this);
+    d_func()->zoom_timer_->setSingleShot(true);
+    d_func()->zoom_timer_->setInterval(kZoomApplyDelayMs);
+    connect(d_func()->zoom_timer_, &QTimer::timeout, this, &QtMarkdownView::ApplyPendingZoom);
 
     // 不是 singleShot：文件被删后要持续等它回来，见 OnFileChanged
-    reload_timer_ = new QTimer(this);
-    reload_timer_->setInterval(kReloadIntervalMs);
-    connect(reload_timer_, &QTimer::timeout, this, &QtMarkdownView::OnReloadTick);
+    d_func()->reload_timer_ = new QTimer(this);
+    d_func()->reload_timer_->setInterval(kReloadIntervalMs);
+    connect(d_func()->reload_timer_, &QTimer::timeout, this, &QtMarkdownView::OnReloadTick);
 
     // 缩放的键盘快捷键走 QShortcut（WindowShortcut）：eventFilter 那条路要求
     // 焦点先在预览上，而查看窗口刚打开时焦点不在（实测 Ctrl+= 不生效），
@@ -543,7 +708,7 @@ void QtMarkdownView::initSignals() {
         auto* shortcut = new QShortcut(keys, this);
         shortcut->setContext(Qt::WindowShortcut);
         connect(shortcut, &QShortcut::activated, this,
-                [this, factor, reset] { SetZoom(reset ? 1.0 : zoom_ * factor); });
+                [this, factor, reset] { SetZoom(reset ? 1.0 : d_func()->zoom_ * factor); });
     };
     add_zoom_shortcut(QKeySequence::ZoomIn, kZoomStep, false);
     add_zoom_shortcut(QKeySequence::ZoomOut, 1.0 / kZoomStep, false);
@@ -553,13 +718,13 @@ void QtMarkdownView::initSignals() {
 }
 
 bool QtMarkdownView::eventFilter(QObject* watched, QEvent* event) {
-    const bool from_html = watched == html_ || watched == html_->viewport();
+    const bool from_html = watched == d_func()->html_ || watched == d_func()->html_->viewport();
     if (from_html && event->type() == QEvent::Wheel) {
         auto* wheel = static_cast<QWheelEvent*>(event);
         if (wheel->modifiers().testFlag(Qt::ControlModifier)) {
             const int delta = wheel->angleDelta().y();
             if (delta != 0) {
-                SetZoom(zoom_ * (delta > 0 ? kZoomStep : 1.0 / kZoomStep));
+                SetZoom(d_func()->zoom_ * (delta > 0 ? kZoomStep : 1.0 / kZoomStep));
                 return true;  // 拦下：不拦会同时滚页面
             }
         }
@@ -570,7 +735,7 @@ bool QtMarkdownView::eventFilter(QObject* watched, QEvent* event) {
         // 键盘缩放不在这里做——那条路要求焦点先在预览上，走 QShortcut（见
         // initSignals）
         if (key->matches(QKeySequence::Copy)) {
-            const QString selected = html_->selectedText();
+            const QString selected = d_func()->html_->selectedText();
             if (!selected.isEmpty()) {
                 QGuiApplication::clipboard()->setText(selected);
                 return true;
@@ -582,13 +747,13 @@ bool QtMarkdownView::eventFilter(QObject* watched, QEvent* event) {
 
 void QtMarkdownView::SetZoom(qreal factor) {
     const qreal next = qBound(kZoomMin, factor, kZoomMax);
-    if (qFuzzyCompare(next, zoom_)) {
+    if (qFuzzyCompare(next, d_func()->zoom_)) {
         return;
     }
     // 先改对外状态，连续按键不丢档；控件与重排交给定时器合并
-    zoom_ = next;
-    emit zoomChanged(zoom_);
-    zoom_timer_->start();
+    d_func()->zoom_ = next;
+    emit zoomChanged(d_func()->zoom_);
+    d_func()->zoom_timer_->start();
 }
 
 void QtMarkdownView::SetZoomFactor(qreal factor) {
@@ -596,11 +761,11 @@ void QtMarkdownView::SetZoomFactor(qreal factor) {
 }
 
 void QtMarkdownView::ZoomIn() {
-    SetZoom(zoom_ * kZoomStep);
+    SetZoom(d_func()->zoom_ * kZoomStep);
 }
 
 void QtMarkdownView::ZoomOut() {
-    SetZoom(zoom_ / kZoomStep);
+    SetZoom(d_func()->zoom_ / kZoomStep);
 }
 
 void QtMarkdownView::ResetZoom() {
@@ -608,52 +773,52 @@ void QtMarkdownView::ResetZoom() {
 }
 
 int QtMarkdownView::ScrollPosition() const {
-    return html_->verticalScrollBar()->value();
+    return d_func()->html_->verticalScrollBar()->value();
 }
 
 void QtMarkdownView::SetScrollPosition(int y) {
     // 挂起的缩放会重排，滚动值随之漂移；先落地再设
     FlushPendingZoom();
-    html_->verticalScrollBar()->setValue(y);
+    d_func()->html_->verticalScrollBar()->setValue(y);
 }
 
 int QtMarkdownView::DocumentHeight() const {
-    return html_ != nullptr ? html_->documentHeight() : 0;
+    return d_func()->html_ != nullptr ? d_func()->html_->documentHeight() : 0;
 }
 
 int QtMarkdownView::ViewportHeight() const {
-    if (html_ == nullptr) {
+    if (d_func()->html_ == nullptr) {
         return 0;
     }
     // 滚动条与 DocumentHeight 都是虚拟像素：视口高度要除掉缩放，
     // 否则阅读进度在非 100% 缩放下分母偏大/偏小。
-    const qreal zoom = html_->zoomFactor();
+    const qreal zoom = d_func()->html_->zoomFactor();
     if (zoom <= 0.0) {
         return 0;
     }
-    return qRound(html_->viewport()->height() / zoom);
+    return qRound(d_func()->html_->viewport()->height() / zoom);
 }
 
 int QtMarkdownView::layout_count() const {
-    return html_->layoutCount();
+    return d_func()->html_->layoutCount();
 }
 
 void QtMarkdownView::ApplyPendingZoom() {
-    if (qFuzzyCompare(html_->zoomFactor(), zoom_)) {
+    if (qFuzzyCompare(d_func()->html_->zoomFactor(), d_func()->zoom_)) {
         return;
     }
-    html_->setZoomFactor(zoom_);
+    d_func()->html_->setZoomFactor(d_func()->zoom_);
     // 锚点缓存不在这里失效：布局代数变了，下次 AnchorY 查询自然会重填
 }
 
 void QtMarkdownView::FlushPendingZoom() {
-    zoom_timer_->stop();
+    d_func()->zoom_timer_->stop();
     ApplyPendingZoom();
 }
 
 bool QtMarkdownView::LoadFile(const QString& path) {
-    const bool notify_reload = reload_notify_on_load_;
-    reload_notify_on_load_ = false;
+    const bool notify_reload = d_func()->reload_notify_on_load_;
+    d_func()->reload_notify_on_load_ = false;
     QString text;
     if (!ReadMarkdownFile(path, &text)) {
         ClearDocument();
@@ -666,44 +831,44 @@ bool QtMarkdownView::LoadFile(const QString& path) {
     // 是编辑器路径，每次清会把"改一个字重算全部公式"的代价请回来——那条路由
     // 宿主自己按需调 ClearRenderCaches()（或
     // render_context().ClearMemoryCaches()）
-    if (path != current_file_) {
-        context_->ClearMemoryCaches();
+    if (path != d_func()->current_file_) {
+        d_func()->context_->ClearMemoryCaches();
     }
-    markdown_ = text;
-    current_file_ = path;
-    base_dir_ = QFileInfo(path).absolutePath();
+    d_func()->markdown_ = text;
+    d_func()->current_file_ = path;
+    d_func()->base_dir_ = QFileInfo(path).absolutePath();
     WatchCurrentFile();
     ApplyDocument(false, notify_reload);
     return true;
 }
 
 void QtMarkdownView::SetContent(const QString& markdown, const QString& base_dir) {
-    ClearDocument();  // 先清空（它会清 markdown_/base_dir_），再落新内容
-    markdown_ = markdown;
-    base_dir_ = base_dir;
+    ClearDocument();  // 先清空（它会清 d_func()->markdown_/d_func()->base_dir_），再落新内容
+    d_func()->markdown_ = markdown;
+    d_func()->base_dir_ = base_dir;
     ApplyDocument();
 }
 
 void QtMarkdownView::ShowPlaceholder(const QString& text) {
     // 只在第一次换成占位页时记滚动位置；后续调用读到的已经是占位页的 0
-    if (!placeholder_visible_) {
-        placeholder_scroll_ = html_->verticalScrollBar()->value();
+    if (!d_func()->placeholder_visible_) {
+        d_func()->placeholder_scroll_ = d_func()->html_->verticalScrollBar()->value();
     }
-    placeholder_visible_ = true;
-    zoom_timer_->stop();
-    html_->setZoomFactorWithoutRender(zoom_);
-    html_->setUrl(BaseUrlForDir(base_dir_));
+    d_func()->placeholder_visible_ = true;
+    d_func()->zoom_timer_->stop();
+    d_func()->html_->setZoomFactorWithoutRender(d_func()->zoom_);
+    d_func()->html_->setUrl(BaseUrlForDir(d_func()->base_dir_));
     // qlitehtml 的 vh 在 padding/height 里会退化成裸数值，这里按视口高度
     // 算像素。行盒撑满内容区，单行文字自然垂直居中；高度也把主题背景铺满
     constexpr int kPagePadding = 24;
-    const int viewport_height = html_->viewport()->height();
+    const int viewport_height = d_func()->html_->viewport()->height();
     const int content_height = qMax(0, viewport_height - 2 * kPagePadding);
-    html_->setHtml(WrapDocument(QStringLiteral("<div style=\"height:%1px; line-height:%2px;"
-                                               " text-align:center;\">%3</div>")
-                                    .arg(content_height)
-                                    .arg(content_height)
-                                    .arg(text.toHtmlEscaped()),
-                                CssForTheme(theme_)));
+    d_func()->html_->setHtml(WrapDocument(QStringLiteral("<div style=\"height:%1px; line-height:%2px;"
+                                                         " text-align:center;\">%3</div>")
+                                              .arg(content_height)
+                                              .arg(content_height)
+                                              .arg(text.toHtmlEscaped()),
+                                          CssForTheme(d_func()->theme_)));
 }
 
 void QtMarkdownView::ScrollToAnchor(const QString& anchor) {
@@ -715,44 +880,44 @@ void QtMarkdownView::ScrollToAnchor(const QString& anchor) {
     // 用户写的锚点是 slug（可能是 CJK），元素的 id 是纯 ASCII 的 h-N——查表
     // 换过去（表在 ApplyDocument 里建好）。查不到就原样透传：手写的
     // <a name="x"> 这类锚点还得靠 litehtml 自己找
-    html_->scrollToAnchor(heading_ids_.value(anchor, anchor));
+    d_func()->html_->scrollToAnchor(d_func()->heading_ids_.value(anchor, anchor));
 }
 
 std::optional<int> QtMarkdownView::AnchorY(const QString& anchor) const {
-    if (heading_ids_.constFind(anchor) == heading_ids_.constEnd()) {
+    if (d_func()->heading_ids_.constFind(anchor) == d_func()->heading_ids_.constEnd()) {
         return std::nullopt;
     }
     // 用布局代数判新鲜度：纯高度 resize 不重排、代数不变，缓存可以继续用；
     // 宽度/缩放/换文档引起重排后代数变化，查询时自然重填。不依赖信号时序
-    const int layout_count = html_->layoutCount();
-    if (anchor_y_cache_dirty_ || anchor_y_layout_count_ != layout_count) {
+    const int layout_count = d_func()->html_->layoutCount();
+    if (d_func()->anchor_y_cache_dirty_ || d_func()->anchor_y_layout_count_ != layout_count) {
         // 一次性查完整张大表：宿主按滚动位置反查章节时是每帧遍历，逐次下探
         // litehtml 会把 O(n) 次 DOM 搜索压在滚动路径上
-        anchor_y_cache_.clear();
-        for (const MarkdownHeading& heading : outline_) {
-            const auto id = heading_ids_.constFind(heading.anchor);
-            if (id == heading_ids_.constEnd()) {
+        d_func()->anchor_y_cache_.clear();
+        for (const MarkdownHeading& heading : d_func()->outline_) {
+            const auto id = d_func()->heading_ids_.constFind(heading.anchor);
+            if (id == d_func()->heading_ids_.constEnd()) {
                 continue;
             }
-            const int y = html_->anchorY(id.value());
+            const int y = d_func()->html_->anchorY(id.value());
             if (y >= 0) {
-                anchor_y_cache_.insert(heading.anchor, y);
+                d_func()->anchor_y_cache_.insert(heading.anchor, y);
             }
         }
-        anchor_y_layout_count_ = layout_count;
+        d_func()->anchor_y_layout_count_ = layout_count;
         // 布局尚未发生（全都没查到）时保持 dirty，下一次再试
-        anchor_y_cache_dirty_ = !outline_.isEmpty() && anchor_y_cache_.isEmpty();
+        d_func()->anchor_y_cache_dirty_ = !d_func()->outline_.isEmpty() && d_func()->anchor_y_cache_.isEmpty();
     }
-    const auto cached = anchor_y_cache_.constFind(anchor);
-    if (cached == anchor_y_cache_.constEnd()) {
+    const auto cached = d_func()->anchor_y_cache_.constFind(anchor);
+    if (cached == d_func()->anchor_y_cache_.constEnd()) {
         return std::nullopt;
     }
     return cached.value();
 }
 
 void QtMarkdownView::InvalidateAnchorYCache() {
-    anchor_y_cache_.clear();
-    anchor_y_cache_dirty_ = true;
+    d_func()->anchor_y_cache_.clear();
+    d_func()->anchor_y_cache_dirty_ = true;
 }
 
 bool QtMarkdownView::FindText(const QString& text, FindFlags flags, bool* wrapped, bool incremental, int* match_index,
@@ -783,15 +948,15 @@ bool QtMarkdownView::FindText(const QString& text, FindFlags flags, bool* wrappe
     if (flags & FindFlag::FindWholeWords) {
         qt_flags |= QTextDocument::FindWholeWords;
     }
-    return html_->findText(text, qt_flags, incremental, wrapped, match_index, match_count);
+    return d_func()->html_->findText(text, qt_flags, incremental, wrapped, match_index, match_count);
 }
 
 void QtMarkdownView::ClearSelection() {
-    html_->clearSelection();
+    d_func()->html_->clearSelection();
 }
 
 bool QtMarkdownView::has_selection() const {
-    return !html_->selectedText().isEmpty();
+    return !d_func()->html_->selectedText().isEmpty();
 }
 
 bool QtMarkdownView::ExportHtml(const QString& html_path, QString* error) const {
@@ -801,10 +966,10 @@ bool QtMarkdownView::ExportHtml(const QString& html_path, QString* error) const 
         }
         return false;
     };
-    if (rendering_) {
+    if (d_func()->rendering_) {
         return fail(QStringLiteral("文档还在渲染"));
     }
-    if (!has_committed_ || committed_html_.isEmpty()) {
+    if (!d_func()->has_committed_ || d_func()->committed_html_.isEmpty()) {
         return fail(QStringLiteral("没有可导出的文档"));
     }
     if (html_path.isEmpty()) {
@@ -861,10 +1026,10 @@ bool QtMarkdownView::ExportHtml(const QString& html_path, QString* error) const 
             return cached.value();
         }
         QString relative;
-        const QUrl url = ResolveImageUrl(src, committed_base_dir_);
+        const QUrl url = ResolveImageUrl(src, d_func()->committed_base_dir_);
         if (url.scheme() == QLatin1String("mj")) {
             const QString token = QString::fromLatin1(url.toEncoded());
-            const PinnedImage pinned = document_pixmaps_.value(token);
+            const PinnedImage pinned = d_func()->document_pixmaps_.value(token);
             // 新渲图走 worker 编的原始 PNG 直写；跨代缓存命中图无 png，
             // 退回 QPixmap 重编码（与旧行为一致）
             const QByteArray png = !pinned.png_bytes.isEmpty() ? pinned.png_bytes : PixmapToPng(pinned.pixmap);
@@ -885,7 +1050,7 @@ bool QtMarkdownView::ExportHtml(const QString& html_path, QString* error) const 
                 relative = write_asset(png, QStringLiteral("image-"), QStringLiteral("png"));
             }
         } else if (url.isLocalFile()) {
-            const QByteArray bytes = ReadResourceForUrl(url, committed_base_dir_);
+            const QByteArray bytes = ReadResourceForUrl(url, d_func()->committed_base_dir_);
             if (!bytes.isEmpty()) {
                 relative = write_asset(bytes, QStringLiteral("image-"), ExportImageExtension(url));
             }
@@ -898,12 +1063,12 @@ bool QtMarkdownView::ExportHtml(const QString& html_path, QString* error) const 
         QStringLiteral("(<img\\b[^>]*?\\bsrc\\s*=\\s*)([\"'])(.*?)(\\2)"),
         QRegularExpression::CaseInsensitiveOption | QRegularExpression::DotMatchesEverythingOption);
     QString output;
-    output.reserve(committed_html_.size());
+    output.reserve(d_func()->committed_html_.size());
     int last = 0;
-    QRegularExpressionMatchIterator matches = kImgSrc.globalMatch(committed_html_);
+    QRegularExpressionMatchIterator matches = kImgSrc.globalMatch(d_func()->committed_html_);
     while (matches.hasNext()) {
         const QRegularExpressionMatch match = matches.next();
-        output += committed_html_.mid(last, match.capturedStart() - last);
+        output += d_func()->committed_html_.mid(last, match.capturedStart() - last);
         const QString src = match.captured(3);
         const QString relative = relative_for_src(src);
         if (fatal_asset) {
@@ -916,7 +1081,7 @@ bool QtMarkdownView::ExportHtml(const QString& html_path, QString* error) const 
         }
         last = match.capturedEnd();
     }
-    output += committed_html_.mid(last);
+    output += d_func()->committed_html_.mid(last);
 
     QSaveFile file(html_path);
     const QByteArray utf8 = output.toUtf8();
@@ -928,13 +1093,13 @@ bool QtMarkdownView::ExportHtml(const QString& html_path, QString* error) const 
 
 QPixmap QtMarkdownView::ImagePixmap(const QUrl& url) const {
     if (url.scheme() == QLatin1String("mj")) {
-        return document_pixmaps_.value(QString::fromLatin1(url.toEncoded())).pixmap;
+        return d_func()->document_pixmaps_.value(QString::fromLatin1(url.toEncoded())).pixmap;
     }
     QByteArray bytes;
     if (url.scheme() == QLatin1String("data")) {
         bytes = DecodeDataUriImage(url);
     } else if (url.isLocalFile()) {
-        bytes = ReadResourceForUrl(url, committed_base_dir_);
+        bytes = ReadResourceForUrl(url, d_func()->committed_base_dir_);
     }
     if (bytes.isEmpty()) {
         return QPixmap();
@@ -947,8 +1112,8 @@ std::optional<MarkdownImageInfo> QtMarkdownView::ImageInfo(const QUrl& url) cons
     if (url.scheme() != QLatin1String("mj")) {
         return std::nullopt;
     }
-    const auto it = image_info_.constFind(QString::fromLatin1(url.toEncoded()));
-    if (it == image_info_.constEnd()) {
+    const auto it = d_func()->image_info_.constFind(QString::fromLatin1(url.toEncoded()));
+    if (it == d_func()->image_info_.constEnd()) {
         return std::nullopt;
     }
     return it.value();
@@ -956,95 +1121,95 @@ std::optional<MarkdownImageInfo> QtMarkdownView::ImageInfo(const QUrl& url) cons
 
 QVector<QUrl> QtMarkdownView::GeneratedImageUrls() const {
     QVector<QUrl> urls;
-    urls.reserve(image_info_.size());
-    for (auto it = image_info_.constBegin(); it != image_info_.constEnd(); ++it) {
+    urls.reserve(d_func()->image_info_.size());
+    for (auto it = d_func()->image_info_.constBegin(); it != d_func()->image_info_.constEnd(); ++it) {
         urls.append(QUrl(it.key()));
     }
     return urls;
 }
 
 void QtMarkdownView::Print(QPrinter* printer) {
-    if (printer == nullptr || rendering_) {
+    if (printer == nullptr || d_func()->rendering_) {
         return;
     }
-    html_->print(printer);
+    d_func()->html_->print(printer);
 }
 
 MarkdownRenderContext& QtMarkdownView::render_context() {
-    return *context_;
+    return *d_func()->context_;
 }
 
 const MarkdownRenderContext& QtMarkdownView::render_context() const {
-    return *context_;
+    return *d_func()->context_;
 }
 
 void QtMarkdownView::ClearRenderCaches() {
-    context_->ClearMemoryCaches();
+    d_func()->context_->ClearMemoryCaches();
 }
 
 void QtMarkdownView::SetPersistentRenderCacheEnabled(bool enabled) {
-    MarkdownRenderContextOptions options = context_->options();
+    MarkdownRenderContextOptions options = d_func()->context_->options();
     if (options.persistent_cache_enabled == enabled) {
         return;
     }
     options.persistent_cache_enabled = enabled;
-    context_->SetOptions(options);
+    d_func()->context_->SetOptions(options);
 }
 
 bool QtMarkdownView::persistent_render_cache_enabled() const {
-    return context_->options().persistent_cache_enabled;
+    return d_func()->context_->options().persistent_cache_enabled;
 }
 
 void QtMarkdownView::SetRenderCacheDirectory(const QString& dir) {
-    MarkdownRenderContextOptions options = context_->options();
+    MarkdownRenderContextOptions options = d_func()->context_->options();
     if (options.cache_directory == dir) {
         return;
     }
     options.cache_directory = dir;
-    context_->SetOptions(options);
+    d_func()->context_->SetOptions(options);
 }
 
 void QtMarkdownView::ClearPersistentRenderCache() {
-    ClearRenderCacheDirectory(MakeRenderCacheRootConfig(context_->options()));
+    ClearRenderCacheDirectory(MakeRenderCacheRootConfig(d_func()->context_->options()));
 }
 
 void QtMarkdownView::SetCodeLineNumbers(bool enabled) {
-    if (code_line_numbers_ == enabled) {
+    if (d_func()->code_line_numbers_ == enabled) {
         return;
     }
-    code_line_numbers_ = enabled;
+    d_func()->code_line_numbers_ = enabled;
     ReapplyDocument();
 }
 
 void QtMarkdownView::SetFormulaRenderingEnabled(bool enabled) {
-    if (formula_rendering_enabled_ == enabled) {
+    if (d_func()->formula_rendering_enabled_ == enabled) {
         return;
     }
-    formula_rendering_enabled_ = enabled;
+    d_func()->formula_rendering_enabled_ = enabled;
     ReapplyDocument();
 }
 
 void QtMarkdownView::SetMermaidRenderingEnabled(bool enabled) {
-    if (mermaid_rendering_enabled_ == enabled) {
+    if (d_func()->mermaid_rendering_enabled_ == enabled) {
         return;
     }
-    mermaid_rendering_enabled_ = enabled;
+    d_func()->mermaid_rendering_enabled_ = enabled;
     ReapplyDocument();
 }
 
 void QtMarkdownView::SetMermaidBackend(MarkdownMermaidBackend backend) {
-    if (mermaid_backend_ == backend) {
+    if (d_func()->mermaid_backend_ == backend) {
         return;
     }
-    mermaid_backend_ = backend;
+    d_func()->mermaid_backend_ = backend;
     ReapplyDocument();
 }
 
 void QtMarkdownView::SetFormulaBackend(MarkdownFormulaBackend backend) {
-    if (formula_backend_ == backend) {
+    if (d_func()->formula_backend_ == backend) {
         return;
     }
-    formula_backend_ = backend;
+    d_func()->formula_backend_ = backend;
     ReapplyDocument();
 }
 
@@ -1053,55 +1218,55 @@ void QtMarkdownView::SetSvgBackend(MarkdownSvgBackend backend) {
         qWarning() << "markdown: requested SVG backend is unavailable; using QtSvg";
         backend = MarkdownSvgBackend::kQtSvg;
     }
-    if (svg_backend_ == backend) {
+    if (d_func()->svg_backend_ == backend) {
         return;
     }
-    svg_backend_ = backend;
+    d_func()->svg_backend_ = backend;
     ReapplyDocument();
 }
 
 void QtMarkdownView::SetAdmonitionMode(MarkdownAdmonitionMode mode) {
-    if (admonition_mode_ == mode) {
+    if (d_func()->admonition_mode_ == mode) {
         return;
     }
-    admonition_mode_ = mode;
+    d_func()->admonition_mode_ = mode;
     ReapplyDocument();
 }
 
 void QtMarkdownView::SetTheme(MarkdownTheme theme) {
-    if (theme_ == theme) {
+    if (d_func()->theme_ == theme) {
         return;
     }
-    theme_ = theme;
-    html_->setSearchHighlightColor(SearchHighlightColor(theme));
+    d_func()->theme_ = theme;
+    d_func()->html_->setSearchHighlightColor(SearchHighlightColor(theme));
     ReapplyDocument();
 }
 
 void QtMarkdownView::SetThemeStyleSheet(MarkdownTheme theme, const QString& css) {
     const int index = ThemeIndex(theme);
-    if (theme_style_sheets_[index] == css) {
+    if (d_func()->theme_style_sheets_[index] == css) {
         return;
     }
-    theme_style_sheets_[index] = css;
-    if (theme_ == theme) {
+    d_func()->theme_style_sheets_[index] = css;
+    if (d_func()->theme_ == theme) {
         ReapplyDocument();
     }
 }
 
 void QtMarkdownView::AppendThemeStyleSheet(MarkdownTheme theme, const QString& css) {
     const int index = ThemeIndex(theme);
-    if (theme_style_sheet_appends_[index] == css) {
+    if (d_func()->theme_style_sheet_appends_[index] == css) {
         return;
     }
-    theme_style_sheet_appends_[index] = css;
-    if (theme_ == theme) {
+    d_func()->theme_style_sheet_appends_[index] = css;
+    if (d_func()->theme_ == theme) {
         ReapplyDocument();
     }
 }
 
 QString QtMarkdownView::CssForTheme(MarkdownTheme theme) const {
-    QString css = theme_style_sheets_[ThemeIndex(theme)];
-    const QString& append = theme_style_sheet_appends_[ThemeIndex(theme)];
+    QString css = d_func()->theme_style_sheets_[ThemeIndex(theme)];
+    const QString& append = d_func()->theme_style_sheet_appends_[ThemeIndex(theme)];
     if (append.isEmpty()) {
         return css;
     }
@@ -1113,46 +1278,46 @@ QString QtMarkdownView::CssForTheme(MarkdownTheme theme) const {
 }
 
 void QtMarkdownView::SetPageBackground(const QColor& color) {
-    if (page_background_set_ && page_background_ == color) {
+    if (d_func()->page_background_set_ && d_func()->page_background_ == color) {
         return;
     }
-    page_background_ = color;
-    page_background_set_ = true;
+    d_func()->page_background_ = color;
+    d_func()->page_background_set_ = true;
     ApplyPageBackground();
 }
 
 void QtMarkdownView::ApplyPageBackground() {
-    if (html_ == nullptr) {
+    if (d_func()->html_ == nullptr) {
         return;
     }
-    const bool transparent = page_background_.alpha() == 0;
+    const bool transparent = d_func()->page_background_.alpha() == 0;
     auto apply = [&](QWidget* widget) {
         if (widget == nullptr) {
             return;
         }
         QPalette palette = widget->palette();
-        palette.setColor(QPalette::Base, page_background_);
-        palette.setColor(QPalette::Window, page_background_);
+        palette.setColor(QPalette::Base, d_func()->page_background_);
+        palette.setColor(QPalette::Window, d_func()->page_background_);
         widget->setPalette(palette);
         widget->setAutoFillBackground(!transparent);
         widget->setAttribute(Qt::WA_TranslucentBackground, transparent);
     };
     apply(this);
-    apply(html_);
-    apply(html_->viewport());
+    apply(d_func()->html_);
+    apply(d_func()->html_->viewport());
 }
 
 MarkdownRendererStatus QtMarkdownView::renderer_status() const {
-    MarkdownRendererStatus status = context_->status();
-    status.highlighter = highlight_engine_status_;
-    status.formula = formula_engine_status_;
-    status.mermaid = mermaid_engine_status_;
+    MarkdownRendererStatus status = d_func()->context_->status();
+    status.highlighter = d_func()->highlight_engine_status_;
+    status.formula = d_func()->formula_engine_status_;
+    status.mermaid = d_func()->mermaid_engine_status_;
     return status;
 }
 
 void QtMarkdownView::ResetRendererStats() {
-    context_->ResetStats();
-    render_history_ = MarkdownRenderHistory();
+    d_func()->context_->ResetStats();
+    d_func()->render_history_ = MarkdownRenderHistory();
 }
 
 MarkdownServiceStatus QtMarkdownView::render_service_status() const {
@@ -1180,45 +1345,46 @@ MarkdownServiceStatus QtMarkdownView::render_service_status() const {
 }
 
 void QtMarkdownView::SetDiagnostics(const MarkdownDiagnostics& diagnostics) {
-    context_->SetDiagnostics(diagnostics);
+    d_func()->context_->SetDiagnostics(diagnostics);
 }
 
 MarkdownDiagnostics QtMarkdownView::diagnostics() const {
-    return context_->diagnostics();
+    return d_func()->context_->diagnostics();
 }
 
 void QtMarkdownView::ReapplyDocument() {
-    // 首次派发尚未提交时也要能换主题/开关：此时 markdown_ 里是待提交内容
-    if (!has_document() && !rendering_) {
+    // 首次派发尚未提交时也要能换主题/开关：此时 d_func()->markdown_ 里是待提交内容
+    if (!has_document() && !d_func()->rendering_) {
         return;
     }
     ApplyDocument(true, false);
 }
 
 void QtMarkdownView::ApplyDocument(bool preserve_scroll, bool notify_document_reloaded) {
-    ++render_history_.requests_started;
-    if (active_request_id_ != 0) {
-        ++render_history_.requests_cancelled;
-        if (core_job_) {
-            core_job_->Cancel();
+    ++d_func()->render_history_.requests_started;
+    if (d_func()->active_request_id_ != 0) {
+        ++d_func()->render_history_.requests_cancelled;
+        if (d_func()->core_job_) {
+            d_func()->core_job_->Cancel();
         }
     }
-    request_clock_.start();
-    pending_timings_ = MarkdownRenderTimings();
-    const quint64 request_id = ++render_request_id_;
-    active_request_id_ = request_id;
-    rendering_ = true;
-    pending_notify_reload_ = notify_document_reloaded;
-    pending_notify_viewport_ = preserve_scroll;
-    pending_scroll_ = preserve_scroll ? std::optional<int>(html_->verticalScrollBar()->value()) : std::nullopt;
-    pending_core_result_.reset();
-    pending_core_prepared_.reset();
-    pending_total_ = 0;
-    pending_completed_ = 0;
-    pending_in_flight_ = 0;
+    d_func()->request_clock_.start();
+    d_func()->pending_timings_ = MarkdownRenderTimings();
+    const quint64 request_id = ++d_func()->render_request_id_;
+    d_func()->active_request_id_ = request_id;
+    d_func()->rendering_ = true;
+    d_func()->pending_notify_reload_ = notify_document_reloaded;
+    d_func()->pending_notify_viewport_ = preserve_scroll;
+    d_func()->pending_scroll_ =
+        preserve_scroll ? std::optional<int>(d_func()->html_->verticalScrollBar()->value()) : std::nullopt;
+    d_func()->pending_core_result_.reset();
+    d_func()->pending_core_prepared_.reset();
+    d_func()->pending_total_ = 0;
+    d_func()->pending_completed_ = 0;
+    d_func()->pending_in_flight_ = 0;
     // 解析/派发放到事件循环，保证 SetContent 返回时宿主已能接 renderFinished
     QTimer::singleShot(0, this, [this, request_id]() {
-        if (request_id != active_request_id_) {
+        if (request_id != d_func()->active_request_id_) {
             return;
         }
         StartRender(request_id);
@@ -1226,23 +1392,23 @@ void QtMarkdownView::ApplyDocument(bool preserve_scroll, bool notify_document_re
 }
 
 void QtMarkdownView::StartRender(quint64 request_id) {
-    if (request_id != active_request_id_ || !rendering_) {
+    if (request_id != d_func()->active_request_id_ || !d_func()->rendering_) {
         return;
     }
 
-    const QColor formula_color = ThemeFormulaColor(theme_);
+    const QColor formula_color = ThemeFormulaColor(d_func()->theme_);
     mdhtml_render_options options;
     mdhtml_render_options_init(&options);
-    options.theme = theme_ == MarkdownTheme::Dark ? 1 : 0;
+    options.theme = d_func()->theme_ == MarkdownTheme::Dark ? 1 : 0;
     options.formula_color_rgba =
         (static_cast<uint32_t>(formula_color.red()) << 24) | (static_cast<uint32_t>(formula_color.green()) << 16) |
         (static_cast<uint32_t>(formula_color.blue()) << 8) | static_cast<uint32_t>(formula_color.alpha());
-    options.formula_enabled = formula_rendering_enabled_ ? 1 : 0;
-    options.mermaid_enabled = mermaid_rendering_enabled_ ? 1 : 0;
-    options.code_line_numbers = code_line_numbers_ ? 1 : 0;
-    options.admonition_mode =
-        admonition_mode_ == MarkdownAdmonitionMode::kGithub ? MDHTML_ADMONITION_GITHUB : MDHTML_ADMONITION_MPE;
-    switch (mermaid_backend_) {
+    options.formula_enabled = d_func()->formula_rendering_enabled_ ? 1 : 0;
+    options.mermaid_enabled = d_func()->mermaid_rendering_enabled_ ? 1 : 0;
+    options.code_line_numbers = d_func()->code_line_numbers_ ? 1 : 0;
+    options.admonition_mode = d_func()->admonition_mode_ == MarkdownAdmonitionMode::kGithub ? MDHTML_ADMONITION_GITHUB
+                                                                                            : MDHTML_ADMONITION_MPE;
+    switch (d_func()->mermaid_backend_) {
     case MarkdownMermaidBackend::kNative:
         options.mermaid_backend = MDHTML_MERMAID_NATIVE;
         break;
@@ -1253,7 +1419,7 @@ void QtMarkdownView::StartRender(quint64 request_id) {
         options.mermaid_backend = MDHTML_MERMAID_AUTO;
         break;
     }
-    switch (formula_backend_) {
+    switch (d_func()->formula_backend_) {
     case MarkdownFormulaBackend::kNative:
         options.formula_backend = MDHTML_FORMULA_NATIVE;
         break;
@@ -1265,21 +1431,21 @@ void QtMarkdownView::StartRender(quint64 request_id) {
         break;
     }
 
-    MarkdownRenderContextState& state = MarkdownRenderContextAccess::State(*context_);
+    MarkdownRenderContextState& state = MarkdownRenderContextAccess::State(*d_func()->context_);
     const RenderCacheConfig formula_config = MakeRenderCacheConfig(state.options, QStringLiteral("formula"));
     const RenderCacheConfig mermaid_config = MakeRenderCacheConfig(state.options, QStringLiteral("mermaid"));
 
-    pending_total_ = 0;
-    pending_completed_ = 0;
-    pending_in_flight_ = 0;
+    d_func()->pending_total_ = 0;
+    d_func()->pending_completed_ = 0;
+    d_func()->pending_in_flight_ = 0;
     emit renderProgress(request_id, 0, 0, 0);
 
     QPointer<QtMarkdownView> self(this);
-    const MarkdownTheme theme = theme_;
-    const MarkdownFormulaBackend formula_backend = formula_backend_;
-    const MarkdownMermaidBackend mermaid_backend = mermaid_backend_;
-    const MarkdownSvgBackend svg_backend = svg_backend_;
-    const QByteArray markdown_utf8 = markdown_.toUtf8();
+    const MarkdownTheme theme = d_func()->theme_;
+    const MarkdownFormulaBackend formula_backend = d_func()->formula_backend_;
+    const MarkdownMermaidBackend mermaid_backend = d_func()->mermaid_backend_;
+    const MarkdownSvgBackend svg_backend = d_func()->svg_backend_;
+    const QByteArray markdown_utf8 = d_func()->markdown_.toUtf8();
     auto progress_relay = std::make_shared<CoreProgressRelay>();
     progress_relay->deliver = [self, request_id](int completed, int total, int in_flight) {
         if (self.isNull()) {
@@ -1288,12 +1454,12 @@ void QtMarkdownView::StartRender(quint64 request_id) {
         QMetaObject::invokeMethod(
             self.data(),
             [self, request_id, completed, total, in_flight] {
-                if (self.isNull() || request_id != self->active_request_id_ || !self->rendering_) {
+                if (self.isNull() || request_id != self->d_func()->active_request_id_ || !self->d_func()->rendering_) {
                     return;
                 }
-                self->pending_total_ = total;
-                self->pending_completed_ = completed;
-                self->pending_in_flight_ = in_flight;
+                self->d_func()->pending_total_ = total;
+                self->d_func()->pending_completed_ = completed;
+                self->d_func()->pending_in_flight_ = in_flight;
                 emit self->renderProgress(request_id, completed, total, in_flight);
             },
             Qt::QueuedConnection);
@@ -1304,7 +1470,7 @@ void QtMarkdownView::StartRender(quint64 request_id) {
     if (raw_job != nullptr) {
         job = std::make_shared<MdHtmlJobHandle>(raw_job);
     }
-    core_job_ = job;
+    d_func()->core_job_ = job;
 
     // The core job owns its own coordinator thread; this thread only waits and
     // rasterizes SVG assets (QImage work is safe off the GUI thread).
@@ -1335,54 +1501,54 @@ void QtMarkdownView::StartRender(quint64 request_id) {
 
 void QtMarkdownView::OnCoreRenderFinished(quint64 request_id, std::shared_ptr<MdViewCoreResult> result,
                                           std::shared_ptr<MdViewCorePrepared> prepared) {
-    if (request_id != active_request_id_ || !rendering_) {
-        ++render_history_.stale_results;
+    if (request_id != d_func()->active_request_id_ || !d_func()->rendering_) {
+        ++d_func()->render_history_.stale_results;
         return;
     }
     if (result->cancelled) {
         return;
     }
-    core_job_.reset();
-    pending_core_result_ = std::move(result);
-    pending_core_prepared_ = std::move(prepared);
+    d_func()->core_job_.reset();
+    d_func()->pending_core_result_ = std::move(result);
+    d_func()->pending_core_prepared_ = std::move(prepared);
 
-    const MdViewCoreStats& stats = pending_core_result_->stats;
-    pending_timings_.parse_ms = stats.parse_ms;
-    pending_timings_.collect_ms = stats.collect_ms;
-    pending_timings_.worker_ms = stats.worker_ms;
-    pending_timings_.worker_max_ms = 0;
-    pending_timings_.assemble_ms = stats.assemble_ms;
+    const MdViewCoreStats& stats = d_func()->pending_core_result_->stats;
+    d_func()->pending_timings_.parse_ms = stats.parse_ms;
+    d_func()->pending_timings_.collect_ms = stats.collect_ms;
+    d_func()->pending_timings_.worker_ms = stats.worker_ms;
+    d_func()->pending_timings_.worker_max_ms = 0;
+    d_func()->pending_timings_.assemble_ms = stats.assemble_ms;
 
-    MarkdownRenderContextState& state = MarkdownRenderContextAccess::State(*context_);
+    MarkdownRenderContextState& state = MarkdownRenderContextAccess::State(*d_func()->context_);
     const int highlight_tasks = qMax(0, stats.worker_tasks - stats.formulas - stats.mermaid_blocks);
     state.highlight_stats.renders += highlight_tasks;
-    state.formula_stats.renders += qMax(0, stats.formulas - pending_core_prepared_->formula_disk_hits);
-    state.mermaid_stats.renders += qMax(0, stats.mermaid_blocks - pending_core_prepared_->mermaid_disk_hits);
-    state.formula_stats.disk_cache_hits += pending_core_prepared_->formula_disk_hits;
-    state.mermaid_stats.disk_cache_hits += pending_core_prepared_->mermaid_disk_hits;
-    state.formula_stats.failures += pending_core_prepared_->formula_failures;
-    state.mermaid_stats.failures += pending_core_prepared_->mermaid_failures;
-    state.image_stats.image_cache_misses += pending_core_prepared_->assets.size();
-    state.image_stats.image_cache_hits += pending_core_prepared_->disk_hits;
+    state.formula_stats.renders += qMax(0, stats.formulas - d_func()->pending_core_prepared_->formula_disk_hits);
+    state.mermaid_stats.renders += qMax(0, stats.mermaid_blocks - d_func()->pending_core_prepared_->mermaid_disk_hits);
+    state.formula_stats.disk_cache_hits += d_func()->pending_core_prepared_->formula_disk_hits;
+    state.mermaid_stats.disk_cache_hits += d_func()->pending_core_prepared_->mermaid_disk_hits;
+    state.formula_stats.failures += d_func()->pending_core_prepared_->formula_failures;
+    state.mermaid_stats.failures += d_func()->pending_core_prepared_->mermaid_failures;
+    state.image_stats.image_cache_misses += d_func()->pending_core_prepared_->assets.size();
+    state.image_stats.image_cache_hits += d_func()->pending_core_prepared_->disk_hits;
     if (stats.worker_tasks > 0) {
-        highlight_engine_status_.loaded = true;
+        d_func()->highlight_engine_status_.loaded = true;
     }
     if (stats.formulas > 0) {
-        formula_engine_status_.loaded = true;
+        d_func()->formula_engine_status_.loaded = true;
     }
     if (stats.mermaid_blocks > 0) {
-        mermaid_engine_status_.loaded = true;
+        d_func()->mermaid_engine_status_.loaded = true;
     }
 
     CommitRender(request_id);
 }
 
 void QtMarkdownView::CommitRender(quint64 request_id) {
-    if (request_id != active_request_id_ || !rendering_ || pending_core_result_ == nullptr ||
-        pending_core_prepared_ == nullptr) {
+    if (request_id != d_func()->active_request_id_ || !d_func()->rendering_ ||
+        d_func()->pending_core_result_ == nullptr || d_func()->pending_core_prepared_ == nullptr) {
         return;
     }
-    const MdViewCoreResult& result = *pending_core_result_;
+    const MdViewCoreResult& result = *d_func()->pending_core_result_;
 
     QHash<QString, QString> code_blocks;
     for (const MdViewCoreCodeBlock& block : result.code_blocks) {
@@ -1416,75 +1582,75 @@ void QtMarkdownView::CommitRender(quint64 request_id) {
     }
     QHash<QString, PinnedImage> pixmaps;
     QHash<QString, MarkdownImageInfo> image_info;
-    for (const MdViewPreparedAsset& asset : pending_core_prepared_->assets) {
+    for (const MdViewPreparedAsset& asset : d_func()->pending_core_prepared_->assets) {
         pixmaps.insert(asset.token, PinnedImage{QPixmap::fromImage(asset.image), asset.png});
         image_info.insert(asset.token, asset.info);
     }
 
-    const QString final_html = WrapDocument(pending_core_prepared_->body_html, CssForTheme(theme_));
+    const QString final_html = WrapDocument(d_func()->pending_core_prepared_->body_html, CssForTheme(d_func()->theme_));
 
-    document_stats_.source_chars = markdown_.size();
-    document_stats_.html_chars = final_html.size();
-    document_stats_.headings = outline.size();
-    document_stats_.code_blocks = result.code_blocks.size();
-    document_stats_.formulas = result.stats.formulas;
-    document_stats_.mermaid_blocks = result.stats.mermaid_blocks;
+    d_func()->document_stats_.source_chars = d_func()->markdown_.size();
+    d_func()->document_stats_.html_chars = final_html.size();
+    d_func()->document_stats_.headings = outline.size();
+    d_func()->document_stats_.code_blocks = result.code_blocks.size();
+    d_func()->document_stats_.formulas = result.stats.formulas;
+    d_func()->document_stats_.mermaid_blocks = result.stats.mermaid_blocks;
 
-    const MarkdownDiagnostics diagnostics = context_->diagnostics();
+    const MarkdownDiagnostics diagnostics = d_func()->context_->diagnostics();
     if (diagnostics.trace) {
         TraceRender(diagnostics, QStringLiteral("render %1: source=%2 chars, html=%3 chars")
                                      .arg(request_id)
-                                     .arg(markdown_.size())
+                                     .arg(d_func()->markdown_.size())
                                      .arg(final_html.size()));
     }
     if (DumpEnabled(diagnostics, QStringLiteral("apply/source.md"))) {
-        const int index = ++dump_apply_index_;
-        DumpRenderArtifact(diagnostics, QStringLiteral("apply/%1-source.md").arg(index), markdown_.toUtf8());
+        const int index = ++d_func()->dump_apply_index_;
+        DumpRenderArtifact(diagnostics, QStringLiteral("apply/%1-source.md").arg(index), d_func()->markdown_.toUtf8());
         DumpRenderArtifact(diagnostics, QStringLiteral("apply/%1-final.html").arg(index), final_html.toUtf8());
     }
 
     // 先 setUrl 再 setHtml：setHtml 会立刻渲染，顺序反了首帧的相对图片与相对
     // 链接会按错误的基准解析
-    html_->setUrl(BaseUrlForDir(base_dir_));
-    code_blocks_ = std::move(code_blocks);
-    heading_ids_ = std::move(heading_ids);
-    outline_ = std::move(outline);
-    blocks_ = std::move(blocks);
-    document_pixmaps_ = std::move(pixmaps);
-    image_info_ = std::move(image_info);
-    committed_file_ = current_file_;
-    committed_base_dir_ = base_dir_;
-    committed_markdown_ = markdown_;
-    committed_html_ = final_html;
-    has_committed_ = !markdown_.isEmpty() || !current_file_.isEmpty();
-    placeholder_visible_ = false;
-    placeholder_scroll_ = 0;
-    zoom_timer_->stop();
-    html_->setZoomFactorWithoutRender(zoom_);
+    d_func()->html_->setUrl(BaseUrlForDir(d_func()->base_dir_));
+    d_func()->code_blocks_ = std::move(code_blocks);
+    d_func()->heading_ids_ = std::move(heading_ids);
+    d_func()->outline_ = std::move(outline);
+    d_func()->blocks_ = std::move(blocks);
+    d_func()->document_pixmaps_ = std::move(pixmaps);
+    d_func()->image_info_ = std::move(image_info);
+    d_func()->committed_file_ = d_func()->current_file_;
+    d_func()->committed_base_dir_ = d_func()->base_dir_;
+    d_func()->committed_markdown_ = d_func()->markdown_;
+    d_func()->committed_html_ = final_html;
+    d_func()->has_committed_ = !d_func()->markdown_.isEmpty() || !d_func()->current_file_.isEmpty();
+    d_func()->placeholder_visible_ = false;
+    d_func()->placeholder_scroll_ = 0;
+    d_func()->zoom_timer_->stop();
+    d_func()->html_->setZoomFactorWithoutRender(d_func()->zoom_);
     QElapsedTimer layout_clock;
     layout_clock.start();
-    html_->setHtml(final_html);
-    pending_timings_.layout_ms = layout_clock.elapsed();
-    if (pending_scroll_.has_value()) {
-        html_->verticalScrollBar()->setValue(*pending_scroll_);
+    d_func()->html_->setHtml(final_html);
+    d_func()->pending_timings_.layout_ms = layout_clock.elapsed();
+    if (d_func()->pending_scroll_.has_value()) {
+        d_func()->html_->verticalScrollBar()->setValue(*d_func()->pending_scroll_);
     }
-    const int scroll = html_->verticalScrollBar()->value();
-    pending_timings_.total_ms = request_clock_.isValid() ? request_clock_.elapsed() : 0;
-    last_render_timings_ = pending_timings_;
-    ++render_history_.requests_finished;
+    const int scroll = d_func()->html_->verticalScrollBar()->value();
+    d_func()->pending_timings_.total_ms = d_func()->request_clock_.isValid() ? d_func()->request_clock_.elapsed() : 0;
+    d_func()->last_render_timings_ = d_func()->pending_timings_;
+    ++d_func()->render_history_.requests_finished;
     InvalidateAnchorYCache();
-    rendering_ = false;
-    active_request_id_ = 0;
-    pending_core_result_.reset();
-    pending_core_prepared_.reset();
-    pending_total_ = 0;
-    pending_completed_ = 0;
-    pending_in_flight_ = 0;
-    const bool notify_reload = pending_notify_reload_;
-    const bool notify_viewport = pending_notify_viewport_;
-    pending_notify_reload_ = false;
-    pending_notify_viewport_ = false;
-    pending_scroll_.reset();
+    d_func()->rendering_ = false;
+    d_func()->active_request_id_ = 0;
+    d_func()->pending_core_result_.reset();
+    d_func()->pending_core_prepared_.reset();
+    d_func()->pending_total_ = 0;
+    d_func()->pending_completed_ = 0;
+    d_func()->pending_in_flight_ = 0;
+    const bool notify_reload = d_func()->pending_notify_reload_;
+    const bool notify_viewport = d_func()->pending_notify_viewport_;
+    d_func()->pending_notify_reload_ = false;
+    d_func()->pending_notify_viewport_ = false;
+    d_func()->pending_scroll_.reset();
 
     const QPointer<QtMarkdownView> guard(this);
     emit outlineChanged();
@@ -1511,64 +1677,64 @@ void QtMarkdownView::CommitRender(quint64 request_id) {
 }
 
 void QtMarkdownView::CancelPendingRender() {
-    if (active_request_id_ != 0) {
-        ++render_history_.requests_cancelled;
-        if (core_job_) {
-            core_job_->Cancel();
+    if (d_func()->active_request_id_ != 0) {
+        ++d_func()->render_history_.requests_cancelled;
+        if (d_func()->core_job_) {
+            d_func()->core_job_->Cancel();
         }
     }
-    core_job_.reset();
-    ++render_request_id_;
-    active_request_id_ = 0;
-    rendering_ = false;
-    pending_notify_reload_ = false;
-    pending_notify_viewport_ = false;
-    pending_scroll_.reset();
-    pending_core_result_.reset();
-    pending_core_prepared_.reset();
-    pending_total_ = 0;
-    pending_completed_ = 0;
-    pending_in_flight_ = 0;
+    d_func()->core_job_.reset();
+    ++d_func()->render_request_id_;
+    d_func()->active_request_id_ = 0;
+    d_func()->rendering_ = false;
+    d_func()->pending_notify_reload_ = false;
+    d_func()->pending_notify_viewport_ = false;
+    d_func()->pending_scroll_.reset();
+    d_func()->pending_core_result_.reset();
+    d_func()->pending_core_prepared_.reset();
+    d_func()->pending_total_ = 0;
+    d_func()->pending_completed_ = 0;
+    d_func()->pending_in_flight_ = 0;
     // 回滚到屏幕上仍显示的已提交代，避免下一次 Reapply/热重载把取消的
     // 待提交文档又拉回来
-    markdown_ = committed_markdown_;
-    current_file_ = committed_file_;
-    base_dir_ = committed_base_dir_;
+    d_func()->markdown_ = d_func()->committed_markdown_;
+    d_func()->current_file_ = d_func()->committed_file_;
+    d_func()->base_dir_ = d_func()->committed_base_dir_;
     WatchCurrentFile();
     // 占位页盖住了已提交文档：取消时把屏幕也一起回滚
-    if (placeholder_visible_) {
-        placeholder_visible_ = false;
-        zoom_timer_->stop();
-        html_->setZoomFactorWithoutRender(zoom_);
-        html_->setUrl(BaseUrlForDir(committed_base_dir_));
-        html_->setHtml(committed_html_);
-        html_->verticalScrollBar()->setValue(placeholder_scroll_);
-        placeholder_scroll_ = 0;
+    if (d_func()->placeholder_visible_) {
+        d_func()->placeholder_visible_ = false;
+        d_func()->zoom_timer_->stop();
+        d_func()->html_->setZoomFactorWithoutRender(d_func()->zoom_);
+        d_func()->html_->setUrl(BaseUrlForDir(d_func()->committed_base_dir_));
+        d_func()->html_->setHtml(d_func()->committed_html_);
+        d_func()->html_->verticalScrollBar()->setValue(d_func()->placeholder_scroll_);
+        d_func()->placeholder_scroll_ = 0;
     }
 }
 
 void QtMarkdownView::ShowMessage(const QString& text) {
     // 错误页是新的已提交状态：旧文档的 copy/锚点/大纲不能继续指向看不见的页
-    const bool had_outline = !outline_.isEmpty();
-    committed_markdown_.clear();
-    committed_file_.clear();
-    committed_base_dir_.clear();
-    committed_html_.clear();
-    has_committed_ = false;
-    placeholder_visible_ = false;
-    placeholder_scroll_ = 0;
-    code_blocks_.clear();
-    heading_ids_.clear();
-    outline_.clear();
-    blocks_.clear();
-    document_pixmaps_.clear();
-    image_info_.clear();
+    const bool had_outline = !d_func()->outline_.isEmpty();
+    d_func()->committed_markdown_.clear();
+    d_func()->committed_file_.clear();
+    d_func()->committed_base_dir_.clear();
+    d_func()->committed_html_.clear();
+    d_func()->has_committed_ = false;
+    d_func()->placeholder_visible_ = false;
+    d_func()->placeholder_scroll_ = 0;
+    d_func()->code_blocks_.clear();
+    d_func()->heading_ids_.clear();
+    d_func()->outline_.clear();
+    d_func()->blocks_.clear();
+    d_func()->document_pixmaps_.clear();
+    d_func()->image_info_.clear();
     InvalidateAnchorYCache();
     // 错误页同样走 setHtml：先落地挂起缩放，避免先按旧缩放排一次
-    zoom_timer_->stop();
-    html_->setZoomFactorWithoutRender(zoom_);
-    html_->setHtml(
-        WrapDocument(QStringLiteral("<p class=\"error\">%1</p>").arg(text.toHtmlEscaped()), CssForTheme(theme_)));
+    d_func()->zoom_timer_->stop();
+    d_func()->html_->setZoomFactorWithoutRender(d_func()->zoom_);
+    d_func()->html_->setHtml(WrapDocument(QStringLiteral("<p class=\"error\">%1</p>").arg(text.toHtmlEscaped()),
+                                          CssForTheme(d_func()->theme_)));
     if (had_outline) {
         emit outlineChanged();
     }
@@ -1577,46 +1743,46 @@ void QtMarkdownView::ShowMessage(const QString& text) {
 
 void QtMarkdownView::ClearDocument() {
     CancelPendingRender();
-    markdown_.clear();
-    base_dir_.clear();
-    current_file_.clear();
-    // 已提交的 code_blocks_/heading_ids_/outline_/pixmap 保持到下一代替换：
+    d_func()->markdown_.clear();
+    d_func()->base_dir_.clear();
+    d_func()->current_file_.clear();
+    // 已提交的 d_func()->code_blocks_/d_func()->heading_ids_/d_func()->outline_/pixmap 保持到下一代替换：
     // 旧 HTML 还在屏幕上，copy:/锚点/图片必须继续可用
-    reload_attempts_ = 0;
-    if (reload_timer_ != nullptr) {
-        reload_timer_->stop();
+    d_func()->reload_attempts_ = 0;
+    if (d_func()->reload_timer_ != nullptr) {
+        d_func()->reload_timer_->stop();
     }
-    if (watcher_ != nullptr && !watcher_->files().isEmpty()) {
-        watcher_->removePaths(watcher_->files());
+    if (d_func()->watcher_ != nullptr && !d_func()->watcher_->files().isEmpty()) {
+        d_func()->watcher_->removePaths(d_func()->watcher_->files());
     }
 }
 
 void QtMarkdownView::WatchCurrentFile() {
-    if (watcher_ == nullptr) {
+    if (d_func()->watcher_ == nullptr) {
         return;
     }
-    if (!watcher_->files().isEmpty()) {
-        watcher_->removePaths(watcher_->files());
+    if (!d_func()->watcher_->files().isEmpty()) {
+        d_func()->watcher_->removePaths(d_func()->watcher_->files());
     }
-    if (!current_file_.isEmpty() && !watcher_->addPath(current_file_)) {
+    if (!d_func()->current_file_.isEmpty() && !d_func()->watcher_->addPath(d_func()->current_file_)) {
         // 监视不上（文件不存在、或系统 inotify/watch 名额满了）就等于没有热重载，
         // 说一声比静默失效强
-        emit loadFailed(current_file_, QStringLiteral("无法监视文件变化，热重载不可用"));
+        emit loadFailed(d_func()->current_file_, QStringLiteral("无法监视文件变化，热重载不可用"));
     }
 }
 
 void QtMarkdownView::OnFileChanged() {
-    if (current_file_.isEmpty()) {
+    if (d_func()->current_file_.isEmpty()) {
         return;
     }
 
     // 编辑器保存常是"先删后建"，watcher 会因此丢掉这个文件；等它落盘再挂回去。
     // 单次延时重试在慢盘、大文件、改名保存的编辑器上会扑空，而扑空之后就再没有
     // 任何机会挂回去（热重载从此静默失效），所以这里是有界轮询
-    if (watcher_ != nullptr && !watcher_->files().contains(current_file_)) {
-        if (!reload_timer_->isActive()) {
-            reload_attempts_ = 0;
-            reload_timer_->start();
+    if (d_func()->watcher_ != nullptr && !d_func()->watcher_->files().contains(d_func()->current_file_)) {
+        if (!d_func()->reload_timer_->isActive()) {
+            d_func()->reload_attempts_ = 0;
+            d_func()->reload_timer_->start();
         }
         return;
     }
@@ -1624,29 +1790,29 @@ void QtMarkdownView::OnFileChanged() {
     // 重载读不到内容时保留原样，免得存盘的一瞬间看到空白页。滚动位置也留着：
     // 一次保存就把人弹回页首，看长文档时很难受
     QString text;
-    if (!ReadMarkdownFile(current_file_, &text)) {
-        emit loadFailed(current_file_, QStringLiteral("重载失败，保留原内容"));
+    if (!ReadMarkdownFile(d_func()->current_file_, &text)) {
+        emit loadFailed(d_func()->current_file_, QStringLiteral("重载失败，保留原内容"));
         return;
     }
-    markdown_ = text;
+    d_func()->markdown_ = text;
     ApplyDocument(true, true);
 }
 
 void QtMarkdownView::OnReloadTick() {
-    if (current_file_.isEmpty()) {
-        reload_timer_->stop();
+    if (d_func()->current_file_.isEmpty()) {
+        d_func()->reload_timer_->stop();
         return;
     }
-    if (QFile::exists(current_file_)) {
-        reload_timer_->stop();
-        reload_notify_on_load_ = true;
-        if (!LoadFile(current_file_)) {
-            reload_notify_on_load_ = false;
+    if (QFile::exists(d_func()->current_file_)) {
+        d_func()->reload_timer_->stop();
+        d_func()->reload_notify_on_load_ = true;
+        if (!LoadFile(d_func()->current_file_)) {
+            d_func()->reload_notify_on_load_ = false;
         }
         return;
     }
-    if (++reload_attempts_ >= kReloadMaxAttempts) {
-        reload_timer_->stop();
-        emit loadFailed(current_file_, QStringLiteral("文件已不在，停止监视"));
+    if (++d_func()->reload_attempts_ >= kReloadMaxAttempts) {
+        d_func()->reload_timer_->stop();
+        emit loadFailed(d_func()->current_file_, QStringLiteral("文件已不在，停止监视"));
     }
 }

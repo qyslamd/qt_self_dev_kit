@@ -1,6 +1,7 @@
 #ifndef QWIDGET_NEW_UI_TOUR_TOUR_CONTROLLER_H_
 #define QWIDGET_NEW_UI_TOUR_TOUR_CONTROLLER_H_
 
+#include "qt_self_dev_kit_export.h"
 #include "tour_catalog.h"
 
 #include <QObject>
@@ -10,7 +11,7 @@ class TourOverlay;
 
 // 引导流程控制器：持有全部主题/步骤，驱动演示层（遮罩 + 高亮 + 气泡）
 // 前进/后退/跳过，并把状态通过信号暴露给宿主。
-class TourController : public QObject {
+class QT_SELF_DEV_KIT_API TourController : public QObject {
     Q_OBJECT
 
 public:

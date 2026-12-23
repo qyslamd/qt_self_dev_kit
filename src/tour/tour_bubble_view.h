@@ -1,6 +1,7 @@
 #ifndef QWIDGET_NEW_UI_TOUR_TOUR_BUBBLE_VIEW_H_
 #define QWIDGET_NEW_UI_TOUR_TOUR_BUBBLE_VIEW_H_
 
+#include "qt_self_dev_kit_export.h"
 #include "tour_bubble_placer.h"
 
 #include <QWidget>
@@ -18,7 +19,7 @@ class TourCountdown;
 //
 // 只管"气泡自己"：什么时候显示、挂在谁身上由 TourOverlay 定；靶按次给
 // （见 followAnchor），还剩几秒问 TourCountdown（只读不持有）
-class TourBubbleView : public QWidget {
+class QT_SELF_DEV_KIT_API TourBubbleView : public QWidget {
     Q_OBJECT
 
 public:

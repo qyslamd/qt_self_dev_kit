@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_SHARED_PROGRESS_BAR_H_
 #define QWIDGET_NEW_UI_SHARED_PROGRESS_BAR_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QColor>
 #include <QProgressBar>
 
@@ -9,7 +11,7 @@ class QVariantAnimation;
 
 // 细长圆角进度条：数值变化用动画过渡，颜色默认取主题色。
 // 配色不写死在 QSS 里，换主题时靠调色板变化事件重绘。
-class ProgressBar : public QProgressBar {
+class QT_SELF_DEV_KIT_API ProgressBar : public QProgressBar {
     Q_OBJECT
     Q_PROPERTY(qreal animatedValue READ AnimatedValue WRITE SetAnimatedValue)
     Q_PROPERTY(bool useAnimation READ UseAnimation WRITE SetUseAnimation)
@@ -50,7 +52,7 @@ protected:
 };
 
 // 不确定进度条：两段圆角条按不同节奏循环滑过
-class IndeterminateProgressBar : public QProgressBar {
+class QT_SELF_DEV_KIT_API IndeterminateProgressBar : public QProgressBar {
     Q_OBJECT
     Q_PROPERTY(bool running READ IsRunning WRITE SetRunning)
     Q_PROPERTY(QColor barColor READ BarColor WRITE SetBarColor)
@@ -79,7 +81,7 @@ private:
 };
 
 // 环形进度：轨道 + 圆头进度弧，可选中心百分比文字
-class ProgressRing : public ProgressBar {
+class QT_SELF_DEV_KIT_API ProgressRing : public ProgressBar {
     Q_OBJECT
     Q_PROPERTY(int strokeWidth READ StrokeWidth WRITE SetStrokeWidth)
     Q_PROPERTY(bool showText READ ShowText WRITE SetShowText)
@@ -102,7 +104,7 @@ private:
 };
 
 // 不确定环形进度：一段弧绕圈旋转并伸缩
-class IndeterminateProgressRing : public QProgressBar {
+class QT_SELF_DEV_KIT_API IndeterminateProgressRing : public QProgressBar {
     Q_OBJECT
     Q_PROPERTY(bool running READ IsRunning WRITE SetRunning)
     Q_PROPERTY(int strokeWidth READ StrokeWidth WRITE SetStrokeWidth)

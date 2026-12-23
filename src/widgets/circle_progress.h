@@ -1,13 +1,14 @@
 #ifndef QWIDGET_NEW_UI_SHARED_CIRCLE_PROGRESS_H_
 #define QWIDGET_NEW_UI_SHARED_CIRCLE_PROGRESS_H_
 
+#include "qt_self_dev_kit_export.h"
 #include "widgets/progress_base.h"
 
 #include <QColor>
 
 // 圆环进度条：底轨 + 圆头弧线 + 居中百分比文字。
 // 忙碌态下一段约 90° 的弧沿圆周扫掠，不画文字。
-class CircleProgress : public ProgressBase {
+class QT_SELF_DEV_KIT_API CircleProgress : public ProgressBase {
     Q_OBJECT
     Q_PROPERTY(int lineWidth READ LineWidth WRITE SetLineWidth)
     Q_PROPERTY(QColor color READ Color WRITE SetColor)

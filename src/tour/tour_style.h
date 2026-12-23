@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_TOUR_TOUR_STYLE_H_
 #define QWIDGET_NEW_UI_TOUR_TOUR_STYLE_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QString>
 #include <functional>
 
@@ -8,7 +10,7 @@
 // 样式是应用级共享的：实操模式下气泡会被 reparent 到顶层，挂在页面上的样式
 // 盖不到它。宿主应把 styleSheet() 的模板并入自己的应用样式表，再用自己的
 // 令牌替换（setTokenReplacer）——这样主题切换时宿主重套样式表即可一起刷新。
-class TourStyle {
+class QT_SELF_DEV_KIT_API TourStyle {
 public:
     using TokenReplacer = std::function<QString(const QString&)>;
 

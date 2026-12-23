@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_HOVER_BUTTON_H_
 #define QWIDGET_NEW_UI_HOVER_BUTTON_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QAbstractButton>
 #include <QColor>
 #include <QIcon>
@@ -9,7 +11,7 @@ class QPropertyAnimation;
 
 // 自绘按钮：hover 时文字右滑淡出、accent 覆盖层淡入、右侧出现箭头。
 // QSS 表达不了这种过渡，所以走 QPainter；配色默认从 QPalette 取。
-class HoverButton : public QAbstractButton {
+class QT_SELF_DEV_KIT_API HoverButton : public QAbstractButton {
     Q_OBJECT
     Q_PROPERTY(qreal hoverProgress READ HoverProgress WRITE SetHoverProgress)
 public:

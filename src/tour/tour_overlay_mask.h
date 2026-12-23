@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_TOUR_TOUR_OVERLAY_MASK_H_
 #define QWIDGET_NEW_UI_TOUR_TOUR_OVERLAY_MASK_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QList>
 #include <QObject>
 #include <QPixmap>
@@ -13,7 +15,7 @@ class QVariantAnimation;
 //
 // "高亮在哪儿"只有这一类持有：Highlight 是**要去的地方**，shown_anchor_ 是
 // **此刻显示中的框**（动画的输出）。画什么、命不命中都在这里收口
-class TourOverlayMask : public QObject {
+class QT_SELF_DEV_KIT_API TourOverlayMask : public QObject {
     Q_OBJECT
 
 public:

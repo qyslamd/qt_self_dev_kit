@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_SHARED_MD3_PALETTE_H_
 #define QWIDGET_NEW_UI_SHARED_MD3_PALETTE_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QColor>
 #include <QString>
 
@@ -108,7 +110,7 @@ struct Md3Palette {
 };
 
 // 以 accent 作为 MD3 source color 生成完整配色；contrast_level 对应 MD3 对比度档位。
-Md3Palette ResolveMd3Palette(const QString& accent_hex, bool dark, double contrast_level = 0.0);
+QT_SELF_DEV_KIT_API Md3Palette ResolveMd3Palette(const QString& accent_hex, bool dark, double contrast_level = 0.0);
 
 }  // namespace theme_style
 

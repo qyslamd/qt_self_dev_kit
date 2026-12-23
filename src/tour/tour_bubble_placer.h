@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_TOUR_TOUR_BUBBLE_PLACER_H_
 #define QWIDGET_NEW_UI_TOUR_TOUR_BUBBLE_PLACER_H_
 
+#include "qt_self_dev_kit_export.h"
+
 #include <QPoint>
 #include <QRect>
 #include <QSize>
@@ -31,6 +33,7 @@ constexpr int kBubbleClampMargin = 20;
 //
 // `gap` 是气泡与目标之间留的缝，**由调用方给**：它跟着布局边距走，写死在这里
 // 就会与布局脱钩。判定缝是这一处自己的口径，见 .cpp
-BubblePlacement PlaceBubble(const QRect& anchor, const QSize& bubble, const QSize& viewport, int gap);
+QT_SELF_DEV_KIT_API BubblePlacement PlaceBubble(const QRect& anchor, const QSize& bubble, const QSize& viewport,
+                                                int gap);
 
 #endif  // QWIDGET_NEW_UI_TOUR_TOUR_BUBBLE_PLACER_H_
