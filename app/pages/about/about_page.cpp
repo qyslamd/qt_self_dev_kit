@@ -135,7 +135,7 @@ QWidget* AboutPage::CreateHeader() {
     version_row->addStretch(1);
     text->addLayout(version_row);
 
-    auto* desc = new QLabel(QStringLiteral("qwidget_new_ui 桌面应用与控件实验室。Qt5 + CMake + QWindowKit，"
+    auto* desc = new QLabel(QStringLiteral("qsdk_gallery 桌面应用与控件实验室。Qt5 + CMake + QWindowKit，"
                                            "提供无边框主题窗口、控件展示、应用内文档与内嵌 funq UI 测试。"),
                             header);
     desc->setObjectName(QStringLiteral("about-description"));

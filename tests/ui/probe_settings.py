@@ -95,7 +95,7 @@ check(wait_for(lambda: client.widget(alias="settings_stack").properties().get("c
       "没有切到配置分类")
 time.sleep(0.25)
 path_text = client.widget(alias="config_path_label").properties().get("text", "")
-check("配置文件：" in path_text and path_text.endswith("qwidget_new_ui.ini"),
+check("配置文件：" in path_text and path_text.endswith("qsdk_gallery.ini"),
       "配置路径标签不对: %s" % path_text)
 config_path = path_text.split("：", 1)[1].strip()
 check(os.path.isfile(config_path), "配置文件不存在: %s" % config_path)
@@ -362,12 +362,12 @@ time.sleep(0.25)
 funq_switch = client.widget(alias="settings_funq_enabled", wait_active=False)
 port_spin = client.widget(alias="settings_funq_port", wait_active=False)
 check(funq_switch.properties().get("enabled") is False,
-      "QWIDGET_FUNQ 接管时调试开关应置灰")
+      "QSDK_FUNQ 接管时调试开关应置灰")
 check(funq_switch.properties().get("checked") is True,
-      "QWIDGET_FUNQ=1 时调试开关应显示为选中")
-check("QWIDGET_FUNQ" in funq_switch.properties().get("toolTip", ""),
+      "QSDK_FUNQ=1 时调试开关应显示为选中")
+check("QSDK_FUNQ" in funq_switch.properties().get("toolTip", ""),
       "调试开关提示未说明环境变量接管")
-env_port = int(os.environ.get("QWIDGET_FUNQ_PORT", "0") or 0)
+env_port = int(os.environ.get("QSDK_FUNQ_PORT", os.environ.get("QWIDGET_FUNQ_PORT", "0")) or 0)
 if env_port > 0:
     check(port_spin.properties().get("enabled") is False, "环境变量指定端口时端口框应置灰")
     check(int(port_spin.properties().get("value")) == env_port,

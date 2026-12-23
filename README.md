@@ -1,8 +1,44 @@
-# qwidget_new_ui
+# qt-self-dev-kit
 
 [![Windows CI](https://github.com/qyslamd/qwidget-new-ui/actions/workflows/windows-ci.yml/badge.svg?branch=main)](https://github.com/qyslamd/qwidget-new-ui/actions/workflows/windows-ci.yml)
 
-最小可 configure 的 Qt 5 项目骨架（Windows + MSVC + Ninja，主要在 MSVC2019 / Qt 5.15.2 上验证）。
+Qt 5 Widgets 自研控件与桌面框架集合，共享库产物为 `qt_self_dev_kit`（`qt_self_dev_kit.dll`），
+产品应用为 `qsdk_gallery`（`qsdk_gallery.exe`）。当前主要在 Windows + MSVC + Ninja +
+Qt 5.15.2 上验证。
+
+## 目录
+
+| 路径 | 用途 |
+| --- | --- |
+| `src/` | 共享库源码：`core/config`、`theme`、`widgets`、`shell`、`tour`、`qt_markdown_view`、`funq_embed`、`resources` |
+| `app/` | 产品应用：入口、窗口、页面、`config`、`theme`、`util`、`resources` |
+| `tests/` | C++ 单元测试与 funq UI 探针 |
+| `3rdparty/` | 三方库归档、补丁；解压产物不入库 |
+| `cmake/` | CMake 模块与模板 |
+| `docs/` | 文档：guide / lesson / plan / spec |
+| `temp/` | 临时文件，不入库 |
+| `dist/` | 打包产物，不入库 |
+
+## 共享库
+
+- CMake 目标：`qt_self_dev_kit`，别名 `qt_self_dev_kit::core`
+- 产物：`bin/qt_self_dev_kit.dll` 与 `lib/qt_self_dev_kit.lib`
+- 导出宏：`QT_SELF_DEV_KIT_API`（库内定义 `QT_SELF_DEV_KIT_LIBRARY`）
+- 公开头沿用 `src/` 下前缀：`config/`、`theme/`、`widgets/`、`shell/`、`tour/`、
+  `qt_markdown_view/`、`funq_embed/`
+- `funq_embed`、`tour`、`qt_markdown_view` 都编入共享库，不再单独产出静态库
+- 基础 QSS（`src/resources/styles/base`）、通用图标和 `window-bar` 资源由库提供；
+  `app.qss`、页面图标、字体、文档和 `app.rc` 由应用提供
+
+应用侧只需要：
+
+```cmake
+target_link_libraries(qsdk_gallery PRIVATE qt_self_dev_kit)
+```
+
+库内状态复杂类使用 PIMPL / d-pointer（`ConfigManager`、`MainWindowBase`、`TitleBar`、
+`TooltipBubble`、`TourOverlay`、`QtMarkdownView` 等），头文件不暴露实现数据成员；
+不承诺近期稳定二进制 ABI。
 
 ## 构建
 
@@ -10,10 +46,11 @@
 build.bat                :: x64 debug
 build.bat x64 release
 build.bat x86 debug -j 4
+build.bat -a x86 -t relwithdebinfo -j 8
 build.bat -h
 ```
 
-产物在 `build/msvc2019-ninja-<arch>-<type>/`，可执行文件 `bin/`，静态库 `lib/`。
+产物在 `build/msvc2019-ninja-<arch>-<type>/`，可执行文件在 `bin/`，导入库在 `lib/`。
 
 ## 依赖
 
@@ -53,14 +90,23 @@ QWK 主题兜底），不代表已完成适配。
 `QSyntaxHighlighter` 做 CSS 高亮，不引入第三方编辑器。exe 的图标、版本信息与清单由生成的
 `app.rc` 携带，见 `docs/guide/windows-rc-icon.md`。
 
+## 配置与命令行
+
+- 命令行：`--config <file>`、`--set key=value` / `--set=key=value`（应用层解析）
+- 环境变量：`QSDK_FUNQ`、`QSDK_FUNQ_PORT`（兼容旧名 `QWIDGET_FUNQ`、`QWIDGET_FUNQ_PORT`）；
+  库主题入口仍支持 `QWIDGET_THEME`、`QWIDGET_ACCENT`
+- 应用名改为 `qsdk_gallery` 后，首次启动会把旧 `qwidget_new_ui` 的默认 INI 复制到新路径
+
+详见 `docs/guide/config.md`。
+
 ## 测试
 
 ```bat
 :: 单元测试 + 内嵌 funq 的 UI 测试（funq_smoke / funq_guide / funq_toolbox / funq_toast 等）
-ctest --test-dir build/msvc2019-ninja-x86-debug --output-on-failure
+ctest --test-dir build/msvc2019-ninja-x86-relwithdebinfo --output-on-failure
 
 :: 只跑 UI 冒烟
-ctest --test-dir build/msvc2019-ninja-x86-debug -R funq_smoke --output-on-failure
+ctest --test-dir build/msvc2019-ninja-x86-relwithdebinfo -R funq_smoke --output-on-failure
 
 :: 手动起程序 + 跑探针（调试用）
 python tests/ui/funq_app.py --probe tests/ui/probe_smoke.py
@@ -81,25 +127,14 @@ funq 的目标别名表在 `tests/ui/funq_target.alias`，探针用 `client.widg
 PowerShell 窗口，第一条起程序、等窗口出来之后第二条跑探针：
 
 ```powershell
-$env:QWIDGET_FUNQ="1"; $env:QWIDGET_FUNQ_PORT="9001"; & "D:\trae_workspace\qwidget-new-ui\build\msvc2019-ninja-x86-debug\bin\run_qwidget_new_ui.bat"
+$env:QSDK_FUNQ="1"; $env:QSDK_FUNQ_PORT="9001"; & "D:\trae_workspace\qwidget-new-ui\build\msvc2019-ninja-x86-debug\bin\run_qsdk_gallery.bat"
 ```
 
 ```powershell
-$env:QWIDGET_FUNQ_PORT="9001"; python "D:\trae_workspace\qwidget-new-ui\tests\ui\probe_demo.py" --port 9001 --delay-action 0.9
+$env:QSDK_FUNQ_PORT="9001"; python "D:\trae_workspace\qwidget-new-ui\tests\ui\probe_demo.py" --port 9001 --delay-action 0.9
 ```
 
 `--delay-action` 是动作之间的停顿（默认 0.9 秒，约等于一次点击涟漪），调小就快进。窗口别被挡住，涟漪和标签
 切换都在程序窗口里；控制台会逐步打印走到第几步，最后一行 `DEMO OK`。
 
-单元测试统一用 `cmake/test_helpers.cmake` 的 `add_unit_test(NAME ... SOURCES ...)` 注册：产物进 `build/tests`，自动链接 gtest 并注入 Qt 运行环境，`ENV "KEY=VALUE"` 可追加环境变量。
-
-## 目录
-
-| 路径 | 用途 |
-| --- | --- |
-| `3rdparty/` | 三方库归档、补丁；解压产物不入库 |
-| `cmake/` | CMake 模块与模板 |
-| `src/` | 源码（app / tests） |
-| `docs/` | 文档：guide / lesson / plan / spec |
-| `temp/` | 临时文件，不入库 |
-| `dist/` | 打包产物，不入库 |
+单元测试统一用 `cmake/test_helpers.cmake` 的 `add_unit_test(NAME ... SOURCES ...)` 注册：产物进 `build/tests`，自动链接 gtest 并注入 Qt 运行环境，`ENV "KEY=VALUE"` 可追加环境变量；Windows 下测试 `PATH` 会自动包含 `bin/` 以加载 `qt_self_dev_kit.dll`。

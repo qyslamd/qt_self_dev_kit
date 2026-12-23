@@ -6,7 +6,7 @@ message(STATUS "CMake ${CMAKE_VERSION} / generator ${CMAKE_GENERATOR}")
 # 项目
 #===============================================================================
 
-project(qwidget_new_ui
+project(qt_self_dev_kit
     VERSION 0.1.0
     LANGUAGES C CXX)
 

@@ -2,8 +2,10 @@
 
 ## 结论
 
-配置框架移植自 eph205 的 `src/app/core/config`：`QSettings(INI)` 后端 + 注册默认值 +
+配置框架移植自 eph205 的 `src/core/config`：`QSettings(INI)` 后端 + 注册默认值 +
 命令行一次性覆盖 + 变更信号。设置页把常用的几项做成了 UI，写入同一份配置。
+共享库只提供 `ConfigManager`、默认值注册与 override 能力；`--config`、`--set`、
+启动缩放和环境变量由 `app/config/` 处理。
 
 验证过的内容：
 
@@ -15,7 +17,8 @@
 
 ## 配置项
 
-定义在 `src/app/core/config/config_defs.h`：
+核心键定义在 `src/core/config/config_defs.h`；页面专属键（`docs/reader/*`）和应用启动键
+（`ui/scale_index`）定义在 `app/config/app_config_defs.h`，由 app 在启动时注册默认值：
 
 | 键 | 默认值 | 说明 |
 | --- | --- | --- |
@@ -35,23 +38,26 @@
 | `dev/pick_enabled` | `false` | 控件拾取模式（PICK）开关，即时生效；按住 Ctrl+Shift 左键点击控件，在控制台输出路径与属性 |
 
 配置文件默认在
-`%LOCALAPPDATA%/<组织名>/<应用名>/config/<应用名>.ini`，设置页「配置来源」里会
-显示实际路径。
+`%LOCALAPPDATA%/<组织名>/<应用名>/config/<应用名>.ini`（当前为 `qsdk_gallery`），设置页
+「配置来源」里会显示实际路径。首次启动若新配置不存在且旧应用名
+`qwidget_new_ui` 的默认配置存在，会先复制旧 INI 到新路径，避免改名后配置丢失。
 
 ## 命令行覆盖
 
 ```bat
-run_qwidget_new_ui.bat --set appearance/theme=dark
-run_qwidget_new_ui.bat --set=appearance/accent=#B91C1C
-run_qwidget_new_ui.bat --config D:\tmp\my.ini
+run_qsdk_gallery.bat --set appearance/theme=dark
+run_qsdk_gallery.bat --set=appearance/accent=#B91C1C
+run_qsdk_gallery.bat --config D:\tmp\my.ini
 ```
 
-- `--set key=value` / `--set=key=value`：只影响本次进程，不写配置文件
+- `--set key=value` / `--set=key=value`：只影响本次进程，不写配置文件；被覆盖的键在
+  本次进程内忽略 `set()`，避免外部驱动通过界面操作污染用户配置
 - `--config <file>`：整份配置改用指定 INI（ctest 的 funq 探针用它在 `temp/funq-config/` 下隔离测试配置）
 - 覆盖值在设置页「配置来源」里逐条列出
 
-环境变量也保留，优先级高于配置：`QWIDGET_THEME`、`QWIDGET_ACCENT`、
-`QWIDGET_FUNQ`、`QWIDGET_FUNQ_PORT`。测试脚本用环境变量，不改用户配置。
+环境变量也保留，优先级高于配置：`QWIDGET_THEME`、`QWIDGET_ACCENT`（库主题入口），
+`QSDK_FUNQ`、`QSDK_FUNQ_PORT`（应用；过渡期兼容旧名 `QWIDGET_FUNQ`、
+`QWIDGET_FUNQ_PORT`）。测试脚本用环境变量，不改用户配置。
 
 ## 设置页
 
@@ -102,7 +108,7 @@ run_qwidget_new_ui.bat --config D:\tmp\my.ini
 
 ## 重启提示（与 eph205 一致）
 
-改动 `kConfigRestartRequiredKeys` 里的任一键后，内容区顶部浮出提示条（排在调试
+改动 `app/config/app_config_defs.h` 里 `kConfigRestartRequiredKeys` 的任一键后，内容区顶部浮出提示条（排在调试
 提示之下）：
 
 - 文案「有设置需要重启才能生效」
@@ -127,12 +133,12 @@ objectName（`settingsRowBadge` / `restartHintBar` / `restartNowButton` /
   objectName 选择器覆盖底座
 - 两层都只有一份文件，深浅主题的差异全部由 MD3 角色令牌表达（`@md-primary*`、
   `@md-surface*`、`@md-on-surface*`、`@md-outline*` 等），由 `theme_style.cpp`
-  按主题替换；旧 `@accent-*` / `@base-*` 等只作为兼容别名保留。源文件在
-  `src/app/resources/styles/`，POST_BUILD 整体拷到 exe 旁的 `qss/` 下
+  按主题替换；旧 `@accent-*` / `@base-*` 等只作为兼容别名保留。基础样式源文件在
+  `src/resources/styles/base/`，产品样式在 `app/resources/styles/app.qss`，POST_BUILD
+  分别拷到 exe 旁的 `qss/base/` 与 `qss/app.qss`
 - **只改 QSS 不会触发拷贝**：拷贝挂在 exe 的 POST_BUILD 上，没有源码改动时
   `build.bat` 只会输出 "ninja: no work to do"，跑的仍是旧样式。要么动一下
-  任意源文件再编，要么手动执行
-  `cmake -E copy_directory src/app/resources/styles <构建目录>/bin/qss`
+  任意源文件再编，要么重新执行构建脚本
 
 ## 加一种标签外观
 

@@ -5,9 +5,9 @@
 exe 的图标、版本信息、应用清单都由一个生成出来的 `app.rc` 携带：
 
 - 模板：`cmake/template/app.rc.in`
-- 生成位置：构建目录 `src/app/app.rc`（`configure_file`，`@ONLY`）
-- 资源源文件：`src/app/resources/icons/app_icon.ico`、
-  `src/app/resources/app.manifest`
+- 生成位置：构建目录 `app/app.rc`（`configure_file`，`@ONLY`）
+- 资源源文件：`app/resources/icons/app_icon.ico`、
+  `app/resources/app.manifest`
 
 验证过的内容（x64 Debug）：
 
@@ -21,7 +21,7 @@ exe 的图标、版本信息、应用清单都由一个生成出来的 `app.rc` 
 | 文件 | 用途 |
 | --- | --- |
 | `resources/icons/app_icon.svg` | 256 设计稿（细版），关于页大图 |
-| `resources/icons/app_icon_small.svg` | 小尺寸简化版，标题栏与窗口图标 |
+| `src/resources/icons/app_icon_small.svg` | 小尺寸简化版，标题栏与窗口图标（库资源） |
 | `resources/icons/app_icon.ico` | 多尺寸图标，编进 exe |
 
 ICO 内含 16/20/24/32/40/48/64/128/256 九档。128 与 256 用 PNG 压缩

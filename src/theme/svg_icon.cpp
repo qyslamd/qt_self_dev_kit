@@ -58,7 +58,7 @@ QPixmap RenderPixmap(const QString& path, const QSize& logical_size, qreal dpr, 
     const qreal ratio = NormalizeDpr(dpr);
     const QSize device_size(qMax(1, qCeil(logical_size.width() * ratio)),
                             qMax(1, qCeil(logical_size.height() * ratio)));
-    const QString cache_key = QStringLiteral("qwidget_new_ui.svg/%1/%2x%3/%4/%5")
+    const QString cache_key = QStringLiteral("qt_self_dev_kit.svg/%1/%2x%3/%4/%5")
                                   .arg(path)
                                   .arg(device_size.width())
                                   .arg(device_size.height())
@@ -95,7 +95,7 @@ public:
     QIconEngine* clone() const override { return new SvgIconEngine(light_path_, dark_path_, tint_); }
 
     QString key() const override {
-        return QStringLiteral("qwidget_new_ui.svg/") + light_path_ + QLatin1Char('|') + dark_path_ + QLatin1Char('|') +
+        return QStringLiteral("qt_self_dev_kit.svg/") + light_path_ + QLatin1Char('|') + dark_path_ + QLatin1Char('|') +
                (tint_.isValid() ? QString::number(tint_.rgba(), 16) : QStringLiteral("orig"));
     }
 

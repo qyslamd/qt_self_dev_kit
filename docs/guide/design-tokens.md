@@ -11,7 +11,7 @@
 
 ## MD3 主题链
 
-- `src/app/shared/md3_palette.*`：用 `material-color-utilities` 的 HCT / `SchemeFidelity`
+- `src/theme/md3_palette.*`：用 `material-color-utilities` 的 HCT / `SchemeFidelity`
   从主题色（MD3 source color）生成 `Md3Palette`，包含全部 MD3 角色、`success` /
   `warning` 扩展角色、预合成 state layer 和固定暗色媒体角色。
 - `theme_style::ThemePalette` 的 `md3` 是唯一事实来源；旧的 `surface` /
@@ -23,7 +23,7 @@
 
 ## 表在哪
 
-`src/app/shared/design_tokens.h`，命名空间 `design_tokens`：
+`src/theme/design_tokens.h`，命名空间 `design_tokens`：
 
 | 类别 | 取值 |
 | --- | --- |
@@ -32,7 +32,7 @@
 | 字号 | `kFontCaption` 12、`kFontBody` 13、`kFontTitle` 16、`kFontHeading` 20 |
 | 动效 | `kDurationFast` 120、`kDurationNormal` 160、`kDurationSlow` 220、`kDurationGuide` 260、`kDurationClickFeedback` 90、`kDurationFadeIn` 140、`kDurationFadeOut` 200 |
 
-颜色语义已经统一迁到 MD3：`shared/md3_palette.*` 用 `material-color-utilities`
+颜色语义已经统一迁到 MD3：`theme/md3_palette.*` 用 `material-color-utilities`
 从主题色生成 `Md3Palette`，主题、QSS 和自绘控件都从这份角色表取值。
 
 间距一律 4 的倍数，字号只有四档，动效只有几档——这是刻意的约束，档位一多就
@@ -73,7 +73,7 @@
 ```
 
 Qt 的样式表没有变量语法，只能做字符串替换；替换表在
-`shared/theme_style.cpp` 的 `ApplyStyleTokens` 里，新增令牌只需加一行。
+`theme/theme_style.cpp` 的 `ApplyStyleTokens` 里，新增令牌只需加一行。
 
 **代码**：自绘控件（开关、悬停按钮、Toast、点击反馈、引导遮罩）直接读
 `ThemePalette::md3` 或 `design_tokens`；按钮、进度、Toast 不再自己硬编码语义色。

@@ -90,7 +90,7 @@ def _install_click_pacing(client):
 def connect(port=None, aliases=None, alias_file=None, port_env=None, pace=True):
     """连上正在跑的被测程序。
 
-    port 为空时读环境变量 port_env（再退回 QWIDGET_FUNQ_PORT / FUNQ_PORT / 9001）。
+    port 为空时读环境变量 port_env（再退回 QSDK_FUNQ_PORT / FUNQ_PORT / 9001）。
     aliases 直接传别名表路径（兼容旧写法）；alias_file 也可传。
     pace=True 时客户端会在点击/拖拽命令返回后补等反馈结束；被测程序支持 preClickWait 时由服务端前置处理。
     """
@@ -100,7 +100,7 @@ def connect(port=None, aliases=None, alias_file=None, port_env=None, pace=True):
     if port is None:
         raw = os.environ.get(port_env, "") if port_env else ""
         if not raw:
-            raw = os.environ.get("FUNQ_PORT") or os.environ.get("QWIDGET_FUNQ_PORT") or "9001"
+            raw = os.environ.get("FUNQ_PORT") or os.environ.get("QSDK_FUNQ_PORT") or os.environ.get("QWIDGET_FUNQ_PORT") or "9001"
         port = int(raw)
     alias_path = aliases if aliases is not None else alias_file
     if alias_path and os.path.isfile(alias_path):

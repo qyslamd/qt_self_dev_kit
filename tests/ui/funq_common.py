@@ -20,9 +20,9 @@ ALIAS_FILE = os.path.join(HERE, "funq_target.alias")
 
 
 def connect(port=None, aliases=None, pace=True):
-    """连上本仓被测程序；端口默认读 QWIDGET_FUNQ_PORT。"""
+    """连上本仓被测程序；端口默认读 QSDK_FUNQ_PORT。"""
     return _session.connect(port=port, aliases=aliases, alias_file=ALIAS_FILE,
-                            port_env="QWIDGET_FUNQ_PORT", pace=pace)
+                            port_env="QSDK_FUNQ_PORT", pace=pace)
 
 
 # 页面是按需创建的：先在标签条里找，找不到就去首页点对应卡片

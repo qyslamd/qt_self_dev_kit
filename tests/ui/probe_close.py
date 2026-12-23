@@ -11,9 +11,9 @@ import funq_common  # noqa: E402
 
 
 client = funq_common.connect()
-port = int(os.environ.get("QWIDGET_FUNQ_PORT", "0") or 0)
+port = int(os.environ.get("QSDK_FUNQ_PORT", os.environ.get("QWIDGET_FUNQ_PORT", "0")) or 0)
 if port <= 0:
-    raise SystemExit("缺少 QWIDGET_FUNQ_PORT，无法确认应用退出")
+    raise SystemExit("缺少 QSDK_FUNQ_PORT，无法确认应用退出")
 
 paths = funq_common.flatten(client.widgets_list())
 hit = next((p for p in paths if p.endswith("::close-button")), None)

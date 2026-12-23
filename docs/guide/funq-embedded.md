@@ -2,7 +2,7 @@
 
 ## 结论
 
-funq 的服务端直接编进 `qwidget_new_ui.exe`，测试通过 TCP 连上后用 QTest 模拟
+funq 的服务端直接编进 `qsdk_gallery.exe`，测试通过 TCP 连上后用 QTest 模拟
 点击/输入。整个过程不注入 DLL、不动真实鼠标和前台窗口，可以和人工操作同时进行。
 这里的测试对象是本应用界面，funq 只作为操作和观测的驱动工具。
 
@@ -32,16 +32,17 @@ funq 的服务端直接编进 `qwidget_new_ui.exe`，测试通过 TCP 连上后�
    Win7，而 32 位 Win7 跑不了 64 位解释器。
 1. `cmake/extract_dependencies.cmake` 登记归档；
    `cmake/patch_dependencies.cmake` 登记 `"funq=funq-master"`。
-2. `src/funq_embed/CMakeLists.txt` 把 `server/libFunq` 的核心源码编成静态库
-   `funq_embed`（别名 `funq::embed`），链 Qt Core/Gui/Widgets/Network/Test；
+2. `src/funq_embed` 的源码直接编入共享库 `qt_self_dev_kit`（不再产出独立静态库），
+   链接 Qt Core/Gui/Widgets/Network/Test；
    对外的 `funq_embed::Server` 是 QObject，提供 `Start(port)`、`Port()` 和
    `ServerStarted` / `ClientCountChanged` 信号，不读配置、不碰界面。
-3. 主程序链 `funq_embed`，`main.cpp` 在 `QApplication` 之后按环境变量启动：
-   `funq_embed::Server::Instance().Start(port)`；环境变量 `QWIDGET_FUNQ=1`、
-   `QWIDGET_FUNQ_PORT=<port>` 由应用自己解析，只监听 127.0.0.1，默认关闭。
+3. 主程序链 `qt_self_dev_kit`，`main.cpp` 在 `QApplication` 之后按环境变量启动：
+   `funq_embed::Server::Instance().Start(port)`；环境变量 `QSDK_FUNQ=1`、
+   `QSDK_FUNQ_PORT=<port>` 由应用自己解析（兼容旧名 `QWIDGET_FUNQ` /
+   `QWIDGET_FUNQ_PORT`），只监听 127.0.0.1，默认关闭。
 4. 通用测试基础设施：
    - `src/funq_embed`：内嵌服务端；
-   - `src/app/funq_demo`：应用内一键演示用的 `Runner` 与 `Hud`（命名空间 `funq_demo`）；
+   - `app/funq_demo`：应用内一键演示用的 `Runner` 与 `Hud`（命名空间 `funq_demo`）；
    - `tests/ui/funq_kit`：Python 通用辅助包（连接、`wait_for`、
      `scroll_into_view`、下拉选择）与通用 launcher（`launcher.py`）；
    - `cmake/funq_tests.cmake`：构建期集成（`funq_tests_add_probe` 注册 ctest、
@@ -107,7 +108,7 @@ python tests/ui/funq_app.py --port 9002 --kill
 
 ctest 用例用 `--skip-if-running --stop-after-probe --isolated-config`：已有实例在跑时以 77
 退出记为 SKIP；测试结束会停掉自己拉起的实例，不会留下后台进程。`--isolated-config`
-会让 launcher 在 `temp/funq-config/port-<端口>/qwidget_new_ui.ini` 建一份空的临时配置，
+会让 launcher 在 `temp/funq-config/port-<端口>/qsdk_gallery.ini` 建一份空的临时配置，
 通过 `--config` 传给被测程序，探针改写主题、主题色、窗口尺寸等都落在临时 INI，不再
 碰用户的真实配置；测试结束后临时文件删除。手动跑 `funq_app.py --probe ...` 时也可以
 加这个参数。
@@ -210,15 +211,15 @@ client.widget(alias="tetris_start_button").click()
 | 部件 | 位置 | 职责 |
 | --- | --- | --- |
 | `funq_embed::Server` | `src/funq_embed` | 内嵌服务端与连接信号 |
-| `funq_demo::Runner` | `src/app/funq_demo/demo_runner.*` | 演示脚本进程：启动、流式输出、超时收尾 |
-| `funq_demo::Hud` | `src/app/funq_demo/demo_hud.*` | 顶层浮层：进度、输出、状态，暴露 `reportStatus` 槽 |
-| `FunqDemoPanel` | `src/app/pages/settings/funq_demo_panel.*` | 应用薄配置：拼 `Spec`（解释器、脚本、端口、节奏）并调用 `Hud::Run` |
+| `funq_demo::Runner` | `app/funq_demo/demo_runner.*` | 演示脚本进程：启动、流式输出、超时收尾 |
+| `funq_demo::Hud` | `app/funq_demo/demo_hud.*` | 顶层浮层：进度、输出、状态，暴露 `reportStatus` 槽 |
+| `FunqDemoPanel` | `app/pages/settings/funq_demo_panel.*` | 应用薄配置：拼 `Spec`（解释器、脚本、端口、节奏）并调用 `Hud::Run` |
 
 两个约束值得知道：
 
 - **解释器路径是构建期写死的**（`cmake/funq_tests.cmake` 的 `funq_tests_resolve_python`
   统一挑：优先 3rdparty 自带的 embed 版），应用用编译宏 `APP_FUNQ_PYTHON` 接住；
-  运行期可用 `QWIDGET_FUNQ_PYTHON` 覆盖
+  运行期可用 `QSDK_FUNQ_PYTHON` 覆盖
 - **演示脚本随 exe 走**：`funq_tests_copy_runtime` 在 POST_BUILD 把
   `tests/ui/`（含 `funq_kit` 和别名表）和 funq 客户端包一起
   拷到 `bin/funq/`，运行期只认这个目录，不再依赖源码树
@@ -233,11 +234,11 @@ client.widget(alias="tetris_start_button").click()
 不开浮层、纯控制台驱动（效果一样，进度只打在控制台）：
 
 ```powershell
-$env:QWIDGET_FUNQ="1"; $env:QWIDGET_FUNQ_PORT="9001"; & "D:\trae_workspace\qwidget-new-ui\build\msvc2019-ninja-x86-debug\bin\run_qwidget_new_ui.bat"
+$env:QSDK_FUNQ="1"; $env:QSDK_FUNQ_PORT="9001"; & "D:\trae_workspace\qwidget-new-ui\build\msvc2019-ninja-x86-debug\bin\run_qsdk_gallery.bat"
 ```
 
 ```powershell
-$env:QWIDGET_FUNQ_PORT="9001"; python "D:\trae_workspace\qwidget-new-ui\tests\ui\probe_demo.py" --port 9001 --delay-action 0.9
+$env:QSDK_FUNQ_PORT="9001"; python "D:\trae_workspace\qwidget-new-ui\tests\ui\probe_demo.py" --port 9001 --delay-action 0.9
 ```
 
 浮层只有在应用里点过「运行自动化演示」才存在；控制台直接跑时探针找不到它会退回
@@ -295,8 +296,8 @@ WIDGET: `MainWindow::central-area::...::settings-custom-tooltip` (pos: 12, 18)
     ...
 ```
 
-输出同时写入 `stdout` 和 `qInfo()`。Windows 下 `src/app/CMakeLists.txt` 的
-`qwidget_new_ui` 不再使用 `WIN32` 子系统，而是控制台程序，启动后会带一个
+输出同时写入 `stdout` 和 `qInfo()`。Windows 下 `app/CMakeLists.txt` 的
+`qsdk_gallery` 不再使用 `WIN32` 子系统，而是控制台程序，启动后会带一个
 命令行窗口，拾取结果可以直接在窗口里看到；关闭主窗口时命令行一起退出。
 
 实现上，`funq_embed::PickMode` 把上游 funq 自带的 `Pick` + `PickFormatter`

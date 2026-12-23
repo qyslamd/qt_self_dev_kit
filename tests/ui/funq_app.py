@@ -13,11 +13,11 @@ from funq_kit import launcher  # noqa: E402
 IS_WINDOWS = os.name == "nt"
 
 CONFIG = launcher.AppConfig(
-    exe_name="qwidget_new_ui.exe" if IS_WINDOWS else "qwidget_new_ui",
-    run_script="run_qwidget_new_ui.bat" if IS_WINDOWS else "qwidget_new_ui",
+    exe_name="qsdk_gallery.exe" if IS_WINDOWS else "qsdk_gallery",
+    run_script="run_qsdk_gallery.bat" if IS_WINDOWS else "qsdk_gallery",
     default_port=9001,
-    enable_env="QWIDGET_FUNQ",
-    port_env="QWIDGET_FUNQ_PORT",
+    enable_env="QSDK_FUNQ",
+    port_env="QSDK_FUNQ_PORT",
     repo_root=REPO_ROOT,
 )
 

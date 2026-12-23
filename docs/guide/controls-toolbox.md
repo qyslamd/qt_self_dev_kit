@@ -16,7 +16,7 @@
 - `funq_toast`：在控件工具箱里点信息提示出现浮层且文案正确，2.8 秒后自动消失；错误提示
   文案切换正常
 
-## QuickSwitch（`shared/quick_switch.*`）
+## QuickSwitch（`widgets/quick_switch.*`）
 
 - 44×24 胶囊 + 白色圆钮，`QAbstractButton` 子类，默认 checkable
 - 两条独立 `QVariantAnimation`：旋钮位置 160ms OutCubic、悬停高亮 120ms
@@ -27,7 +27,7 @@
 坑：`QAbstractButton` 的 `toggled` 在程序里 `setChecked(true)` 也会触发，
 初始化时若先连接再设置初始值，会多跑一次动画。构造里先设状态再连信号。
 
-## HoverButton（`shared/hover_button.*`）
+## HoverButton（`widgets/hover_button.*`）
 
 - hover 进度是 `Q_PROPERTY(qreal hoverProgress)`，配 `QPropertyAnimation`
   220ms OutCubic，`paintEvent` 只读进度
@@ -40,7 +40,7 @@
 坑：`paintEvent` 里不要起动画；动画只在 `enterEvent/leaveEvent` 触发，
 否则每帧重启动画，进度永远到不了 1。
 
-## Md3Button（`shared/md3_button.*`）
+## Md3Button（`widgets/md3_button.*`）
 
 - Material Design 3 的 Filled / FilledTonal / Elevated / Outlined / Text 五种变体
 - 悬停 0.08、键盘焦点 0.10、按下 0.10 的状态层叠加在容器之上；按下时从落点扩散
@@ -55,7 +55,7 @@
 - 固定高度 40，圆角默认全圆角（高度/2），可用 `SetCornerRadius` 改半径
 - 工具箱卡片 `toolbox-md3-card` 展示五种变体、禁用态和点击计数
 
-## Toast（`shared/toast.*`）
+## Toast（`widgets/toast.*`）
 
 接口只有两个：
 

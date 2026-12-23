@@ -141,7 +141,7 @@ def _isolated_config_path(config, port):
     # 每个端口一份独立目录，文件名保持应用默认名，探针里的路径断言也能复用
     directory = os.path.join(root, "temp", "funq-config", "port-%d" % port)
     os.makedirs(directory, exist_ok=True)
-    return os.path.join(directory, "qwidget_new_ui.ini")
+    return os.path.join(directory, "qsdk_gallery.ini")
 
 
 def start_app(run_script, port, config, extra_args=None):
@@ -179,7 +179,7 @@ def main(argv=None, config=None):
     parser.add_argument("--stop-after-probe", action="store_true",
                         help="探针结束后停掉本次拉起的实例")
     parser.add_argument("--isolated-config", action="store_true",
-                        help="用 temp/funq-config/port-<端口>/qwidget_new_ui.ini 临时配置启动，不改真实用户 INI")
+                        help="用 temp/funq-config/port-<端口>/qsdk_gallery.ini 临时配置启动，不改真实用户 INI")
     parser.add_argument("--timeout", type=float, default=30.0,
                         help="等待端口就绪的秒数")
     args = parser.parse_args(argv)

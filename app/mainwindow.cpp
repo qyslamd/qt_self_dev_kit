@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 
 #include "config/app_config_defs.h"
+#include "config/app_env.h"
 #include "core/config/config_manager.h"
 #include "funq_embed/funq_embed.h"
 #include "pages/about/about_page.h"
@@ -87,7 +88,7 @@ QWidget* MainWindow::EnsurePageForTour(const QString& id) {
 }
 
 void MainWindow::InitUi() {
-    setWindowTitle(QStringLiteral("qwidget_new_ui"));
+    setWindowTitle(QStringLiteral("qsdk_gallery"));
     // 上次退出时的窗口尺寸（设置页的预设与手动拖拽都会写回去）
     const QSize saved_size = LoadWindowSize();
     window_size_tracker_.Set(saved_size);
@@ -260,8 +261,8 @@ void MainWindow::UpdateFunqBanner() {
     if (controlled) {
         spec.text = QStringLiteral("您的应用正在被外部自动化工具控制");
     } else {
-        const bool from_env = !qEnvironmentVariable("QWIDGET_FUNQ").trimmed().isEmpty();
-        spec.text = from_env ? QStringLiteral("调试服务已开启：127.0.0.1:%1（由环境变量 QWIDGET_FUNQ 开启）").arg(port)
+        const bool from_env = !FunqEnableEnvValue().isEmpty();
+        spec.text = from_env ? QStringLiteral("调试服务已开启：127.0.0.1:%1（由环境变量 QSDK_FUNQ 开启）").arg(port)
                              : QStringLiteral("调试服务已开启：127.0.0.1:%1，外部工具可以连接并操作本应用").arg(port);
     }
     AddBanner(spec);

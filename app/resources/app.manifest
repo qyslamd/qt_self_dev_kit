@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-  <assemblyIdentity type="win32" name="qwidget_new_ui"
+  <assemblyIdentity type="win32" name="qsdk_gallery"
                     version="1.0.0.0" processorArchitecture="*"/>
-  <description>QWidget New UI</description>
+  <description>qsdk_gallery</description>
 
   <!-- 6.0 版本的公共控件：按钮、滚动条等按系统主题绘制 -->
   <dependency>

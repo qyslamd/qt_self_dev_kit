@@ -1,4 +1,5 @@
 #include "config/app_config_defs.h"
+#include "config/app_env.h"
 #include "config/config_cmdline.h"
 #include "core/config/config_manager.h"
 #include "funq_embed/funq_embed.h"
@@ -38,8 +39,9 @@ int main(int argc, char* argv[]) {
     QCoreApplication::setAttribute(Qt::AA_DontCreateNativeWidgetSiblings);
 
     // 组织/应用名要在读启动配置之前设好：缩放配置的默认路径用得到它们
-    QCoreApplication::setOrganizationName(QStringLiteral("qwidget_new_ui"));
-    QCoreApplication::setApplicationName(QStringLiteral("qwidget_new_ui"));
+    QCoreApplication::setOrganizationName(QStringLiteral("qsdk_gallery"));
+    QCoreApplication::setApplicationName(QStringLiteral("qsdk_gallery"));
+    config_cmdline::MigrateLegacyConfigIfNeeded(argc, argv);
     config_cmdline::ApplyBootUiScale(argc, argv);
 
     // 必须在读属性之前注册；名字与 QTabBar 属性里记录的类型名一致
@@ -78,22 +80,20 @@ int main(int argc, char* argv[]) {
     });
 
     // UI 测试入口：环境变量优先，其次配置；只监听回环，默认关闭
-    const QString funq_env = qEnvironmentVariable("QWIDGET_FUNQ").trimmed();
-    const bool funq_enabled =
-        funq_env.isEmpty()
-            ? ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigFunqEnabled), kConfigFunqDefaultEnabled)
-            : funq_env == QLatin1String("1");
+    const QString funq_env = FunqEnableEnvValue();
+    const bool funq_enabled = funq_env.isEmpty()
+                                  ? config.get<bool>(QString::fromLatin1(kConfigFunqEnabled), kConfigFunqDefaultEnabled)
+                                  : funq_env == QLatin1String("1");
     if (funq_enabled) {
-        int funq_port = qEnvironmentVariableIntValue("QWIDGET_FUNQ_PORT");
+        int funq_port = FunqPortEnvValue();
         if (funq_port <= 0) {
-            funq_port =
-                ConfigManager::instance().get<int>(QString::fromLatin1(kConfigFunqPort), kConfigFunqDefaultPort);
+            funq_port = config.get<int>(QString::fromLatin1(kConfigFunqPort), kConfigFunqDefaultPort);
         }
         funq_embed::Server::Instance().Start(funq_port);
     }
 
     // 控件拾取模式：配置开启时随程序启动，运行中可在设置页切换
-    if (ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigPickEnabled), kConfigPickDefaultEnabled)) {
+    if (config.get<bool>(QString::fromLatin1(kConfigPickEnabled), kConfigPickDefaultEnabled)) {
         funq_embed::PickMode::Instance().Start();
     }
 

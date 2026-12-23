@@ -256,7 +256,7 @@ def main():
                         help="每个动作之后的停顿秒数，默认 0.9（约等于一次点击涟漪）")
     args = parser.parse_args()
 
-    port = args.port or int(os.environ.get("QWIDGET_FUNQ_PORT", "0")) or None
+    port = args.port or int(os.environ.get("QSDK_FUNQ_PORT", os.environ.get("QWIDGET_FUNQ_PORT", "0")) or 0) or None
     Demo(port, args.delay_action).run()
     print("DEMO OK")
 

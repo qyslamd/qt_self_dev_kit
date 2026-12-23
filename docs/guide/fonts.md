@@ -13,7 +13,7 @@
 
 ## 随包字体
 
-源文件放在 `src/app/resources/fonts/`，不编进 qrc。构建后由 POST_BUILD 拷到
+源文件放在 `app/resources/fonts/`，不编进 qrc。构建后由 POST_BUILD 拷到
 exe 旁的 `fonts/`，和 `qss/`、`funq/`、`docs/` 一样属于运行时资源。
 
 | 配置值 | 设置页名称 | 字体文件 | 许可 |

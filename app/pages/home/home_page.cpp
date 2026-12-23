@@ -40,7 +40,7 @@ HomePage::HomePage(const QList<HomePageEntry>& entries, QWidget* parent) : QWidg
     layout->setContentsMargins(24, 24, 24, 24);
     layout->setSpacing(14);
 
-    auto* title = new QLabel(QStringLiteral("qwidget_new_ui"), this);
+    auto* title = new QLabel(QStringLiteral("qsdk_gallery"), this);
     title->setObjectName(QStringLiteral("home-title"));
     layout->addWidget(title);
 

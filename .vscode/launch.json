@@ -5,10 +5,10 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "x86-debug-qwidget_new_ui",
+            "name": "x86-debug-qsdk_gallery",
             "type": "cppvsdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/build/msvc2019-ninja-x86-debug/bin/qwidget_new_ui.exe",
+            "program": "${workspaceFolder}/build/msvc2019-ninja-x86-debug/bin/qsdk_gallery.exe",
             "args": [],
             "stopAtEntry": false,
             "cwd": "${fileDirname}",

@@ -60,7 +60,7 @@ paths_after = funq_common.flatten(client.widgets_list())
 client.widget(alias="settings_theme", wait_active=False)
 for alias in ("settings_accent", "settings_tab_position"):
     client.widget(alias=alias, wait_active=False)
-# funq 开关在有 QWIDGET_FUNQ 环境变量时会被置灰（环境变量优先），不能用默认的
+# funq 开关在有 QSDK_FUNQ 环境变量时会被置灰（环境变量优先），不能用默认的
 # "等到 enabled" 去找它；它在「调试」分类，先切过去再切回外观，后面用例都在外观页
 client.widget(alias="settings_nav_debug").click()
 time.sleep(0.3)

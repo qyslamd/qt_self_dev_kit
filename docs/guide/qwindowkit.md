@@ -32,9 +32,9 @@ QWindowKit 的原生窗口代理处理，没有自写 `WM_NCHITTEST` 逻辑。
    `"QWindowKit=qwindowkit-1.5.0"`。
 3. 顶层 `CMakeLists.txt`：解压/打补丁之后 `add_subdirectory(3rdparty/qwindowkit-1.5.0)`，
    只开 widgets、静态库、不编示例/文档。
-4. `src/app`：链接 `QWindowKit::Widgets`；`MainWindow` 里创建
+4. `app`：链接 `QWindowKit::Widgets`；`MainWindow` 里创建
    `QWK::WidgetWindowAgent` 并 `setup(this)`。系统按钮用自己的 `SystemButton`
-   （`src/app/shell/systembutton.*`，`QToolButton` 加三套图标状态；图标在
+   （`src/shell/systembutton.*`，`QToolButton` 加三套图标状态；图标在
    `TitleBar::CreateButton` 里按 `CurrentAccentPalette().text` 重染，和标题
    文字同色）；
    标题栏是自写的 `TitleBar`——示例的 `WindowBar` 菜单槽只接受 `QMenuBar`，
@@ -158,7 +158,7 @@ QWK 原生材质铺在窗口背后；样式表只要不画不透明底色，材�
 
 ## 换图标/改主题
 
-- 图标在 `src/app/resources/window-bar/`，登记在 `src/app/resources/app.qrc`；
-- 主题样式在 `src/app/resources/styles/`（`app.qss` 与 `base/*.qss`），
+- 图标在 `src/resources/window-bar/`，登记在 `src/resources/core.qrc`；
+- 主题样式在 `src/resources/styles/base/`（基础样式）与 `app/resources/styles/app.qss`（产品样式），
   启动时由 `ApplyStyleSheet` 从 exe 旁的 `qss/` 读入并做令牌替换；
 - 新增资源记得同步 qrc 清单，AUTORCC 会自动重新生成。

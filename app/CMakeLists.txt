@@ -1,10 +1,11 @@
-set(TARGET_NAME "qwidget_new_ui")
+set(TARGET_NAME "qsdk_gallery")
 
 add_executable(${TARGET_NAME}
     main.cpp
     mainwindow.cpp
     mainwindow.h
     config/app_config_defs.h
+    config/app_env.h
     config/config_cmdline.cpp
     config/config_cmdline.h
     theme/tour_theme_bridge.cpp
@@ -176,9 +177,9 @@ funq_tests_copy_runtime(TARGET ${TARGET_NAME}
 if(WIN32)
     # .rc 里带应用图标、清单与版本信息；exe 的图标、版本页都从这里来
     set(APP_TARGET_NAME ${TARGET_NAME})
-    set(APP_DISPLAY_NAME "QWidget New UI")
-    set(APP_COMPANY_NAME "qwidget_new_ui")
-    set(APP_COPYRIGHT "Copyright qwidget_new_ui")
+    set(APP_DISPLAY_NAME "qsdk_gallery")
+    set(APP_COMPANY_NAME "qt_self_dev_kit")
+    set(APP_COPYRIGHT "Copyright qt_self_dev_kit")
     set(APP_ICON_PATH
     "${CMAKE_CURRENT_SOURCE_DIR}/resources/icons/app_icon.ico")
     set(APP_MANIFEST_PATH "${CMAKE_CURRENT_SOURCE_DIR}/resources/app.manifest")
