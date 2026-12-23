@@ -1,7 +1,7 @@
 #include "theme_style.h"
 
-#include "core/config/config_defs.h"
-#include "core/config/config_manager.h"
+#include "config/config_defs.h"
+#include "config/config_manager.h"
 #include "theme/design_tokens.h"
 #include "theme/md3_palette.h"
 #include "theme/system_theme.h"

@@ -1,6 +1,6 @@
 #include "titlebar.h"
 
-#include "core/config/config_defs.h"
+#include "config/config_defs.h"
 #include "systembutton.h"
 #include "theme/theme_style.h"
 #include "widgets/segmented_switch.h"

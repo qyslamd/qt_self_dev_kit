@@ -1,6 +1,6 @@
 #include "pages/settings/tab_appearance_picker.h"
 
-#include "core/config/config_defs.h"
+#include "config/config_defs.h"
 #include "shell/tabbar_style.h"
 #include "theme/theme_style.h"
 

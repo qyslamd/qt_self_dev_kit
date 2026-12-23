@@ -1,7 +1,7 @@
 #ifndef QSDK_GALLERY_APP_CONFIG_DEFS_H_
 #define QSDK_GALLERY_APP_CONFIG_DEFS_H_
 
-#include "core/config/config_defs.h"
+#include "config/config_defs.h"
 
 // ===== 文档阅读外观（应用页面专属） =====
 constexpr const char* kConfigDocsFontSize = "docs/reader/font_size";

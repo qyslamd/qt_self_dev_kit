@@ -2,9 +2,9 @@ set(FUNQ_SERVER_DIR "${CMAKE_SOURCE_DIR}/3rdparty/funq-master/server/libFunq")
 find_package(Threads REQUIRED)
 
 set(QT_SELF_DEV_KIT_SOURCES
-    core/config/config_defs.h
-    core/config/config_manager.cpp
-    core/config/config_manager.h
+    config/config_defs.h
+    config/config_manager.cpp
+    config/config_manager.h
 
     theme/cursor_theme_manager.cpp
     theme/cursor_theme_manager.h

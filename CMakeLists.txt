@@ -115,6 +115,18 @@ include("${CMAKE_SOURCE_DIR}/cmake/patch_dependencies.cmake")
 include("${CMAKE_SOURCE_DIR}/cmake/material_color_utilities.cmake")
 
 #===============================================================================
+# spdlog —— 日志核心依赖（静态库；仅 qt_self_dev_kit 私有链接）
+#===============================================================================
+
+set(SPDLOG_BUILD_EXAMPLE OFF CACHE BOOL "不编 spdlog 示例" FORCE)
+set(SPDLOG_BUILD_TESTS OFF CACHE BOOL "不编 spdlog 测试" FORCE)
+set(SPDLOG_BUILD_BENCH OFF CACHE BOOL "不编 spdlog 基准" FORCE)
+set(SPDLOG_BUILD_SHARED OFF CACHE BOOL "spdlog 编成静态库" FORCE)
+add_subdirectory(
+    "${CMAKE_SOURCE_DIR}/3rdparty/spdlog-1.17.0"
+    "${CMAKE_BINARY_DIR}/3rdparty/spdlog")
+
+#===============================================================================
 # QWindowKit —— 无边框窗口（静态库，构建期依赖 qmsetup）
 #===============================================================================
 

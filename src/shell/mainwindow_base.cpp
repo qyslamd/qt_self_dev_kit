@@ -1,7 +1,7 @@
 #include "mainwindow_base.h"
 
-#include "core/config/config_defs.h"
-#include "core/config/config_manager.h"
+#include "config/config_defs.h"
+#include "config/config_manager.h"
 #include "shell/tab_scroll_frame.h"
 #include "shell/tabbar_style.h"
 #include "shell/titlebar.h"

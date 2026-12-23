@@ -1,8 +1,8 @@
 #include "config_cmdline.h"
 
 #include "app_config_defs.h"
-#include "core/config/config_defs.h"
-#include "core/config/config_manager.h"
+#include "config/config_defs.h"
+#include "config/config_manager.h"
 
 #include <QCoreApplication>
 #include <QDebug>

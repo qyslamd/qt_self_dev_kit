@@ -1,7 +1,7 @@
 #include "config/app_config_defs.h"
 #include "config/app_env.h"
 #include "config/config_cmdline.h"
-#include "core/config/config_manager.h"
+#include "config/config_manager.h"
 #include "funq_embed/funq_embed.h"
 #include "mainwindow.h"
 #include "theme/cursor_theme_manager.h"

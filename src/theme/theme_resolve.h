@@ -1,7 +1,7 @@
 #ifndef QWIDGET_NEW_UI_SHARED_THEME_RESOLVE_H_
 #define QWIDGET_NEW_UI_SHARED_THEME_RESOLVE_H_
 
-#include "core/config/config_defs.h"
+#include "config/config_defs.h"
 
 #include <QString>
 

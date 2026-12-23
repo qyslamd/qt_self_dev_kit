@@ -4,6 +4,49 @@
 // 配置版本号
 constexpr int kConfigVersion = 1;
 
+// ===== 日志 =====
+// 级别存字符串，默认 info；非法值由 Qt 桥回落 info
+constexpr const char* kConfigLogLevel = "log/level";
+constexpr const char* kConfigLogLevelDebug = "debug";
+constexpr const char* kConfigLogLevelInfo = "info";
+constexpr const char* kConfigLogLevelWarn = "warn";
+constexpr const char* kConfigLogLevelError = "error";
+constexpr const char* kConfigLogLevelFatal = "fatal";
+constexpr const char* kConfigLogLevelDefault = kConfigLogLevelInfo;
+
+// 日志目录：空表示 AppLocalDataLocation/logs；相对路径以 AppLocalDataLocation 为基准
+constexpr const char* kConfigLogDir = "log/dir";
+constexpr const char* kConfigLogDirDefault = "";
+
+// 轮转与保留策略（修改后重启生效）
+constexpr const char* kConfigLogMaxFileSize = "log/max_file_size";
+constexpr const char* kConfigLogMaxFileCount = "log/max_file_count";
+constexpr const char* kConfigLogKeepDays = "log/keep_days";
+constexpr int kConfigLogDefaultMaxFileSize = 10 * 1024 * 1024;  // 10 MB
+constexpr int kConfigLogDefaultMaxFileCount = 20;
+constexpr int kConfigLogDefaultKeepDays = 7;
+
+// 格式开关（每项独立控制 pattern 中一段，即时生效）
+constexpr const char* kConfigLogFmtPrefix = "log/format/";
+constexpr const char* kConfigLogFmtTime = "log/format/time";
+constexpr const char* kConfigLogFmtLevel = "log/format/level";
+constexpr const char* kConfigLogFmtThread = "log/format/thread";
+constexpr const char* kConfigLogFmtModule = "log/format/module";
+constexpr const char* kConfigLogFmtSource = "log/format/source";
+constexpr const char* kConfigLogFmtFunc = "log/format/func";
+constexpr const char* kConfigLogFmtMessage = "log/format/message";
+constexpr bool kConfigLogFmtDefaultTime = true;
+constexpr bool kConfigLogFmtDefaultLevel = true;
+constexpr bool kConfigLogFmtDefaultThread = false;
+constexpr bool kConfigLogFmtDefaultModule = true;
+constexpr bool kConfigLogFmtDefaultSource = false;
+constexpr bool kConfigLogFmtDefaultFunc = false;
+constexpr bool kConfigLogFmtDefaultMessage = true;
+
+// 敏感信息脱敏：默认开启，仅配置/--set 可关，设置页不提供关闭入口
+constexpr const char* kConfigLogRedact = "log/redact";
+constexpr bool kConfigLogRedactDefault = true;
+
 // ===== 外观 =====
 // system：沿用系统调色板与系统深浅色，主题色不生效；
 // light / dark：手动指定并启用主题色。QSS 位于 exe 旁的 qss/app.qss 与 qss/base/，改完即时重套样式表

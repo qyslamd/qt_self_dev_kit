@@ -1,7 +1,7 @@
 #include "click_feedback.h"
 
-#include "core/config/config_defs.h"
-#include "core/config/config_manager.h"
+#include "config/config_defs.h"
+#include "config/config_manager.h"
 #include "theme/design_tokens.h"
 
 #include <QApplication>

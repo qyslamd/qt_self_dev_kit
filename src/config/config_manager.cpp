@@ -26,6 +26,21 @@ public:
     }
 
     void InitDefaultValues() {
+        default_values.insert(QString::fromLatin1(kConfigLogLevel),
+                              QString::fromLatin1(kConfigLogLevelDefault));
+        default_values.insert(QString::fromLatin1(kConfigLogDir),
+                              QString::fromLatin1(kConfigLogDirDefault));
+        default_values.insert(QString::fromLatin1(kConfigLogMaxFileSize), kConfigLogDefaultMaxFileSize);
+        default_values.insert(QString::fromLatin1(kConfigLogMaxFileCount), kConfigLogDefaultMaxFileCount);
+        default_values.insert(QString::fromLatin1(kConfigLogKeepDays), kConfigLogDefaultKeepDays);
+        default_values.insert(QString::fromLatin1(kConfigLogFmtTime), kConfigLogFmtDefaultTime);
+        default_values.insert(QString::fromLatin1(kConfigLogFmtLevel), kConfigLogFmtDefaultLevel);
+        default_values.insert(QString::fromLatin1(kConfigLogFmtThread), kConfigLogFmtDefaultThread);
+        default_values.insert(QString::fromLatin1(kConfigLogFmtModule), kConfigLogFmtDefaultModule);
+        default_values.insert(QString::fromLatin1(kConfigLogFmtSource), kConfigLogFmtDefaultSource);
+        default_values.insert(QString::fromLatin1(kConfigLogFmtFunc), kConfigLogFmtDefaultFunc);
+        default_values.insert(QString::fromLatin1(kConfigLogFmtMessage), kConfigLogFmtDefaultMessage);
+        default_values.insert(QString::fromLatin1(kConfigLogRedact), kConfigLogRedactDefault);
         default_values.insert(QString::fromLatin1(kConfigAppearanceTheme),
                               QString::fromLatin1(kConfigAppearanceThemeDefault));
         default_values.insert(QString::fromLatin1(kConfigAppearanceAccent),

@@ -9,6 +9,8 @@ set(THIRDPARTY_DIR "${CMAKE_SOURCE_DIR}/3rdparty")
 
 # 归档清单，按依赖顺序排列。文件名即目录名（去掉归档后缀）。
 set(DEPENDENCY_ARCHIVES
+    # 日志：日志核心（Qt-free）与 Qt 桥使用的 spdlog
+    "spdlog-1.17.0.tar.gz"
     # 无边框窗口：QWindowKit 及其构建期依赖 qmsetup
     "qwindowkit-1.5.0.tar.gz"
     "qmsetup-4a3ff82.tar.gz"
