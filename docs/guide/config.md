@@ -47,7 +47,7 @@
 ```bat
 run_qsdk_gallery.bat --set appearance/theme=dark
 run_qsdk_gallery.bat --set=appearance/accent=#B91C1C
-run_qsdk_gallery.bat --config D:\tmp\my.ini
+run_qsdk_gallery.bat --config my.ini
 ```
 
 - `--set key=value` / `--set=key=value`：只影响本次进程，不写配置文件；被覆盖的键在

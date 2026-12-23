@@ -3,7 +3,7 @@
 ## 结论
 
 引导能力已经从页面里抽成项目级库，目录 `src/tour` 与 `src/funq_embed` 同级，
-源码直接采用 `D:\sb\eph205\workspace\eph2805-new\src\tour` 的完整实现：
+源码直接采用 `eph2805-new` 仓库 `src/tour` 的完整实现：
 
 - `TourCatalog` / `TourTopic` / `TourStep`：主题、步骤与回调
 - `TourController`：流程推进、跨主题切换、自动/手动模式

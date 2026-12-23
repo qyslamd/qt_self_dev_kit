@@ -1,6 +1,6 @@
 # qt-self-dev-kit
 
-[![Windows CI](https://github.com/qyslamd/qwidget-new-ui/actions/workflows/windows-ci.yml/badge.svg?branch=main)](https://github.com/qyslamd/qwidget-new-ui/actions/workflows/windows-ci.yml)
+[![Windows CI](https://github.com/qyslamd/qt_self_dev_kit/actions/workflows/windows-ci.yml/badge.svg?branch=main)](https://github.com/qyslamd/qt_self_dev_kit/actions/workflows/windows-ci.yml)
 
 Qt 5 Widgets 自研控件与桌面框架集合，共享库产物为 `qt_self_dev_kit`（`qt_self_dev_kit.dll`），
 产品应用为 `qsdk_gallery`（`qsdk_gallery.exe`）。当前主要在 Windows + MSVC + Ninja +
@@ -124,14 +124,14 @@ funq 的目标别名表在 `tests/ui/funq_target.alias`，探针用 `client.widg
 ### 手动看一次演示（含点击涟漪）
 
 程序打开设置页 → 调试服务 →「运行自动化演示」最省事。想在控制台自己驱动，开两个
-PowerShell 窗口，第一条起程序、等窗口出来之后第二条跑探针：
+PowerShell 窗口（都在仓库根目录执行），第一条起程序、等窗口出来之后第二条跑探针：
 
 ```powershell
-$env:QSDK_FUNQ="1"; $env:QSDK_FUNQ_PORT="9001"; & "D:\trae_workspace\qwidget-new-ui\build\msvc2019-ninja-x86-debug\bin\run_qsdk_gallery.bat"
+$env:QSDK_FUNQ="1"; $env:QSDK_FUNQ_PORT="9001"; & ".\build\msvc2019-ninja-x86-debug\bin\run_qsdk_gallery.bat"
 ```
 
 ```powershell
-$env:QSDK_FUNQ_PORT="9001"; python "D:\trae_workspace\qwidget-new-ui\tests\ui\probe_demo.py" --port 9001 --delay-action 0.9
+$env:QSDK_FUNQ_PORT="9001"; python tests\ui\probe_demo.py --port 9001 --delay-action 0.9
 ```
 
 `--delay-action` 是动作之间的停顿（默认 0.9 秒，约等于一次点击涟漪），调小就快进。窗口别被挡住，涟漪和标签

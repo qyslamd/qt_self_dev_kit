@@ -183,9 +183,9 @@ client.widget(alias="tetris_start_button").click()
 8. 内嵌模式不需要 Python 位数与被测程序一致——那是注入模式的要求；这里只是
    TCP + JSON。
 9. **`funq_app.py` 不带 `--build` 时按最近构建时间挑 run_*.bat。** 多个构建
-   目录共存时仍建议显式传绝对路径
-   `--build D:/trae_workspace/qwidget-new-ui/build/msvc2019-ninja-x86-relwithdebinfo`，
-   避免误跑到旧的调试二进制。
+   目录共存时仍建议显式传
+   `--build build/msvc2019-ninja-x86-relwithdebinfo`（相对当前目录，在仓库根目录
+   执行即可），避免误跑到旧的调试二进制。
 
 ## 一键演示（应用内）
 
@@ -231,14 +231,14 @@ client.widget(alias="tetris_start_button").click()
 
 ## 手动跑一遍演示
 
-不开浮层、纯控制台驱动（效果一样，进度只打在控制台）：
+不开浮层、纯控制台驱动（效果一样，进度只打在控制台）。以下命令在仓库根目录执行：
 
 ```powershell
-$env:QSDK_FUNQ="1"; $env:QSDK_FUNQ_PORT="9001"; & "D:\trae_workspace\qwidget-new-ui\build\msvc2019-ninja-x86-debug\bin\run_qsdk_gallery.bat"
+$env:QSDK_FUNQ="1"; $env:QSDK_FUNQ_PORT="9001"; & ".\build\msvc2019-ninja-x86-debug\bin\run_qsdk_gallery.bat"
 ```
 
 ```powershell
-$env:QSDK_FUNQ_PORT="9001"; python "D:\trae_workspace\qwidget-new-ui\tests\ui\probe_demo.py" --port 9001 --delay-action 0.9
+$env:QSDK_FUNQ_PORT="9001"; python tests\ui\probe_demo.py --port 9001 --delay-action 0.9
 ```
 
 浮层只有在应用里点过「运行自动化演示」才存在；控制台直接跑时探针找不到它会退回
