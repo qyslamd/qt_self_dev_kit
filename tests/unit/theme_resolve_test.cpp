@@ -1,4 +1,4 @@
-#include "shared/theme_resolve.h"
+#include "theme/theme_resolve.h"
 
 #include <gtest/gtest.h>
 

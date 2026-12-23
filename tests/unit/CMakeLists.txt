@@ -2,6 +2,9 @@ include("${CMAKE_SOURCE_DIR}/cmake/test_helpers.cmake")
 
 # C++ 单元测试源码；UI 自动化探针脚本放在 tests/ui，重复运行脚本在 tests/scripts。
 
+set(APP_SOURCE_DIR "${CMAKE_SOURCE_DIR}/app")
+set(LIB_SOURCE_DIR "${CMAKE_SOURCE_DIR}/src")
+
 # 引导几何：纯函数，只依赖 Qt Core 的矩形类型
 add_unit_test(NAME tour_geometry_test
     SOURCES
@@ -16,9 +19,10 @@ add_unit_test(NAME tour_geometry_test
 add_unit_test(NAME tetris_model_test
     SOURCES
         tetris_model_test.cpp
-        "${CMAKE_SOURCE_DIR}/src/app/pages/tetris/tetris_model.cpp"
+        "${APP_SOURCE_DIR}/pages/tetris/tetris_model.cpp"
     INCLUDES
-        "${CMAKE_SOURCE_DIR}/src/app")
+        "${APP_SOURCE_DIR}"
+        "${LIB_SOURCE_DIR}")
 
 # 引导演示层：跨主题切换后气泡仍保持在遮罩上方
 add_unit_test(NAME tour_overlay_zorder_test
@@ -34,10 +38,10 @@ add_unit_test(NAME click_feedback_test
     TIMEOUT 60
     SOURCES
         click_feedback_test.cpp
-        "${CMAKE_SOURCE_DIR}/src/app/shared/click_feedback.cpp"
-        "${CMAKE_SOURCE_DIR}/src/app/core/config/config_manager.cpp"
+    LIBS
+        qt_self_dev_kit
     INCLUDES
-        "${CMAKE_SOURCE_DIR}/src/app"
+        "${LIB_SOURCE_DIR}"
     QT_MODULES
         Widgets Test)
 
@@ -47,9 +51,9 @@ add_unit_test(NAME pick_mode_test
     SOURCES
         pick_mode_test.cpp
     LIBS
-        funq_embed
+        qt_self_dev_kit
     INCLUDES
-        "${CMAKE_SOURCE_DIR}/src"
+        "${LIB_SOURCE_DIR}"
     QT_MODULES
         Widgets)
 
@@ -58,7 +62,7 @@ add_unit_test(NAME window_size_tracker_test
     SOURCES
         window_size_tracker_test.cpp
     INCLUDES
-        "${CMAKE_SOURCE_DIR}/src/app"
+        "${APP_SOURCE_DIR}"
     QT_MODULES
         Core)
 
@@ -67,18 +71,17 @@ add_unit_test(NAME theme_resolve_test
     SOURCES
         theme_resolve_test.cpp
     INCLUDES
-        "${CMAKE_SOURCE_DIR}/src/app"
+        "${LIB_SOURCE_DIR}"
     QT_MODULES Core)
 
 # MD3 颜色角色：material-color-utilities 的 HCT/Fidelity scheme 生成结果
 add_unit_test(NAME md3_palette_test
     SOURCES
         md3_palette_test.cpp
-        "${CMAKE_SOURCE_DIR}/src/app/shared/md3_palette.cpp"
     LIBS
-        material_color_utilities
+        qt_self_dev_kit
     INCLUDES
-        "${CMAKE_SOURCE_DIR}/src/app"
+        "${LIB_SOURCE_DIR}"
     QT_MODULES Gui)
 
 # MD3 颜色选择对话框：Hex/RGB 输入联动与选中结果
@@ -86,10 +89,10 @@ add_unit_test(NAME md3_color_dialog_test
     NO_GTEST_MAIN
     SOURCES
         md3_color_dialog_test.cpp
-        "${CMAKE_SOURCE_DIR}/src/app/shared/md3_color_dialog.cpp"
-        "${CMAKE_SOURCE_DIR}/src/app/shared/md3_color_dialog.h"
+    LIBS
+        qt_self_dev_kit
     INCLUDES
-        "${CMAKE_SOURCE_DIR}/src/app"
+        "${LIB_SOURCE_DIR}"
     QT_MODULES
         Widgets Test
     ENV "QT_QPA_PLATFORM=offscreen")
@@ -99,39 +102,43 @@ add_unit_test(NAME tab_palette_test
     SOURCES
         tab_palette_test.cpp
     INCLUDES
-        "${CMAKE_SOURCE_DIR}/src/app"
+        "${LIB_SOURCE_DIR}"
     QT_MODULES Gui)
 
 # 文档中心：文档清单、导航历史、阅读样式与大纲控件
 add_unit_test(NAME docs_catalog_test
     SOURCES
         docs_catalog_test.cpp
-        "${CMAKE_SOURCE_DIR}/src/app/pages/help_doc/docs_catalog.cpp"
+        "${APP_SOURCE_DIR}/pages/help_doc/docs_catalog.cpp"
     INCLUDES
-        "${CMAKE_SOURCE_DIR}/src/app"
+        "${APP_SOURCE_DIR}"
+        "${LIB_SOURCE_DIR}"
     QT_MODULES Core)
 
 add_unit_test(NAME docs_navigation_history_test
     SOURCES
         docs_navigation_history_test.cpp
     INCLUDES
-        "${CMAKE_SOURCE_DIR}/src/app"
+        "${APP_SOURCE_DIR}"
+        "${LIB_SOURCE_DIR}"
     QT_MODULES Core)
 
 add_unit_test(NAME docs_reader_style_test
     SOURCES
         docs_reader_style_test.cpp
-        "${CMAKE_SOURCE_DIR}/src/app/pages/help_doc/docs_reader_style.cpp"
+        "${APP_SOURCE_DIR}/pages/help_doc/docs_reader_style.cpp"
     INCLUDES
-        "${CMAKE_SOURCE_DIR}/src/app"
+        "${APP_SOURCE_DIR}"
+        "${LIB_SOURCE_DIR}"
     QT_MODULES Gui Core)
 
 add_unit_test(NAME markdown_outline_widget_test
     SOURCES
         markdown_outline_widget_test.cpp
-        "${CMAKE_SOURCE_DIR}/src/app/pages/help_doc/markdown_outline_widget.cpp"
+        "${APP_SOURCE_DIR}/pages/help_doc/markdown_outline_widget.cpp"
     INCLUDES
-        "${CMAKE_SOURCE_DIR}/src/app"
+        "${APP_SOURCE_DIR}"
+        "${LIB_SOURCE_DIR}"
         "${CMAKE_SOURCE_DIR}/src/qt_markdown_view"
     QT_MODULES Widgets
     ENV "QT_QPA_PLATFORM=offscreen")

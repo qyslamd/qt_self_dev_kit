@@ -1,0 +1,16 @@
+<RCC>
+    <qresource prefix="/">
+        <!-- 应用页面图标与产品插画 -->
+        <file>icons/app_icon.svg</file>
+        <file>icons/home.svg</file>
+        <file>icons/info.svg</file>
+        <file>icons/settings.svg</file>
+        <file>icons/tetris.svg</file>
+        <file>icons/guide.svg</file>
+        <file>icons/toolbox.svg</file>
+        <file>icons/toast.svg</file>
+        <file>icons/donut.svg</file>
+        <file>icons/gauge.svg</file>
+        <file>icons/markdown.svg</file>
+    </qresource>
+</RCC>

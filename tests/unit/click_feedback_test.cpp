@@ -1,4 +1,4 @@
-#include "shared/click_feedback.h"
+#include "widgets/click_feedback.h"
 
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"

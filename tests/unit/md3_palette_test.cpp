@@ -1,4 +1,4 @@
-#include "shared/md3_palette.h"
+#include "theme/md3_palette.h"
 
 #include <gtest/gtest.h>
 

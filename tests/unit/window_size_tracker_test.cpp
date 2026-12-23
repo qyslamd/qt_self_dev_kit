@@ -1,4 +1,4 @@
-#include "shared/window_size_tracker.h"
+#include "util/window_size_tracker.h"
 
 #include <gtest/gtest.h>
 

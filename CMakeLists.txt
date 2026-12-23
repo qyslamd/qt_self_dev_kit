@@ -185,10 +185,6 @@ endif()
 
 add_subdirectory("${CMAKE_SOURCE_DIR}/3rdparty/googletest-1.17.0")
 
-# 内嵌版 funq：服务端始终编进主程序，测试直接连 127.0.0.1:<端口>，
-# 不注入、不抢鼠标。运行时用 QWIDGET_FUNQ=1 / QWIDGET_FUNQ_PORT 打开，默认关闭。
-add_subdirectory("${CMAKE_SOURCE_DIR}/src/funq_embed")
-
 #===============================================================================
 # 本仓
 #===============================================================================
@@ -197,6 +193,7 @@ add_subdirectory("${CMAKE_SOURCE_DIR}/src/funq_embed")
 include(CTest)
 
 add_subdirectory(src)
+add_subdirectory(app)
 if(BUILD_TESTING)
     add_subdirectory(tests/unit)
 endif()

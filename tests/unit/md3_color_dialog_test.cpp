@@ -1,4 +1,4 @@
-#include "shared/md3_color_dialog.h"
+#include "widgets/md3_color_dialog.h"
 
 #include <QApplication>
 #include <QLineEdit>

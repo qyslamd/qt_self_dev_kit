@@ -1,4 +1,4 @@
-#include "shared/tab_palette.h"
+#include "theme/tab_palette.h"
 
 #include <gtest/gtest.h>
 
