@@ -19,6 +19,12 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# Linux 下 qt_self_dev_kit 是共享库，第三方静态库会被整库链进去；
+# 统一开 PIC，避免第三方静态库（spdlog、material_color_utilities 等）缺 -fPIC 链接失败
+if(NOT MSVC)
+    set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+endif()
+
 # 单配置生成器必须显式给构建类型
 get_property(_multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
 if(NOT _multi_config AND NOT CMAKE_BUILD_TYPE)

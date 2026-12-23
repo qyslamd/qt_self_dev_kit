@@ -257,13 +257,15 @@ target_include_directories(qt_self_dev_kit
         "${CMAKE_CURRENT_SOURCE_DIR}/tour"
 )
 
+# SARibbon 的 frameless / snap 宏随 Qt 版本变化（Qt < 5.14 关闭 frameless），
+# 以其实际 PUBLIC 定义为准透传给消费方，避免这里写死与 SARibbon 编译配置不一致
 # 消费方按导入使用 SARibbon 符号；本库自身编译时与静态 SARibbon 一致按导出编译
-set(QT_SELF_DEV_KIT_RIBBON_PUBLIC_DEFS
-    SARIBBON_USE_3RDPARTY_FRAMELESSHELPER=1
-    SARIBBON_ENABLE_SNAP_LAYOUT=1
-)
+get_target_property(_saribbon_public_defs SARibbonBar INTERFACE_COMPILE_DEFINITIONS)
+if(NOT _saribbon_public_defs)
+    set(_saribbon_public_defs)
+endif()
 target_compile_definitions(qt_self_dev_kit
-    PUBLIC ${QT_SELF_DEV_KIT_RIBBON_PUBLIC_DEFS}
+    PUBLIC ${_saribbon_public_defs}
     PRIVATE SA_RIBBON_BAR_MAKE_LIB SA_COLOR_WIDGETS_MAKE_LIB
 )
 

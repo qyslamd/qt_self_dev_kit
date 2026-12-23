@@ -3,7 +3,7 @@
 import subprocess
 import sys
 
-WSL_REPO = "/home/zhou/works/qwidget-new-ui"
+WSL_REPO = "/home/zhou/works/qt_self_dev_kit"
 WSL_BUILD = "build/linux-relwithdebinfo"
 ROUNDS = 5
 FILTER = "^funq_"

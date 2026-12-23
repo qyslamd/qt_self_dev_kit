@@ -74,7 +74,10 @@ RibbonMainWindowBase::RibbonMainWindowBase(QWidget* parent, SARibbonMainWindowSt
     setObjectName(QStringLiteral("ribbon-main-window"));
     EnsureRibbonResources();
     InstallRibbonTranslator();
+#if SARIBBON_USE_3RDPARTY_FRAMELESSHELPER
+    // Qt < 5.14 时 SARibbon 会关闭 frameless，此时没有可复用的 QWK 代理
     d_ptr->window_agent_ = framelessWindowAgent();
+#endif
     d_ptr->window_material_ = NormalizeWindowMaterial(ConfigManager::instance().get<QString>(
         QString::fromLatin1(kConfigWindowMaterial), QString::fromLatin1(kConfigWindowMaterialDefault)));
     // 面板在 QSS 里是圆角卡片，留出 6px 间隔才看得出一张张卡片
