@@ -147,6 +147,13 @@ add_unit_test(NAME markdown_outline_widget_test
     QT_MODULES Widgets
     ENV "QT_QPA_PLATFORM=offscreen")
 
+# 日志核心：不链 Qt、不需要 Qt 在 PATH 上
+add_unit_test(NAME log_core_test
+    SOURCES log_core_test.cpp
+    LIBS qt_self_dev_kit_log_core
+    LABELS LOG
+    TIMEOUT 30)
+
 # UI 自动化测试：拉起本应用并用内嵌 funq 驱动界面，全程不碰真实鼠标。
 # 已有实例在跑时 launcher 以 77 退出，ctest 记为 SKIP。
 include("${CMAKE_SOURCE_DIR}/cmake/funq_tests.cmake")

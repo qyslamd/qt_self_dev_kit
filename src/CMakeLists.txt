@@ -187,6 +187,27 @@ set(TOUR_RESOURCES tour/tour_res.qrc)
 qt5_add_resources(TOUR_RESOURCES_CPP ${TOUR_RESOURCES})
 list(APPEND QT_SELF_DEV_KIT_SOURCES ${CORE_RESOURCES_CPP} ${TOUR_RESOURCES_CPP})
 
+# 日志核心：不依赖 Qt，只链 spdlog 与标准库。
+# 单独成静态库是为了让 Qt-free 单测能脱离 Qt 运行；它会被私有链进共享库，
+# spdlog 不进入 qt_self_dev_kit 的公开依赖。
+add_library(qt_self_dev_kit_log_core STATIC
+    logging/log_level.h
+    logging/log_types.h
+    logging/log_pattern.cpp
+    logging/log_pattern.h
+    logging/log_redactor.cpp
+    logging/log_redactor.h
+    logging/log_core.cpp
+    logging/log_core.h
+)
+target_include_directories(qt_self_dev_kit_log_core PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+target_link_libraries(qt_self_dev_kit_log_core PUBLIC
+    spdlog::spdlog
+    Threads::Threads
+)
+
 add_library(qt_self_dev_kit SHARED ${QT_SELF_DEV_KIT_SOURCES})
 add_library(qt_self_dev_kit::core ALIAS qt_self_dev_kit)
 
@@ -207,6 +228,7 @@ target_include_directories(qt_self_dev_kit
 )
 
 set(_qt_self_dev_kit_private_libs
+    qt_self_dev_kit_log_core
     Qt5::Network
     Qt5::Test
     QWindowKit::Widgets
