@@ -29,6 +29,7 @@
 
 #include "logging/log_store.h"
 #include "logging/logger.h"
+#include "theme/theme_style.h"
 
 namespace {
 
@@ -223,18 +224,24 @@ public:
         QStyle* style = opt.widget != nullptr ? opt.widget->style() : QApplication::style();
         style->drawControl(QStyle::CE_ItemViewItem, &opt, painter, opt.widget);
 
-        QColor color = opt.palette.color(QPalette::WindowText);
+        const theme_style::ThemePalette theme = theme_style::CurrentThemePalette();
+        QColor color = theme.ink;
         bool bold = false;
         switch (level) {
             case kLevelDebug:
-                color = opt.palette.color(QPalette::PlaceholderText);
+                color = theme.ink_muted;
+                break;
+            case kLevelInfo:
+                color = theme.ink;
                 break;
             case kLevelWarn:
-                color = opt.palette.color(QPalette::Link);
+                color = theme.md3.warning;
                 break;
             case kLevelError:
+                color = theme.md3.error;
+                break;
             case kLevelFatal:
-                color = opt.palette.color(QPalette::Highlight);
+                color = theme.md3.error;
                 bold = true;
                 break;
             default:
@@ -280,9 +287,15 @@ LogPanel::~LogPanel() {
 }
 
 bool LogPanel::eventFilter(QObject* watched, QEvent* event) {
-    if (watched == qApp &&
-        (event->type() == QEvent::ApplicationFontChange || event->type() == QEvent::StyleChange)) {
-        RefreshLogFont();
+    if (watched == qApp) {
+        if (event->type() == QEvent::ApplicationFontChange || event->type() == QEvent::StyleChange) {
+            RefreshLogFont();
+        } else if (event->type() == QEvent::ApplicationPaletteChange ||
+                   event->type() == QEvent::PaletteChange) {
+            if (list_view_ != nullptr) {
+                list_view_->viewport()->update();
+            }
+        }
     }
     return QWidget::eventFilter(watched, event);
 }
@@ -291,6 +304,12 @@ void LogPanel::changeEvent(QEvent* event) {
     QWidget::changeEvent(event);
     if (event != nullptr && event->type() == QEvent::FontChange) {
         RefreshLogFont();
+    } else if (event != nullptr &&
+               (event->type() == QEvent::PaletteChange ||
+                event->type() == QEvent::ApplicationPaletteChange)) {
+        if (list_view_ != nullptr) {
+            list_view_->viewport()->update();
+        }
     }
 }
 

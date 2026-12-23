@@ -69,6 +69,8 @@ run_qsdk_gallery.bat --set log/dir=logs/custom
   `log-clear-button`、`log-open-dir-button`、`log-count-label`；
 - 面板正文使用固定宽度字体 + 当前界面字体链作为回退（拉丁字符等宽、中文跟随
   `appearance/ui_font`），应用字体切后即时刷新；
+- 输出按级别着色：Debug 用 `ink_muted`、Info 用 `ink`、Warn 用 `md3.warning`、
+  Error/Fatal 用 `md3.error`（Fatal 加粗），颜色取自主题令牌，深浅主题即时跟随；
 - 设置页控件 objectName：`settings-log-level`、`settingsLogFmtTime` … `settingsLogFmtMessage`、
   `settings-log-format-reset`、`settingsLogKeepDays`、`settingsLogMaxSize`、
   `settingsLogMaxCount`；
