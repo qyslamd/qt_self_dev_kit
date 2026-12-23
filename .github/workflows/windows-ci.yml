@@ -1,0 +1,57 @@
+name: Windows CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-x64:
+    name: Windows x64 / MSVC / Qt 5.15.2
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      BUILD_DIR: build/msvc2019-ninja-x64-relwithdebinfo
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Qt 5.15.2
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "5.15.2"
+          arch: win64_msvc2019_64
+          cache: true
+
+      - name: Write local.cmake
+        shell: pwsh
+        run: |
+          @'
+          set(Qt5_Install_Path "$ENV{QT_ROOT_DIR}")
+          file(TO_CMAKE_PATH "${Qt5_Install_Path}" Qt5_Install_Path)
+          set(Qt5_Install_Path_x64 "${Qt5_Install_Path}")
+          set(Qt5_Install_Path_x86 "${Qt5_Install_Path}")
+          set(Qt5_DIR "${Qt5_Install_Path}/lib/cmake/Qt5")
+          set(QT_DIR "${Qt5_Install_Path}/lib/cmake/Qt5")
+          '@ | Set-Content -Path local.cmake -Encoding ascii
+
+      - name: Build
+        shell: cmd
+        run: build.bat -a x64 -t relwithdebinfo -j 4
+
+      - name: Unit tests
+        shell: cmd
+        run: ctest --test-dir %BUILD_DIR% -R "_test$" --output-on-failure
+
+      - name: UI smoke test
+        shell: cmd
+        run: ctest --test-dir %BUILD_DIR% -R "^funq_smoke$" --output-on-failure

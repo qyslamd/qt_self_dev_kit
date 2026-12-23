@@ -178,22 +178,27 @@ call :probe "%ProgramFiles%\Microsoft Visual Studio\Installer\vswhere.exe"
 call :probe "%SystemDrive%\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe"
 call :probe "%SystemDrive%\Program Files\Microsoft Visual Studio\Installer\vswhere.exe"
 if not defined VSWHERE (
-    echo [ERROR] vswhere not found; Visual Studio 2019 with C++ tools is required
+    echo [ERROR] vswhere not found; Visual Studio 2019/2022 with C++ tools is required
     exit /b 1
 )
 
 rem  dump to a temp file first: for /f on a quoted exe path makes cmd split at spaces
 set "VSWHERE_TMP=%TEMP%\vswhere_%RANDOM%%RANDOM%.txt"
-"%VSWHERE%" -version "[16.0,17.0)" -products * -property installationPath > "%VSWHERE_TMP%" 2>nul
+rem 优先 VS2019（本地沿用原环境），找不到时回退 VS2022 及更新版本（CI 用）
 set "VS_PATH="
-for /f "usebackq delims=" %%I in ("%VSWHERE_TMP%") do (
-    if not defined VS_PATH set "VS_PATH=%%I"
+for %%V in ("[16.0,17.0)" "[17.0,18.0)" "[18.0,19.0)") do (
+    if not defined VS_PATH (
+        "%VSWHERE%" -version %%V -products * -property installationPath > "%VSWHERE_TMP%" 2>nul
+        for /f "usebackq delims=" %%I in ("%VSWHERE_TMP%") do (
+            if not defined VS_PATH set "VS_PATH=%%I"
+        )
+    )
 )
 del "%VSWHERE_TMP%" >nul 2>nul
 
 set "VCVARS=%VS_PATH%\VC\Auxiliary\Build\vcvars%VCAUX%.bat"
 if not exist "%VCVARS%" (
-    echo [ERROR] Visual Studio 2019 with C++ tools not found
+    echo [ERROR] Visual Studio 2019/2022 with C++ tools not found
     echo         vswhere: !VSWHERE!
     exit /b 1
 )

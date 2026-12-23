@@ -1,6 +1,8 @@
 # qwidget_new_ui
 
-最小可 configure 的 Qt 5 项目骨架（Windows + MSVC2019 + Ninja）。
+[![Windows CI](https://github.com/qyslamd/qwidget-new-ui/actions/workflows/windows-ci.yml/badge.svg?branch=main)](https://github.com/qyslamd/qwidget-new-ui/actions/workflows/windows-ci.yml)
+
+最小可 configure 的 Qt 5 项目骨架（Windows + MSVC + Ninja，主要在 MSVC2019 / Qt 5.15.2 上验证）。
 
 ## 构建
 
@@ -15,7 +17,7 @@ build.bat -h
 
 ## 依赖
 
-- Visual Studio 2019（C++ 桌面开发）
+- Visual Studio 2019 或 2022（C++ 桌面开发；`build.bat` 优先 VS2019，找不到时回退 VS2022 及更新版本）
 - Qt 5.15.2（msvc2019 x64 / x86）
 - CMake >= 3.21
 - Ninja（PATH 中；没有时脚本会退到 VS 自带的那份）
@@ -23,6 +25,17 @@ build.bat -h
 Qt 安装路径写在 `local.cmake`（不入库，按机器各写各的）。文件缺失时首次
 configure 会按 `cmake/template/local.cmake.in` 生成一份并停下，确认路径后重跑。
 `.vscode/settings.json` 里的 `qtcmake.qtDir*` 与之保持一致。
+
+## 持续集成与平台支持
+
+GitHub Actions 工作流 `.github/workflows/windows-ci.yml` 在 `windows-2022` 上执行：
+安装 Qt 5.15.2（msvc2019_64）、生成 `local.cmake`、执行
+`build.bat -a x64 -t relwithdebinfo -j 4`，然后运行全部单元测试
+（`ctest -R "_test$"`）和 UI 冒烟测试（`funq_smoke`）。
+
+当前正式支持范围只有 Windows + MSVC + Qt 5.15.2；Linux / macOS 未接入构建和 CI，
+不作为可运行平台承诺。代码里保留了部分 Linux 分支（如 `qlitemd` SDK 平台选择与
+QWK 主题兜底），不代表已完成适配。
 
 无边框主窗口由随仓库提供的 QWindowKit 1.5.0 实现（静态库，依赖 qmsetup；
 归档在 `3rdparty/`，configure 时自动解压并打补丁）。接入方式与踩坑见

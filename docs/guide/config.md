@@ -90,6 +90,7 @@ run_qwidget_new_ui.bat --config D:\tmp\my.ini
 - **Linux**：QWK `StyleAgent` 在 Linux 上没有主题变化钩子且 `systemTheme` 为
   Unknown，应用用捕获的系统 `QPalette` 兜底：深浅按窗口色亮度判断、主题色取
   `Highlight`，并监听 `ThemeChange` / `ApplicationPaletteChange` 去抖刷新。
+  这里只保留了配置兜底代码，Linux 未接入构建与 CI，不作为正式支持平台。
   macOS 暂不在本仓适配范围。
 
 仍即时生效的其余几项：
