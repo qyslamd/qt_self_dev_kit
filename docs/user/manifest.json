@@ -21,6 +21,11 @@
       "category": "配置与主题"
     },
     {
+      "title": "日志系统",
+      "file": "guide/logging.md",
+      "category": "配置与主题"
+    },
+    {
       "title": "设计令牌与界面缩放",
       "file": "guide/design-tokens.md",
       "category": "配置与主题"

@@ -4,6 +4,7 @@
 #include "config/app_env.h"
 #include "config/config_manager.h"
 #include "funq_embed/funq_embed.h"
+#include "logging/log_panel.h"
 #include "pages/about/about_page.h"
 #include "pages/controls/controls_page.h"
 #include "pages/gauges/gauges_page.h"
@@ -30,6 +31,7 @@
 #include <QPointer>
 #include <QResizeEvent>
 #include <QScreen>
+#include <QVBoxLayout>
 
 namespace {
 
@@ -87,6 +89,10 @@ QWidget* MainWindow::EnsurePageForTour(const QString& id) {
     return open_pages_.value(id, nullptr);
 }
 
+void MainWindow::ShowLogsPage() {
+    OpenPage(QStringLiteral("logs"));
+}
+
 void MainWindow::InitUi() {
     setWindowTitle(QStringLiteral("qsdk_gallery"));
     // 上次退出时的窗口尺寸（设置页的预设与手动拖拽都会写回去）
@@ -140,6 +146,18 @@ void MainWindow::InitHomePage() {
          QIcon(QStringLiteral(":/icons/markdown.svg")), [this]() { return new DocsViewerPage(this); }, false},
         {QStringLiteral("about"), QStringLiteral("关于"), QStringLiteral("版本、Qt 版本与半色调字标。"),
          QIcon(QStringLiteral(":/icons/info.svg")), [this]() { return new AboutPage(this); }},
+        {QStringLiteral("logs"), QStringLiteral("日志"),
+         QStringLiteral("运行日志：级别/模块/文本过滤、搜索高亮与跟随末尾。"),
+         QIcon(QStringLiteral(":/icons/log.svg")),
+         [this]() {
+             auto* page = new QWidget(this);
+             page->setObjectName(QStringLiteral("logs-page"));
+             auto* layout = new QVBoxLayout(page);
+             layout->setContentsMargins(0, 0, 0, 0);
+             layout->addWidget(new LogPanel(page));
+             return page;
+         },
+         false},
         {QStringLiteral("settings"), QStringLiteral("设置"), QStringLiteral("主题、主题色、界面缩放与调试服务。"),
          QIcon(QStringLiteral(":/icons/settings.svg")), [this]() { return new SettingsPage(this); }},
         {QStringLiteral("test_add_50_pages"), QStringLiteral("测试添加50个页面"),
@@ -312,6 +330,7 @@ void MainWindow::OpenPage(const QString& id) {
                      "gauges",
                      "docs",
                      "about",
+                     "logs",
                      "settings",
                  }) {
                 OpenPage(pageId);

@@ -17,7 +17,7 @@
 
 ## 配置项
 
-核心键定义在 `src/core/config/config_defs.h`；页面专属键（`docs/reader/*`）和应用启动键
+核心键定义在 `src/config/config_defs.h`；页面专属键（`docs/reader/*`）和应用启动键
 （`ui/scale_index`）定义在 `app/config/app_config_defs.h`，由 app 在启动时注册默认值：
 
 | 键 | 默认值 | 说明 |
@@ -36,6 +36,13 @@
 | `dev/funq_enabled` | `false` | 内嵌 funq 测试服务端开关，重启生效 |
 | `dev/funq_port` | `9001` | funq 端口，只监听 127.0.0.1 |
 | `dev/pick_enabled` | `false` | 控件拾取模式（PICK）开关，即时生效；按住 Ctrl+Shift 左键点击控件，在控制台输出路径与属性 |
+| `log/level` | `info` | `debug` / `info` / `warn` / `error` / `fatal`，非法值回落 `info`；即时生效 |
+| `log/dir` | 空 | 日志目录；空表示 `AppLocalDataLocation/logs`，相对路径以 AppLocalDataLocation 为基准；重启生效 |
+| `log/format/time` 等七项 | 见下 | 日志格式开关，即时生效；`time/level/module/message` 默认开，`thread/source/func` 默认关 |
+| `log/max_file_size` | `10485760` | 单文件字节数（默认 10 MB）；重启生效 |
+| `log/max_file_count` | `20` | 滚动文件份数；重启生效 |
+| `log/keep_days` | `7` | 启动清理早于 N 天的当前应用日志；重启生效 |
+| `log/redact` | `true` | 敏感信息脱敏；仅配置/`--set` 可临时关闭，设置页不提供关闭按钮 |
 
 配置文件默认在
 `%LOCALAPPDATA%/<组织名>/<应用名>/config/<应用名>.ini`（当前为 `qsdk_gallery`），设置页
@@ -66,11 +73,13 @@ run_qsdk_gallery.bat --config my.ini
   标签外观（QGroupBox 内用 QPainter 绘制胶囊/拼图/书签/Firefox 预览卡片选择）、标签点击涟漪、横幅位置（顶部/底部分段控件）、横幅增长（向下/向上分段控件）、
   自绘提示气泡、自定义鼠标指针、指针大小、窗口大小
 - 调试服务：启用内嵌 funq、端口、外部点击反馈、控件拾取模式（PICK）、一键自动化演示
+- 日志：日志级别、当前日志目录/打开目录/打开日志面板、完整格式开关编辑器（七项复选框 + 恢复默认）、
+  脱敏状态（只读说明）、文件策略（保留天数/单文件大小/文件数量，均带重启徽章）
 - 配置来源：INI 路径、当前命令行覆盖、`--set` 用法提示
 
 需要重启的项在标题旁挂橙色「重启生效」徽章（与 eph205 同款）；改动写入
-配置并立即 `sync()` 落盘。现在只剩界面缩放与 funq 服务端需要重启；PICK 模式
-是运行期挂事件过滤器，可以随时开关，也能和内嵌服务端同时使用。
+配置并立即 `sync()` 落盘。界面缩放、funq 服务端与日志文件策略/目录需要重启；
+PICK 模式与日志级别/格式/脱敏是运行期即时生效。日志系统详见 `docs/guide/logging.md`。
 
 **主题与主题色都是即时生效的。** 主窗口订阅 `configChanged`，命中就延后
 一拍重跑 `ApplyStyleSheet`、重算标签条 palette、重染标签图标（延后是为了不在设置页

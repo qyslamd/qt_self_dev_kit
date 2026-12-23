@@ -34,7 +34,9 @@ void QtLogSink::sink_it_(const spdlog::details::log_msg& msg) {
            (text.endsWith(QLatin1Char('\n')) || text.endsWith(QLatin1Char('\r')))) {
         text.chop(1);
     }
-    store_->Push(static_cast<int>(msg.level), text);
+    const QString module =
+        QString::fromUtf8(msg.logger_name.data(), static_cast<int>(msg.logger_name.size()));
+    store_->Push(static_cast<int>(msg.level), module, text);
 }
 
 void QtLogSink::flush_() {}

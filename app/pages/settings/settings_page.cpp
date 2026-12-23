@@ -4,6 +4,7 @@
 #include "config/app_env.h"
 #include "config/config_manager.h"
 #include "funq_embed/funq_embed.h"
+#include "logging/logger.h"
 #include "mainwindow.h"
 #include "pages/settings/accent_color_grid.h"
 #include "pages/settings/funq_demo_panel.h"
@@ -14,9 +15,13 @@
 #include "widgets/quick_switch.h"
 #include "widgets/segmented_switch.h"
 
+#include <QCheckBox>
+#include <QDesktopServices>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QToolButton>
+#include <QUrl>
 #include <QScrollArea>
 #include <QShowEvent>
 #include <QSignalBlocker>
@@ -27,6 +32,22 @@
 #include <QVBoxLayout>
 
 namespace {
+
+struct LogFormatDef {
+    const char* object_name;
+    const char* key;
+    bool default_value;
+};
+
+const LogFormatDef kLogFormatDefs[] = {
+    {"settingsLogFmtTime", kConfigLogFmtTime, kConfigLogFmtDefaultTime},
+    {"settingsLogFmtLevel", kConfigLogFmtLevel, kConfigLogFmtDefaultLevel},
+    {"settingsLogFmtThread", kConfigLogFmtThread, kConfigLogFmtDefaultThread},
+    {"settingsLogFmtModule", kConfigLogFmtModule, kConfigLogFmtDefaultModule},
+    {"settingsLogFmtSource", kConfigLogFmtSource, kConfigLogFmtDefaultSource},
+    {"settingsLogFmtFunc", kConfigLogFmtFunc, kConfigLogFmtDefaultFunc},
+    {"settingsLogFmtMessage", kConfigLogFmtMessage, kConfigLogFmtDefaultMessage},
+};
 
 QLabel* MakeNote(const QString& text, QWidget* parent) {
     auto* label = new QLabel(text, parent);
@@ -209,6 +230,7 @@ QWidget* SettingsPage::BuildCategoryStack() {
 
     AddCategoryPage(QStringLiteral("外观"), QStringLiteral("settings-nav-appearance"), BuildAppearanceCard());
     AddCategoryPage(QStringLiteral("调试"), QStringLiteral("settings-nav-debug"), BuildDebugCard());
+    AddCategoryPage(QStringLiteral("日志"), QStringLiteral("settings-nav-log"), BuildLogCard());
     AddCategoryPage(QStringLiteral("配置"), QStringLiteral("settings-nav-config"), BuildConfigCard());
 
     if (!nav_buttons_.isEmpty()) {
@@ -568,6 +590,171 @@ QWidget* SettingsPage::BuildDebugCard() {
     return card;
 }
 
+QWidget* SettingsPage::BuildLogCard() {
+    auto* container = new QWidget(this);
+    container->setObjectName(QStringLiteral("settings-log-content"));
+    auto* root_layout = new QVBoxLayout(container);
+    root_layout->setContentsMargins(0, 0, 0, 0);
+    root_layout->setSpacing(16);
+
+    auto make_card = [this](const QString& title, QVBoxLayout** out_layout) -> QFrame* {
+        auto* frame = new QFrame(this);
+        frame->setObjectName(QStringLiteral("settings-card"));
+        auto* layout = new QVBoxLayout(frame);
+        layout->setContentsMargins(18, 14, 18, 14);
+        layout->setSpacing(10);
+        layout->addWidget(MakeCardTitle(title, frame));
+        *out_layout = layout;
+        return frame;
+    };
+
+    // ---------- 基本 ----------
+    QVBoxLayout* basic_layout = nullptr;
+    QFrame* basic_card = make_card(QStringLiteral("日志"), &basic_layout);
+    basic_layout->addWidget(MakeNote(QStringLiteral("级别与格式即时生效，文件策略重启后生效。"), basic_card));
+
+    auto* level_row = new QHBoxLayout();
+    level_row->addWidget(MakeRowLabel(QStringLiteral("日志级别"), basic_card));
+    level_row->addStretch(1);
+    auto* level = new NoShadowQComboBox(basic_card);
+    level->setObjectName(QStringLiteral("settings-log-level"));
+    level->addItem(QStringLiteral("Debug"), QString::fromLatin1(kConfigLogLevelDebug));
+    level->addItem(QStringLiteral("Info"), QString::fromLatin1(kConfigLogLevelInfo));
+    level->addItem(QStringLiteral("Warn"), QString::fromLatin1(kConfigLogLevelWarn));
+    level->addItem(QStringLiteral("Error"), QString::fromLatin1(kConfigLogLevelError));
+    level->addItem(QStringLiteral("Fatal"), QString::fromLatin1(kConfigLogLevelFatal));
+    const QString level_value = ConfigManager::instance().get<QString>(
+        QString::fromLatin1(kConfigLogLevel), QString::fromLatin1(kConfigLogLevelDefault));
+    level->setCurrentIndex(qMax(0, level->findData(level_value)));
+    level_row->addWidget(level);
+    basic_layout->addLayout(level_row);
+
+    auto* dir_row = new QHBoxLayout();
+    dir_row->addWidget(MakeRowLabel(QStringLiteral("日志目录"), basic_card));
+    dir_row->addStretch(1);
+    auto* dir_label = new QLabel(Logger::LogDirectory(), basic_card);
+    dir_label->setObjectName(QStringLiteral("settings-log-dir"));
+    dir_label->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    dir_row->addWidget(dir_label);
+    auto* open_dir = new QToolButton(basic_card);
+    open_dir->setObjectName(QStringLiteral("settings-log-open-dir"));
+    open_dir->setText(QStringLiteral("打开日志目录"));
+    open_dir->setCursor(Qt::PointingHandCursor);
+    dir_row->addWidget(open_dir);
+    basic_layout->addLayout(dir_row);
+    basic_layout->addWidget(MakeNote(QStringLiteral("目录可通过配置项 log/dir 或 --set log/dir=... 修改，重启生效。"), basic_card));
+
+    auto* panel_row = new QHBoxLayout();
+    panel_row->addWidget(MakeRowLabel(QStringLiteral("界面日志面板"), basic_card));
+    panel_row->addStretch(1);
+    auto* open_panel = new QToolButton(basic_card);
+    open_panel->setObjectName(QStringLiteral("settings-log-open-panel"));
+    open_panel->setText(QStringLiteral("打开日志面板"));
+    open_panel->setCursor(Qt::PointingHandCursor);
+    panel_row->addWidget(open_panel);
+    basic_layout->addLayout(panel_row);
+
+    const bool redact_enabled = ConfigManager::instance().get<bool>(
+        QString::fromLatin1(kConfigLogRedact), kConfigLogRedactDefault);
+    auto* redact_note = MakeNote(redact_enabled
+                                     ? QStringLiteral("敏感信息脱敏：已开启（默认强制开启，仅配置文件/--set 可临时关闭）")
+                                     : QStringLiteral("敏感信息脱敏：已关闭（仅限排障，建议尽快恢复）"),
+                                 basic_card);
+    redact_note->setObjectName(QStringLiteral("settings-log-redact-status"));
+    basic_layout->addWidget(redact_note);
+
+    root_layout->addWidget(basic_card);
+
+    // ---------- 日志格式 ----------
+    QVBoxLayout* format_layout = nullptr;
+    QFrame* format_card = make_card(QStringLiteral("日志格式"), &format_layout);
+    format_layout->addWidget(MakeNote(QStringLiteral("每一项独立控制日志 pattern 中的一段，修改后立即生效。"), format_card));
+
+    struct FormatRow {
+        const char* text;
+        const char* hint;
+        const char* object_name;
+    };
+    const FormatRow rows[] = {
+        {"时间", "[%Y-%m-%d %H:%M:%S.%e]", "settingsLogFmtTime"},
+        {"级别", "[%l]", "settingsLogFmtLevel"},
+        {"线程", "[%t]", "settingsLogFmtThread"},
+        {"模块", "[%n]", "settingsLogFmtModule"},
+        {"源文件", "[%s:%#]", "settingsLogFmtSource"},
+        {"函数名", "[%!]", "settingsLogFmtFunc"},
+        {"消息", "%v", "settingsLogFmtMessage"},
+    };
+    for (int i = 0; i < 7; ++i) {
+        auto* row = new QHBoxLayout();
+        auto* check = new QCheckBox(QString::fromUtf8(rows[i].text), format_card);
+        check->setObjectName(QString::fromLatin1(kLogFormatDefs[i].object_name));
+        check->setChecked(ConfigManager::instance().get<bool>(
+            QString::fromLatin1(kLogFormatDefs[i].key), kLogFormatDefs[i].default_value));
+        row->addWidget(check);
+        auto* hint = new QLabel(QString::fromLatin1(rows[i].hint), format_card);
+        hint->setObjectName(QStringLiteral("settings-log-format-hint"));
+        row->addWidget(hint);
+        row->addStretch(1);
+        format_layout->addLayout(row);
+    }
+    auto* reset_row = new QHBoxLayout();
+    reset_row->addStretch(1);
+    auto* reset = new QToolButton(format_card);
+    reset->setObjectName(QStringLiteral("settings-log-format-reset"));
+    reset->setText(QStringLiteral("恢复默认"));
+    reset->setCursor(Qt::PointingHandCursor);
+    reset_row->addWidget(reset);
+    format_layout->addLayout(reset_row);
+    root_layout->addWidget(format_card);
+
+    // ---------- 文件策略 ----------
+    QVBoxLayout* file_layout = nullptr;
+    QFrame* file_card = make_card(QStringLiteral("文件策略"), &file_layout);
+
+    auto* keep_days_row = new QHBoxLayout();
+    keep_days_row->addWidget(MakeRowLabel(QStringLiteral("保留天数"), file_card));
+    keep_days_row->addWidget(MakeRestartBadge(file_card));
+    keep_days_row->addStretch(1);
+    auto* keep_days = new QSpinBox(file_card);
+    keep_days->setObjectName(QStringLiteral("settingsLogKeepDays"));
+    keep_days->setRange(1, 365);
+    keep_days->setSuffix(QStringLiteral(" 天"));
+    keep_days->setValue(ConfigManager::instance().get<int>(
+        QString::fromLatin1(kConfigLogKeepDays), kConfigLogDefaultKeepDays));
+    keep_days_row->addWidget(keep_days);
+    file_layout->addLayout(keep_days_row);
+
+    auto* max_size_row = new QHBoxLayout();
+    max_size_row->addWidget(MakeRowLabel(QStringLiteral("单文件大小上限"), file_card));
+    max_size_row->addWidget(MakeRestartBadge(file_card));
+    max_size_row->addStretch(1);
+    auto* max_size = new QSpinBox(file_card);
+    max_size->setObjectName(QStringLiteral("settingsLogMaxSize"));
+    max_size->setRange(1, 1024);
+    max_size->setSuffix(QStringLiteral(" MB"));
+    const int configured_bytes = ConfigManager::instance().get<int>(
+        QString::fromLatin1(kConfigLogMaxFileSize), kConfigLogDefaultMaxFileSize);
+    max_size->setValue(qMax(1, configured_bytes / (1024 * 1024)));
+    max_size_row->addWidget(max_size);
+    file_layout->addLayout(max_size_row);
+
+    auto* max_count_row = new QHBoxLayout();
+    max_count_row->addWidget(MakeRowLabel(QStringLiteral("日志文件数量上限"), file_card));
+    max_count_row->addWidget(MakeRestartBadge(file_card));
+    max_count_row->addStretch(1);
+    auto* max_count = new QSpinBox(file_card);
+    max_count->setObjectName(QStringLiteral("settingsLogMaxCount"));
+    max_count->setRange(1, 999);
+    max_count->setSuffix(QStringLiteral(" 个"));
+    max_count->setValue(ConfigManager::instance().get<int>(
+        QString::fromLatin1(kConfigLogMaxFileCount), kConfigLogDefaultMaxFileCount));
+    max_count_row->addWidget(max_count);
+    file_layout->addLayout(max_count_row);
+    root_layout->addWidget(file_card);
+
+    return container;
+}
+
 QWidget* SettingsPage::BuildConfigCard() {
     auto* card = new QFrame(this);
     card->setObjectName(QStringLiteral("settings-card"));
@@ -609,6 +796,7 @@ void SettingsPage::InitSignals() {
 
     WireAppearanceCard();
     WireDebugCard();
+    WireLogCard();
 
     // 标题栏图标改标签位置时设置页也要对齐（页面可能正开着）
     connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
@@ -722,6 +910,84 @@ void SettingsPage::WireAppearanceCard() {
             main_window->SetWindowSize(QSize(parts.at(0).toInt(), parts.at(1).toInt()));
         }
     });
+}
+
+void SettingsPage::WireLogCard() {
+    auto* level = findChild<QComboBox*>(QStringLiteral("settings-log-level"));
+    if (level != nullptr) {
+        connect(level, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [level](int index) {
+            ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigLogLevel),
+                                                   level->itemData(index).toString());
+            ConfigManager::instance().sync();
+        });
+    }
+
+    auto* open_dir = findChild<QAbstractButton*>(QStringLiteral("settings-log-open-dir"));
+    if (open_dir != nullptr) {
+        connect(open_dir, &QAbstractButton::clicked, this, []() {
+            const QString dir = Logger::LogDirectory();
+            if (!dir.isEmpty()) {
+                QDesktopServices::openUrl(QUrl::fromLocalFile(dir));
+            }
+        });
+    }
+
+    auto* open_panel = findChild<QAbstractButton*>(QStringLiteral("settings-log-open-panel"));
+    if (open_panel != nullptr) {
+        connect(open_panel, &QAbstractButton::clicked, this, [this]() {
+            if (auto* main_window = qobject_cast<MainWindow*>(window())) {
+                main_window->ShowLogsPage();
+            }
+        });
+    }
+
+    for (const LogFormatDef& def : kLogFormatDefs) {
+        auto* check = findChild<QAbstractButton*>(QString::fromLatin1(def.object_name));
+        if (check != nullptr) {
+            const char* key = def.key;
+            connect(check, &QAbstractButton::toggled, this, [key](bool checked) {
+                ConfigManager::instance().set<bool>(QString::fromLatin1(key), checked);
+                ConfigManager::instance().sync();
+            });
+        }
+    }
+
+    auto* reset = findChild<QAbstractButton*>(QStringLiteral("settings-log-format-reset"));
+    if (reset != nullptr) {
+        connect(reset, &QAbstractButton::clicked, this, [this]() {
+            for (const LogFormatDef& def : kLogFormatDefs) {
+                auto* check = findChild<QAbstractButton*>(QString::fromLatin1(def.object_name));
+                if (check != nullptr) {
+                    const QSignalBlocker blocker(check);
+                    check->setChecked(def.default_value);
+                }
+                ConfigManager::instance().set<bool>(QString::fromLatin1(def.key), def.default_value);
+            }
+            ConfigManager::instance().sync();
+        });
+    }
+
+    auto* keep_days = findChild<QSpinBox*>(QStringLiteral("settingsLogKeepDays"));
+    if (keep_days != nullptr) {
+        connect(keep_days, QOverload<int>::of(&QSpinBox::valueChanged), this, [](int value) {
+            ConfigManager::instance().set<int>(QString::fromLatin1(kConfigLogKeepDays), value);
+            ConfigManager::instance().sync();
+        });
+    }
+    auto* max_size = findChild<QSpinBox*>(QStringLiteral("settingsLogMaxSize"));
+    if (max_size != nullptr) {
+        connect(max_size, QOverload<int>::of(&QSpinBox::valueChanged), this, [](int value) {
+            ConfigManager::instance().set<int>(QString::fromLatin1(kConfigLogMaxFileSize), value * 1024 * 1024);
+            ConfigManager::instance().sync();
+        });
+    }
+    auto* max_count = findChild<QSpinBox*>(QStringLiteral("settingsLogMaxCount"));
+    if (max_count != nullptr) {
+        connect(max_count, QOverload<int>::of(&QSpinBox::valueChanged), this, [](int value) {
+            ConfigManager::instance().set<int>(QString::fromLatin1(kConfigLogMaxFileCount), value);
+            ConfigManager::instance().sync();
+        });
+    }
 }
 
 void SettingsPage::WireDebugCard() {

@@ -10,7 +10,7 @@ Qt 5.15.2 上验证。
 
 | 路径 | 用途 |
 | --- | --- |
-| `src/` | 共享库源码：`core/config`、`theme`、`widgets`、`shell`、`tour`、`qt_markdown_view`、`funq_embed`、`resources` |
+| `src/` | 共享库源码：`config`、`logging`、`theme`、`widgets`、`shell`、`tour`、`qt_markdown_view`、`funq_embed`、`resources` |
 | `app/` | 产品应用：入口、窗口、页面、`config`、`theme`、`util`、`resources` |
 | `tests/` | C++ 单元测试与 funq UI 探针 |
 | `3rdparty/` | 三方库归档、补丁；解压产物不入库 |
@@ -24,7 +24,7 @@ Qt 5.15.2 上验证。
 - CMake 目标：`qt_self_dev_kit`，别名 `qt_self_dev_kit::core`
 - 产物：`bin/qt_self_dev_kit.dll` 与 `lib/qt_self_dev_kit.lib`
 - 导出宏：`QT_SELF_DEV_KIT_API`（库内定义 `QT_SELF_DEV_KIT_LIBRARY`）
-- 公开头沿用 `src/` 下前缀：`config/`、`theme/`、`widgets/`、`shell/`、`tour/`、
+- 公开头沿用 `src/` 下前缀：`config/`、`logging/`、`theme/`、`widgets/`、`shell/`、`tour/`、
   `qt_markdown_view/`、`funq_embed/`
 - `funq_embed`、`tour`、`qt_markdown_view` 都编入共享库，不再单独产出静态库
 - 基础 QSS（`src/resources/styles/base`）、通用图标和 `window-bar` 资源由库提供；
@@ -96,6 +96,10 @@ QWK 主题兜底），不代表已完成适配。
 - 环境变量：`QSDK_FUNQ`、`QSDK_FUNQ_PORT`（兼容旧名 `QWIDGET_FUNQ`、`QWIDGET_FUNQ_PORT`）；
   库主题入口仍支持 `QWIDGET_THEME`、`QWIDGET_ACCENT`
 - 应用名改为 `qsdk_gallery` 后，首次启动会把旧 `qwidget_new_ui` 的默认 INI 复制到新路径
+- 日志：Qt-free 核心 + Qt 桥；`log/level`、`log/format/*`、`log/redact` 即时生效，
+  `log/dir`、`log/max_file_size`、`log/max_file_count`、`log/keep_days` 重启生效；
+  默认目录 `AppLocalDataLocation/logs`，设置页「日志」分类可改级别/格式与打开日志面板；
+  敏感信息脱敏默认开启，详见 `docs/guide/logging.md`
 
 详见 `docs/guide/config.md`。
 

@@ -78,7 +78,8 @@ check(client.widget(alias="settings_stack").properties().get("currentIndex") == 
       "设置页默认应停在外观分类")
 for alias, index, scroll_suffix in (
         ("settings_nav_debug", 1, "::settings-nav-debug-content-scroll"),
-        ("settings_nav_config", 2, "::settings-nav-config-content-scroll"),
+        ("settings_nav_log", 2, "::settings-nav-log-content-scroll"),
+        ("settings_nav_config", 3, "::settings-nav-config-content-scroll"),
         ("settings_nav_appearance", 0, "::settings-nav-appearance-content-scroll"),
 ):
     client.widget(alias=alias).click()
@@ -91,7 +92,7 @@ print("分类导航与分页正常")
 
 # --- 3. 配置来源卡片 -------------------------------------------------------
 client.widget(alias="settings_nav_config").click()
-check(wait_for(lambda: client.widget(alias="settings_stack").properties().get("currentIndex") == 2),
+check(wait_for(lambda: client.widget(alias="settings_stack").properties().get("currentIndex") == 3),
       "没有切到配置分类")
 time.sleep(0.25)
 path_text = client.widget(alias="config_path_label").properties().get("text", "")

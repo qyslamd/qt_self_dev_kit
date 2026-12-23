@@ -30,6 +30,7 @@ public:
     // 引导演示用：切到指定页面并返回页面实例（页面不存在就按工厂创建）；
     // id 为 "home" 时切回首页。目标控件都按 objectName 定位，不持有页面指针
     QWidget* EnsurePageForTour(const QString& id);
+    void ShowLogsPage();
 
     // 设置页「窗口大小」预设：写配置并立即调整窗口
     void SetWindowSize(const QSize& size);

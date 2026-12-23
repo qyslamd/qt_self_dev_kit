@@ -12,6 +12,8 @@ set(QT_SELF_DEV_KIT_SOURCES
     logging/qt_log_sink.h
     logging/logger.cpp
     logging/logger.h
+    logging/log_panel.cpp
+    logging/log_panel.h
 
     theme/cursor_theme_manager.cpp
     theme/cursor_theme_manager.h

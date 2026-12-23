@@ -12,6 +12,7 @@
 // 单条历史日志：格式化后的文本 + 级别 + 单调序号。
 struct QT_SELF_DEV_KIT_API LogEntry {
     int level = 0;           // spdlog::level::level_enum 的整数值
+    QString module;          // 模块/category 名
     QString text;            // 格式化后的文本（已脱敏）
     quint64 sequence = 0;    // 单调递增序号，便于 UI 去重/排序
 };
@@ -26,13 +27,13 @@ public:
     explicit LogStore(int capacity = 5000, QObject* parent = nullptr);
     ~LogStore() override;
 
-    void Push(int level, const QString& text);
+    void Push(int level, const QString& module, const QString& text);
     QList<LogEntry> Snapshot() const;
     int Capacity() const { return capacity_; }
     quint64 LastSequence() const;
 
 Q_SIGNALS:
-    void entryAppended(int level, const QString& text, quint64 sequence);
+    void entryAppended(int level, const QString& module, const QString& text, quint64 sequence);
 
 private:
     mutable QMutex mutex_;

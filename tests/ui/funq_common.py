@@ -36,9 +36,10 @@ PAGE_IDS = {
     "仪表盘": "gauges",
     "文档中心": "docs",
     "关于": "about",
+    "日志": "logs",
     "设置": "settings",
 }
-PAGE_ORDER = ["引导演示", "控件工具箱", "俄罗斯方块", "Fluent 控件", "仪表盘", "文档中心", "关于", "设置"]
+PAGE_ORDER = ["引导演示", "控件工具箱", "俄罗斯方块", "Fluent 控件", "仪表盘", "文档中心", "日志", "关于", "设置"]
 
 TAB_POSITION_INDEX = {"top": 0, "left": 1, "right": 2}
 TAB_POSITION_NAMES = {0: "top", 1: "left", 2: "right"}

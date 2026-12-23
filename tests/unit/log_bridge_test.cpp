@@ -213,14 +213,14 @@ TEST(LogStoreTest, SnapshotKeepsCapacityAndSignalsAppend) {
     int signal_count = 0;
     quint64 last_sequence = 0;
     QObject::connect(&store, &LogStore::entryAppended,
-                     [&](int, const QString&, quint64 sequence) {
+                     [&](int, const QString&, const QString&, quint64 sequence) {
                          ++signal_count;
                          last_sequence = sequence;
                      });
 
-    store.Push(1, QStringLiteral("one"));
-    store.Push(2, QStringLiteral("two"));
-    store.Push(3, QStringLiteral("three"));
+    store.Push(1, QStringLiteral("TEST"), QStringLiteral("one"));
+    store.Push(2, QStringLiteral("TEST"), QStringLiteral("two"));
+    store.Push(3, QStringLiteral("TEST"), QStringLiteral("three"));
 
     EXPECT_EQ(3, signal_count);
     EXPECT_EQ(3u, last_sequence);

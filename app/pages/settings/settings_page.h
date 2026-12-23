@@ -35,11 +35,13 @@ private:
     QWidget* BuildCategoryStack();
     QWidget* BuildAppearanceCard();
     QWidget* BuildDebugCard();
+    QWidget* BuildLogCard();
     QWidget* BuildConfigCard();
     // 一个分类 = 左侧按钮 + 滚动区里居中的 810 宽内容
     void AddCategoryPage(const QString& title, const QString& object_name, QWidget* card);
     void WireAppearanceCard();
     void WireDebugCard();
+    void WireLogCard();
     void SyncThemeControls();
     void SyncTabPositionControl();
     void UpdateThemeControls();

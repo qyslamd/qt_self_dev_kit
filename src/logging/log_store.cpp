@@ -5,7 +5,7 @@ LogStore::LogStore(int capacity, QObject* parent)
 
 LogStore::~LogStore() = default;
 
-void LogStore::Push(int level, const QString& text) {
+void LogStore::Push(int level, const QString& module, const QString& text) {
     quint64 sequence = 0;
     {
         QMutexLocker locker(&mutex_);
@@ -13,10 +13,10 @@ void LogStore::Push(int level, const QString& text) {
         if (static_cast<int>(entries_.size()) >= capacity_) {
             entries_.pop_front();
         }
-        entries_.push_back(LogEntry{level, text, sequence});
+        entries_.push_back(LogEntry{level, module, text, sequence});
     }
     // 锁外发射：接收者在 GUI 线程时由 Qt 自动排队
-    emit entryAppended(level, text, sequence);
+    emit entryAppended(level, module, text, sequence);
 }
 
 QList<LogEntry> LogStore::Snapshot() const {

@@ -12,5 +12,6 @@
         <file>icons/donut.svg</file>
         <file>icons/gauge.svg</file>
         <file>icons/markdown.svg</file>
+        <file>icons/log.svg</file>
     </qresource>
 </RCC>
