@@ -208,6 +208,21 @@ TEST(LogBridgeTest, RedactOptionCanBeDisabledByConfig) {
     EXPECT_NE(std::string::npos, content.find("日志脱敏已关闭")) << content;
 }
 
+TEST(LogBridgeTest, EmergencyRecordIsRedactedAndWritten) {
+    Logger::Shutdown();
+    ResetConfig();
+    const fs::path dir = PrepareDir("emergency");
+    LoggerInitOptions options = OptionsFor(dir);
+    options.install_message_handler = false;
+    ASSERT_TRUE(Logger::Init(options));
+    Logger::WriteEmergencyRecord("unit-emergency", "detail password=emergency-secret");
+    Logger::Shutdown();
+
+    const std::string content = ReadFile(dir / "bridge-crash.log");
+    EXPECT_NE(std::string::npos, content.find("unit-emergency")) << content;
+    EXPECT_EQ(std::string::npos, content.find("emergency-secret")) << content;
+}
+
 TEST(LogStoreTest, SnapshotKeepsCapacityAndSignalsAppend) {
     LogStore store(2);
     int signal_count = 0;

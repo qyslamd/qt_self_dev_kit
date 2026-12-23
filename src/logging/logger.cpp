@@ -16,6 +16,7 @@
 #include "config/config_defs.h"
 #include "config/config_manager.h"
 #include "logging/log_core.h"
+#include "logging/log_redactor.h"
 #include "logging/qt_log_sink.h"
 
 namespace {
@@ -216,6 +217,8 @@ void QtLogMessageHandler(QtMsgType type, const QMessageLogContext& context, cons
     in_handler = false;
 
     if (type == QtFatalMsg) {
+        const std::string redacted = LogRedactor::RedactWithDefaults(message.toStdString());
+        LogCore::WriteEmergencyRecord("qt-fatal", redacted.c_str());
         LogCore::Flush();
         std::abort();
     }
@@ -288,8 +291,10 @@ void Logger::Flush() {
 }
 
 void Logger::WriteEmergencyRecord(const char* reason, const char* detail) {
+    const std::string redacted =
+        detail != nullptr ? LogRedactor::RedactWithDefaults(detail) : std::string();
     LogCore::Flush();
-    LogCore::WriteEmergencyRecord(reason, detail);
+    LogCore::WriteEmergencyRecord(reason, redacted.empty() ? detail : redacted.c_str());
 }
 
 void Logger::Log(LogLevel level, const char* module, const QString& message) {
