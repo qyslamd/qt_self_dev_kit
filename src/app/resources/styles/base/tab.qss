@@ -26,7 +26,7 @@ QTabWidget QTabBar {
 
 QTabWidget QTabBar::tab {
   background-color: transparent;
-  color: @base-ink-muted;
+  color: @md-on-surface-variant;
   border: none;
   border-radius: @radius-md;
   padding: 6px 16px;
@@ -36,11 +36,11 @@ QTabWidget QTabBar::tab {
 
 QTabWidget QTabBar::tab:hover {
   background-color: @glass-card;
-  color: @base-ink;
+  color: @md-on-surface;
 }
 
 QTabWidget QTabBar::tab:selected {
   background-color: @glass-soft;
-  color: @accent;
+  color: @md-primary;
   font-weight: 600;
 }

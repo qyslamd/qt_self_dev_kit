@@ -112,6 +112,7 @@ include("${CMAKE_SOURCE_DIR}/cmake/run_app.cmake")
 
 include("${CMAKE_SOURCE_DIR}/cmake/extract_dependencies.cmake")
 include("${CMAKE_SOURCE_DIR}/cmake/patch_dependencies.cmake")
+include("${CMAKE_SOURCE_DIR}/cmake/material_color_utilities.cmake")
 
 #===============================================================================
 # QWindowKit —— 无边框窗口（静态库，构建期依赖 qmsetup）

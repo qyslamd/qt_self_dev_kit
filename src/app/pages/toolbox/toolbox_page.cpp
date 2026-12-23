@@ -146,7 +146,7 @@ QWidget* ToolboxPage::MakeMd3ButtonCard() {
     };
     const VariantSpec specs[] = {
         {"toolbox-md3-filled", "填充", Md3Button::Variant::Filled, "Filled：主色实心容器"},
-        {"toolbox-md3-tonal", "色调", Md3Button::Variant::FilledTonal, "Filled Tonal：强调色浅底"},
+        {"toolbox-md3-tonal", "色调", Md3Button::Variant::FilledTonal, "Filled Tonal：主题色浅底"},
         {"toolbox-md3-elevated", "浮起", Md3Button::Variant::Elevated, "Elevated：卡片底加柔和阴影"},
         {"toolbox-md3-outlined", "描边", Md3Button::Variant::Outlined, "Outlined：透明底加边框"},
         {"toolbox-md3-text", "文本", Md3Button::Variant::Text, "Text：无容器文字按钮"},

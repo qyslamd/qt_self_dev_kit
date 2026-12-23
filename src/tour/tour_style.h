@@ -12,7 +12,7 @@ class TourStyle {
 public:
     using TokenReplacer = std::function<QString(const QString&)>;
 
-    // 读取库内置的原始 QSS 模板（仍含 @accent-* 等令牌）
+    // 读取库内置的原始 QSS 模板（仍含 @md-* 等令牌）
     static QString styleSheet();
 
     // 宿主注册自己的令牌替换函数

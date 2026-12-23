@@ -65,7 +65,7 @@ funq_tooltip / funq_shell / funq_home / funq_demo / funq_close。
 | --- | --- |
 | `probe_smoke.py` | 打开所有页面、标签条切页与拖拽重排、设置页基础控件可访问 |
 | `probe_click_pacing.py` | 服务端前置点击反馈：点击返回时实心圆已显示完并清理 |
-| `probe_settings.py` | 设置分类翻页、主题与强调色联动、标签外观即时重绘、标签点击涟漪开关、自定义指针开关与尺寸、窗口大小预设、界面缩放重启提示条、调试开关环境变量接管、点击反馈开关、外部控制提示与客户端计数 |
+| `probe_settings.py` | 设置分类翻页、主题与主题色联动（含自定义 hex）、标签外观即时重绘、标签点击涟漪开关、自定义指针开关与尺寸、窗口大小预设、界面缩放重启提示条、调试开关环境变量接管、点击反馈开关、外部控制提示与客户端计数 |
 | `probe_tooltip.py` | 自绘提示气泡拦截真实 ToolTip 事件、点击收起、关闭配置后回退 Qt 默认 |
 | `probe_shell.py` | 标题栏置顶、最小化与恢复、左侧栏固定/收起/悬停抽屉 |
 | `probe_home.py` | 首页「添加所有页面」「测试添加50个页面」及重复添加警告 Toast |
@@ -108,7 +108,7 @@ python tests/ui/funq_app.py --port 9002 --kill
 ctest 用例用 `--skip-if-running --stop-after-probe --isolated-config`：已有实例在跑时以 77
 退出记为 SKIP；测试结束会停掉自己拉起的实例，不会留下后台进程。`--isolated-config`
 会让 launcher 在 `temp/funq-config/port-<端口>/qwidget_new_ui.ini` 建一份空的临时配置，
-通过 `--config` 传给被测程序，探针改写主题、强调色、窗口尺寸等都落在临时 INI，不再
+通过 `--config` 传给被测程序，探针改写主题、主题色、窗口尺寸等都落在临时 INI，不再
 碰用户的真实配置；测试结束后临时文件删除。手动跑 `funq_app.py --probe ...` 时也可以
 加这个参数。
 
@@ -223,7 +223,7 @@ client.widget(alias="tetris_start_button").click()
   `tests/ui/`（含 `funq_kit` 和别名表）和 funq 客户端包一起
   拷到 `bin/funq/`，运行期只认这个目录，不再依赖源码树
 
-演示通过设置页控件切换主题、强调色与标签位置，会写当前配置文件，结束时在
+演示通过设置页控件切换主题、主题色与标签位置，会写当前配置文件，结束时在
 `finally` 里恢复原值；ctest 下走临时配置隔离，不会动用户真实 INI。界面上用来
 观察的别名是 `funq_demo_hud`（顶层窗口，路径就是 `funq-demo-hud`）与
 `funq_demo_start_button`。

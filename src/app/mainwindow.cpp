@@ -139,7 +139,7 @@ void MainWindow::InitHomePage() {
          QIcon(QStringLiteral(":/icons/markdown.svg")), [this]() { return new DocsViewerPage(this); }, false},
         {QStringLiteral("about"), QStringLiteral("关于"), QStringLiteral("版本、Qt 版本与半色调字标。"),
          QIcon(QStringLiteral(":/icons/info.svg")), [this]() { return new AboutPage(this); }},
-        {QStringLiteral("settings"), QStringLiteral("设置"), QStringLiteral("主题、强调色、界面缩放与调试服务。"),
+        {QStringLiteral("settings"), QStringLiteral("设置"), QStringLiteral("主题、主题色、界面缩放与调试服务。"),
          QIcon(QStringLiteral(":/icons/settings.svg")), [this]() { return new SettingsPage(this); }},
         {QStringLiteral("test_add_50_pages"), QStringLiteral("测试添加50个页面"),
          QStringLiteral("用于测试大量页面的情况。"), QIcon(QStringLiteral(":/icons/settings.svg")),

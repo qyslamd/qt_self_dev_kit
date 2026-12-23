@@ -6,12 +6,12 @@
  */
 
 QGroupBox {
-  background-color: @base-card;
-  border: 1px solid @base-border;
+  background-color: @md-surface-container-low;
+  border: 1px solid @md-outline;
   border-radius: 8px;
   margin-top: 0px;
   padding: 22px 12px 12px 12px;
-  color: @base-ink;
+  color: @md-on-surface;
 }
 QGroupBox::title {
   subcontrol-origin: padding;
@@ -19,15 +19,15 @@ QGroupBox::title {
   left: 12px;
   top: 8px;
   padding: 0 4px;
-  color: @base-ink-weak;
+  color: @md-outline;
   font-size: 12px;
   font-weight: 700;
 }
 QGroupBox:hover {
-  border: 1px solid @accent;
+  border: 1px solid @md-primary;
 }
 QGroupBox:disabled {
-  color: @base-ink-disabled;
+  color: @md-disabled-content;
 }
 
 /* QScrollArea：带边框与圆角的滚动容器
@@ -44,8 +44,8 @@ QGroupBox:disabled {
  */
 
 QScrollArea {
-  background-color: @base-surface;
-  border: 1px solid @base-border;
+  background-color: @md-surface;
+  border: 1px solid @md-outline;
   border-radius: 8px;
 }
 
@@ -83,10 +83,10 @@ QSplitter::handle {
   image: none;
 }
 QSplitter::handle:hover {
-  background-color: @accent;
+  background-color: @md-primary;
 }
 QSplitter::handle:pressed {
-  background-color: @accent;
+  background-color: @md-primary;
 }
 QSplitter::handle:horizontal {
   background-color: transparent;
@@ -95,10 +95,10 @@ QSplitter::handle:horizontal {
   width: 6px;
 }
 QSplitter::handle:horizontal:hover {
-  background-color: @accent;
+  background-color: @md-primary;
 }
 QSplitter::handle:horizontal:pressed {
-  background-color: @accent;
+  background-color: @md-primary;
 }
 QSplitter::handle:vertical {
   background-color: transparent;
@@ -107,15 +107,15 @@ QSplitter::handle:vertical {
   height: 6px;
 }
 QSplitter::handle:vertical:hover {
-  background-color: @accent;
+  background-color: @md-primary;
 }
 QSplitter::handle:vertical:pressed {
-  background-color: @accent;
+  background-color: @md-primary;
 }
 
 /* 信息卡片容器（只读状态页复用） */
 QFrame[homeCard="true"] {
-  background: @base-surface;
-  border: 1px solid @base-border-soft;
+  background: @md-surface;
+  border: 1px solid @md-outline-variant;
   border-radius: 10px;
 }

@@ -227,9 +227,8 @@ void TitleBar::SetTitleVisible(bool visible) {
 
 void TitleBar::RefreshTitleColor() {
     // 底座 label.qss 给所有 QLabel 设了 color，QSS 优先级高于 palette，
-    // 只改 palette 会被它盖掉，所以把反色写回样式表。
-    // 取值和标签条文字同源（theme_style::AccentPalette::text，按主色亮度挑白或深色），
-    // 两处颜色才不会一个白一个黑。
+    // 只改 palette 会被它盖掉，所以把标题栏文字色写回样式表。
+    // 取值来自 MD3 surface-container 对 on-surface，标签条文字同源。
     const QColor color = TitleColor();
     title_label_->setStyleSheet(QStringLiteral("color: %1;").arg(color.name()));
     for (QToolButton* button : {pin_button_, min_button_, max_button_, close_button_}) {

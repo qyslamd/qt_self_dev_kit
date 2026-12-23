@@ -1,0 +1,137 @@
+diff --git a/cpp/cam/hct_solver.cc b/cpp/cam/hct_solver.cc
+index fcf15ce..2909028 100644
+--- a/cpp/cam/hct_solver.cc
++++ b/cpp/cam/hct_solver.cc
+@@ -217,7 +217,7 @@ double Intercept(double source, double mid, double target) {
+ }
+ 
+ Vec3 LerpPoint(Vec3 source, double t, Vec3 target) {
+-  return (Vec3){
++  return Vec3{
+       source.a + (target.a - source.a) * t,
+       source.b + (target.b - source.b) * t,
+       source.c + (target.c - source.c) * t,
+@@ -276,27 +276,27 @@ Vec3 NthVertex(double y, int n) {
+     double b = coord_b;
+     double r = (y - g * k_g - b * k_b) / k_r;
+     if (IsBounded(r)) {
+-      return (Vec3){r, g, b};
++      return Vec3{r, g, b};
+     } else {
+-      return (Vec3){-1.0, -1.0, -1.0};
++      return Vec3{-1.0, -1.0, -1.0};
+     }
+   } else if (n < 8) {
+     double b = coord_a;
+     double r = coord_b;
+     double g = (y - r * k_r - b * k_b) / k_g;
+     if (IsBounded(g)) {
+-      return (Vec3){r, g, b};
++      return Vec3{r, g, b};
+     } else {
+-      return (Vec3){-1.0, -1.0, -1.0};
++      return Vec3{-1.0, -1.0, -1.0};
+     }
+   } else {
+     double r = coord_a;
+     double g = coord_b;
+     double b = (y - r * k_r - g * k_g) / k_b;
+     if (IsBounded(b)) {
+-      return (Vec3){r, g, b};
++      return Vec3{r, g, b};
+     } else {
+-      return (Vec3){-1.0, -1.0, -1.0};
++      return Vec3{-1.0, -1.0, -1.0};
+     }
+   }
+ }
+@@ -310,7 +310,7 @@ Vec3 NthVertex(double y, int n) {
+  * an endpoint of the segment containing the desired color.
+  */
+ void BisectToSegment(double y, double target_hue, Vec3 out[2]) {
+-  Vec3 left = (Vec3){-1.0, -1.0, -1.0};
++  Vec3 left = Vec3{-1.0, -1.0, -1.0};
+   Vec3 right = left;
+   double left_hue = 0.0;
+   double right_hue = 0.0;
+@@ -346,7 +346,7 @@ void BisectToSegment(double y, double target_hue, Vec3 out[2]) {
+ }
+ 
+ Vec3 Midpoint(Vec3 a, Vec3 b) {
+-  return (Vec3){
++  return Vec3{
+       (a.a + b.a) / 2,
+       (a.b + b.b) / 2,
+       (a.c + b.c) / 2,
+@@ -456,7 +456,7 @@ Argb FindResultByJ(double hue_radians, double chroma, double y) {
+     double r_c_scaled = InverseChromaticAdaptation(r_a);
+     double g_c_scaled = InverseChromaticAdaptation(g_a);
+     double b_c_scaled = InverseChromaticAdaptation(b_a);
+-    Vec3 scaled = (Vec3){r_c_scaled, g_c_scaled, b_c_scaled};
++    Vec3 scaled = Vec3{r_c_scaled, g_c_scaled, b_c_scaled};
+     Vec3 linrgb = MatrixMultiply(scaled, kLinrgbFromScaledDiscount);
+     // ===========================================================
+     // Operations inlined from Cam16 to avoid repeated calculation
+diff --git a/cpp/cam/viewing_conditions.h b/cpp/cam/viewing_conditions.h
+index 5864379..be4bbcc 100644
+--- a/cpp/cam/viewing_conditions.h
++++ b/cpp/cam/viewing_conditions.h
+@@ -46,7 +46,7 @@ ViewingConditions CreateViewingConditions(const double white_point[3],
+ 
+ ViewingConditions DefaultWithBackgroundLstar(const double background_lstar);
+ 
+-static const ViewingConditions kDefaultViewingConditions = (ViewingConditions){
++static const ViewingConditions kDefaultViewingConditions = ViewingConditions{
+     11.725676537,
+     50.000000000,
+     2.000000000,
+diff --git a/cpp/dynamiccolor/material_dynamic_colors.cc b/cpp/dynamiccolor/material_dynamic_colors.cc
+index 26ddb76..2ad44cd 100644
+--- a/cpp/dynamiccolor/material_dynamic_colors.cc
++++ b/cpp/dynamiccolor/material_dynamic_colors.cc
+@@ -51,7 +51,7 @@ Vec3 XyzInViewingConditions(Cam cam, ViewingConditions viewing_conditions) {
+                              viewing_conditions.background_y_to_white_point_y),
+                   0.73),
+       1.0 / 0.9);
+-  double h_rad = cam.hue * M_PI / 180.0;
++  double h_rad = cam.hue * kPi / 180.0;
+ 
+   double e_hue = 0.25 * (cos(h_rad + 2.0) + 3.8);
+   double ac =
+diff --git a/cpp/score/score.h b/cpp/score/score.h
+index 5bd2b82..96967ed 100644
+--- a/cpp/score/score.h
++++ b/cpp/score/score.h
+@@ -36,7 +36,7 @@ namespace material_color_utilities {
+  */
+ struct ScoreOptions {
+   size_t desired = 4;  // 4 colors matches the Android wallpaper picker.
+-  int fallback_color_argb = 0xff4285f4;  // Google Blue.
++  int fallback_color_argb = static_cast<int>(0xff4285f4u);  // Google Blue.
+   bool filter = true;                    // Avoid unsuitable colors.
+ };
+ 
+diff --git a/cpp/temperature/temperature_cache.h b/cpp/temperature/temperature_cache.h
+index 17e7c17..492f6e5 100644
+--- a/cpp/temperature/temperature_cache.h
++++ b/cpp/temperature/temperature_cache.h
+@@ -18,6 +18,7 @@
+ #define CPP_TEMPERATURE_TEMPERATURE_CACHE_H_
+ 
+ #include <map>
++#include <optional>
+ #include <vector>
+ 
+ #include "cpp/cam/hct.h"
+diff --git a/cpp/utils/utils.cc b/cpp/utils/utils.cc
+index eaa892d..6957e65 100644
+--- a/cpp/utils/utils.cc
++++ b/cpp/utils/utils.cc
+@@ -172,6 +172,6 @@ Vec3 MatrixMultiply(Vec3 input, const double matrix[3][3]) {
+       input.a * matrix[1][0] + input.b * matrix[1][1] + input.c * matrix[1][2];
+   double c =
+       input.a * matrix[2][0] + input.b * matrix[2][1] + input.c * matrix[2][2];
+-  return (Vec3){a, b, c};
++  return Vec3{a, b, c};
+ }
+ }  // namespace material_color_utilities

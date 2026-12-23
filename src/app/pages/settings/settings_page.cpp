@@ -7,6 +7,7 @@
 #include "pages/settings/accent_color_grid.h"
 #include "pages/settings/funq_demo_panel.h"
 #include "pages/settings/tab_appearance_picker.h"
+#include "shared/md3_color_dialog.h"
 #include "shared/no_shadow_combobox.h"
 #include "shared/quick_switch.h"
 #include "shared/segmented_switch.h"
@@ -277,7 +278,10 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     accent_grid_ = new AccentColorGrid(card);
     const QString accent = ConfigManager::instance().get<QString>(QString::fromLatin1(kConfigAppearanceAccent),
                                                                   QString::fromLatin1(kConfigAppearanceAccentDefault));
-    accent_grid_->SetCurrentIndex(qMax(0, accent_grid_->IndexOfHex(accent)));
+    accent_grid_->SetCurrentHex(accent);
+    if (accent_grid_->CurrentHex().isEmpty()) {
+        accent_grid_->SetCurrentHex(QString::fromLatin1(kConfigAppearanceAccentDefault));
+    }
     layout->addWidget(accent_grid_);
 
     auto* material_row = new QHBoxLayout();
@@ -619,9 +623,20 @@ void SettingsPage::WireAppearanceCard() {
         ConfigManager::instance().sync();
         UpdateThemeControls();
     });
-    connect(accent, &AccentColorGrid::CurrentIndexChanged, this, [accent](int index) {
-        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceAccent), accent->HexAt(index));
+    connect(accent, &AccentColorGrid::CurrentHexChanged, this, [](const QString& hex) {
+        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceAccent), hex);
         ConfigManager::instance().sync();
+    });
+    connect(accent, &AccentColorGrid::CustomColorRequested, this, [this, accent]() {
+        QColor initial(accent->CurrentHex());
+        if (!initial.isValid()) {
+            initial = QColor(QString::fromLatin1(kConfigAppearanceAccentDefault));
+        }
+        QColor selected;
+        if (!Md3ColorDialog::PickColor(initial, &selected, window())) {
+            return;
+        }
+        accent->SetCurrentHex(selected.name());
     });
     connect(ui_font, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [ui_font](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigUiFont), ui_font->itemData(index).toString());
@@ -734,7 +749,7 @@ void SettingsPage::UpdateThemeControls() {
         return;
     }
     const bool system_mode = theme_button_->CurrentIndex() == kThemeSystem;
-    // 系统主题直接用系统配色，强调色置灰；手动亮/暗下可用
+    // 系统主题直接用系统配色，主题色置灰；手动亮/暗下可用
     accent_grid_->setEnabled(!system_mode);
 }
 

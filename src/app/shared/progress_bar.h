@@ -7,7 +7,7 @@
 class QPropertyAnimation;
 class QVariantAnimation;
 
-// 细长圆角进度条：数值变化用动画过渡，颜色默认取主题强调色。
+// 细长圆角进度条：数值变化用动画过渡，颜色默认取主题色。
 // 配色不写死在 QSS 里，换主题时靠调色板变化事件重绘。
 class ProgressBar : public QProgressBar {
     Q_OBJECT

@@ -83,37 +83,37 @@ void Md3Button::SetOutlineColor(const QColor& color) {
 }
 
 Md3Button::Colors Md3Button::ResolveColors() const {
-    const theme_style::ThemePalette theme = theme_style::CurrentThemePalette();
+    const theme_style::Md3Palette& md3 = theme_style::CurrentThemePalette().md3;
     Colors colors;
     switch (variant_) {
     case Variant::Filled:
-        colors.container = theme.accent.accent;
-        colors.content = theme.accent.text;
-        colors.state_layer = theme.accent.text;
+        colors.container = md3.primary;
+        colors.content = md3.on_primary;
+        colors.state_layer = md3.on_primary;
         colors.outline = Qt::transparent;
         break;
     case Variant::FilledTonal:
-        colors.container = theme.accent.soft;
-        colors.content = theme.accent.accent;
-        colors.state_layer = theme.accent.accent;
+        colors.container = md3.secondary_container;
+        colors.content = md3.on_secondary_container;
+        colors.state_layer = md3.on_secondary_container;
         colors.outline = Qt::transparent;
         break;
     case Variant::Elevated:
-        colors.container = theme.card;
-        colors.content = theme.accent.accent;
-        colors.state_layer = theme.accent.accent;
+        colors.container = md3.surface_container_low;
+        colors.content = md3.primary;
+        colors.state_layer = md3.primary;
         colors.outline = Qt::transparent;
         break;
     case Variant::Outlined:
         colors.container = Qt::transparent;
-        colors.content = theme.accent.accent;
-        colors.state_layer = theme.accent.accent;
-        colors.outline = theme.border;
+        colors.content = md3.primary;
+        colors.state_layer = md3.primary;
+        colors.outline = md3.outline;
         break;
     case Variant::Text:
         colors.container = Qt::transparent;
-        colors.content = theme.accent.accent;
-        colors.state_layer = theme.accent.accent;
+        colors.content = md3.primary;
+        colors.state_layer = md3.primary;
         colors.outline = Qt::transparent;
         break;
     }
@@ -186,13 +186,15 @@ void Md3Button::paintEvent(QPaintEvent* event) {
     const QRectF rect = QRectF(this->rect()).adjusted(0.5, 0.5, -0.5, -0.5);
     const qreal radius = ResolvedRadius();
     const Colors colors = ResolveColors();
-    const bool dark = theme_style::CurrentThemePalette().dark;
+    const theme_style::ThemePalette theme = theme_style::CurrentThemePalette();
+    const bool dark = theme.dark;
 
     // ① Elevated 的柔和阴影
     if (variant_ == Variant::Elevated && isEnabled()) {
         const qreal dy = pressed_ ? 1.0 : (hovered_ ? 2.0 : 1.5);
         for (int i = 4; i >= 1; --i) {
-            QColor shadow(0, 0, 0, dark ? 28 : 12);
+            QColor shadow = theme.md3.shadow;
+            shadow.setAlpha(dark ? 28 : 12);
             painter.setPen(Qt::NoPen);
             painter.setBrush(shadow);
             const qreal expand = i * 0.8;

@@ -240,10 +240,12 @@ void ClickFeedback::paintEvent(QPaintEvent* event) {
     // X11 下窗口管理器可能只更新了宿主 frameGeometry 而没先投递 Move 事件，
     // 首帧绘制前再对齐一次，避免反馈圆画在窗口旧位置上
     SyncHostGeometry();
-    // 强调色从应用调色板取：随主题、强调色即时变化，单元测试也不用链入 theme_style
+    // 外部点击反馈用 MD3 的 tertiary（与 primary 互补的角色），从应用调色板取，
+    // 随主题、强调色即时变化，单元测试也不用链入 theme_style。
     const QColor accent = palette().color(QPalette::Highlight);
+    const QColor tertiary = palette().color(QPalette::Link);
     const bool dark = palette().color(QPalette::Window).lightness() < 128;
-    const QColor color = design_tokens::AutomationColor(accent, dark);
+    const QColor color = tertiary.isValid() ? tertiary : accent;
     // 浅色主题用深色描边、深色主题用浅色描边，保证落在同类强调色或相近底上仍有轮廓
     const QColor outline = dark ? QColor(255, 255, 255, 190) : QColor(0, 0, 0, 120);
     bool started_any = false;

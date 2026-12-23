@@ -117,7 +117,7 @@ QWK 原生材质铺在窗口背后；样式表只要不画不透明底色，材�
 
 | 层级 | 样式做法 |
 | --- | --- |
-| 窗口壳 | 主窗口、标题栏、侧栏透明；侧栏悬停抽屉例外，仍用 `@surface` 实色，避免下面的文字透出来 |
+| 窗口壳 | 主窗口、标题栏、侧栏透明；侧栏悬停抽屉例外，仍用 `@md-surface` 实色，避免下面的文字透出来 |
 | 页面容器 | `QScrollArea[pageScroll="true"]` 用 `@glass-canvas`，配 1px 描边 |
 | 页面卡片 | `#settings-card`、`#about-card`、`#toolbox-card`、`#controls-*-card`、`#tetris-side-card`、`#donut-panel`、各 `*-stage` 等用 `@glass-card` + 1px 描边；`#guide-target-card` 用 `@glass-soft` |
 | 控件与弹层 | 输入框、按钮、下拉列表、日期/时间/日历弹层、Toast、tooltip 保持实色；它们是独立顶层窗口或需要稳定对比度的操作件 |
@@ -130,9 +130,9 @@ QWK 原生材质铺在窗口背后；样式表只要不画不透明底色，材�
   必须单独覆盖成透明，否则两层半透明叠加会把材质又盖回去。
 - 顶层弹层（`Qt::Popup`、`ToolTip`）不是主窗口后代，既不会被这些规则命中，
   也不该透明：它们背后没有主窗口材质，透明后直接露出桌面。
-- 材质下侧栏是透明底，`side-pin-button` 的 `:checked` 不能沿用 `@accent-selected`：
-  那是把强调色压暗 20% 的色值，配深色图标读不清，换任何强调色都会发暗；
-  统一改成与设置页选中项一致的 `@accent-soft`，悬停用 `@glass-card`。
+- 材质下侧栏是透明底，`side-pin-button` 的 `:checked` 不能沿用 PRESSED 态的
+  `@md-primary-pressed`：那是深色图标读不清的色值，换任何强调色都会发暗；
+  统一改成与设置页选中项一致的 `@md-secondary-container`，悬停用 `@glass-card`。
 
 ### 接入的自绘控件
 

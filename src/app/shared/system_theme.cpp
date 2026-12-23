@@ -27,37 +27,9 @@ qreal RelativeLuminance(const QColor& color) {
     return 0.2126 * channel(color.redF()) + 0.7152 * channel(color.greenF()) + 0.0722 * channel(color.blueF());
 }
 
-QColor TextOn(const QColor& background) {
-    const qreal luminance = RelativeLuminance(background);
-    const qreal white_contrast = 1.05 / (luminance + 0.05);
-    const qreal dark_contrast = (luminance + 0.05) / 0.05;
-    return white_contrast >= dark_contrast ? QColor(0xFF, 0xFF, 0xFF) : QColor(0x1F, 0x29, 0x37);
-}
-
 bool PaletteIsDark(const QPalette& palette) {
     const QColor window = palette.color(QPalette::Window);
     return window.isValid() && RelativeLuminance(window) < 0.35;
-}
-
-QPalette AdaptSystemPaletteForDark(const QPalette& base) {
-    if (PaletteIsDark(base)) {
-        return base;
-    }
-    // Qt5 在 Windows 上系统 palette 不一定跟着深色模式走：只做中性深色适配，
-    // 系统 Highlight/HighlightedText 由调用方按实际强调色写入
-    QPalette result = base;
-    result.setColor(QPalette::Window, QColor(0x1E, 0x1E, 0x1E));
-    result.setColor(QPalette::WindowText, QColor(0xE6, 0xED, 0xF3));
-    result.setColor(QPalette::Base, QColor(0x1E, 0x1E, 0x1E));
-    result.setColor(QPalette::AlternateBase, QColor(0x25, 0x25, 0x26));
-    result.setColor(QPalette::Text, QColor(0xC9, 0xD1, 0xD9));
-    result.setColor(QPalette::Button, QColor(0x2D, 0x2D, 0x30));
-    result.setColor(QPalette::ButtonText, QColor(0xC9, 0xD1, 0xD9));
-    result.setColor(QPalette::Mid, QColor(0x3A, 0x3A, 0x3E));
-    result.setColor(QPalette::ToolTipBase, QColor(0x25, 0x25, 0x26));
-    result.setColor(QPalette::ToolTipText, QColor(0xC9, 0xD1, 0xD9));
-    result.setColor(QPalette::PlaceholderText, QColor(0x8B, 0x94, 0x9E));
-    return result;
 }
 
 bool SameInfo(const Info& a, const Info& b) {
@@ -119,22 +91,6 @@ Info CurrentInfo() {
         return Info{};
     }
     return Watcher::Instance().ReadCurrent();
-}
-
-QPalette PaletteFor(const Info& info) {
-    QPalette result = BasePalette();
-#ifdef Q_OS_WIN
-    if (info.dark) {
-        result = AdaptSystemPaletteForDark(result);
-    }
-#else
-    Q_UNUSED(info);
-#endif
-    if (info.accent.isValid()) {
-        result.setColor(QPalette::Highlight, info.accent);
-        result.setColor(QPalette::HighlightedText, TextOn(info.accent));
-    }
-    return result;
 }
 
 Watcher::Watcher(QObject* parent) : QObject(parent) {

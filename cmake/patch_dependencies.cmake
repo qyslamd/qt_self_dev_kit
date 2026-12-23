@@ -17,6 +17,8 @@ set(PATCH_TARGETS
     "funq=funq-master"
     # qlitehtml：Qt5 兼容、打印、选择、查找标记等本仓行为补丁
     "qlitehtml=qlitehtml-180e3eb"
+    # material-color-utilities：MSVC C++17 复合字面量、M_PI、optional 与窄化转换
+    "material-color-utilities=material-color-utilities-e7dd2e6"
 )
 
 if(NOT EXISTS "${PATCHES_DIR}")

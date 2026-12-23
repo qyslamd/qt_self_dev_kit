@@ -9,6 +9,18 @@
 结果不是不好看，是**改不动**：想把所有悬停动画统一调快一点，得翻五个文件。
 令牌表就是把这类"设计决定"收成一份常量。
 
+## MD3 主题链
+
+- `src/app/shared/md3_palette.*`：用 `material-color-utilities` 的 HCT / `SchemeFidelity`
+  从主题色（MD3 source color）生成 `Md3Palette`，包含全部 MD3 角色、`success` /
+  `warning` 扩展角色、预合成 state layer 和固定暗色媒体角色。
+- `theme_style::ThemePalette` 的 `md3` 是唯一事实来源；旧的 `surface` /
+  `ink` / `accent` 等字段是给它现有自绘控件用的兼容别名，全部由 `md3` 派生。
+- `ResolveThemePalette` 按“深浅 + source color + 窗口材质”缓存结果，避免在
+  `paintEvent` 里重复跑 HCT / scheme 计算。
+- `system` 模式仍从系统取深浅色与系统强调色，但只把系统强调色当作 source color，
+  所有界面角色重新由 MD3 生成，不再直接映射系统 `QPalette`。
+
 ## 表在哪
 
 `src/app/shared/design_tokens.h`，命名空间 `design_tokens`：
@@ -19,7 +31,9 @@
 | 圆角 | `kRadiusSm` 6、`kRadiusMd` 8、`kRadiusLg` 12 |
 | 字号 | `kFontCaption` 12、`kFontBody` 13、`kFontTitle` 16、`kFontHeading` 20 |
 | 动效 | `kDurationFast` 120、`kDurationNormal` 160、`kDurationSlow` 220、`kDurationGuide` 260、`kDurationClickFeedback` 90、`kDurationFadeIn` 140、`kDurationFadeOut` 200 |
-| 语义色 | `SuccessColor()`、`WarningColor()`、`ErrorColor()`、`InfoColor()`、`AutomationColor(accent, dark)` |
+
+颜色语义已经统一迁到 MD3：`shared/md3_palette.*` 用 `material-color-utilities`
+从主题色生成 `Md3Palette`，主题、QSS 和自绘控件都从这份角色表取值。
 
 间距一律 4 的倍数，字号只有四档，动效只有几档——这是刻意的约束，档位一多就
 等于没有体系。
@@ -27,18 +41,26 @@
 ## 两处消费方式
 
 **QSS**：`ApplyStyleTokens` 在套用样式表前把 `@space-*`、`@radius-*`、
-`@font-*` 换成具体像素值，写法和 `@accent-*` 一样。颜色方面除了 `@accent-*`，
-还有项目层的 `@canvas` / `@surface` / `@surface-alt` / `@card` / `@border` /
-`@ink` / `@ink-muted` / `@ink-soft` / `@ink-faint`、`@titlebar-bg` /
-`@titlebar-border`、`@badge-restart-*`、`@info-card-*`、`@code-bg`，底座层的
-`@base-surface` / `@base-control` / `@base-hover` / `@base-control-pressed` /
-`@base-border` / `@base-ink` / `@base-input-bg` / `@danger` / `@success` 等角色，
-以及横幅的 `@banner-info-*` / `@banner-warning-*` / `@banner-action-*`；窗口
-材质开启时另有 `@glass-canvas` / `@glass-card` / `@glass-soft` / `@glass-panel`
-四个玻璃令牌，按云母/亚克力与深浅主题取不同透明度（见
-[qwindowkit.md](qwindowkit.md)），取值
-来自主题与强调色；下拉箭头图标的
+`@font-*` 换成具体像素值，把 MD3 角色换成具体颜色。主题类 token 统一用
+`@md-*` 命名，与 `Md3Palette` / MaterialDynamicColors 一一对应：
+`@md-primary` / `@md-on-primary` / `@md-primary-container`、
+`@md-secondary-container`、`@md-surface` / `@md-surface-container*` /
+`@md-on-surface` / `@md-on-surface-variant`、`@md-outline` /
+`@md-outline-variant`、`@md-error` / `@md-error-container`、
+`@md-success*` / `@md-warning*`（MD3 之外按同一套 HCT role 规则扩展）等；
+`@md-primary-hover` / `@md-primary-pressed` / `@md-surface-hover` /
+`@md-disabled-container` / `@md-disabled-content` 是按 MD3 状态层与禁用规则
+预先合成的颜色。媒体查看器固定暗色，用 `@md-media-*` 取自同一 source color
+的深色 scheme。
+
+窗口材质开启时另有 `@glass-canvas` / `@glass-card` / `@glass-soft` / `@glass-panel`
+四个玻璃令牌，颜色来自 MD3 surface / container 角色，只额外调整透明度（见
+[qwindowkit.md](qwindowkit.md)）；下拉箭头图标的
 `@icon-arrow-up` / `@icon-arrow-down` 按深浅主题替换成两套 SVG 路径：
+
+旧的 `@accent-*` / `@surface` / `@ink` / `@base-*` 等 token 仍在
+`ApplyStyleTokens` 中保留为兼容别名，值同样由 MD3 派生，但新样式统一写
+`@md-*`。
 
 ```css
 #about-card {
@@ -53,12 +75,11 @@
 Qt 的样式表没有变量语法，只能做字符串替换；替换表在
 `shared/theme_style.cpp` 的 `ApplyStyleTokens` 里，新增令牌只需加一行。
 
-**代码**：自绘控件（开关、悬停按钮、Toast、点击反馈、引导遮罩）直接读常量，
-不再写魔法数字。例如点击反馈的保持时长从 `90` 改成 `design_tokens::kDurationClickFeedback`，
-反馈圆的颜色从固定 `QColor(0xFF, 0xD6, 0x0A)` 改成
-`design_tokens::AutomationColor(theme.accent.accent, theme.dark)`：取强调色的互补色，
-强调色是黄色时得到蓝色，强调色是蓝色时得到橙色，避免和当前强调色撞色；同时按主题
-深浅取不同明度，并配一圈反差描边，落在强调色按钮或普通底色上都看得见。
+**代码**：自绘控件（开关、悬停按钮、Toast、点击反馈、引导遮罩）直接读
+`ThemePalette::md3` 或 `design_tokens`；按钮、进度、Toast 不再自己硬编码语义色。
+例如点击反馈的保持时长来自 `design_tokens::kDurationClickFeedback`，反馈圆取
+应用 QPalette 的 `Link`（`MakeQPalette` 把它设为 MD3 `tertiary`，与 `primary`
+互补），并配一圈反差描边。
 
 ## 界面缩放
 
@@ -120,5 +141,6 @@ eph205 的做法是在重启前对自己 `qunsetenv("QT_SCALE_FACTOR")`，思路
 `ResolveThemePalette` 的 auto、显式方案分支里取不同值，`ApplyStyleTokens`
 替换后再交给 Qt。新增主题差异时只加令牌，不改样式文件结构。
 
-仍然保留在 QSS 里的裸值都是与主题无关的固定色（关闭按钮红 `#e81123`、
-危险按钮红底、主按钮蓝色渐变、表格选中半透明蓝等）。
+QSS 里已经没有主题相关裸色：危险按钮、关闭悬停、表格选中、主按钮、
+图片查看器也都走 `@md-*` 令牌；只保留 `@glass-*` 的透明度作为 Windows
+云母/亚克力的平台扩展。

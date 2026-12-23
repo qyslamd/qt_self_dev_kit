@@ -24,10 +24,6 @@ const QPalette& BasePalette();
 // 当前系统主题信息（Windows 走 QWK StyleAgent；Linux 等回退到系统 palette）
 Info CurrentInfo();
 
-// 系统模式下交给 QApplication 的调色板：基础系统调色板 + Windows 深色最小适配，
-// 并把 Highlight/HighlightedText 对齐到实际系统强调色
-QPalette PaletteFor(const Info& info);
-
 // 常驻通知器：唯一持有 QWK::StyleAgent；Linux/Unix 下监听 palette/theme 事件兜底
 class Watcher : public QObject {
     Q_OBJECT

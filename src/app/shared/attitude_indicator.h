@@ -9,7 +9,7 @@ class QPainter;
 // 姿态仪（地平仪）：圆盘内为蓝/棕球体（随姿态旋转/平移），
 // 外壳上的坡度刻度和中央小飞机符号固定不动。
 // 数据驱动、无内部动画：由外部按需 SetPitch / SetRoll。
-// 默认强调色跟随主题强调色；天空与地面保持航空仪表语义色，可显式覆盖。
+// 默认主题色跟随主题色；天空与地面保持航空仪表语义色，可显式覆盖。
 class AttitudeIndicator : public QWidget {
     Q_OBJECT
     Q_PROPERTY(qreal pitch READ Pitch WRITE SetPitch)
@@ -50,7 +50,7 @@ private:
     qreal pitch_ = 0.0;
     qreal roll_ = 0.0;
 
-    // 无效颜色表示使用默认航空仪表语义色 / 当前主题强调色
+    // 无效颜色表示使用默认航空仪表语义色 / 当前主题色
     QColor sky_top_;
     QColor sky_bottom_;
     QColor ground_top_;

@@ -4,7 +4,7 @@
 #include <QWidget>
 
 // 仪表盘与自绘进度条展示页：左侧摆控件，右侧属性面板开放可设置属性。
-// 全部控件默认配色跟随当前主题与强调色。
+// 全部控件默认配色跟随当前主题与主题色。
 class GaugesPage : public QWidget {
     Q_OBJECT
 public:

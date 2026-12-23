@@ -74,11 +74,11 @@ class Demo:
         widget.drag_n_drop(src_pos=(x, y), dest_pos=(x, y))
 
     def pick_accent(self, index):
-        # 强调色是色块网格，直接点击对应的色块按钮
+        # 主题色是色块网格，直接点击对应的色块按钮
         suffix = "::settings-accent-swatch-%d" % index
         path = next((p for p in funq_common.flatten(self.client.widgets_list()) if p.endswith(suffix)), None)
         if path is None:
-            raise SystemExit("找不到强调色色块: %s" % suffix)
+            raise SystemExit("找不到主题色色块: %s" % suffix)
         self.client.widget(path=path).click()
 
     def tab_position_name(self):
@@ -172,6 +172,7 @@ class Demo:
         position = self.client.widget(alias="settings_tab_position", wait_active=False)
         theme_before = int(theme.properties().get("currentIndex"))
         accent_before = accent.properties().get("currentIndex")
+        accent_hex_before = accent.properties().get("currentHex")
         position_before = position.properties().get("currentIndex")
         try:
             # 主题三态：点对应分段（系统 / 亮色 / 暗色），从当前态切到另一种
@@ -191,7 +192,7 @@ class Demo:
 
             accent_count = accent.properties().get("count") or 1
             self.pick_accent((accent_before + 3) % accent_count)
-            self.report("强调色换到「%s」" % accent.properties().get("currentText"))
+            self.report("主题色换到「%s」" % accent.properties().get("currentText"))
             self.pause()
 
             # 标签位置两种切法：先点标题栏那个按钮（带涟漪），再用设置页下拉
@@ -224,7 +225,10 @@ class Demo:
             self.pause()
         finally:
             position.set_property("currentIndex", position_before)
-            accent.set_property("currentIndex", accent_before)
+            if accent_hex_before:
+                accent.set_property("currentHex", accent_hex_before)
+            else:
+                accent.set_property("currentIndex", accent_before)
             theme.set_property("currentIndex", theme_before)
             time.sleep(0.8)
 

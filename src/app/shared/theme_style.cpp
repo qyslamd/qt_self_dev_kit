@@ -3,8 +3,8 @@
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"
 #include "shared/design_tokens.h"
+#include "shared/md3_palette.h"
 #include "shared/system_theme.h"
-#include "shared/tab_palette.h"
 #include "shared/theme_resolve.h"
 
 #include <QApplication>
@@ -15,8 +15,10 @@
 #include <QFont>
 #include <QFontDatabase>
 #include <QHash>
+#include <QPair>
 #include <QPalette>
-#include <cmath>
+#include <QVector>
+#include <algorithm>
 #include <utility>
 
 namespace theme_style {
@@ -57,86 +59,55 @@ bool IsKnownTheme(const QString& theme) {
     return theme == QLatin1String(kThemeLight) || theme == QLatin1String(kThemeDark);
 }
 
-QColor ShiftLightness(const QColor& color, qreal delta) {
-    qreal h = 0.0;
-    qreal s = 0.0;
-    qreal l = 0.0;
-    qreal a = 1.0;
-    color.getHslF(&h, &s, &l, &a);
-    return QColor::fromHslF(h, s, qBound(0.0, l + delta, 1.0), a);
+AccentPalette LegacyAccentPalette(const Md3Palette& md3) {
+    AccentPalette accent;
+    accent.accent = md3.primary;
+    accent.hover = md3.primary_hover;
+    accent.pressed = md3.primary_pressed;
+    accent.soft = md3.secondary_container;
+    accent.selected = md3.primary_container;
+    accent.text = md3.on_primary;
+    return accent;
 }
 
-QColor Blend(const QColor& color, const QColor& background, qreal ratio) {
-    const qreal keep = qBound(0.0, ratio, 1.0);
-    const qreal other = 1.0 - keep;
-    return QColor::fromRgbF(color.redF() * keep + background.redF() * other,
-                            color.greenF() * keep + background.greenF() * other,
-                            color.blueF() * keep + background.blueF() * other);
-}
-
-qreal RelativeLuminance(const QColor& color) {
-    const auto channel = [](qreal value) {
-        return value <= 0.03928 ? value / 12.92 : std::pow((value + 0.055) / 1.055, 2.4);
-    };
-    return 0.2126 * channel(color.redF()) + 0.7152 * channel(color.greenF()) + 0.0722 * channel(color.blueF());
-}
-
-QColor TextOn(const QColor& background) {
-    const qreal luminance = RelativeLuminance(background);
-    const qreal white_contrast = 1.05 / (luminance + 0.05);
-    const qreal dark_contrast = (luminance + 0.05) / 0.05;
-    return white_contrast >= dark_contrast ? QColor(0xFF, 0xFF, 0xFF) : QColor(0x1F, 0x29, 0x37);
-}
-
-QPalette MakeDarkPalette(const AccentPalette& accent) {
+QPalette MakeQPalette(const Md3Palette& md3) {
     QPalette palette;
-    palette.setColor(QPalette::Window, QColor(0x1e, 0x1e, 0x1e));
-    palette.setColor(QPalette::WindowText, QColor(0xe6, 0xed, 0xf3));
-    palette.setColor(QPalette::Base, QColor(0x1e, 0x1e, 0x1e));
-    palette.setColor(QPalette::AlternateBase, QColor(0x25, 0x25, 0x26));
-    palette.setColor(QPalette::Text, QColor(0xc9, 0xd1, 0xd9));
-    palette.setColor(QPalette::Button, QColor(0x2d, 0x2d, 0x30));
-    palette.setColor(QPalette::ButtonText, QColor(0xc9, 0xd1, 0xd9));
-    palette.setColor(QPalette::Mid, QColor(0x3a, 0x3a, 0x3e));
-    palette.setColor(QPalette::Highlight, accent.accent);
-    palette.setColor(QPalette::HighlightedText, accent.text);
-    palette.setColor(QPalette::ToolTipBase, QColor(0x25, 0x25, 0x26));
-    palette.setColor(QPalette::ToolTipText, QColor(0xc9, 0xd1, 0xd9));
-    palette.setColor(QPalette::PlaceholderText, QColor(0x8b, 0x94, 0x9e));
+    palette.setColor(QPalette::Window, md3.surface);
+    palette.setColor(QPalette::WindowText, md3.on_surface);
+    palette.setColor(QPalette::Base, md3.surface);
+    palette.setColor(QPalette::AlternateBase, md3.surface_container_low);
+    palette.setColor(QPalette::Text, md3.on_surface);
+    palette.setColor(QPalette::Button, md3.surface_container_high);
+    palette.setColor(QPalette::ButtonText, md3.on_surface);
+    palette.setColor(QPalette::Mid, md3.outline_variant);
+    palette.setColor(QPalette::Dark, md3.outline);
+    palette.setColor(QPalette::Light, md3.surface_bright);
+    palette.setColor(QPalette::Highlight, md3.primary);
+    palette.setColor(QPalette::HighlightedText, md3.on_primary);
+    palette.setColor(QPalette::ToolTipBase, md3.surface_container);
+    palette.setColor(QPalette::ToolTipText, md3.on_surface);
+    palette.setColor(QPalette::PlaceholderText, md3.on_surface_variant);
+    palette.setColor(QPalette::Link, md3.tertiary);
+    palette.setColor(QPalette::LinkVisited, md3.tertiary);
+    palette.setColor(QPalette::Disabled, QPalette::WindowText, md3.disabled_content);
+    palette.setColor(QPalette::Disabled, QPalette::Text, md3.disabled_content);
+    palette.setColor(QPalette::Disabled, QPalette::ButtonText, md3.disabled_content);
+    palette.setColor(QPalette::Disabled, QPalette::PlaceholderText, md3.disabled_content);
+    palette.setColor(QPalette::Disabled, QPalette::Base, md3.disabled_container);
+    palette.setColor(QPalette::Disabled, QPalette::Button, md3.disabled_container);
     return palette;
-}
-
-QPalette MakeLightPalette(const AccentPalette& accent) {
-    QPalette palette;
-    palette.setColor(QPalette::Window, QColor(0xf7, 0xf7, 0xf9));
-    palette.setColor(QPalette::WindowText, QColor(0x20, 0x21, 0x24));
-    palette.setColor(QPalette::Base, QColor(0xff, 0xff, 0xff));
-    palette.setColor(QPalette::AlternateBase, QColor(0xf2, 0xf2, 0xf5));
-    palette.setColor(QPalette::Text, QColor(0x20, 0x21, 0x24));
-    palette.setColor(QPalette::Button, QColor(0xf0, 0xf0, 0xf2));
-    palette.setColor(QPalette::ButtonText, QColor(0x20, 0x21, 0x24));
-    palette.setColor(QPalette::Mid, QColor(0xd0, 0xd0, 0xd4));
-    palette.setColor(QPalette::Highlight, accent.accent);
-    palette.setColor(QPalette::HighlightedText, accent.text);
-    palette.setColor(QPalette::ToolTipBase, QColor(0xff, 0xff, 0xff));
-    palette.setColor(QPalette::ToolTipText, QColor(0x20, 0x21, 0x24));
-    palette.setColor(QPalette::PlaceholderText, QColor(0x80, 0x83, 0x8a));
-    return palette;
-}
-
-QColor PaletteColorOr(const QPalette& palette, QPalette::ColorRole role, const QColor& fallback) {
-    const QColor color = palette.color(role);
-    return color.isValid() ? color : fallback;
 }
 
 // 玻璃令牌的 alpha 决定材质透出多少。云母取桌面壁纸、相对稳定，可以更透；
 // 亚克力会随背后内容变化，文字可读性风险更高，所以更实。每层同时给出
-// 深色/浅色两套值，浅色底在深色壁纸上更容易发灰，保留稍高的不透明度
+// 深色/浅色两套值，浅色底在深色壁纸上更容易发灰，保留稍高的不透明度。
+// 颜色本身来自 MD3 surface / container 角色，玻璃只调整透明度。
 void ResolveGlassColors(ThemePalette* palette) {
-    palette->glass_canvas = palette->surface;
-    palette->glass_card = palette->surface_alt;
-    palette->glass_soft = palette->accent.soft;
-    palette->glass_panel = palette->dark ? QColor(0x1C, 0x1C, 0x1E) : palette->surface;
+    const Md3Palette& md3 = palette->md3;
+    palette->glass_canvas = md3.surface;
+    palette->glass_card = md3.surface_container_low;
+    palette->glass_soft = md3.secondary_container;
+    palette->glass_panel = md3.surface_container_high;
 
     int canvas_alpha = 255;
     int card_alpha = 255;
@@ -164,96 +135,63 @@ void ResolveGlassColors(ThemePalette* palette) {
     palette->glass_panel.setAlpha(panel_alpha);
 }
 
-// 把系统 QPalette 的角色简单映射成 ThemePalette：强调色直接取系统 Highlight/系统
-// accent，其余表面/文字/边框也取系统角色，只对缺失角色和派生令牌做兜底混合
-ThemePalette ResolveSystemThemePalette(const QPalette& palette, const system_theme::Info& info, MaterialMode material) {
-    ThemePalette result;
-    result.dark = info.dark;
-    result.material = material;
+// 旧 ThemePalette 字段从 MD3 角色派生，保证现有自绘控件与兼容 token 继续工作。
+void FillLegacyRoles(const Md3Palette& md3, ThemePalette* result) {
+    result->dark = md3.dark;
+    result->md3 = md3;
 
-    const QColor window =
-        PaletteColorOr(palette, QPalette::Window, info.dark ? QColor(0x1E, 0x1E, 0x1E) : QColor(0xF0, 0xF0, 0xF0));
-    const QColor base =
-        PaletteColorOr(palette, QPalette::Base, info.dark ? QColor(0x1E, 0x1E, 0x1E) : QColor(0xFF, 0xFF, 0xFF));
-    QColor alt = PaletteColorOr(palette, QPalette::AlternateBase, Blend(base, window, 0.5));
-    if (alt == base) {
-        alt = Blend(base, window, 0.5);
-    }
-    const QColor text =
-        PaletteColorOr(palette, QPalette::Text, info.dark ? QColor(0xE6, 0xED, 0xF3) : QColor(0x1F, 0x29, 0x33));
-    const QColor button =
-        PaletteColorOr(palette, QPalette::Button, info.dark ? QColor(0x2D, 0x2D, 0x30) : QColor(0xF0, 0xF0, 0xF0));
-    const QColor mid = PaletteColorOr(palette, QPalette::Mid, Blend(text, base, 0.2));
-    const QColor highlight = PaletteColorOr(palette, QPalette::Highlight, QColor(DefaultAccentHex()));
-    const QColor accent = info.accent.isValid() ? info.accent : highlight;
-    const QColor placeholder = PaletteColorOr(palette, QPalette::PlaceholderText, Blend(text, base, 0.55));
-    // Windows 标题栏是否使用强调色由 ColorPrevalence 决定；不开时用系统中性窗口色。
-    // Linux 等平台没有对应概念，chrome 用系统 palette 的窗口色。
-    const QColor chrome = info.window_frame_colorized ? accent : window;
+    result->canvas = md3.surface_container_lowest;
+    result->chrome = md3.surface_container;
+    result->chrome_text = md3.on_surface;
+    result->surface = md3.surface;
+    result->surface_alt = md3.surface_container;
+    result->border = md3.outline_variant;
+    result->ink = md3.on_surface;
+    result->ink_muted = md3.on_surface_variant;
+    result->accent = LegacyAccentPalette(md3);
 
-    result.canvas = chrome;
-    result.chrome = chrome;
-    result.chrome_text = TextOn(chrome);
-    result.surface = tab_palette::ContentSurface(base, chrome, info.dark);
-    result.surface_alt = alt;
-    result.border = mid;
-    result.ink = text;
-    result.ink_muted = placeholder;
+    result->titlebar_bg = md3.surface_container;
+    result->titlebar_border = md3.outline_variant;
+    result->card = md3.surface_container_low;
+    result->ink_soft = md3.on_surface_variant;
+    result->ink_faint = md3.outline;
+    result->info_card_bg = md3.secondary_container;
+    result->info_card_border = md3.outline_variant;
+    result->badge_restart_bg = md3.warning_container;
+    result->badge_restart_ink = md3.on_warning_container;
+    result->badge_restart_border = md3.warning;
+    result->code_bg = md3.surface_container;
 
-    result.accent.accent = accent;
-    result.accent.hover = ShiftLightness(accent, 0.08);
-    result.accent.pressed = ShiftLightness(accent, -0.10);
-    result.accent.selected = ShiftLightness(accent, -0.20);
-    result.accent.soft = Blend(accent, result.surface, 0.16);
-    result.accent.text = TextOn(accent);
+    result->base_surface = md3.surface;
+    result->base_surface_alt = md3.surface_container;
+    result->base_control = md3.surface_container_high;
+    result->base_card = md3.surface_container_low;
+    result->base_surface_disabled = md3.disabled_container;
+    result->base_border = md3.outline;
+    result->base_border_soft = md3.outline_variant;
+    result->base_ink = md3.on_surface;
+    result->base_ink_muted = md3.on_surface_variant;
+    result->base_ink_weak = md3.outline;
+    result->base_ink_disabled = md3.disabled_content;
+    result->base_input_bg = md3.surface_container_highest;
+    result->base_hover = md3.surface_hover;
+    result->base_control_pressed = md3.surface_pressed;
+    result->danger = md3.error;
+    result->danger_soft = md3.error_container;
+    result->success = md3.success;
 
-    result.titlebar_bg = chrome;
-    result.titlebar_border = ShiftLightness(chrome, -0.05);
-    result.card = base;
-    result.ink_soft = Blend(result.ink, result.surface, 0.72);
-    result.ink_faint = Blend(result.ink, result.surface, 0.40);
-    result.info_card_bg = Blend(accent, result.surface, 0.14);
-    result.info_card_border = Blend(accent, result.surface, 0.30);
-    const QColor warning = QColor(0xD9, 0x77, 0x06);
-    result.badge_restart_bg = Blend(warning, result.surface, 0.20);
-    result.badge_restart_ink = TextOn(result.badge_restart_bg);
-    result.badge_restart_border = Blend(result.badge_restart_ink, result.badge_restart_bg, 0.40);
-    result.code_bg = ShiftLightness(result.surface, -0.03);
-
-    result.base_surface = base;
-    result.base_surface_alt = alt;
-    result.base_control = button;
-    result.base_card = Blend(base, window, 0.5);
-    result.base_surface_disabled = Blend(text, base, info.dark ? 0.15 : 0.12);
-    result.base_border = mid;
-    result.base_border_soft = Blend(mid, base, 0.55);
-    result.base_ink = text;
-    result.base_ink_muted = placeholder;
-    result.base_ink_weak = Blend(text, base, 0.55);
-    result.base_ink_disabled = Blend(text, base, 0.35);
-    result.base_input_bg = base;
-    result.base_input_bg.setAlphaF(0.85);
-    result.base_hover = info.dark ? button : result.base_surface_disabled;
-    result.base_control_pressed =
-        info.dark ? result.base_surface_disabled : ShiftLightness(result.base_surface_disabled, -0.02);
-    result.danger = info.dark ? QColor(0xF8, 0x51, 0x49) : QColor(0xD1, 0x34, 0x38);
-    result.danger_soft = info.dark ? QColor(0x3A, 0x20, 0x24) : QColor(0xFA, 0xE3, 0xE4);
-    result.success = info.dark ? QColor(0x56, 0xD3, 0x64) : QColor(0x1E, 0x7B, 0x34);
-
-    result.banner_info_bg = Blend(accent, result.surface, 0.16);
-    result.banner_info_ink = TextOn(result.banner_info_bg);
-    result.banner_warning_bg = Blend(warning, result.surface, 0.20);
-    result.banner_warning_ink = TextOn(result.banner_warning_bg);
-    result.banner_action_bg = alt;
-    result.banner_action_ink = TextOn(result.banner_action_bg);
-    result.banner_action_primary_bg = result.banner_action_ink;
-    result.banner_action_primary_ink = result.banner_action_bg;
-    result.banner_action_primary_hover = Blend(result.banner_action_ink, result.banner_action_bg, 0.85);
-    result.banner_action_secondary_ink = result.banner_action_ink;
-    result.banner_action_secondary_border = Blend(result.banner_action_ink, result.banner_action_bg, 0.35);
-    result.banner_action_secondary_hover_bg = Blend(result.banner_action_ink, result.banner_action_bg, 0.12);
-    ResolveGlassColors(&result);
-    return result;
+    result->banner_info_bg = md3.primary_container;
+    result->banner_info_ink = md3.on_primary_container;
+    result->banner_warning_bg = md3.warning_container;
+    result->banner_warning_ink = md3.on_warning_container;
+    result->banner_action_bg = md3.surface_container_high;
+    result->banner_action_ink = md3.on_surface;
+    result->banner_action_primary_bg = md3.primary;
+    result->banner_action_primary_ink = md3.on_primary;
+    result->banner_action_primary_hover = md3.primary_hover;
+    result->banner_action_secondary_ink = md3.primary;
+    result->banner_action_secondary_border = md3.outline;
+    result->banner_action_secondary_hover_bg = md3.surface_container_high_hover;
 }
 
 QVector<StyleSheetProvider>& StyleSheetProviders() {
@@ -264,7 +202,7 @@ QVector<StyleSheetProvider>& StyleSheetProviders() {
 }  // namespace
 
 const QVector<AccentPreset>& AccentPresets() {
-    // Windows 11 设置 -> 个性化 -> 颜色 的 48 色强调色调色板，按界面顺序排列
+    // Windows 11 设置 -> 个性化 -> 颜色 的 48 色主题色调色板，按界面顺序排列
     static const QVector<AccentPreset> presets = {
         {QStringLiteral("金黄"), QStringLiteral("#FFB900")},   {QStringLiteral("橙黄"), QStringLiteral("#FF8C00")},
         {QStringLiteral("亮橙"), QStringLiteral("#F7630C")},   {QStringLiteral("赭橙"), QStringLiteral("#CA5010")},
@@ -299,117 +237,29 @@ QString DefaultAccentHex() {
 }
 
 ThemePalette ResolveThemePalette(const QString& theme_id, const QString& accent_hex, MaterialMode material) {
+    const bool dark = theme_id == QLatin1String(kThemeDark);
+    QColor source_color(accent_hex.isEmpty() ? DefaultAccentHex() : accent_hex);
+    if (!source_color.isValid()) {
+        source_color = QColor(DefaultAccentHex());
+    }
+    const QString source_hex = source_color.name();
+    const int material_index = static_cast<int>(material);
+    const QString cache_key = QStringLiteral("%1|%2|%3")
+                                  .arg(dark ? QLatin1String(kThemeDark) : QLatin1String(kThemeLight))
+                                  .arg(source_hex)
+                                  .arg(material_index);
+    static QHash<QString, ThemePalette> cache;
+    const auto cached = cache.constFind(cache_key);
+    if (cached != cache.constEnd()) {
+        return cached.value();
+    }
+
     ThemePalette result;
     result.material = material;
-
-    const bool dark = theme_id == QLatin1String(kThemeDark);
-    result.dark = dark;
-    result.accent = MakeAccentPalette(accent_hex.isEmpty() ? DefaultAccentHex() : accent_hex, dark);
-    result.canvas = result.accent.accent;
-    result.chrome = result.accent.accent;
-    result.chrome_text = result.accent.text;
-    if (dark) {
-        result.surface = QColor(0x1E, 0x1E, 0x1E);
-        result.surface_alt = QColor(0x25, 0x25, 0x26);
-        result.border = QColor(0x34, 0x36, 0x3A);
-        result.ink = QColor(0xE6, 0xED, 0xF3);
-        result.ink_muted = QColor(0x9A, 0xA4, 0xAE);
-
-        result.base_surface = QColor(0x1E, 0x1E, 0x1E);
-        result.base_surface_alt = QColor(0x25, 0x25, 0x26);
-        result.base_control = QColor(0x2D, 0x2D, 0x30);
-        result.base_card = QColor(0x1E, 0x1E, 0x1E);
-        result.base_surface_disabled = QColor(0x3A, 0x3A, 0x3A);
-        result.base_border = QColor(0x45, 0x45, 0x45);
-        result.base_border_soft = QColor(0x3A, 0x3A, 0x3A);
-        result.base_ink = QColor(0xC9, 0xD1, 0xD9);
-        result.base_ink_muted = QColor(0x9A, 0xA4, 0xB2);
-        result.base_ink_weak = QColor(0x8B, 0x94, 0x9E);
-        result.base_ink_disabled = QColor(0x6E, 0x76, 0x81);
-
-        result.banner_info_bg = QColor(0x3A, 0x2C, 0x00);
-        result.banner_info_ink = QColor(0xFC, 0xD3, 0x4D);
-        result.banner_warning_bg = QColor(0x4A, 0x1D, 0x00);
-        result.banner_warning_ink = QColor(0xFD, 0xBA, 0x74);
-        result.banner_action_bg = QColor(0xFD, 0xF6, 0xE3);
-        result.banner_action_ink = QColor(0x8A, 0x6D, 0x3B);
-        result.banner_action_primary_bg = QColor(0x8A, 0x6D, 0x3B);
-        result.banner_action_primary_ink = QColor(0xFF, 0xFF, 0xFF);
-        result.banner_action_primary_hover = QColor(0xA1, 0x7C, 0x43);
-        result.banner_action_secondary_ink = QColor(0x8A, 0x6D, 0x3B);
-        result.banner_action_secondary_border = QColor(0xE0, 0xD3, 0xB0);
-        result.banner_action_secondary_hover_bg = QColor(0xFF, 0xF2, 0xCC);
-
-        result.titlebar_bg = QColor(0x2B, 0x2B, 0x2E);
-        result.titlebar_border = QColor(0x20, 0x20, 0x23);
-        result.card = QColor(0x25, 0x25, 0x26);
-        result.ink_soft = QColor(0xB6, 0xBE, 0xC8);
-        result.ink_faint = QColor(0x6E, 0x76, 0x81);
-        result.info_card_bg = QColor(0x1F, 0x2A, 0x33);
-        result.info_card_border = QColor(0x2B, 0x3B, 0x45);
-        result.badge_restart_bg = QColor(0x3A, 0x2E, 0x1A);
-        result.badge_restart_ink = QColor(0xD2, 0x99, 0x22);
-        result.badge_restart_border = QColor(0x6E, 0x5A, 0x2A);
-        result.code_bg = QColor(0x16, 0x16, 0x16);
-        result.base_input_bg = QColor(0x1E, 0x1E, 0x1E);
-        result.base_input_bg.setAlphaF(0.85);
-        result.base_hover = QColor(0x2D, 0x2D, 0x30);
-        result.base_control_pressed = QColor(0x3A, 0x3A, 0x3A);
-        result.danger = QColor(0xF8, 0x51, 0x49);
-        result.danger_soft = QColor(0x3A, 0x20, 0x24);
-        result.success = QColor(0x56, 0xD3, 0x64);
-    } else {
-        result.surface = QColor(0xFF, 0xFF, 0xFF);
-        result.surface_alt = QColor(0xF5, 0xF6, 0xF8);
-        result.border = QColor(0xE5, 0xE7, 0xEB);
-        result.ink = QColor(0x1F, 0x29, 0x33);
-        result.ink_muted = QColor(0x6B, 0x72, 0x80);
-
-        result.base_surface = QColor(0xFF, 0xFF, 0xFF);
-        result.base_surface_alt = QColor(0xF5, 0xF6, 0xFA);
-        result.base_control = QColor(0xF0, 0xF0, 0xF0);
-        result.base_card = QColor(0xFA, 0xFA, 0xFA);
-        result.base_surface_disabled = QColor(0xE0, 0xE0, 0xE0);
-        result.base_border = QColor(0xCC, 0xCC, 0xCC);
-        result.base_border_soft = QColor(0xE0, 0xE0, 0xE0);
-        result.base_ink = QColor(0x33, 0x33, 0x33);
-        result.base_ink_muted = QColor(0x66, 0x66, 0x66);
-        result.base_ink_weak = QColor(0x99, 0x99, 0x99);
-        result.base_ink_disabled = QColor(0xAA, 0xAA, 0xAA);
-
-        result.banner_info_bg = QColor(0xFE, 0xF3, 0xC7);
-        result.banner_info_ink = QColor(0x92, 0x40, 0x0E);
-        result.banner_warning_bg = QColor(0xFE, 0xD7, 0xAA);
-        result.banner_warning_ink = QColor(0x7C, 0x2D, 0x12);
-        result.banner_action_bg = QColor(0xFD, 0xF6, 0xE3);
-        result.banner_action_ink = QColor(0x8A, 0x6D, 0x3B);
-        result.banner_action_primary_bg = QColor(0x8A, 0x6D, 0x3B);
-        result.banner_action_primary_ink = QColor(0xFF, 0xFF, 0xFF);
-        result.banner_action_primary_hover = QColor(0xA1, 0x7C, 0x43);
-        result.banner_action_secondary_ink = QColor(0x8A, 0x6D, 0x3B);
-        result.banner_action_secondary_border = QColor(0xE0, 0xD3, 0xB0);
-        result.banner_action_secondary_hover_bg = QColor(0xFF, 0xF2, 0xCC);
-
-        result.titlebar_bg = QColor(0xF7, 0xF7, 0xF9);
-        result.titlebar_border = QColor(0xE3, 0xE3, 0xE6);
-        result.card = QColor(0xFF, 0xFF, 0xFF);
-        result.ink_soft = QColor(0x4B, 0x55, 0x63);
-        result.ink_faint = QColor(0x9A, 0xA4, 0xAE);
-        result.info_card_bg = QColor(0xEE, 0xF5, 0xFB);
-        result.info_card_border = QColor(0xDB, 0xEA, 0xFE);
-        result.badge_restart_bg = QColor(0xFF, 0xFA, 0xEB);
-        result.badge_restart_ink = QColor(0xB5, 0x47, 0x08);
-        result.badge_restart_border = QColor(0xFE, 0xDF, 0x89);
-        result.code_bg = QColor(0xFA, 0xFA, 0xFB);
-        result.base_input_bg = QColor(0xFF, 0xFF, 0xFF);
-        result.base_input_bg.setAlphaF(0.85);
-        result.base_hover = QColor(0xE0, 0xE0, 0xE0);
-        result.base_control_pressed = QColor(0xDD, 0xDD, 0xDD);
-        result.danger = QColor(0xD1, 0x34, 0x38);
-        result.danger_soft = QColor(0xFA, 0xE3, 0xE4);
-        result.success = QColor(0x1E, 0x7B, 0x34);
-    }
+    const Md3Palette md3 = ResolveMd3Palette(source_hex, dark, 0.0);
+    FillLegacyRoles(md3, &result);
     ResolveGlassColors(&result);
+    cache.insert(cache_key, result);
     return result;
 }
 
@@ -418,112 +268,190 @@ AccentPalette MakeAccentPalette(const QString& accent_hex, bool dark_theme) {
     if (!base.isValid()) {
         base = QColor(DefaultAccentHex());
     }
-
-    AccentPalette palette;
-    if (dark_theme) {
-        // 深色主题整体提亮一档，避免选中态陷进背景
-        palette.accent = ShiftLightness(base, 0.10);
-        palette.hover = ShiftLightness(palette.accent, 0.08);
-        palette.pressed = ShiftLightness(palette.accent, -0.10);
-        palette.selected = Blend(palette.accent, QColor(0x1E, 0x1E, 0x1E), 0.35);
-        palette.soft = Blend(palette.accent, QColor(0x1E, 0x1E, 0x1E), 0.18);
-    } else {
-        palette.accent = base;
-        palette.hover = ShiftLightness(base, 0.08);
-        palette.pressed = ShiftLightness(base, -0.10);
-        palette.selected = ShiftLightness(base, -0.20);
-        palette.soft = Blend(base, QColor(0xFF, 0xFF, 0xFF), 0.12);
-    }
-    palette.text = TextOn(palette.accent);
-    return palette;
+    return LegacyAccentPalette(ResolveMd3Palette(base.name(), dark_theme, 0.0));
 }
 
 QString ApplyStyleTokens(const QString& qss, const ThemePalette& palette) {
     QString result = qss;
-    // 长 token 必须排在短 token 前面
-    const QPair<QString, QString> replacements[] = {
-        {QStringLiteral("@accent-selected"), palette.accent.selected.name()},
-        {QStringLiteral("@accent-pressed"), palette.accent.pressed.name()},
-        {QStringLiteral("@accent-hover"), palette.accent.hover.name()},
-        {QStringLiteral("@accent-soft"), palette.accent.soft.name()},
-        {QStringLiteral("@accent-text"), palette.accent.text.name()},
-        {QStringLiteral("@accent"), palette.accent.accent.name()},
-        {QStringLiteral("@chrome-text"), palette.chrome_text.name()},
-        {QStringLiteral("@chrome"), palette.chrome.name()},
-        // 画布与表面：颜色方案接管这几个角色后，QSS 不再写死 hex
-        {QStringLiteral("@titlebar-border"), palette.titlebar_border.name()},
-        {QStringLiteral("@titlebar-bg"), palette.titlebar_bg.name()},
-        {QStringLiteral("@info-card-border"), palette.info_card_border.name()},
-        {QStringLiteral("@info-card-bg"), palette.info_card_bg.name()},
-        {QStringLiteral("@badge-restart-border"), palette.badge_restart_border.name()},
-        {QStringLiteral("@badge-restart-bg"), palette.badge_restart_bg.name()},
-        {QStringLiteral("@badge-restart-ink"), palette.badge_restart_ink.name()},
-        {QStringLiteral("@code-bg"), palette.code_bg.name()},
-        {QStringLiteral("@glass-canvas"), CssColor(palette.glass_canvas)},
-        {QStringLiteral("@glass-card"), CssColor(palette.glass_card)},
-        {QStringLiteral("@glass-soft"), CssColor(palette.glass_soft)},
-        {QStringLiteral("@glass-panel"), CssColor(palette.glass_panel)},
-        {QStringLiteral("@card"), palette.card.name()},
-        {QStringLiteral("@canvas"), palette.canvas.name()},
-        {QStringLiteral("@surface-alt"), palette.surface_alt.name()},
-        {QStringLiteral("@surface"), palette.surface.name()},
-        {QStringLiteral("@border"), palette.border.name()},
-        {QStringLiteral("@ink-soft"), palette.ink_soft.name()},
-        {QStringLiteral("@ink-faint"), palette.ink_faint.name()},
-        {QStringLiteral("@ink-muted"), palette.ink_muted.name()},
-        {QStringLiteral("@ink"), palette.ink.name()},
-        // 底座层角色：长 token 在前
-        {QStringLiteral("@base-surface-alt"), palette.base_surface_alt.name()},
-        {QStringLiteral("@base-surface-disabled"), palette.base_surface_disabled.name()},
-        {QStringLiteral("@base-surface"), palette.base_surface.name()},
-        {QStringLiteral("@base-control-pressed"), palette.base_control_pressed.name()},
-        {QStringLiteral("@base-control"), palette.base_control.name()},
-        {QStringLiteral("@base-card"), palette.base_card.name()},
-        {QStringLiteral("@base-border-soft"), palette.base_border_soft.name()},
-        {QStringLiteral("@base-border"), palette.base_border.name()},
-        {QStringLiteral("@base-input-bg"), CssColor(palette.base_input_bg)},
-        {QStringLiteral("@base-hover"), palette.base_hover.name()},
-        {QStringLiteral("@base-ink-muted"), palette.base_ink_muted.name()},
-        {QStringLiteral("@base-ink-weak"), palette.base_ink_weak.name()},
-        {QStringLiteral("@base-ink-disabled"), palette.base_ink_disabled.name()},
-        {QStringLiteral("@base-ink"), palette.base_ink.name()},
-        // 语义状态色
-        {QStringLiteral("@danger-soft"), palette.danger_soft.name()},
-        {QStringLiteral("@danger"), palette.danger.name()},
-        {QStringLiteral("@success"), palette.success.name()},
-        // 底座层下拉箭头按深浅主题选两套 SVG 之一
-        {QStringLiteral("@icon-arrow-up"), palette.dark ? QStringLiteral(":/resources/icons/svg/arrow_up_on_dark.svg")
-                                                        : QStringLiteral(":/resources/icons/svg/arrow_up.svg")},
-        {QStringLiteral("@icon-arrow-down"), palette.dark
-                                                 ? QStringLiteral(":/resources/icons/svg/arrow_down_on_dark.svg")
-                                                 : QStringLiteral(":/resources/icons/svg/arrow_down.svg")},
-        // 横幅
-        {QStringLiteral("@banner-info-bg"), palette.banner_info_bg.name()},
-        {QStringLiteral("@banner-info-ink"), palette.banner_info_ink.name()},
-        {QStringLiteral("@banner-warning-bg"), palette.banner_warning_bg.name()},
-        {QStringLiteral("@banner-warning-ink"), palette.banner_warning_ink.name()},
-        {QStringLiteral("@banner-action-bg"), palette.banner_action_bg.name()},
-        {QStringLiteral("@banner-action-ink"), palette.banner_action_ink.name()},
-        {QStringLiteral("@banner-action-primary-bg"), palette.banner_action_primary_bg.name()},
-        {QStringLiteral("@banner-action-primary-ink"), palette.banner_action_primary_ink.name()},
-        {QStringLiteral("@banner-action-primary-hover"), palette.banner_action_primary_hover.name()},
-        {QStringLiteral("@banner-action-secondary-ink"), palette.banner_action_secondary_ink.name()},
-        {QStringLiteral("@banner-action-secondary-border"), palette.banner_action_secondary_border.name()},
-        {QStringLiteral("@banner-action-secondary-hover-bg"), palette.banner_action_secondary_hover_bg.name()},
-        // 尺度令牌：QSS 只能写裸值，这里补一层名字，改一处全局生效
-        {QStringLiteral("@space-xs"), QString::number(design_tokens::kSpaceXs) + QStringLiteral("px")},
-        {QStringLiteral("@space-sm"), QString::number(design_tokens::kSpaceSm) + QStringLiteral("px")},
-        {QStringLiteral("@space-md"), QString::number(design_tokens::kSpaceMd) + QStringLiteral("px")},
-        {QStringLiteral("@space-lg"), QString::number(design_tokens::kSpaceLg) + QStringLiteral("px")},
-        {QStringLiteral("@space-xl"), QString::number(design_tokens::kSpaceXl) + QStringLiteral("px")},
-        {QStringLiteral("@radius-sm"), QString::number(design_tokens::kRadiusSm) + QStringLiteral("px")},
-        {QStringLiteral("@radius-md"), QString::number(design_tokens::kRadiusMd) + QStringLiteral("px")},
-        {QStringLiteral("@radius-lg"), QString::number(design_tokens::kRadiusLg) + QStringLiteral("px")},
-        {QStringLiteral("@font-caption"), QString::number(design_tokens::kFontCaption) + QStringLiteral("px")},
-        {QStringLiteral("@font-body"), QString::number(design_tokens::kFontBody) + QStringLiteral("px")},
-        {QStringLiteral("@font-title"), QString::number(design_tokens::kFontTitle) + QStringLiteral("px")},
-        {QStringLiteral("@font-heading"), QString::number(design_tokens::kFontHeading) + QStringLiteral("px")},
+    QVector<QPair<QString, QString>> replacements;
+
+    const auto add_color = [&replacements](const char* token, const QColor& color) {
+        replacements.append({QString::fromLatin1(token), CssColor(color)});
     };
+    const auto add_text = [&replacements](const char* token, const QString& value) {
+        replacements.append({QString::fromLatin1(token), value});
+    };
+
+    const Md3Palette& md3 = palette.md3;
+    // MD3 标准角色
+    add_color("@md-primary", md3.primary);
+    add_color("@md-on-primary", md3.on_primary);
+    add_color("@md-primary-container", md3.primary_container);
+    add_color("@md-on-primary-container", md3.on_primary_container);
+    add_color("@md-inverse-primary", md3.inverse_primary);
+    add_color("@md-primary-fixed", md3.primary_fixed);
+    add_color("@md-primary-fixed-dim", md3.primary_fixed_dim);
+    add_color("@md-on-primary-fixed", md3.on_primary_fixed);
+    add_color("@md-on-primary-fixed-variant", md3.on_primary_fixed_variant);
+
+    add_color("@md-secondary", md3.secondary);
+    add_color("@md-on-secondary", md3.on_secondary);
+    add_color("@md-secondary-container", md3.secondary_container);
+    add_color("@md-on-secondary-container", md3.on_secondary_container);
+    add_color("@md-secondary-fixed", md3.secondary_fixed);
+    add_color("@md-secondary-fixed-dim", md3.secondary_fixed_dim);
+    add_color("@md-on-secondary-fixed", md3.on_secondary_fixed);
+    add_color("@md-on-secondary-fixed-variant", md3.on_secondary_fixed_variant);
+
+    add_color("@md-tertiary", md3.tertiary);
+    add_color("@md-on-tertiary", md3.on_tertiary);
+    add_color("@md-tertiary-container", md3.tertiary_container);
+    add_color("@md-on-tertiary-container", md3.on_tertiary_container);
+    add_color("@md-tertiary-fixed", md3.tertiary_fixed);
+    add_color("@md-tertiary-fixed-dim", md3.tertiary_fixed_dim);
+    add_color("@md-on-tertiary-fixed", md3.on_tertiary_fixed);
+    add_color("@md-on-tertiary-fixed-variant", md3.on_tertiary_fixed_variant);
+
+    add_color("@md-error", md3.error);
+    add_color("@md-on-error", md3.on_error);
+    add_color("@md-error-container", md3.error_container);
+    add_color("@md-on-error-container", md3.on_error_container);
+
+    add_color("@md-background", md3.background);
+    add_color("@md-on-background", md3.on_background);
+    add_color("@md-surface", md3.surface);
+    add_color("@md-on-surface", md3.on_surface);
+    add_color("@md-surface-variant", md3.surface_variant);
+    add_color("@md-on-surface-variant", md3.on_surface_variant);
+    add_color("@md-surface-dim", md3.surface_dim);
+    add_color("@md-surface-bright", md3.surface_bright);
+    add_color("@md-surface-container-lowest", md3.surface_container_lowest);
+    add_color("@md-surface-container-low", md3.surface_container_low);
+    add_color("@md-surface-container", md3.surface_container);
+    add_color("@md-surface-container-high", md3.surface_container_high);
+    add_color("@md-surface-container-highest", md3.surface_container_highest);
+    add_color("@md-inverse-surface", md3.inverse_surface);
+    add_color("@md-inverse-on-surface", md3.inverse_on_surface);
+    add_color("@md-outline", md3.outline);
+    add_color("@md-outline-variant", md3.outline_variant);
+    add_color("@md-shadow", md3.shadow);
+    add_color("@md-scrim", md3.scrim);
+    add_color("@md-surface-tint", md3.surface_tint);
+
+    // MD3 之外的状态扩展：success / warning 用同一套 HCT tonal role 规则扩展
+    add_color("@md-success", md3.success);
+    add_color("@md-on-success", md3.on_success);
+    add_color("@md-success-container", md3.success_container);
+    add_color("@md-on-success-container", md3.on_success_container);
+    add_color("@md-warning", md3.warning);
+    add_color("@md-on-warning", md3.on_warning);
+    add_color("@md-warning-container", md3.warning_container);
+    add_color("@md-on-warning-container", md3.on_warning_container);
+
+    // 预合成的 state layer / disabled 角色
+    add_color("@md-primary-hover", md3.primary_hover);
+    add_color("@md-primary-pressed", md3.primary_pressed);
+    add_color("@md-error-hover", md3.error_hover);
+    add_color("@md-error-pressed", md3.error_pressed);
+    add_color("@md-secondary-container-hover", md3.secondary_container_hover);
+    add_color("@md-secondary-container-pressed", md3.secondary_container_pressed);
+    add_color("@md-surface-hover", md3.surface_hover);
+    add_color("@md-surface-pressed", md3.surface_pressed);
+    add_color("@md-surface-container-hover", md3.surface_container_hover);
+    add_color("@md-surface-container-pressed", md3.surface_container_pressed);
+    add_color("@md-surface-container-high-hover", md3.surface_container_high_hover);
+    add_color("@md-surface-container-high-pressed", md3.surface_container_high_pressed);
+    add_color("@md-disabled-container", md3.disabled_container);
+    add_color("@md-disabled-content", md3.disabled_content);
+    add_color("@md-media-background", md3.media_background);
+    add_color("@md-media-bar", md3.media_bar);
+    add_color("@md-media-on-surface", md3.media_on_surface);
+    add_color("@md-media-on-surface-variant", md3.media_on_surface_variant);
+    add_color("@md-media-hover", md3.media_hover);
+
+    // 兼容旧 QSS / 第三方 provider 的语义 token，值同样来自 MD3
+    add_color("@accent-selected", palette.accent.selected);
+    add_color("@accent-pressed", palette.accent.pressed);
+    add_color("@accent-hover", palette.accent.hover);
+    add_color("@accent-soft", palette.accent.soft);
+    add_color("@accent-text", palette.accent.text);
+    add_color("@accent", palette.accent.accent);
+    add_color("@chrome-text", palette.chrome_text);
+    add_color("@chrome", palette.chrome);
+    add_color("@titlebar-border", palette.titlebar_border);
+    add_color("@titlebar-bg", palette.titlebar_bg);
+    add_color("@info-card-border", palette.info_card_border);
+    add_color("@info-card-bg", palette.info_card_bg);
+    add_color("@badge-restart-border", palette.badge_restart_border);
+    add_color("@badge-restart-bg", palette.badge_restart_bg);
+    add_color("@badge-restart-ink", palette.badge_restart_ink);
+    add_color("@code-bg", palette.code_bg);
+    add_color("@glass-canvas", palette.glass_canvas);
+    add_color("@glass-card", palette.glass_card);
+    add_color("@glass-soft", palette.glass_soft);
+    add_color("@glass-panel", palette.glass_panel);
+    add_color("@card", palette.card);
+    add_color("@canvas", palette.canvas);
+    add_color("@surface-alt", palette.surface_alt);
+    add_color("@surface", palette.surface);
+    add_color("@border", palette.border);
+    add_color("@ink-soft", palette.ink_soft);
+    add_color("@ink-faint", palette.ink_faint);
+    add_color("@ink-muted", palette.ink_muted);
+    add_color("@ink", palette.ink);
+    add_color("@base-surface-alt", palette.base_surface_alt);
+    add_color("@base-surface-disabled", palette.base_surface_disabled);
+    add_color("@base-surface", palette.base_surface);
+    add_color("@base-control-pressed", palette.base_control_pressed);
+    add_color("@base-control", palette.base_control);
+    add_color("@base-card", palette.base_card);
+    add_color("@base-border-soft", palette.base_border_soft);
+    add_color("@base-border", palette.base_border);
+    add_color("@base-input-bg", palette.base_input_bg);
+    add_color("@base-hover", palette.base_hover);
+    add_color("@base-ink-muted", palette.base_ink_muted);
+    add_color("@base-ink-weak", palette.base_ink_weak);
+    add_color("@base-ink-disabled", palette.base_ink_disabled);
+    add_color("@base-ink", palette.base_ink);
+    add_color("@danger-soft", palette.danger_soft);
+    add_color("@danger", palette.danger);
+    add_color("@success", palette.success);
+    add_color("@banner-info-bg", palette.banner_info_bg);
+    add_color("@banner-info-ink", palette.banner_info_ink);
+    add_color("@banner-warning-bg", palette.banner_warning_bg);
+    add_color("@banner-warning-ink", palette.banner_warning_ink);
+    add_color("@banner-action-bg", palette.banner_action_bg);
+    add_color("@banner-action-ink", palette.banner_action_ink);
+    add_color("@banner-action-primary-bg", palette.banner_action_primary_bg);
+    add_color("@banner-action-primary-ink", palette.banner_action_primary_ink);
+    add_color("@banner-action-primary-hover", palette.banner_action_primary_hover);
+    add_color("@banner-action-secondary-ink", palette.banner_action_secondary_ink);
+    add_color("@banner-action-secondary-border", palette.banner_action_secondary_border);
+    add_color("@banner-action-secondary-hover-bg", palette.banner_action_secondary_hover_bg);
+
+    // 非颜色令牌
+    add_text("@icon-arrow-up", palette.dark ? QStringLiteral(":/resources/icons/svg/arrow_up_on_dark.svg")
+                                            : QStringLiteral(":/resources/icons/svg/arrow_up.svg"));
+    add_text("@icon-arrow-down", palette.dark ? QStringLiteral(":/resources/icons/svg/arrow_down_on_dark.svg")
+                                              : QStringLiteral(":/resources/icons/svg/arrow_down.svg"));
+    add_text("@space-xs", QString::number(design_tokens::kSpaceXs) + QStringLiteral("px"));
+    add_text("@space-sm", QString::number(design_tokens::kSpaceSm) + QStringLiteral("px"));
+    add_text("@space-md", QString::number(design_tokens::kSpaceMd) + QStringLiteral("px"));
+    add_text("@space-lg", QString::number(design_tokens::kSpaceLg) + QStringLiteral("px"));
+    add_text("@space-xl", QString::number(design_tokens::kSpaceXl) + QStringLiteral("px"));
+    add_text("@radius-sm", QString::number(design_tokens::kRadiusSm) + QStringLiteral("px"));
+    add_text("@radius-md", QString::number(design_tokens::kRadiusMd) + QStringLiteral("px"));
+    add_text("@radius-lg", QString::number(design_tokens::kRadiusLg) + QStringLiteral("px"));
+    add_text("@font-caption", QString::number(design_tokens::kFontCaption) + QStringLiteral("px"));
+    add_text("@font-body", QString::number(design_tokens::kFontBody) + QStringLiteral("px"));
+    add_text("@font-title", QString::number(design_tokens::kFontTitle) + QStringLiteral("px"));
+    add_text("@font-heading", QString::number(design_tokens::kFontHeading) + QStringLiteral("px"));
+
+    // 长 token 在前：@md-surface-container-lowest 不能被 @md-surface 抢先替换
+    std::stable_sort(replacements.begin(), replacements.end(),
+                     [](const QPair<QString, QString>& a, const QPair<QString, QString>& b) {
+                         return a.first.size() > b.first.size();
+                     });
     for (const auto& item : replacements) {
         result.replace(item.first, item.second, Qt::CaseInsensitive);
     }
@@ -664,11 +592,13 @@ ThemePalette CurrentThemePalette() {
         return ResolveThemePalette(QString::fromLatin1(kThemeLight), DefaultAccentHex());
     }
     const MaterialMode material = ParseMaterialMode(qApp->property("windowMaterial").toString());
-    const QString theme = qApp->property("appearanceTheme").toString();
     if (qApp->property("themeSource").toString() == QLatin1String("system")) {
         const system_theme::Info info = system_theme::CurrentInfo();
-        return ResolveSystemThemePalette(system_theme::PaletteFor(info), info, material);
+        const QString theme = info.dark ? QString::fromLatin1(kThemeDark) : QString::fromLatin1(kThemeLight);
+        const QString accent = info.accent.isValid() ? info.accent.name() : DefaultAccentHex();
+        return ResolveThemePalette(theme, accent, material);
     }
+    const QString theme = qApp->property("appearanceTheme").toString();
     const QString accent = qApp->property("accentColor").toString();
     return ResolveThemePalette(theme.isEmpty() ? QString::fromLatin1(kThemeLight) : theme,
                                accent.isEmpty() ? DefaultAccentHex() : accent, material);
@@ -689,25 +619,19 @@ void ApplyStyleSheet(QApplication& app, const QString& theme_setting, const QStr
             ? QStringLiteral("mica")
             : (material_mode == MaterialMode::Acrylic ? QStringLiteral("acrylic") : QStringLiteral("off"));
 
-    ThemePalette palette;
-    QPalette app_palette;
     QString theme;
     QString effective_accent;
     if (system_mode) {
-        // 系统主题：保留系统 QPalette，不切强调色；只做深色最小适配
+        // 系统模式只从系统取深浅色与 source color；实际角色全部由 MD3 重新生成
         const system_theme::Info info = system_theme::CurrentInfo();
-        app_palette = system_theme::PaletteFor(info);
-        palette = ResolveSystemThemePalette(app_palette, info, material_mode);
         theme = info.dark ? QString::fromLatin1(kThemeDark) : QString::fromLatin1(kThemeLight);
-        effective_accent = palette.accent.accent.name();
+        effective_accent = info.accent.isValid() ? info.accent.name() : DefaultAccentHex();
     } else {
-        const QString effective_accent_hex = accent_hex.isEmpty() ? ResolveAccentHex() : accent_hex;
-        palette = ResolveThemePalette(setting, effective_accent_hex, material_mode);
-        theme = palette.dark ? QString::fromLatin1(kThemeDark) : QString::fromLatin1(kThemeLight);
-        app_palette = palette.dark ? MakeDarkPalette(palette.accent) : MakeLightPalette(palette.accent);
-        // 存配置里的原值：自绘控件会再按深色主题提亮一次，存解析后的值会提亮两遍
-        effective_accent = effective_accent_hex;
+        theme = setting;
+        effective_accent = accent_hex.isEmpty() ? ResolveAccentHex() : accent_hex;
     }
+    const ThemePalette palette = ResolveThemePalette(theme, effective_accent, material_mode);
+    const QPalette app_palette = MakeQPalette(palette.md3);
 
     app.setProperty("themeSource", system_mode ? QStringLiteral("system") : QStringLiteral("manual"));
     app.setProperty("appearanceTheme", theme);

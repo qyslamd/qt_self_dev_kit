@@ -70,6 +70,30 @@ add_unit_test(NAME theme_resolve_test
         "${CMAKE_SOURCE_DIR}/src/app"
     QT_MODULES Core)
 
+# MD3 颜色角色：material-color-utilities 的 HCT/Fidelity scheme 生成结果
+add_unit_test(NAME md3_palette_test
+    SOURCES
+        md3_palette_test.cpp
+        "${CMAKE_SOURCE_DIR}/src/app/shared/md3_palette.cpp"
+    LIBS
+        material_color_utilities
+    INCLUDES
+        "${CMAKE_SOURCE_DIR}/src/app"
+    QT_MODULES Gui)
+
+# MD3 颜色选择对话框：Hex/RGB 输入联动与选中结果
+add_unit_test(NAME md3_color_dialog_test
+    NO_GTEST_MAIN
+    SOURCES
+        md3_color_dialog_test.cpp
+        "${CMAKE_SOURCE_DIR}/src/app/shared/md3_color_dialog.cpp"
+        "${CMAKE_SOURCE_DIR}/src/app/shared/md3_color_dialog.h"
+    INCLUDES
+        "${CMAKE_SOURCE_DIR}/src/app"
+    QT_MODULES
+        Widgets Test
+    ENV "QT_QPA_PLATFORM=offscreen")
+
 # 标签条选中底色解析：纯颜色计算，系统深色标题栏不着色时也要和条底拉开对比
 add_unit_test(NAME tab_palette_test
     SOURCES

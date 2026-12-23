@@ -16,6 +16,9 @@ set(DEPENDENCY_ARCHIVES
     "qlitemd-0.9.2-core-sdk.tar.gz"
     "litehtml-0.10.tar.gz"
     "qlitehtml-180e3eb.tar.gz"
+    # MD3 动态配色：material-color-utilities 及其唯一构建依赖 Abseil
+    "material-color-utilities-e7dd2e6.tar.gz"
+    "abseil-cpp-20250127.1.tar.gz"
     # 单元测试与内嵌 UI 测试服务端
     "googletest-1.17.0.tar.gz"
     "funq-master.tar.gz"

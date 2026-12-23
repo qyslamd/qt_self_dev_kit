@@ -203,7 +203,7 @@ MainWindowBase::MainWindowBase(QWidget* parent) : QMainWindow(parent) {
     // 自绘提示气泡：拦下 QEvent::ToolTip，配置关掉就回退到 Qt 默认
     TooltipBubble::Install();
 
-    // 主题、强调色与界面字体即时生效：重套样式表，再让按配色生成的标签图标重新染色。
+    // 主题、主题色与界面字体即时生效：重套样式表，再让按配色生成的标签图标重新染色。
     // 延后一拍：别在设置页自己的信号栈里重抛光它正在用的控件
     connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
         if (key == QLatin1String(kConfigAppearanceTheme) || key == QLatin1String(kConfigAppearanceAccent) ||
@@ -1168,8 +1168,8 @@ void MainWindowBase::UpdateTabIcons(QTabBar* bar) {
         if (icon.isNull()) {
             continue;
         }
-        const QColor selected_color = backdrop_active_ ? theme.accent.text : theme.accent.accent;
-        const QColor color = (i == current) ? selected_color : (backdrop_active_ ? theme.ink_muted : theme.chrome_text);
+        const QColor selected_color = theme.md3.on_secondary_container;
+        const QColor color = (i == current) ? selected_color : theme.md3.on_surface_variant;
         bar->setTabIcon(i, QIcon(TintPixmap(icon.pixmap(16, 16), color)));
     }
 }

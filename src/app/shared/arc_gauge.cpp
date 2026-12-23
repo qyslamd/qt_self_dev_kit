@@ -145,9 +145,9 @@ ArcGauge::Colors ArcGauge::ResolveColors() const {
     Colors colors;
     colors.ring = theme_paint::Resolve(ring_color_, palette.border);
     colors.face = theme_paint::Resolve(face_color_, palette.card);
-    colors.band_start = theme_paint::Resolve(band_start_, palette.success);
-    colors.band_mid = theme_paint::Resolve(band_mid_, design_tokens::WarningColor());
-    colors.band_end = theme_paint::Resolve(band_end_, palette.danger);
+    colors.band_start = theme_paint::Resolve(band_start_, palette.md3.success);
+    colors.band_mid = theme_paint::Resolve(band_mid_, palette.md3.warning);
+    colors.band_end = theme_paint::Resolve(band_end_, palette.md3.error);
     colors.scale = theme_paint::Resolve(scale_color_, palette.ink_muted);
     colors.pointer = theme_paint::Resolve(pointer_color_, palette.accent.accent);
     colors.text = theme_paint::Resolve(text_color_, palette.ink);

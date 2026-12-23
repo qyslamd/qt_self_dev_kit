@@ -63,7 +63,7 @@ void ControlsPage::InitUi() {
 
     root->addWidget(MakeLabel(QStringLiteral("Fluent 控件"), QStringLiteral("controls-title"), this));
     auto* desc = MakeLabel(QStringLiteral("进度条、日期时间选择器、图表与平滑滚动。配色与样式按本仓主题令牌重新实现，"
-                                          "换主题/强调色即时跟随。"),
+                                          "换主题/主题色即时跟随。"),
                            QStringLiteral("controls-desc"), this);
     desc->setWordWrap(true);
     root->addWidget(desc);

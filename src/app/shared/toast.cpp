@@ -1,6 +1,7 @@
 #include "toast.h"
 
 #include "shared/design_tokens.h"
+#include "shared/theme_style.h"
 
 #include <QEvent>
 #include <QFontMetrics>
@@ -18,17 +19,23 @@ constexpr int kMaxWidth = 520;
 constexpr int kFadeInMs = design_tokens::kDurationFadeIn;
 constexpr int kFadeOutMs = design_tokens::kDurationFadeOut;
 
-QColor KindColor(ToastKind kind) {
+struct ToastColors {
+    QColor background;
+    QColor foreground;
+};
+
+ToastColors KindColors(ToastKind kind) {
+    const theme_style::Md3Palette& md3 = theme_style::CurrentThemePalette().md3;
     switch (kind) {
     case ToastKind::kSuccess:
-        return design_tokens::SuccessColor();
+        return {md3.success_container, md3.on_success_container};
     case ToastKind::kWarning:
-        return design_tokens::WarningColor();
+        return {md3.warning_container, md3.on_warning_container};
     case ToastKind::kError:
-        return design_tokens::ErrorColor();
+        return {md3.error_container, md3.on_error_container};
     case ToastKind::kInfo:
     default:
-        return design_tokens::InfoColor();
+        return {md3.primary_container, md3.on_primary_container};
     }
 }
 
@@ -122,11 +129,12 @@ void ToastOverlay::paintEvent(QPaintEvent* event) {
     painter.setRenderHint(QPainter::Antialiasing, true);
     painter.setOpacity(opacity_);
 
+    const ToastColors colors = KindColors(kind_);
     painter.setPen(Qt::NoPen);
-    painter.setBrush(KindColor(kind_));
+    painter.setBrush(colors.background);
     painter.drawRoundedRect(QRectF(rect()), height() / 2.0, height() / 2.0);
 
-    painter.setPen(QColor(0xFF, 0xFF, 0xFF));
+    painter.setPen(colors.foreground);
     painter.setFont(font());
     painter.drawText(rect().adjusted(kPaddingX, 0, -kPaddingX, 0), Qt::AlignCenter, text_);
 }

@@ -3,7 +3,6 @@
 #include "core/config/config_defs.h"
 #include "core/config/config_manager.h"
 #include "shared/design_tokens.h"
-#include "shared/tab_palette.h"
 #include "shared/theme_style.h"
 
 #include <QBrush>
@@ -571,27 +570,26 @@ bool TabRippleEnabled() {
 namespace {
 
 QPalette BuildTabBarPalette(const theme_style::ThemePalette& theme, bool backdrop) {
-    const theme_style::AccentPalette& accent = theme.accent;
+    const theme_style::Md3Palette& md3 = theme.md3;
     QPalette palette;
     if (backdrop) {
-        // 毛玻璃下条底透明：选中胶囊直接用强调色，避免深色 surface 贴在深色云母上分不出来
+        // 毛玻璃下条底透明：选中胶囊用 MD3 secondary container，悬停沿用玻璃卡片底
         palette.setColor(QPalette::Window, Qt::transparent);
-        palette.setColor(QPalette::Base, accent.accent);
-        palette.setColor(QPalette::AlternateBase, theme.dark ? QColor(255, 255, 255, 30) : QColor(0, 0, 0, 18));
-        palette.setColor(QPalette::Mid, theme.border);
-        palette.setColor(QPalette::Text, theme.ink_muted);
-        palette.setColor(QPalette::HighlightedText, accent.text);
+        palette.setColor(QPalette::Base, md3.secondary_container);
+        palette.setColor(QPalette::AlternateBase, theme.glass_card);
+        palette.setColor(QPalette::Mid, md3.outline_variant);
+        palette.setColor(QPalette::Text, md3.on_surface_variant);
+        palette.setColor(QPalette::HighlightedText, md3.on_secondary_container);
         return palette;
     }
-    // 顶部与左右侧共用一套 chrome 配色：条底用 chrome、未选文字 chrome_text、
-    // 选中态用内容色胶囊；手动主题下 chrome 就是 accent
-    const bool chrome_is_accent = theme.chrome == accent.accent;
-    palette.setColor(QPalette::Window, theme.chrome);
-    palette.setColor(QPalette::Base, tab_palette::SelectedFill(theme));
-    palette.setColor(QPalette::AlternateBase, chrome_is_accent ? accent.hover : theme.border);
-    palette.setColor(QPalette::Mid, chrome_is_accent ? accent.pressed : theme.border);
-    palette.setColor(QPalette::Text, theme.chrome_text);
-    palette.setColor(QPalette::HighlightedText, accent.accent);
+    // 顶部与左右侧共用一套 MD3 表面：条底 surface container、未选 on surface variant、
+    // 选中胶囊 secondary container + on secondary container
+    palette.setColor(QPalette::Window, md3.surface_container);
+    palette.setColor(QPalette::Base, md3.secondary_container);
+    palette.setColor(QPalette::AlternateBase, md3.surface_container_hover);
+    palette.setColor(QPalette::Mid, md3.outline_variant);
+    palette.setColor(QPalette::Text, md3.on_surface_variant);
+    palette.setColor(QPalette::HighlightedText, md3.on_secondary_container);
     return palette;
 }
 

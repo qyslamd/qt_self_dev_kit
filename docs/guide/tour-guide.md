@@ -53,12 +53,13 @@ tour 库不直接 include 应用的 `theme_style`，而是留两个钩子：
 `theme_style::RegisterStyleSheetProvider` 把 `TourStyle::styleSheet()` 并入
 应用样式表流水线。这样：
 
-- 浅色/深色与强调色都会同时作用于引导界面
+- 浅色/深色与主题色都会同时作用于引导界面
 - 主题即时切换重套样式表时，tour 的模板会被一起重新替换，不会像 eph205 那样
   只追加一次后丢失；自绘颜色每次读取当前 palette，切主题后重绘即可跟上
 
-`tour_default.qss` 已从硬编码浅色改为本仓令牌（`@card` / `@border` / `@ink` /
-`@accent-*` / `@radius-*` / `@font-*` 等），没有未定义令牌。
+`tour_default.qss` 已从硬编码浅色改为本仓 MD3 令牌（`@md-surface-container-low` /
+`@md-outline-variant` / `@md-on-surface` / `@md-secondary-container` /
+`@radius-*` / `@font-*` 等），没有未定义令牌。
 
 ## 两个纯几何函数
 
@@ -122,7 +123,7 @@ QVariant hideHighlight(const QVariant& params);
 | --- | --- | --- |
 | 窗口导航 | 首页 | 首页卡片、`main-tabs`、标题栏布局按钮 |
 | 控件工具箱 | 控件工具箱 | `toolbox-switch`、`toolbox-primary`、`toolbox-combo` |
-| 设置与主题 | 设置 | 主题三态控件、强调色、标签位置 |
+| 设置与主题 | 设置 | 主题三态控件、主题色、标签位置 |
 | 环形菜单 | 环形菜单 | `donut-menu`、`donut-status`、`donut-preset-combo` |
 
 主题都是实操式（`TourTopic::setInteractive(true)`）：遮罩对鼠标穿透，气泡提成

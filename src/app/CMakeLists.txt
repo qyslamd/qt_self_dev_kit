@@ -113,6 +113,8 @@ add_executable(${TARGET_NAME}
     shared/hover_button.h
     shared/md3_button.cpp
     shared/md3_button.h
+    shared/md3_color_dialog.cpp
+    shared/md3_color_dialog.h
     shared/no_shadow_combobox.cpp
     shared/no_shadow_combobox.h
     shared/quick_switch.cpp
@@ -121,6 +123,8 @@ add_executable(${TARGET_NAME}
     shared/segmented_switch.h
     shared/tooltip_bubble.cpp
     shared/tooltip_bubble.h
+    shared/md3_palette.cpp
+    shared/md3_palette.h
     shared/theme_style.cpp
     shared/toast.cpp
     shared/toast.h
@@ -164,7 +168,8 @@ target_include_directories(${TARGET_NAME} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     "${CMAKE_SOURCE_DIR}/src")
 target_link_libraries(${TARGET_NAME}
-  PRIVATE Qt5::Widgets Qt5::Svg Qt5::PrintSupport QWindowKit::Widgets tour qt_markdown_view)
+  PRIVATE Qt5::Widgets Qt5::Svg Qt5::PrintSupport QWindowKit::Widgets tour qt_markdown_view
+          material_color_utilities)
 
 if(COMMAND qlitemd_copy_runtime)
     qlitemd_copy_runtime(${TARGET_NAME} RESVG)

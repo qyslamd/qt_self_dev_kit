@@ -420,7 +420,7 @@ void GaugesPage::InitUi() {
     root->addWidget(MakeLabel(QStringLiteral("仪表盘"), QStringLiteral("gauges-title"), this));
     auto* desc =
         MakeLabel(QStringLiteral("仪表盘族与自绘进度条：圆弧、圆环、半圆、指针、姿态仪，以及圆环、圆点、沙漏、水波与 "
-                                 "Win10 加载环。右侧属性面板可实时调整控件属性，配色跟随当前主题与强调色。"),
+                                 "Win10 加载环。右侧属性面板可实时调整控件属性，配色跟随当前主题与主题色。"),
                   QStringLiteral("gauges-desc"), this);
     desc->setWordWrap(true);
     root->addWidget(desc);
@@ -505,7 +505,7 @@ QWidget* GaugesPage::MakeGaugeCard() {
 
     auto* note = MakeLabel(
         QStringLiteral(
-            "姿态仪：俯仰 8°，横滚 -18°。仪表默认预设（Default）从主题令牌取色，切换亮/暗主题或强调色即时跟随。"),
+            "姿态仪：俯仰 8°，横滚 -18°。仪表默认预设（Default）从主题令牌取色，切换亮/暗主题或主题色即时跟随。"),
         QStringLiteral("gauges-note"), card);
     note->setWordWrap(true);
     note->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);

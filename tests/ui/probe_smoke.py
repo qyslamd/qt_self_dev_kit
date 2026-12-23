@@ -55,7 +55,7 @@ if stack.properties().get("currentIndex") != settings_index:
 print("已切到设置页（currentIndex=%s）" % settings_index)
 
 paths_after = funq_common.flatten(client.widgets_list())
-# 强调色在系统主题下置灰（settings_page 的 accent_combo_ 只在手动主题可用）
+# 主题色在系统主题下置灰（settings_page 的 accent_combo_ 只在手动主题可用）
 client.widget(alias="settings_theme", wait_active=False)
 for alias in ("settings_accent", "settings_tab_position"):
     client.widget(alias=alias, wait_active=False)
@@ -150,14 +150,14 @@ try:
     if int(theme.properties().get("currentIndex")) != 0:
         raise SystemExit("点「系统」后 currentIndex=%r，期望 0" % theme.properties().get("currentIndex"))
     if accent.properties().get("enabled"):
-        raise SystemExit("系统主题下强调色应当禁用")
+        raise SystemExit("系统主题下主题色应当禁用")
     first = 2 if theme_before != 2 else 1
     click_theme_segment(first)
     if int(theme.properties().get("currentIndex")) != first:
         raise SystemExit("点主题分段后 currentIndex=%r，期望 %d"
                          % (theme.properties().get("currentIndex"), first))
     if not accent.properties().get("enabled"):
-        raise SystemExit("手动主题下强调色应当可用")
+        raise SystemExit("手动主题下主题色应当可用")
     # 重启提示条本身会按需创建：没创建就是不弹，别用 alias 去查（查不到会抛错）
     paths_after = funq_common.flatten(client.widgets_list())
     if any(path.endswith("restartHintBar") for path in paths_after):

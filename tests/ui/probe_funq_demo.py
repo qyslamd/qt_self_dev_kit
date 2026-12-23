@@ -85,7 +85,7 @@ check(wait_for(lambda: bool(start.properties().get("enabled"))
       "演示结束后按钮未恢复")
 
 check(int(theme.properties().get("currentIndex")) == theme_orig, "演示后主题未还原")
-check(int(accent.properties().get("currentIndex")) == accent_orig, "演示后强调色未还原")
+check(int(accent.properties().get("currentIndex")) == accent_orig, "演示后主题色未还原")
 check(int(position.properties().get("currentIndex")) == position_orig, "演示后标签位置未还原")
 
 suffix_widget("::funq-demo-close").click()

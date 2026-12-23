@@ -22,8 +22,9 @@ FluentQtWidgets 采用 GPLv3，本仓不直接复制其代码；这里只参考�
 
 ## 与本仓约定对齐的几处
 
-- 颜色：自绘控件在 `paintEvent` 里取 `theme_style::CurrentThemePalette()`，
-  监听 `ApplicationPaletteChange` 后重绘；QSS 只负责外框与按钮，全部走 `@surface`、`@border`、`@ink`、`@accent` 等 token。
+- 颜色：自绘控件在 `paintEvent` 里取 `theme_style::CurrentThemePalette()`
+  （优先读 `md3` 角色），监听 `ApplicationPaletteChange` 后重绘；QSS 只负责外框与按钮，
+  全部走 `@md-surface`、`@md-outline-variant`、`@md-on-surface`、`@md-primary` 等 MD3 token。
 - 字体：不引入 FluentQtWidgets 的 FontUtils（它使用 Qt 5.13+ 的 `QFont::setFamilies`），
   沿用控件自身 `font()`，保证 WSL 的 Qt 5.12 也能编译。
 - 命名：类型与函数 `PascalCase`，成员 `snake_case_`，头文件保护统一 `QWIDGET_NEW_UI_SHARED_*_H_`。

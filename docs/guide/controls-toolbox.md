@@ -46,8 +46,10 @@
 - 悬停 0.08、键盘焦点 0.10、按下 0.10 的状态层叠加在容器之上；按下时从落点扩散
   400ms 水波纹，裁剪到圆角路径内
 - 键盘 Tab 焦点画虚线环，鼠标点击得到的焦点不画；禁用态整体 0.38 透明度
-- 默认配色不写死 MD3 紫色，而是随主题令牌变化：Filled 用 `accent` / `accent.text`，
-  FilledTonal 用 `accent.soft`，Elevated 用 `card` + 柔和阴影，Outlined 用 `border`；
+- 默认配色直接取 MD3 角色：Filled 用 `primary` / `on-primary`，
+  FilledTonal 用 `secondary-container` / `on-secondary-container`，
+  Elevated 用 `surface-container-low` / `primary` + 柔和阴影，
+  Outlined 用透明底 + `primary` / `outline`，Text 用透明底 + `primary`；
   可用 `SetContainerColor` / `SetContentColor` / `SetStateLayerColor` / `SetOutlineColor` 覆盖，
   切换变体会清空覆盖恢复主题默认
 - 固定高度 40，圆角默认全圆角（高度/2），可用 `SetCornerRadius` 改半径

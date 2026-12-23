@@ -7,42 +7,43 @@
  */
 
 QMenuBar {
-  background-color: @base-surface-alt;
-  color: @base-ink;
-  border-bottom: 1px solid @base-border-soft;
+  background-color: @md-surface-container;
+  color: @md-on-surface;
+  border-bottom: 1px solid @md-outline-variant;
 }
 QMenuBar::item {
   background: transparent;
   padding: 5px 10px;
 }
 QMenuBar::item:selected {
-  background-color: @accent-soft;
+  background-color: @md-secondary-container;
   border-radius: 3px;
 }
 QMenuBar::item:pressed {
-  background-color: @accent-soft;
+  background-color: @md-secondary-container;
 }
 
 QMenu {
-  background-color: @base-surface;
-  border: 1px solid @base-border-soft;
+  background-color: @md-surface;
+  border: 1px solid @md-outline-variant;
   border-radius: 6px;
   padding: 4px;
-  color: @base-ink;
+  color: @md-on-surface;
 }
 QMenu::item {
   padding: 6px 24px 6px 12px;
   border-radius: 4px;
 }
 QMenu::item:selected {
-  background-color: @accent-soft;
+  background-color: @md-secondary-container;
+  color: @md-on-secondary-container;
 }
 QMenu::item:disabled {
-  color: @base-ink-disabled;
+  color: @md-disabled-content;
 }
 QMenu::separator {
   height: 1px;
-  background-color: @base-surface-disabled;
+  background-color: @md-disabled-container;
   margin: 4px 8px;
 }
 QMenu::icon {
@@ -50,30 +51,30 @@ QMenu::icon {
 }
 
 QStatusBar {
-  background-color: @base-surface-alt;
-  color: @base-ink-muted;
-  border-top: 1px solid @base-border-soft;
+  background-color: @md-surface-container;
+  color: @md-on-surface-variant;
+  border-top: 1px solid @md-outline-variant;
 }
 QStatusBar::item {
   border: none;
 }
 
 QToolBar {
-  background-color: @base-surface-alt;
+  background-color: @md-surface-container;
   border: none;
   spacing: 4px;
   padding: 2px;
 }
 QToolBar::separator {
   width: 1px;
-  background-color: @base-surface-disabled;
+  background-color: @md-disabled-container;
   margin: 4px 6px;
 }
 
 QToolTip {
-  background-color: @base-surface;
-  color: @base-ink;
-  border: 1px solid @base-border;
+  background-color: @md-surface;
+  color: @md-on-surface;
+  border: 1px solid @md-outline;
   border-radius: 4px;
   padding: 4px 8px;
 }

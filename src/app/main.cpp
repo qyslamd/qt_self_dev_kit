@@ -48,7 +48,7 @@ int main(int argc, char* argv[]) {
     // 任务栏/Alt+Tab 用窗口图标；exe 自身图标在 app.rc 里
     app.setWindowIcon(QIcon(QStringLiteral(":/icons/app_icon_small.svg")));
 
-    // 配置必须在样式之前就绪：主题/强调色从这里读，--set 覆盖也在这时注入
+    // 配置必须在样式之前就绪：主题/主题色从这里读，--set 覆盖也在这时注入
     ConfigManager::instance(config_cmdline::ConfigFileFromArguments());
     config_cmdline::ApplyCommandLineOverrides();
 

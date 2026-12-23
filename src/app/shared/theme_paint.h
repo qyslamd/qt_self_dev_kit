@@ -19,7 +19,7 @@ inline bool IsPaletteEvent(const QEvent* event) {
 }
 
 inline QColor TrackColor(const theme_style::ThemePalette& palette) {
-    return palette.dark ? QColor(255, 255, 255, 40) : QColor(0, 0, 0, 30);
+    return palette.md3.secondary_container;
 }
 
 }  // namespace theme_paint

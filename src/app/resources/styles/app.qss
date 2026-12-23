@@ -3,8 +3,8 @@
 /* ---------- 标题栏 ---------- */
 
 #title-bar {
-    background-color: @titlebar-bg;
-    border-bottom: 1px solid @titlebar-border;
+    background-color: @md-surface-container;
+    border-bottom: 1px solid @md-outline-variant;
 }
 
 #title-bar > QLabel#title-label {
@@ -24,64 +24,65 @@
 }
 
 #title-bar > QToolButton#pin-button:hover {
-    background-color: @accent-hover;
+    background-color: @md-primary-hover;
 }
 
 #title-bar > QToolButton#pin-button:pressed {
-    background-color: @accent-pressed;
+    background-color: @md-primary-pressed;
 }
 
 #title-bar > QToolButton#min-button:hover {
-    background-color: @accent-hover;
+    background-color: @md-primary-hover;
 }
 
 #title-bar > QToolButton#min-button:pressed {
-    background-color: @accent-pressed;
+    background-color: @md-primary-pressed;
 }
 
 #title-bar > QToolButton#max-button:hover {
-    background-color: @accent-hover;
+    background-color: @md-primary-hover;
 }
 
 #title-bar > QToolButton#max-button:pressed {
-    background-color: @accent-pressed;
+    background-color: @md-primary-pressed;
 }
 
 #title-bar > QToolButton#close-button:hover,
 #title-bar > QToolButton#close-button:pressed {
-    background-color: #e81123;
+    background-color: @md-error-container;
 }
 
 #page-placeholder {
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     font-size: 18px;
 }
 
 /* ---------- 画布与内容卡片 ---------- */
-/* 窗口底色就是强调色：标题栏和左侧栏本来就是主色，三者连成一整块画布。
-   内容区作为圆角卡片浮在上面。留边由 UpdateContentMargins 给内容列
+/* MD3 表面层级：窗口底色取 surface-container-lowest，标题栏/侧栏取
+   surface-container，内容页取 surface 或 surface-container-low。
+   内容区作为圆角卡片浮在上面；留边由 UpdateContentMargins 给内容列
    content_layout_ 设 contentsMargins，卡片底色和圆角由页面滚动容器画——
    画在内容栈上会被方形子控件盖住 */
 QMainWindow {
-    background-color: @canvas;
+    background-color: @md-surface-container-lowest;
 }
 
 /* ---------- 设置页 ---------- */
 #settings-card {
-    background-color: @card;
-    border: 1px solid @border;
+    background-color: @md-surface-container-low;
+    border: 1px solid @md-outline-variant;
     border-radius: @radius-lg;
 }
 
-/* 强调色色块网格：沿用设置卡片的圆角描边，不画实底让材质透出来 */
+/* 主题色色块网格：沿用设置卡片的圆角描边，不画实底让材质透出来 */
 QGroupBox#settings-accent,
 QGroupBox#settings-tab-appearance {
     background-color: transparent;
-    border: 1px solid @border;
+    border: 1px solid @md-outline-variant;
     border-radius: @radius-lg;
     margin-top: 0px;
     padding: 26px 14px 14px 14px;
-    color: @ink;
+    color: @md-on-surface;
 }
 
 QGroupBox#settings-accent::title,
@@ -91,56 +92,94 @@ QGroupBox#settings-tab-appearance::title {
     left: 12px;
     top: 8px;
     padding: 0 4px;
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     font-size: @font-caption;
     font-weight: 600;
 }
 
 QGroupBox#settings-accent:hover,
 QGroupBox#settings-tab-appearance:hover {
-    border-color: @border;
+    border-color: @md-outline-variant;
 }
 
 QGroupBox#settings-accent:disabled,
 QGroupBox#settings-tab-appearance:disabled {
-    color: @ink-faint;
+    color: @md-outline;
+}
+
+/* 主题色自定义入口：与设置卡片同圆角，选中时描主题色边 */
+QPushButton#settings-accent-custom {
+    border-radius: 8px;
+    padding: 5px 12px;
+}
+
+QPushButton#settings-accent-custom:checked {
+    background-color: @md-secondary-container;
+    color: @md-on-secondary-container;
+    border: 1px solid @md-primary;
+}
+
+/* MD3 颜色选择对话框：表面取 container-high，输入与按钮沿用底座样式 */
+QDialog#md3-color-dialog {
+    background-color: @md-surface-container-high;
+}
+
+#md3-color-dialog QLabel {
+    background-color: transparent;
+    color: @md-on-surface;
+}
+
+#md3-color-dialog QLabel#md3-color-title {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+#md3-color-dialog QLabel[role="caption"] {
+    color: @md-on-surface-variant;
+    font-size: @font-caption;
+}
+
+#md3-color-dialog QLabel#md3-color-field-label {
+    color: @md-on-surface-variant;
+    font-size: 12px;
+    font-weight: 600;
 }
 
 #settings-title {
-    color: @ink;
+    color: @md-on-surface;
     font-size: 15px;
     font-weight: 600;
 }
 
 #settings-label {
-    color: @ink;
+    color: @md-on-surface;
     font-size: @font-body;
 }
 
 #settings-note {
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     font-size: 11px;
 }
 
-/* 左侧分类导航：一排互斥按钮装在浅底卡片里，选中态用强调色软底 */
+/* 左侧分类导航：一排互斥按钮装在浅底卡片里，选中态用主题色软底 */
 #settings-nav-pane {
     background-color: transparent;
 }
 
 #settings-nav-heading {
-    color: @ink;
+    color: @md-on-surface;
     font-size: 15px;
     font-weight: 600;
 }
 
 #settings-nav-buttons {
-    background-color: @surface-alt;
-    border: 1px solid @border;
+    background-color: @md-surface-container;
+    border: 1px solid @md-outline-variant;
     border-radius: @radius-lg;
 }
 
 #settings-nav-buttons QToolButton {
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     background-color: transparent;
     border: none;
     border-radius: @radius-sm;
@@ -149,24 +188,24 @@ QGroupBox#settings-tab-appearance:disabled {
 }
 
 #settings-nav-buttons QToolButton:hover {
-    background-color: @accent-hover;
-    color: @ink;
+    background-color: @md-primary-hover;
+    color: @md-on-surface;
 }
 
 #settings-nav-buttons QToolButton:checked {
-    background-color: @accent-soft;
-    color: @ink;
+    background-color: @md-secondary-container;
+    color: @md-on-secondary-container;
     font-weight: 600;
 }
 
 #saved-label {
-    color: @accent;
+    color: @md-primary;
     font-size: @font-caption;
 }
 
 #config-path-label,
 #override-label {
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     font-size: @font-caption;
 }
 
@@ -177,25 +216,25 @@ QGroupBox#settings-tab-appearance:disabled {
 }
 
 #about-info-card, #about-command-card {
-    background-color: @card;
-    border: 1px solid @border;
+    background-color: @md-surface-container-low;
+    border: 1px solid @md-outline-variant;
     border-radius: @radius-lg;
 }
 
 #about-name {
-    color: @ink;
+    color: @md-on-surface;
     font-size: 24px;
     font-weight: 600;
 }
 
 #about-version {
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     font-size: @font-body;
 }
 
 #about-badge {
-    color: @success;
-    border: 1px solid @success;
+    color: @md-success;
+    border: 1px solid @md-success;
     border-radius: 4px;
     padding: 1px 8px;
     font-size: 11px;
@@ -203,38 +242,38 @@ QGroupBox#settings-tab-appearance:disabled {
 }
 
 #about-description {
-    color: @ink-soft;
+    color: @md-on-surface-variant;
     font-size: 14px;
 }
 
 #about-section-title {
-    color: @ink;
+    color: @md-on-surface;
     font-size: 16px;
     font-weight: 600;
 }
 
 #about-info-key {
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     font-size: @font-body;
 }
 
 #about-info-value {
-    color: @ink;
+    color: @md-on-surface;
     font-size: @font-body;
 }
 
 #about-command-line {
-    background-color: @surface-alt;
-    color: @ink-soft;
+    background-color: @md-surface-container;
+    color: @md-on-surface-variant;
     font-family: "Consolas", monospace;
     font-size: @font-caption;
     padding: 10px;
-    border: 1px solid @border;
+    border: 1px solid @md-outline-variant;
     border-radius: 8px;
 }
 
 #about-text, #about-font-note {
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     font-size: @font-caption;
 }
 
@@ -246,43 +285,43 @@ QGroupBox#settings-tab-appearance:disabled {
     border-radius: 8px;
 }
 #settingsRowBadge[badgeKind="restart"] {
-    color: @badge-restart-ink;
-    background: @badge-restart-bg;
-    border: 1px solid @badge-restart-border;
+    color: @md-on-warning-container;
+    background: @md-warning-container;
+    border: 1px solid @md-warning;
 }
 
 /* ---------- 横幅 ---------- */
 /* 默认外观按 BannerBar 类 + bannerKind 属性给：任何 AddBanner 加进来的条目
    先有这套底色和字色；需要特殊配色时按 id 覆盖（id 选择器优先级更高）。
-   颜色来自主题与强调色：info 用强调色染底，warning 用语义警告色，action 用次要表面 */
+   颜色来自主题与主题色：info 用主题色染底，warning 用语义警告色，action 用次要表面 */
 BannerBar {
-    background-color: @banner-info-bg;
+    background-color: @md-primary-container;
     border: none;
     border-radius: @radius-md;
 }
 BannerBar[bannerKind="warning"] {
-    background-color: @banner-warning-bg;
+    background-color: @md-warning-container;
 }
 BannerBar[bannerKind="action"] {
-    background-color: @banner-action-bg;
+    background-color: @md-surface-container-high;
 }
 BannerBar > QLabel {
-    color: @banner-info-ink;
+    color: @md-on-primary-container;
     font-size: @font-caption;
     font-weight: 600;
 }
 BannerBar[bannerKind="warning"] > QLabel {
-    color: @banner-warning-ink;
+    color: @md-on-warning-container;
 }
 BannerBar[bannerKind="action"] > QLabel {
-    color: @banner-action-ink;
+    color: @md-on-surface;
     font-weight: 400;
 }
 
 /* 重启提示的两个按钮 */
 #restartNowButton {
-    background-color: @banner-action-primary-bg;
-    color: @banner-action-primary-ink;
+    background-color: @md-primary;
+    color: @md-on-primary;
     border: none;
     border-radius: @radius-lg;
     padding: 4px 14px;
@@ -290,28 +329,28 @@ BannerBar[bannerKind="action"] > QLabel {
 }
 
 #restartNowButton:hover {
-    background-color: @banner-action-primary-hover;
+    background-color: @md-primary-hover;
 }
 
 #restartLaterButton {
     background-color: transparent;
-    color: @banner-action-secondary-ink;
-    border: 1px solid @banner-action-secondary-border;
+    color: @md-primary;
+    border: 1px solid @md-outline;
     border-radius: @radius-lg;
     padding: 4px 14px;
     font-size: @font-caption;
 }
 
 #restartLaterButton:hover {
-    background-color: @banner-action-secondary-hover-bg;
+    background-color: @md-surface-container-high-hover;
 }
 
-/* 左侧竖标签条的主色底板：标签条本身只占内容高度，底板铺满整列 */
+/* 左侧竖标签条的 surface container 底板：标签条本身只占内容高度，底板铺满整列 */
 #tab-side-panel {
-    background-color: @chrome;
+    background-color: @md-surface-container;
 }
 
-/* 侧栏顶部的固定按钮：图标在代码里按主色的反色染 */
+/* 侧栏顶部的固定按钮：图标在代码里按 MD3 on-surface 染色 */
 #tab-side-panel QToolButton#side-pin-button {
     background-color: transparent;
     border: none;
@@ -319,17 +358,17 @@ BannerBar[bannerKind="action"] > QLabel {
 }
 
 #tab-side-panel QToolButton#side-pin-button:checked {
-    background-color: @accent-selected;
+    background-color: @md-primary-container;
 }
 
 /* 悬停排在 checked 之后：已固定的按钮悬停时也要有反馈 */
 #tab-side-panel QToolButton#side-pin-button:hover {
-    background-color: @accent-hover;
+    background-color: @md-primary-hover;
 }
 
-/* 顶部模式：整条标题栏铺主色（标签条与系统按钮同一条） */
+/* 顶部模式：整条标题栏铺 MD3 surface container（标签条与系统按钮同一条） */
 #title-bar[fullAccent="true"] {
-    background-color: @chrome;
+    background-color: @md-surface-container;
     border-bottom: none;
 }
 
@@ -353,12 +392,12 @@ BannerBar[bannerKind="action"] > QLabel {
 /* 竖排时按钮是居中胶囊，给一层很轻的底色，别让它像纯文字 */
 #tab-scroll-prev[vertical="true"],
 #tab-scroll-next[vertical="true"] {
-    background-color: rgba(255, 255, 255, 26);
+    background-color: @md-surface-container-hover;
 }
 
 #tab-scroll-prev:hover,
 #tab-scroll-next:hover {
-    background-color: @accent-hover;
+    background-color: @md-primary-hover;
 }
 
 #tab-scroll-prev:disabled,
@@ -368,36 +407,36 @@ BannerBar[bannerKind="action"] > QLabel {
 
 #tab-scroll-prev[vertical="true"]:disabled,
 #tab-scroll-next[vertical="true"]:disabled {
-    background-color: rgba(255, 255, 255, 14);
+    background-color: @md-disabled-container;
 }
 
 /* ---------- 俄罗斯方块 ---------- */
 
 #tetris-side-card {
-    background-color: @card;
-    border: 1px solid @border;
+    background-color: @md-surface-container-low;
+    border: 1px solid @md-outline-variant;
     border-radius: @radius-lg;
 }
 
 #tetris-card-title {
-    color: @ink;
+    color: @md-on-surface;
     font-size: 15px;
     font-weight: 600;
 }
 
 #tetris-stat-title {
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     font-size: @font-caption;
 }
 
 #tetris-stat-value {
-    color: @ink;
+    color: @md-on-surface;
     font-size: 18px;
     font-weight: 600;
 }
 
 #tetris-hint {
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     font-size: 11px;
 }
 
@@ -409,14 +448,14 @@ BannerBar[bannerKind="action"] > QLabel {
 #multi-ring-stage,
 #bagua-stage,
 #tile-grid-stage {
-    background-color: @surface;
-    border: 1px solid @border;
+    background-color: @md-surface;
+    border: 1px solid @md-outline-variant;
     border-radius: @radius-lg;
 }
 
 #donut-panel {
-    background-color: @card;
-    border: 1px solid @border;
+    background-color: @md-surface-container-low;
+    border: 1px solid @md-outline-variant;
     border-radius: @radius-lg;
 }
 
@@ -436,24 +475,24 @@ BannerBar[bannerKind="action"] > QLabel {
 #tile-grid-inspector-panel,
 #gauges-inspector-panel,
 #gauges-progress-inspector-panel {
-    background-color: @card;
-    border: 1px solid @border;
+    background-color: @md-surface-container-low;
+    border: 1px solid @md-outline-variant;
     border-radius: @radius-lg;
 }
 
 #donut-section-title {
-    color: @ink;
+    color: @md-on-surface;
     font-size: 15px;
     font-weight: 600;
 }
 
 #donut-field-label {
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     font-size: @font-caption;
 }
 
 #donut-value-label {
-    color: @ink;
+    color: @md-on-surface;
     font-size: @font-caption;
     font-weight: 600;
 }
@@ -464,7 +503,7 @@ BannerBar[bannerKind="action"] > QLabel {
 #multi-ring-status,
 #bagua-status,
 #tile-grid-status {
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     font-size: 11px;
 }
 
@@ -484,124 +523,124 @@ BannerBar[bannerKind="action"] > QLabel {
 
 #title-bar > QToolButton#layout-button:hover,
 #title-bar > QToolButton#side-rail-button:hover {
-    background-color: @accent-hover;
+    background-color: @md-primary-hover;
 }
 
 /* ---------- 引导演示 ---------- */
 #guide-title {
-    color: @ink;
+    color: @md-on-surface;
     font-size: @font-heading;
     font-weight: 600;
 }
 
 #guide-desc {
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     font-size: @font-body;
 }
 
 #guide-card {
-    background-color: @card;
-    border: 1px solid @border;
+    background-color: @md-surface-container-low;
+    border: 1px solid @md-outline-variant;
     border-radius: @radius-lg;
 }
 
 #guide-target-card {
-    background-color: @info-card-bg;
-    border: 1px solid @info-card-border;
+    background-color: @md-secondary-container;
+    border: 1px solid @md-outline-variant;
     border-radius: @radius-md;
 }
 
 #guide-target-card-title {
-    color: @ink;
+    color: @md-on-surface;
     font-size: @font-body;
     font-weight: 600;
 }
 
 #guide-target-card-text {
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     font-size: @font-caption;
 }
 
 #guide-bubble {
-    background-color: @card;
-    border: 1px solid @border;
+    background-color: @md-surface-container-low;
+    border: 1px solid @md-outline-variant;
     border-radius: @radius-lg;
 }
 
 #guide-bubble-title {
-    color: @ink;
+    color: @md-on-surface;
     font-size: 14px;
     font-weight: 600;
 }
 
 #guide-bubble-step {
-    color: @ink-faint;
+    color: @md-outline;
     font-size: 11px;
 }
 
 #guide-bubble-text {
-    color: @ink-soft;
+    color: @md-on-surface-variant;
     font-size: @font-caption;
 }
 
 /* ---------- 控件工具箱 ---------- */
 
 #toolbox-title {
-    color: @ink;
+    color: @md-on-surface;
     font-size: @font-heading;
     font-weight: 600;
 }
 
 #toolbox-desc {
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     font-size: @font-body;
 }
 
 #toolbox-card, #toolbox-toast-card {
-    background-color: @card;
-    border: 1px solid @border;
+    background-color: @md-surface-container-low;
+    border: 1px solid @md-outline-variant;
     border-radius: @radius-lg;
 }
 
 #toolbox-section-title {
-    color: @ink;
+    color: @md-on-surface;
     font-size: 14px;
     font-weight: 600;
 }
 
 #toolbox-row-label {
-    color: @ink;
+    color: @md-on-surface;
     font-size: @font-body;
 }
 
 #toolbox-value {
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     font-size: @font-caption;
 }
 
 #toolbox-note {
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     font-size: @font-caption;
 }
 
 /* ---------- 一键演示浮层 ---------- */
 #funq-demo-hud {
-    background-color: @surface;
-    border: 1px solid @border;
+    background-color: @md-surface;
+    border: 1px solid @md-outline-variant;
     border-radius: @radius-md;
 }
 #funq-demo-hud-title {
-    color: @ink;
+    color: @md-on-surface;
     font-weight: 600;
 }
 #funq-demo-status,
 #funq-demo-hint {
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     font-size: @font-caption;
 }
 #funq-demo-log {
     background: transparent;
-    color: @ink;
+    color: @md-on-surface;
     font-size: @font-caption;
 }
 
@@ -610,7 +649,7 @@ BannerBar[bannerKind="action"] > QLabel {
    底座给 QScrollArea 配的边框套在页面外面会在选中标签下方多出一条横线，
    这里按动态属性覆盖掉，业务自己用的 QScrollArea 不受影响 */
 QScrollArea[pageScroll="true"] {
-    background-color: @surface;
+    background-color: @md-surface;
     border: none;
     border-radius: @radius-md;
 }
@@ -629,12 +668,12 @@ QScrollArea[pageScroll="true"] QScrollBar:horizontal {
 
 /* ---------- 首页 ---------- */
 #home-title {
-    color: @ink;
+    color: @md-on-surface;
     font-size: @font-heading;
     font-weight: 600;
 }
 #home-desc {
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     font-size: @font-caption;
 }
 
@@ -644,40 +683,40 @@ QScrollArea[pageScroll="true"] QScrollBar:horizontal {
 }
 
 #controls-title {
-    color: @ink;
+    color: @md-on-surface;
     font-size: @font-heading;
     font-weight: 600;
 }
 
 #controls-desc {
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     font-size: @font-body;
 }
 
 #controls-progress-card, #controls-datetime-card, #controls-chart-card, #controls-scroll-card {
-    background-color: @card;
-    border: 1px solid @border;
+    background-color: @md-surface-container-low;
+    border: 1px solid @md-outline-variant;
     border-radius: @radius-lg;
 }
 
 #controls-section-title {
-    color: @ink;
+    color: @md-on-surface;
     font-size: 14px;
     font-weight: 600;
 }
 
 #controls-note {
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     font-size: @font-caption;
 }
 
 #controls-datetime-label {
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     font-size: @font-caption;
 }
 
 #controls-scroll-row {
-    color: @ink;
+    color: @md-on-surface;
     font-size: @font-body;
 }
 
@@ -687,45 +726,45 @@ QScrollArea[pageScroll="true"] QScrollBar:horizontal {
 }
 
 #gauges-title {
-    color: @ink;
+    color: @md-on-surface;
     font-size: @font-heading;
     font-weight: 600;
 }
 
 #gauges-desc {
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     font-size: @font-body;
 }
 
 #gauges-card, #gauges-progress-card {
-    background-color: @card;
-    border: 1px solid @border;
+    background-color: @md-surface-container-low;
+    border: 1px solid @md-outline-variant;
     border-radius: @radius-lg;
 }
 
 #gauges-section-title {
-    color: @ink;
+    color: @md-on-surface;
     font-size: 14px;
     font-weight: 600;
 }
 
 #gauges-note, #gauges-caption {
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     font-size: @font-caption;
 }
 
 #gauges-row-label {
-    color: @ink;
+    color: @md-on-surface;
     font-size: @font-body;
 }
 
 QLabel[gaugeRole="field"] {
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     font-size: @font-caption;
 }
 
 QLabel[gaugeRole="value"] {
-    color: @ink;
+    color: @md-on-surface;
     font-size: @font-caption;
     font-weight: 600;
 }
@@ -738,62 +777,62 @@ QToolButton[gaugeRole="color"] {
 
 /* 日期 / 时间选择器：三段按钮共用一层外框 */
 QFrame[datePicker="true"], QFrame[timePicker="true"] {
-    background-color: @surface;
-    border: 1px solid @border;
+    background-color: @md-surface;
+    border: 1px solid @md-outline-variant;
     border-radius: 8px;
 }
 
 QFrame[datePicker="true"]:hover, QFrame[timePicker="true"]:hover {
-    border-color: @accent;
+    border-color: @md-primary;
 }
 
 QFrame[datePicker="true"] QPushButton[pickerButton="true"],
 QFrame[timePicker="true"] QPushButton[pickerButton="true"] {
     background: transparent;
     border: none;
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     padding: 5px 10px;
 }
 
 QFrame[datePicker="true"] QPushButton[pickerButton="true"][hasValue="true"],
 QFrame[timePicker="true"] QPushButton[pickerButton="true"][hasValue="true"] {
-    color: @ink;
+    color: @md-on-surface;
 }
 
 QFrame[datePicker="true"] QPushButton[pickerButton="true"][hasBorder="true"],
 QFrame[timePicker="true"] QPushButton[pickerButton="true"][hasBorder="true"] {
-    border-right: 1px solid @border;
+    border-right: 1px solid @md-outline-variant;
 }
 
 QFrame[datePicker="true"] QPushButton[pickerButton="true"]:hover,
 QFrame[timePicker="true"] QPushButton[pickerButton="true"]:hover {
-    background-color: @base-hover;
+    background-color: @md-surface-hover;
 }
 
 /* 弹层滚轮面板 */
 #picker-panel-frame {
-    background-color: @surface;
-    border: 1px solid @border;
+    background-color: @md-surface;
+    border: 1px solid @md-outline-variant;
     border-radius: 10px;
 }
 
 #picker-separator-horizontal, #picker-separator-vertical {
-    background-color: @border;
+    background-color: @md-outline-variant;
     border: none;
 }
 
 QToolButton#picker-confirm-button {
-    background-color: @accent;
+    background-color: @md-primary;
     border: none;
     border-radius: 6px;
 }
 
 QToolButton#picker-confirm-button:hover {
-    background-color: @accent-hover;
+    background-color: @md-primary-hover;
 }
 
 QToolButton#picker-confirm-button:pressed {
-    background-color: @accent-pressed;
+    background-color: @md-primary-pressed;
 }
 
 QToolButton#picker-reset-button, QToolButton#picker-cancel-button {
@@ -803,35 +842,35 @@ QToolButton#picker-reset-button, QToolButton#picker-cancel-button {
 }
 
 QToolButton#picker-reset-button:hover, QToolButton#picker-cancel-button:hover {
-    background-color: @base-hover;
+    background-color: @md-surface-hover;
 }
 
 /* 日历选择按钮与日历面板 */
 QPushButton[calendarPicker="true"] {
-    background-color: @surface;
-    border: 1px solid @border;
+    background-color: @md-surface;
+    border: 1px solid @md-outline-variant;
     border-radius: 8px;
-    color: @ink;
+    color: @md-on-surface;
     padding: 5px 34px 6px 12px;
     text-align: left;
 }
 
 QPushButton[calendarPicker="true"]:hover {
-    border-color: @accent;
+    border-color: @md-primary;
 }
 
 QPushButton[calendarPicker="true"][hasDate="false"] {
-    color: @ink-muted;
+    color: @md-on-surface-variant;
 }
 
 #calendar-panel {
-    background-color: @surface;
-    border: 1px solid @border;
+    background-color: @md-surface;
+    border: 1px solid @md-outline-variant;
     border-radius: 10px;
 }
 
 #calendar-separator {
-    background-color: @border;
+    background-color: @md-outline-variant;
     border: none;
 }
 
@@ -839,7 +878,7 @@ QPushButton[calendarTitle="true"] {
     background-color: transparent;
     border: none;
     border-radius: 6px;
-    color: @ink;
+    color: @md-on-surface;
     font-size: 14px;
     font-weight: 600;
     text-align: left;
@@ -847,7 +886,7 @@ QPushButton[calendarTitle="true"] {
 }
 
 QPushButton[calendarTitle="true"]:hover {
-    background-color: @base-hover;
+    background-color: @md-surface-hover;
 }
 
 QToolButton[calendarNav="true"] {
@@ -857,12 +896,12 @@ QToolButton[calendarNav="true"] {
 }
 
 QToolButton[calendarNav="true"]:hover {
-    background-color: @base-hover;
+    background-color: @md-surface-hover;
 }
 
 QLabel[calendarWeekday="true"] {
     background-color: transparent;
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     font-size: 12px;
 }
 
@@ -870,36 +909,36 @@ QPushButton[calendarItem="true"] {
     background-color: transparent;
     border: 1px solid transparent;
     border-radius: 8px;
-    color: @ink;
+    color: @md-on-surface;
     padding: 0px;
 }
 
 QPushButton[calendarItem="true"]:hover {
-    background-color: @base-hover;
+    background-color: @md-surface-hover;
 }
 
 QPushButton[calendarItem="true"]:pressed {
-    background-color: @base-control-pressed;
+    background-color: @md-surface-pressed;
 }
 
 QPushButton[calendarItem="true"][outOfMonth="true"] {
-    color: @ink-faint;
+    color: @md-outline;
 }
 
 QPushButton[calendarItem="true"][today="true"] {
-    color: @accent-text;
-    background-color: @accent;
-    border-color: @accent;
+    color: @md-on-primary;
+    background-color: @md-primary;
+    border-color: @md-primary;
 }
 
 QPushButton[calendarItem="true"][selected="true"] {
-    border-color: @accent;
+    border-color: @md-primary;
 }
 
 QPushButton[calendarItem="true"][selected="true"][today="true"] {
-    color: @accent-text;
-    background-color: @accent;
-    border-color: @accent;
+    color: @md-on-primary;
+    background-color: @md-primary;
+    border-color: @md-primary;
 }
 
 /* ---------- 窗口毛玻璃（QWK 原生背景材质） ---------- */
@@ -917,13 +956,13 @@ QMainWindow[backdrop="true"] {
 #title-bar[backdrop="true"] > QToolButton#pin-button:hover,
 #title-bar[backdrop="true"] > QToolButton#min-button:hover,
 #title-bar[backdrop="true"] > QToolButton#max-button:hover {
-    background-color: @base-hover;
+    background-color: @md-surface-hover;
 }
 
 #title-bar[backdrop="true"] > QToolButton#pin-button:pressed,
 #title-bar[backdrop="true"] > QToolButton#min-button:pressed,
 #title-bar[backdrop="true"] > QToolButton#max-button:pressed {
-    background-color: @base-control-pressed;
+    background-color: @md-surface-pressed;
 }
 
 #tab-side-panel[backdrop="true"] {
@@ -932,20 +971,20 @@ QMainWindow[backdrop="true"] {
 
 /* 未固定时的悬停展开是盖在内容上的抽屉：不能透，否则下面的卡片和文字会直接透出来 */
 #tab-side-panel[backdrop="true"][drawer="true"] {
-    background-color: @surface;
-    border-right: 1px solid @border;
+    background-color: @md-surface;
+    border-right: 1px solid @md-outline-variant;
 }
 
 #tab-side-panel[backdrop="true"][drawer="true"][anchor="right"] {
     border-right: none;
-    border-left: 1px solid @border;
+    border-left: 1px solid @md-outline-variant;
 }
 
-/* 材质下侧栏是透明底，固定按钮的已选中态不能再压暗强调色：
-   深色底配深色图标读不清；改成和设置页选中项一致的浅强调色底 */
+/* 材质下侧栏是透明底，固定按钮的已选中态不能再压暗主题色：
+   深色底配深色图标读不清；改成和设置页选中项一致的浅主题色底 */
 #tab-side-panel[backdrop="true"] QToolButton#side-pin-button:checked,
 #tab-side-panel[backdrop="true"] QToolButton#side-pin-button:checked:hover {
-    background-color: @accent-soft;
+    background-color: @md-secondary-container;
 }
 
 #tab-side-panel[backdrop="true"] QToolButton#side-pin-button:hover {
@@ -954,7 +993,7 @@ QMainWindow[backdrop="true"] {
 
 QMainWindow[backdrop="true"] QScrollArea[pageScroll="true"] {
     background-color: @glass-canvas;
-    border: 1px solid @border;
+    border: 1px solid @md-outline-variant;
 }
 
 /* 设置页内部的分类滚动区不再叠第二层玻璃，统一透出外层页面容器的底 */
@@ -1002,29 +1041,29 @@ QMainWindow[backdrop="true"] #guide-target-card {
 /* ---------- 文档中心 ---------- */
 
 #docsViewerPage {
-    background-color: @surface-alt;
+    background-color: @md-surface-container;
 }
 
 #docsMarkdownView,
 #docsMarkdownView QAbstractScrollArea {
-    background: @surface;
+    background: @md-surface;
     border: none;
 }
 
 #docsSidebar,
 #docsReaderCard {
-    background-color: @surface;
-    border: 1px solid @border;
+    background-color: @md-surface;
+    border: 1px solid @md-outline-variant;
     border-radius: @radius-lg;
 }
 
 #docsSidebarDivider {
-    background-color: @border;
+    background-color: @md-outline-variant;
 }
 
 #docsDocumentsLabel,
 #docsOutlineLabel {
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     font-size: 12px;
     font-weight: 600;
 }
@@ -1048,87 +1087,87 @@ QTreeWidget#docsOutline::item {
 }
 
 QTreeWidget#docsOutline::item:selected {
-    background: @accent-soft;
-    color: @ink;
+    background: @md-secondary-container;
+    color: @md-on-secondary-container;
 }
 
 #docsToolbar {
     background: transparent;
     border: none;
-    border-bottom: 1px solid @border;
+    border-bottom: 1px solid @md-outline-variant;
 }
 
 #docsBreadcrumb {
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     font-size: 12px;
 }
 
 #docsFindBar {
-    background: @surface-alt;
+    background: @md-surface-container;
     border: none;
-    border-bottom: 1px solid @border;
+    border-bottom: 1px solid @md-outline-variant;
 }
 
 #docsStatusBar {
-    background: @surface-alt;
+    background: @md-surface-container;
     border: none;
-    border-top: 1px solid @border;
+    border-top: 1px solid @md-outline-variant;
     border-bottom-left-radius: 11px;
     border-bottom-right-radius: 11px;
 }
 
 #docsStatusLabel,
 #docsStatsLabel {
-    color: @ink-muted;
+    color: @md-on-surface-variant;
     font-size: 12px;
 }
 
 #docsBackToTop {
-    background: @surface;
-    border: 1px solid @border;
+    background: @md-surface;
+    border: 1px solid @md-outline-variant;
     border-radius: 18px;
 }
 
 #docsBackToTop:hover {
-    background: @surface-alt;
-    border-color: @accent;
+    background: @md-surface-container;
+    border-color: @md-primary;
 }
 
 /* ---------- 图片查看器 ---------- */
 
 #imageLightbox {
-    background: #1e1e1e;
+    background: @md-media-background;
 }
 
 #lightboxBar {
-    background: #2a2a2a;
+    background: @md-media-bar;
 }
 
 #lightboxTitle {
-    color: #ffffff;
+    color: @md-media-on-surface;
     font-size: 14px;
 }
 
 #lightboxScale {
-    color: #b0bec5;
+    color: @md-media-on-surface-variant;
     font-size: 12px;
 }
 
 #lightboxFitButton,
 #lightboxActualButton,
 #lightboxCloseButton {
-    color: #e0e0e0;
+    color: @md-media-on-surface;
     border-radius: 4px;
 }
 
 #lightboxFitButton:hover,
 #lightboxActualButton:hover,
 #lightboxCloseButton:hover {
-    background: #3a3a3a;
+    background: @md-media-hover;
 }
 
 QGraphicsView#lightboxView {
-    background: #1e1e1e;
+    background: @md-media-background;
     border: none;
     border-radius: 0;
 }

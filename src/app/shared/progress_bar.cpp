@@ -16,7 +16,7 @@
 namespace {
 
 QColor DefaultTrackColor(const theme_style::ThemePalette& palette) {
-    return palette.dark ? QColor(255, 255, 255, 40) : QColor(0, 0, 0, 30);
+    return palette.md3.secondary_container;
 }
 
 bool IsPaletteEvent(const QEvent* event) {
@@ -107,16 +107,17 @@ void ProgressBar::SetTrackColor(const QColor& color) {
 }
 
 QColor ProgressBar::ResolvedBarColor() const {
+    const theme_style::Md3Palette& md3 = theme_style::CurrentThemePalette().md3;
     if (error_) {
-        return theme_style::CurrentThemePalette().danger;
+        return md3.error;
     }
     if (paused_) {
-        return design_tokens::WarningColor();
+        return md3.warning;
     }
     if (bar_color_.isValid()) {
         return bar_color_;
     }
-    return theme_style::CurrentThemePalette().accent.accent;
+    return md3.primary;
 }
 
 QSize ProgressBar::sizeHint() const {

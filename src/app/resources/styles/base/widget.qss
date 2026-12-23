@@ -4,11 +4,11 @@
  * 宽的选择器排在后面会把窄的盖掉（比如 QWidget 的 border 盖掉 QLineEdit 的）。
  *
  * 底座层语义色板（令牌取值由 theme_style 按主题/强调色解析）：
- *   文本    主 @base-ink  次 @base-ink-muted  弱 @base-ink-weak  禁用 @base-ink-disabled
- *   背景    面板 @base-surface 浅底 @base-surface-alt 控件底 @base-control 卡片 @base-card
- *   边框    常规 @base-border 浅 @base-border-soft 禁用底 @base-surface-disabled
- *   状态    悬停 @base-hover 按下 @base-control-pressed 输入底 @base-input-bg
- *           危险 @danger/@danger-soft 成功 @success
+ *   文本    主 @md-on-surface  次 @md-on-surface-variant  弱 @md-outline  禁用 @md-disabled-content
+ *   背景    面板 @md-surface 浅底 @md-surface-container 控件底 @md-surface-container-high 卡片 @md-surface-container-low
+ *   边框    常规 @md-outline 浅 @md-outline-variant 禁用底 @md-disabled-container
+ *   状态    悬停 @md-surface-hover 按下 @md-surface-pressed 输入底 @md-surface-container-highest
+ *           危险 @md-error/@md-error-container 成功 @md-success
  *
  * 注意：底座层里的裸类型规则会打进功能区——SARibbon 的控件都是标准件子类
  * （SARibbonBar 是 QMenuBar、SARibbonGalleryGroup 是 QListView、SARibbonPanel
@@ -31,16 +31,16 @@ QMainWindow::separator {
   border: none;
 }
 QMainWindow::separator:hover {
-  background-color: @accent;
+  background-color: @md-primary;
 }
 QMainWindow::separator:pressed {
-  background-color: @accent;
+  background-color: @md-primary;
 }
 
 /* 图形视图 */
 QGraphicsView {
   background: transparent;
-  border: 1px solid @base-border-soft;
+  border: 1px solid @md-outline-variant;
   border-bottom: none;
   border-radius: 8px;
 }

@@ -12,145 +12,144 @@
 
 /* QPushButton 默认按主按钮给（本仓原有样式表就是这么用的） */
 QPushButton {
-  background-color: @accent;
-  color: @accent-text;
-  border: 1px solid @accent;
+  background-color: @md-primary;
+  color: @md-on-primary;
+  border: 1px solid @md-primary;
   border-radius: 3px;
   padding: 5px 16px;
 }
 QPushButton:hover {
-  background-color: @accent-hover;
+  background-color: @md-primary-hover;
 }
 QPushButton:pressed {
-  background-color: @accent-pressed;
+  background-color: @md-primary-pressed;
 }
 QPushButton:disabled {
-  background-color: @base-surface-disabled;
-  color: @base-ink-disabled;
-  border-color: @base-border;
+  background-color: @md-disabled-container;
+  color: @md-disabled-content;
+  border-color: @md-outline;
 }
 
 QPushButton[role="secondary"] {
-  background-color: @base-surface;
-  color: @base-ink;
-  border: 1px solid @base-border;
+  background-color: @md-surface;
+  color: @md-on-surface;
+  border: 1px solid @md-outline;
 }
 QPushButton[role="secondary"]:hover {
-  background-color: @base-surface-alt;
-  border-color: @accent;
+  background-color: @md-surface-container;
+  border-color: @md-primary;
 }
 QPushButton[role="secondary"]:pressed {
-  background-color: @accent-soft;
+  background-color: @md-secondary-container;
+  color: @md-on-secondary-container;
 }
 QPushButton[role="secondary"]:disabled {
-  background-color: @base-control;
-  color: @base-ink-disabled;
-  border-color: @base-border-soft;
+  background-color: @md-surface-container-high;
+  color: @md-disabled-content;
+  border-color: @md-outline-variant;
 }
 
 QPushButton[role="danger"] {
-  background-color: #D13438;
-  border-color: @danger;
+  background-color: @md-error;
+  color: @md-on-error;
+  border-color: @md-error;
 }
 QPushButton[role="danger"]:hover {
-  background-color: #DD4448;
+  background-color: @md-error-hover;
 }
 QPushButton[role="danger"]:pressed {
-  background-color: #BE2F33;
+  background-color: @md-error-pressed;
 }
 
 /* QToolButton 默认中性：它在工具条、面板标题、功能区旁边都用得上 */
 QToolButton {
   background: transparent;
-  color: @base-ink;
+  color: @md-on-surface;
   border: 1px solid transparent;
   border-radius: 3px;
   padding: 3px 6px;
 }
 QToolButton:hover {
-  background-color: @base-hover;
+  background-color: @md-surface-hover;
 }
 QToolButton:pressed {
-  background-color: @base-control-pressed;
+  background-color: @md-surface-pressed;
 }
 QToolButton:checked {
-  background-color: @accent-soft;
-  border-color: @accent-selected;
-  color: @base-ink;
+  background-color: @md-secondary-container;
+  border-color: @md-primary;
+  color: @md-on-secondary-container;
 }
 QToolButton:disabled {
-  color: @base-ink-disabled;
+  color: @md-disabled-content;
 }
 QToolButton[role="primary"] {
-  background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-    stop:0 #4080ff, stop:1 #80c0ff);
-  color: #FFFFFF;
+  background-color: @md-primary;
+  color: @md-on-primary;
   border: none;
   border-radius: 8px;
   padding: 10px;
   font-size: 14px;
 }
 QToolButton[role="primary"]:hover {
-  background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-    stop:0 #3070ee, stop:1 #70b0ff);
+  background-color: @md-primary-hover;
 }
 QToolButton[role="primary"]:pressed {
-  background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-    stop:0 #2060dd, stop:1 #60a0ee);
+  background-color: @md-primary-pressed;
 }
 QToolButton[role="danger"] {
-  color: @danger;
+  color: @md-error;
 }
 QToolButton[role="danger"]:hover {
-  background-color: @danger-soft;
+  background-color: @md-error-container;
 }
 
 /* QCheckBox / QRadioButton */
 QCheckBox, QRadioButton {
-  color: @base-ink;
+  color: @md-on-surface;
   spacing: 6px;
 }
 QCheckBox::indicator {
   width: 16px;
   height: 16px;
-  border: 1px solid @base-border;
+  border: 1px solid @md-outline;
   border-radius: 3px;
-  background-color: @base-surface;
+  background-color: @md-surface;
 }
 QCheckBox::indicator:hover {
-  border-color: @accent;
+  border-color: @md-primary;
 }
 QCheckBox::indicator:checked {
-  background-color: @accent;
-  border-color: @accent;
+  background-color: @md-primary;
+  border-color: @md-primary;
   image: url(:/resources/icons/svg/check.svg);
 }
 QCheckBox::indicator:checked:hover {
-  background-color: @accent-hover;
-  border-color: @accent-hover;
+  background-color: @md-primary-hover;
+  border-color: @md-primary-hover;
 }
 QCheckBox::indicator:disabled {
-  background-color: @base-control;
-  border-color: @base-border-soft;
+  background-color: @md-surface-container-high;
+  border-color: @md-outline-variant;
 }
 QRadioButton::indicator {
   width: 16px;
   height: 16px;
-  border: 1px solid @base-border;
+  border: 1px solid @md-outline;
   border-radius: 8px;
-  background-color: @base-surface;
+  background-color: @md-surface;
 }
 QRadioButton::indicator:hover {
-  border-color: @accent;
+  border-color: @md-primary;
 }
 QRadioButton::indicator:checked {
-  background-color: @accent;
-  border-color: @accent;
+  background-color: @md-primary;
+  border-color: @md-primary;
   image: url(:/resources/icons/svg/radio_dot.svg);
 }
 QRadioButton::indicator:disabled {
-  background-color: @base-control;
-  border-color: @base-border-soft;
+  background-color: @md-surface-container-high;
+  border-color: @md-outline-variant;
 }
 
 /* 对话框按钮盒：按钮给个统一的最小宽度，免得长短不一 */
@@ -163,24 +162,24 @@ QPushButton[homeLink="true"] {
   background: transparent;
   border: none;
   padding: 0;
-  color: @accent;
+  color: @md-primary;
   font-size: 12px;
   text-align: left;
 }
 QPushButton[homeLink="true"]:hover {
-  color: @accent-hover;
-  border-bottom: 1px solid @accent-pressed;
+  color: @md-primary-hover;
+  border-bottom: 1px solid @md-primary-pressed;
 }
 /* 只读状态页的小动作按钮（打开目录、修改位置） */
 QPushButton[homeAction="true"] {
-  background: @base-surface;
-  border: 1px solid #d0d5dd;
+  background: @md-surface;
+  border: 1px solid @md-outline-variant;
   border-radius: 6px;
   padding: 3px 10px;
-  color: @base-ink;
+  color: @md-on-surface;
   font-size: 12px;
 }
 QPushButton[homeAction="true"]:hover {
-  border-color: @accent-hover;
-  color: @accent-hover;
+  border-color: @md-primary-hover;
+  color: @md-primary-hover;
 }

@@ -103,7 +103,7 @@ override_text = client.widget(alias="override_label").properties().get("text", "
 check(override_text.startswith("命令行覆盖（--set）："), "覆盖说明标签不对: %s" % override_text)
 print("配置来源卡片正常")
 
-# --- 4. 外观：主题与强调色联动 ---------------------------------------------
+# --- 4. 外观：主题与主题色联动 ---------------------------------------------
 client.widget(alias="settings_nav_appearance").click()
 check(wait_for(lambda: client.widget(alias="settings_stack").properties().get("currentIndex") == 0),
       "没有切回外观分类")
@@ -116,10 +116,11 @@ ui_scale = client.widget(alias="settings_ui_scale", wait_active=False)
 
 theme_orig = int(theme.properties().get("currentIndex"))
 accent_orig = int(accent.properties().get("currentIndex"))
+accent_hex_orig = str(accent.properties().get("currentHex") or "")
 tab_orig = int(tab_appearance.properties().get("currentIndex"))
 scale_orig = int(ui_scale.properties().get("currentIndex"))
 accent_count = int(accent.properties().get("count") or 0)
-check(accent_count >= 48, "强调色下拉为空/选项不足: %d" % accent_count)
+check(accent_count >= 48, "主题色选项为空/选项不足: %d" % accent_count)
 tab_appearance_count = int(tab_appearance.properties().get("count") or 0)
 check(tab_appearance_count == 4, "标签外观预览项应为 4 个: %d" % tab_appearance_count)
 
@@ -128,16 +129,27 @@ try:
     check(wait_for(lambda: bool(window.properties().get("darkTheme")), timeout=4.0),
           "切到暗色主题后 darkTheme 仍为 false")
     check(wait_for(lambda: bool(accent.properties().get("enabled"))),
-          "手动主题下强调色应可用")
+          "手动主题下主题色应可用")
 
     if accent_count > 1:
         chrome_before = window.properties().get("chromeColor")
         target_accent = (accent_orig + 1) % accent_count
         accent.set_property("currentIndex", target_accent)
         check(wait_for(lambda: int(accent.properties().get("currentIndex")) == target_accent),
-              "强调色没有切到第 %d 项" % target_accent)
+              "主题色没有切到第 %d 项" % target_accent)
         check(wait_for(lambda: window.properties().get("chromeColor") != chrome_before, timeout=4.0),
-              "切换强调色后标题栏颜色没有变化")
+              "切换主题色后标题栏颜色没有变化")
+
+        # 自定义主题色：currentIndex 变成 -1，样式与标题栏按新 hex 重新生成
+        chrome_before_custom = window.properties().get("chromeColor")
+        custom_hex = "#123456"
+        accent.set_property("currentHex", custom_hex)
+        check(wait_for(lambda: str(accent.properties().get("currentHex") or "").lower() == custom_hex),
+              "自定义主题色没有写入: %r" % accent.properties().get("currentHex"))
+        check(wait_for(lambda: int(accent.properties().get("currentIndex")) == -1),
+              "自定义主题色下 currentIndex 应为 -1")
+        check(wait_for(lambda: window.properties().get("chromeColor") != chrome_before_custom, timeout=4.0),
+              "自定义主题色后标题栏颜色没有变化")
 
     theme.set_property("currentIndex", 1)  # 亮色
     check(wait_for(lambda: window.properties().get("darkTheme") is False, timeout=4.0),
@@ -145,12 +157,15 @@ try:
 
     theme.set_property("currentIndex", 0)  # 系统
     check(wait_for(lambda: not bool(accent.properties().get("enabled"))),
-          "系统主题下强调色应置灰")
+          "系统主题下主题色应置灰")
 finally:
-    accent.set_property("currentIndex", accent_orig)
+    if accent_hex_orig:
+        accent.set_property("currentHex", accent_hex_orig)
+    else:
+        accent.set_property("currentIndex", accent_orig)
     theme.set_property("currentIndex", theme_orig)
     time.sleep(0.4)
-print("主题与强调色联动正常")
+print("主题与主题色联动正常")
 
 # --- 5. 标签外观即时换绘制实现 ---------------------------------------------
 tabs = funq_common.main_tabs(client)

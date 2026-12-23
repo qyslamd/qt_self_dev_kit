@@ -5,30 +5,30 @@
  */
 
 QLabel {
-  color: @base-ink;
+  color: @md-on-surface;
 }
 QLabel:disabled {
-  color: @base-ink-disabled;
+  color: @md-disabled-content;
 }
 
 /* 提示/报错文本（角色用动态属性表达，本仓登录、改密、用户管理三处的提示
    原来各写一条 #objectName 规则，合并成这一条） */
 QLabel[role="error"] {
-  color: @danger;
+  color: @md-error;
   font-size: 12px;
 }
 QLabel[role="hint"] {
-  color: @base-ink-weak;
+  color: @md-outline;
   font-size: 12px;
 }
 /* 自检项：结果用 ok 属性区分（只读状态页复用） */
 QLabel[homeCheckItem="true"] {
   font-size: 12px;
-  color: @base-ink-muted;
+  color: @md-on-surface-variant;
 }
 QLabel[homeCheckItem="true"][ok="true"] {
-  color: @success;
+  color: @md-success;
 }
 QLabel[homeCheckItem="true"][ok="false"] {
-  color: @danger;
+  color: @md-error;
 }

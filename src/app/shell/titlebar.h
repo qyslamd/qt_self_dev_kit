@@ -25,7 +25,7 @@ public:
     // 系统菜单入口与右侧窗口按钮显隐：全屏时隐藏但保留标题栏和标签
     void SetSystemControlsVisible(bool visible);
     // 标题色取 palette 里与主色配对的反色（HighlightedText）：
-    // 标题栏底色是主色，写死颜色在换主题/换强调色后会糊掉
+    // 标题栏底色是主色，写死颜色在换主题/换主题色后会糊掉
     void RefreshTitleColor();
     // 左上角应用图标：宿主需要把它登记成可点击区域
     QWidget* icon_widget() const;

@@ -134,12 +134,12 @@ flowchart LR
 
 ## 画布与内容卡片
 
-窗口底色就是强调色，内容区是一张浮在上面的圆角卡片。标题栏、左侧栏本来就是
-主色，铺满时与画布连成一片，只有卡片是另一种颜色。
+窗口底色是 MD3 `surface-container-lowest`，内容区是一张浮在上面的圆角卡片。
+标题栏、左侧栏使用 `surface-container`，与画布形成 MD3 表面层级。
 
 ```mermaid
 flowchart TB
-    A["QMainWindow<br/>background-color: @accent"] --> B["central-area<br/>透明"]
+    A["QMainWindow<br/>background-color: @md-surface-container-lowest"] --> B["central-area<br/>透明"]
     B --> C["content-area<br/>透明，留边由 UpdateContentMargins 设"]
     C --> D["content-stack / banner-host<br/>透明"]
     D --> E["页面滚动容器<br/>卡片底色 + 圆角 10"]
@@ -149,9 +149,9 @@ flowchart TB
 四个落点，前三处改 QSS（`styles/app.qss`），留边在 C++，都不碰
 `QPalette`：
 
-1. **画布**：`QMainWindow { background-color: @accent; }`。调色板的 `Window`
-   保持原值——它管的是"默认控件长什么样"，菜单、输入框都靠它，改它会波及
-   所有没声明背景的控件。
+1. **画布**：`QMainWindow { background-color: @md-surface-container-lowest; }`。
+   调色板的 `Window` 已由 MD3 `surface` 接管——它管的是"默认控件长什么样"，
+   菜单、输入框都靠它，改它会波及所有没声明背景的控件。
 2. **留边**：内容列 `content-area` 的布局 `content_layout_` 统一设
    `contentsMargins`，同时管侧栏占位和画布边框：普通窗口四边留 1px，贴标题栏
    或侧栏的那一边留 0；最大化与全屏时边框全部为 0，只保留侧栏占位。横幅和

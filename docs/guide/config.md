@@ -8,8 +8,8 @@
 验证过的内容：
 
 - `--set appearance/theme=dark --set appearance/accent=#B91C1C` 启动后
-  主题变深、强调色变红，设置页「配置来源」能看到这两条覆盖
-- 设置页改外观两项（主题 / 强调色），界面当场变，不弹重启提示条
+  主题变深、主题色变红，设置页「配置来源」能看到这两条覆盖
+- 设置页改外观两项（主题 / 主题色），界面当场变，不弹重启提示条
 - 主题三态（系统 / 亮色 / 暗色）直接切换都即时生效；选系统时随系统深浅色实时切
 - 改 funq 的两个键、界面缩放才需要重启，内容区浮出提示条；PICK 拾取模式即时生效
 
@@ -19,8 +19,8 @@
 
 | 键 | 默认值 | 说明 |
 | --- | --- | --- |
-| `appearance/theme` | `system` | `system` 使用系统调色板与系统深浅色（强调色不生效） / `light` / `dark`；即时生效 |
-| `appearance/accent` | `#0078D4` | 强调色 hex，设置页从 Windows 11 强调色调色板（48 色）中选择；即时生效 |
+| `appearance/theme` | `system` | `system` 使用系统调色板与系统深浅色（主题色不生效） / `light` / `dark`；即时生效 |
+| `appearance/accent` | `#0078D4` | 主题色 hex（MD3 source color），设置页可选 Windows 11 强调色调色板（48 色预设）或通过颜色选择对话框自定义任意 RGB 颜色；即时生效 |
 | `appearance/tab_position` | `top` | `top`（标签进标题栏，Chrome 风格）/ `left`（左侧可收起抽屉，悬停展开）/ `right`（右侧可收起抽屉，悬停展开），即时生效 |
 | `appearance/tab_appearance` | `chrome` | `chrome`（圆角胶囊）/ `puzzle`（拼图块）/ `bookmark`（书签）/ `firefox`（独立圆角按钮），即时生效 |
 | `appearance/tab_ripple` | `false` | 标签点击涟漪：点击标签时从落点扩散一圈主题色波纹，即时生效 |
@@ -55,7 +55,7 @@ run_qwidget_new_ui.bat --config D:\tmp\my.ini
 
 ## 设置页
 
-- 外观（按语义从上到下）：主题（系统 / 亮色 / 暗色三态分段控件）、强调色（QGroupBox + 9 列色块网格，选中色块带勾选标记）、窗口材质（关闭/云母/亚克力三态分段控件）、
+- 外观（按语义从上到下）：主题（系统 / 亮色 / 暗色三态分段控件）、主题色（QGroupBox + 9 列色块网格 + 自定义颜色入口，选中色块带勾选标记）、窗口材质（关闭/云母/亚克力三态分段控件）、
   界面字体（系统默认 / MiSans / Inter + 思源黑体）、界面缩放（跟随系统 / 125% / 150% / 175% / 200%，需重启）、标签位置（顶部 / 左侧 / 右侧三态分段控件）、
   标签外观（QGroupBox 内用 QPainter 绘制胶囊/拼图/书签/Firefox 预览卡片选择）、标签点击涟漪、横幅位置（顶部/底部分段控件）、横幅增长（向下/向上分段控件）、
   自绘提示气泡、自定义鼠标指针、指针大小、窗口大小
@@ -66,7 +66,7 @@ run_qwidget_new_ui.bat --config D:\tmp\my.ini
 配置并立即 `sync()` 落盘。现在只剩界面缩放与 funq 服务端需要重启；PICK 模式
 是运行期挂事件过滤器，可以随时开关，也能和内嵌服务端同时使用。
 
-**主题与强调色都是即时生效的。** 主窗口订阅 `configChanged`，命中就延后
+**主题与主题色都是即时生效的。** 主窗口订阅 `configChanged`，命中就延后
 一拍重跑 `ApplyStyleSheet`、重算标签条 palette、重染标签图标（延后是为了不在设置页
 自己的信号栈里重抛光它正在用的控件）。单次切换实测 64~95 毫秒，其中约 60 毫秒是
 `setStyleSheet` 让所有控件重新抛光。早先因为不可见页面里的 QScintilla 与九个滚动区
@@ -77,22 +77,20 @@ run_qwidget_new_ui.bat --config D:\tmp\my.ini
 `dark` 时不受系统影响。设置页用一个自绘三态分段控件「系统 | 亮色 | 暗色」直接写
 `appearance/theme` 的三个值。
 
-**系统主题沿用系统调色板**：应用启动时先保存平台给的系统调色板，`system`
-模式下直接恢复它（Qt5 Windows 平台 palette 不跟系统深色时，只做一份保留系统
-Highlight 的中性深色适配），ThemePalette 的各个角色也从系统调色板简单映射。
-因此 `system` 模式下「强调色」下拉框置灰并忽略配置；切到手动
+**系统主题只取系统深浅色与 source color**：应用仍保存平台原始调色板用于
+深浅判断和主题色兜底，但 `system` 模式下的所有颜色角色都由 MD3
+`SchemeFidelity` 从系统 accent 重新生成，不再把系统 QPalette 角色直接映射成
+界面颜色。`system` 模式下「主题色」分组框置灰并忽略手动配置；切到手动
 「亮色/暗色」后才启用（配置值会保留，切回手动时恢复）。
 
 - **Windows**：共享的 `system_theme::Watcher` 持有唯一的 `QWK::StyleAgent`，
-  复用 QWK 的 `systemTheme()` / `systemAccentColor()` 及变化信号；QWK 的 0002
-  补丁额外公开 `isWindowFrameColorized()` / `systemWindowFrameColorizedChanged()`（DWM
-  `ColorPrevalence`）。标题栏/侧栏/画布使用 `@chrome` 角色：Windows 开启“在标题栏
-  显示强调色”时取系统强调色，关闭时取中性系统窗口色；其余控件仍用系统强调色
-  `@accent`。DWM 颜色/开关变化通过 QWK 的原生事件过滤器和补丁信号即时刷新。
+  复用 QWK 的 `systemTheme()` / `systemAccentColor()` 及变化信号；系统强调色作为
+  MD3 source color 重新生成整套角色。标题栏/侧栏固定取 MD3
+  `@md-surface-container`，不再跟随 DWM `ColorPrevalence` 改成系统强调色。
 - **Linux**：QWK `StyleAgent` 在 Linux 上没有主题变化钩子且 `systemTheme` 为
-  Unknown，应用用捕获的系统 `QPalette` 兜底：深浅按窗口色亮度判断、强调色取
-  `Highlight`，并监听 `ThemeChange` / `ApplicationPaletteChange` 去抖刷新；
-  chrome 使用系统窗口色。macOS 暂不在本仓适配范围。
+  Unknown，应用用捕获的系统 `QPalette` 兜底：深浅按窗口色亮度判断、主题色取
+  `Highlight`，并监听 `ThemeChange` / `ApplicationPaletteChange` 去抖刷新。
+  macOS 暂不在本仓适配范围。
 
 仍即时生效的其余几项：
 
@@ -126,10 +124,10 @@ objectName（`settingsRowBadge` / `restartHintBar` / `restartNowButton` /
   选中 `@glass-soft`），在普通表面和窗口材质上都不会出现嵌套卡片的方形边角
 - 项目层：`qss/app.qss`，本仓标题栏、侧栏、设置页等规则，最后加载，
   objectName 选择器覆盖底座
-- 两层都只有一份文件，深浅主题的差异全部由令牌取值表达（`@accent-*`、
-  `@base-*`、`@canvas` / `@surface` / `@ink` 等），由 `theme_style.cpp` 按
-  主题替换；源文件在 `src/app/resources/styles/`，POST_BUILD 整体
-  拷到 exe 旁的 `qss/` 下
+- 两层都只有一份文件，深浅主题的差异全部由 MD3 角色令牌表达（`@md-primary*`、
+  `@md-surface*`、`@md-on-surface*`、`@md-outline*` 等），由 `theme_style.cpp`
+  按主题替换；旧 `@accent-*` / `@base-*` 等只作为兼容别名保留。源文件在
+  `src/app/resources/styles/`，POST_BUILD 整体拷到 exe 旁的 `qss/` 下
 - **只改 QSS 不会触发拷贝**：拷贝挂在 exe 的 POST_BUILD 上，没有源码改动时
   `build.bat` 只会输出 "ninja: no work to do"，跑的仍是旧样式。要么动一下
   任意源文件再编，要么手动执行

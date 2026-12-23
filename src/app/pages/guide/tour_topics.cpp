@@ -68,12 +68,12 @@ void RegisterAppTourTopics(MainWindow* window, TourController* controller) {
                   }));
 
     controller->addTopic(
-        MakeTopic(QStringLiteral("设置与主题"), QStringLiteral("主题三态、强调色与标签位置"), true,
+        MakeTopic(QStringLiteral("设置与主题"), QStringLiteral("主题三态、主题色与标签位置"), true,
                   {
                       MakeStep(window, controller, QStringLiteral("settings"), QStringLiteral("settings-theme"),
-                               QStringLiteral("主题三态：系统/亮色/暗色即时切换；系统主题下强调色置灰。")),
+                               QStringLiteral("主题三态：系统/亮色/暗色即时切换；系统主题下主题色置灰。")),
                       MakeStep(window, controller, QStringLiteral("settings"), QStringLiteral("settings-accent"),
-                               QStringLiteral("强调色：选一个预设，悬停、按下、选中态等都由它推导。")),
+                               QStringLiteral("主题色：选一个预设或自定义颜色，悬停、按下、选中态等都由它推导。")),
                       MakeStep(window, controller, QStringLiteral("settings"), QStringLiteral("settings-tab-position"),
                                QStringLiteral("标签位置：切到左侧或右侧竖排后，侧栏和标题栏会一起重新布局。")),
                   }));

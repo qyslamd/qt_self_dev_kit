@@ -1,6 +1,8 @@
 #ifndef QWIDGET_NEW_UI_SHARED_THEME_STYLE_H_
 #define QWIDGET_NEW_UI_SHARED_THEME_STYLE_H_
 
+#include "shared/md3_palette.h"
+
 #include <QColor>
 #include <QString>
 #include <QStringList>
@@ -11,13 +13,14 @@ class QApplication;
 
 namespace theme_style {
 
-// 强调色的预设项：名称只用于界面展示，hex 是实际写入配置的值
+// 主题色的预设项：名称只用于界面展示，hex 是实际写入配置的值；也允许用户自定义 hex
 struct AccentPreset {
     QString name;
     QString hex;
 };
 
-// 加载期解析出来的一组强调色状态，QSS 里用 token 引用
+// 兼容旧自绘控件的一组主题色状态，由 Md3Palette 派生。
+// 新代码应直接使用 ThemePalette::md3。
 struct AccentPalette {
     QColor accent;
     QColor hover;
@@ -37,12 +40,14 @@ enum class MaterialMode {
 
 MaterialMode ParseMaterialMode(const QString& material);
 
-// 解析结果：QSS 的 @canvas/@surface/@ink 等 token 与 QPalette 都从这里取值
+// 解析结果：QSS 的 token 与 QPalette 都从这里取值。
+// md3 是唯一事实来源；下面的旧字段是为现有自绘控件保留的兼容别名，
+// 全部由 md3 派生，不再独立维护一套颜色。
 struct ThemePalette {
     bool dark = false;
+    Md3Palette md3;
     QColor canvas;
-    // 标题栏/侧栏/窗口 chrome 背景与文字：手动模式 = accent，系统模式跟随
-    // Windows 标题栏是否使用强调色（ColorPrevalence）
+    // 标题栏/侧栏/窗口 chrome：MD3 surface container 与 on surface
     QColor chrome;
     QColor chrome_text;
     QColor surface;
@@ -65,8 +70,7 @@ struct ThemePalette {
     QColor badge_restart_border;
     QColor code_bg;
 
-    // 底座层（styles/base/*.qss）的角色。项目层和底座层的同一个语义并不总是同一个
-    // 颜色（比如底座主文字 #333333、项目层 #1f2933），所以分开命名，避免同名不同值
+    // 旧底座层 token 的兼容别名，同样从 md3 角色派生
     QColor base_surface;
     QColor base_surface_alt;
     QColor base_control;
@@ -78,7 +82,7 @@ struct ThemePalette {
     QColor base_ink_muted;
     QColor base_ink_weak;
     QColor base_ink_disabled;
-    // 带透明度的输入框底；悬停/按下态；危险与成功等语义色
+    // 输入框底；悬停/按下态；危险与成功等语义色
     QColor base_input_bg;
     QColor base_hover;
     QColor base_control_pressed;
@@ -105,7 +109,7 @@ struct ThemePalette {
     MaterialMode material = MaterialMode::Off;
     QColor glass_canvas;  // 页面容器、舞台大底
     QColor glass_card;    // 卡片、磁贴、分区容器
-    QColor glass_soft;    // 强调色染底的玻璃（软色磁贴、提示卡）
+    QColor glass_soft;    // 主题色染底的玻璃（软色磁贴、提示卡）
     QColor glass_panel;   // 页内浮起的自绘面板（图表、环形菜单面板等）
 
     bool HasMaterial() const { return material != MaterialMode::Off; }
@@ -114,18 +118,18 @@ struct ThemePalette {
 const QVector<AccentPreset>& AccentPresets();
 QString DefaultAccentHex();
 
-// 按主题与强调色解析出一整套颜色
+// 按主题与主题色解析出一整套颜色
 ThemePalette ResolveThemePalette(const QString& theme_id, const QString& accent_hex,
                                  MaterialMode material = MaterialMode::Off);
 // 从应用当前配置解析（自绘控件用，和 QSS 的 token 保持一致）
 ThemePalette CurrentThemePalette();
 
-// 按主题把基础强调色展开成 hover/pressed/soft/selected/text。
-// Qt5 没有 OKLCH，这里用 HSL 固定色相、调亮度，再按对比度选文字色
+// 按主题把基础主题色展开成 MD3 派生的兼容状态色。
+// 内部走 material-color-utilities 的 HCT/Fidelity scheme，不再使用 HSL。
 AccentPalette MakeAccentPalette(const QString& accent_hex, bool dark_theme);
 
-// 把 QSS 里的 @accent-*、@canvas、@surface、@ink 等 token 替换成具体颜色
-// （长 token 必须先替换）
+// 把 QSS 里的 @md-* 角色 token 与旧 @accent-*/@surface/@ink 兼容 token
+// 替换成具体颜色（按 token 长度倒序替换）
 QString ApplyStyleTokens(const QString& qss, const ThemePalette& palette);
 
 // 原始主题设置："system" / "light" / "dark"。
@@ -142,7 +146,7 @@ bool IsSystemThemeSetting(const QString& setting);
 // 系统当前是否为深色（QWK StyleAgent 查一次注册表；高对比度/未知按浅色）
 bool IsSystemThemeDark();
 
-// 强调色 hex：环境变量 QWIDGET_ACCENT > 默认值（蓝 #0078D4）
+// 主题色 hex：环境变量 QWIDGET_ACCENT > 默认值（蓝 #0078D4）
 QString ResolveAccentHex();
 
 // 界面字体族列表：按 appearance/ui_font 只注册选中的随包字体；
@@ -152,7 +156,7 @@ QStringList UiFontFamilies();
 // 当前应用主题是否为深色（读 app 上的 appearanceTheme 属性）
 bool IsDarkTheme();
 
-// 当前强调色 hex（读 app 上的 accentColor 属性）与展开后的调色板；
+// 当前主题色 hex（读 app 上的 accentColor 属性）与展开后的调色板；
 // 自绘控件（如图表）用它取颜色，保证和 QSS 里的 @accent-* 一致
 QString CurrentAccentHex();
 AccentPalette CurrentAccentPalette();
@@ -160,7 +164,7 @@ AccentPalette CurrentAccentPalette();
 // 装载 <style_root>/base/*.qss 与 <style_root>/app.qss，替换 token，
 // 并把应用 palette 与 ThemePalette 切到解析出的配色；style_root 缺省为 exe 旁的 qss/。
 // theme_setting 传 "system" 时沿用系统 QPalette（仅做深色最小适配），忽略
-// accent_hex；传 light / dark 时按主题 + 强调色构造调色板。
+// accent_hex；传 light / dark 时按主题 + 主题色构造调色板。
 // 样式放盘上而不是 qrc：改样式不用重编。
 void ApplyStyleSheet(QApplication& app, const QString& theme_setting, const QString& style_root = QString(),
                      const QString& accent_hex = QString(), const QString& window_material = QString());

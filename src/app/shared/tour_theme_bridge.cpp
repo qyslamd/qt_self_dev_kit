@@ -18,12 +18,12 @@ void InstallTourTheme() {
             return mask;
         }
         case TourColorRole::kBubble: {
-            QColor bubble(palette.card);
+            QColor bubble(palette.md3.surface_container_low);
             bubble.setAlpha(245);
             return bubble;
         }
         case TourColorRole::kAccent:
-            return palette.accent.accent;
+            return palette.md3.primary;
         }
         return QColor();
     });

@@ -7,10 +7,15 @@
 #include <QEvent>
 #include <QGridLayout>
 #include <QHBoxLayout>
+#include <QIcon>
 #include <QPainter>
 #include <QPainterPath>
 #include <QPen>
+#include <QPixmap>
+#include <QPushButton>
 #include <QSignalBlocker>
+#include <QVBoxLayout>
+#include <QVariant>
 #include <cmath>
 
 namespace {
@@ -31,6 +36,18 @@ qreal RelativeLuminance(const QColor& color) {
 // 勾选标记叠在色块上：浅色块用深色勾，深色块用白色勾
 QColor CheckColor(const QColor& background) {
     return RelativeLuminance(background) > 0.42 ? QColor(0x1F, 0x29, 0x33) : QColor(0xFF, 0xFF, 0xFF);
+}
+
+// 自定义按钮左侧的当前颜色小色块
+QIcon MakeSwatchIcon(const QColor& color) {
+    QPixmap pixmap(16, 16);
+    pixmap.fill(Qt::transparent);
+    QPainter painter(&pixmap);
+    painter.setRenderHint(QPainter::Antialiasing, true);
+    painter.setPen(QPen(QColor(0, 0, 0, 40), 1.0));
+    painter.setBrush(color);
+    painter.drawRoundedRect(QRectF(1.5, 1.5, 13.0, 13.0), 4.0, 4.0);
+    return QIcon(pixmap);
 }
 
 class AccentSwatchButton : public QAbstractButton {
@@ -100,12 +117,16 @@ private:
 
 AccentColorGrid::AccentColorGrid(QWidget* parent) : QGroupBox(parent) {
     setObjectName(QStringLiteral("settings-accent"));
-    setTitle(QStringLiteral("强调色"));
-    setAccessibleName(QStringLiteral("强调色"));
+    setTitle(QStringLiteral("主题色"));
+    setAccessibleName(QStringLiteral("主题色"));
 
-    auto* outer = new QHBoxLayout(this);
+    auto* outer = new QVBoxLayout(this);
     outer->setContentsMargins(0, 0, 0, 0);
-    outer->setSpacing(0);
+    outer->setSpacing(10);
+
+    auto* swatches = new QHBoxLayout();
+    swatches->setContentsMargins(0, 0, 0, 0);
+    swatches->setSpacing(0);
 
     auto* grid = new QGridLayout();
     grid->setContentsMargins(0, 0, 0, 0);
@@ -125,34 +146,85 @@ AccentColorGrid::AccentColorGrid(QWidget* parent) : QGroupBox(parent) {
         names_.append(preset.name);
         hexes_.append(preset.hex);
     }
-    outer->addLayout(grid);
-    outer->addStretch(1);
+    swatches->addLayout(grid);
+    swatches->addStretch(1);
+    outer->addLayout(swatches);
+
+    auto* custom_button = new QPushButton(this);
+    custom_button->setObjectName(QStringLiteral("settings-accent-custom"));
+    custom_button->setProperty("role", QStringLiteral("secondary"));
+    custom_button->setText(QStringLiteral("自定义颜色..."));
+    custom_button->setToolTip(QStringLiteral("打开颜色选择器，输入任意 RGB 颜色作为主题色"));
+    custom_button->setAccessibleName(QStringLiteral("自定义主题色"));
+    custom_button->setCheckable(true);
+    custom_button->setCursor(Qt::PointingHandCursor);
+    custom_button->setIconSize(QSize(16, 16));
+    connect(custom_button, &QAbstractButton::clicked, this, [this]() {
+        // 点击只负责请求弹窗：选中态始终跟着当前颜色走，取消对话框不能改变它
+        custom_button_->setChecked(current_index_ < 0);
+        emit CustomColorRequested();
+    });
+    custom_button_ = custom_button;
+
+    auto* custom_row = new QHBoxLayout();
+    custom_row->setContentsMargins(0, 0, 0, 0);
+    custom_row->addWidget(custom_button);
+    custom_row->addStretch(1);
+    outer->addLayout(custom_row);
 }
 
 void AccentColorGrid::SetCurrentIndex(int index) {
     if (index < 0 || index >= buttons_.size()) {
         return;
     }
-    const bool changed = index != current_index_;
+    SetCurrentHex(hexes_.at(index));
+}
+
+void AccentColorGrid::SetCurrentHex(const QString& hex) {
+    QColor color(hex.trimmed());
+    if (!color.isValid()) {
+        return;
+    }
+    const QString normalized = color.name().toLower();
+    const int index = IndexOfHex(normalized);
+    const bool index_changed = index != current_index_;
+    const bool hex_changed = normalized != current_hex_;
     current_index_ = index;
+    current_hex_ = normalized;
     for (int i = 0; i < buttons_.size(); ++i) {
         const QSignalBlocker blocker(buttons_.at(i));
         buttons_.at(i)->setChecked(i == index);
     }
-    if (changed) {
+    UpdateCustomButton();
+    if (index_changed) {
         emit CurrentIndexChanged(index);
+    }
+    if (hex_changed) {
+        emit CurrentHexChanged(normalized);
+    }
+}
+
+void AccentColorGrid::UpdateCustomButton() {
+    if (custom_button_ == nullptr) {
+        return;
+    }
+    const bool custom = current_index_ < 0 && !current_hex_.isEmpty();
+    const QSignalBlocker blocker(custom_button_);
+    custom_button_->setChecked(custom);
+    if (!current_hex_.isEmpty()) {
+        custom_button_->setIcon(MakeSwatchIcon(QColor(current_hex_)));
+        custom_button_->setToolTip(QStringLiteral("当前主题色 %1；点击打开颜色选择器").arg(current_hex_));
     }
 }
 
 QString AccentColorGrid::CurrentText() const {
-    if (current_index_ < 0 || current_index_ >= names_.size()) {
-        return QString();
+    if (current_index_ >= 0 && current_index_ < names_.size()) {
+        return names_.at(current_index_);
     }
-    return names_.at(current_index_);
-}
-
-QString AccentColorGrid::CurrentHex() const {
-    return HexAt(current_index_);
+    if (!current_hex_.isEmpty()) {
+        return QStringLiteral("自定义");
+    }
+    return QString();
 }
 
 QString AccentColorGrid::HexAt(int index) const {

@@ -5,15 +5,15 @@
 constexpr int kConfigVersion = 1;
 
 // ===== 外观 =====
-// system：沿用系统调色板与系统深浅色，强调色不生效；
-// light / dark：手动指定并启用强调色。QSS 位于 exe 旁的 qss/app.qss 与 qss/base/，改完即时重套样式表
+// system：沿用系统调色板与系统深浅色，主题色不生效；
+// light / dark：手动指定并启用主题色。QSS 位于 exe 旁的 qss/app.qss 与 qss/base/，改完即时重套样式表
 constexpr const char* kConfigAppearanceTheme = "appearance/theme";
 constexpr const char* kAppearanceThemeSystem = "system";
 constexpr const char* kAppearanceThemeLight = "light";
 constexpr const char* kAppearanceThemeDark = "dark";
 constexpr const char* kConfigAppearanceThemeDefault = kAppearanceThemeSystem;
 
-// 强调色：存预设的 hex，设置页只允许选内置预设
+// 主题色：存 hex（内置预设或自定义颜色），作为 MD3 source color 生成整套颜色角色
 constexpr const char* kConfigAppearanceAccent = "appearance/accent";
 constexpr const char* kConfigAppearanceAccentDefault = "#0078D4";
 
@@ -115,7 +115,7 @@ constexpr const char* kConfigPickEnabled = "dev/pick_enabled";
 constexpr bool kConfigPickDefaultEnabled = false;
 
 // 改动后需要重启才生效的键：主窗口据此弹底部的重启提示条。
-// 外观各项都不在此列——主题与强调色重套样式表，标签位置重建布局；
+// 外观各项都不在此列——主题与主题色重套样式表，标签位置重建布局；
 // 只剩界面缩放与 funq 服务端这类进程启动期才能确定的东西
 constexpr const char* kConfigRestartRequiredKeys[] = {
     kConfigUiScaleIndex,
