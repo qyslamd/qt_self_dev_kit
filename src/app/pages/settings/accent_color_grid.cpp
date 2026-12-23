@@ -21,10 +21,11 @@
 namespace {
 
 constexpr int kColumns = 9;
-constexpr int kSwatchWidth = 36;
-constexpr int kSwatchHeight = 32;
-constexpr qreal kSwatchRadius = 5.0;
-constexpr int kSwatchSpacing = 6;
+constexpr int kSwatchWidth = 50;
+constexpr int kSwatchHeight = 50;
+constexpr qreal kSwatchRadius = 6.0;
+constexpr int kSwatchSpacing = 4;
+constexpr qreal kSwatchInset = 1.0;
 
 qreal RelativeLuminance(const QColor& color) {
     const auto linear = [](qreal value) {
@@ -70,7 +71,7 @@ protected:
             painter.setOpacity(0.45);
         }
 
-        const QRectF swatch = QRectF(rect()).adjusted(2.0, 2.0, -2.0, -2.0);
+        const QRectF swatch = QRectF(rect()).adjusted(kSwatchInset, kSwatchInset, -kSwatchInset, -kSwatchInset);
         painter.setPen(Qt::NoPen);
         painter.setBrush(color_);
         painter.drawRoundedRect(swatch, kSwatchRadius, kSwatchRadius);
@@ -85,10 +86,10 @@ protected:
 
             QPainterPath check;
             const QPointF center = swatch.center();
-            check.moveTo(center.x() - 4.5, center.y() + 0.5);
-            check.lineTo(center.x() - 1.5, center.y() + 3.5);
-            check.lineTo(center.x() + 4.5, center.y() - 3.0);
-            painter.setPen(QPen(CheckColor(color_), 2.2, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+            check.moveTo(center.x() - 6.0, center.y() + 0.5);
+            check.lineTo(center.x() - 2.0, center.y() + 4.5);
+            check.lineTo(center.x() + 6.5, center.y() - 4.0);
+            painter.setPen(QPen(CheckColor(color_), 2.8, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
             painter.drawPath(check);
         } else if (isEnabled() && (underMouse() || hasFocus())) {
             QColor hover = ink;
