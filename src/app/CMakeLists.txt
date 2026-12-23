@@ -175,9 +175,35 @@ add_custom_command(TARGET ${TARGET_NAME} POST_BUILD
         "$<TARGET_FILE_DIR:${TARGET_NAME}>"
     COMMENT "复制 qlitemd core SDK DLL 到输出目录")
 
-# 应用版本号：关于页与 QCoreApplication::applicationVersion 用
+# 关于页与 exe 版本资源共用的构建信息：短 hash，工作区有改动时加 -dirty
+set(APP_GIT_HASH "")
+find_package(Git QUIET)
+if(Git_FOUND)
+    execute_process(
+        COMMAND "${GIT_EXECUTABLE}" rev-parse --short HEAD
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+        OUTPUT_VARIABLE _git_hash
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+        ERROR_QUIET
+        RESULT_VARIABLE _git_rc)
+    if(_git_rc EQUAL 0)
+        execute_process(
+            COMMAND "${GIT_EXECUTABLE}" status --porcelain
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+            OUTPUT_VARIABLE _git_status
+            ERROR_QUIET)
+        if(_git_status)
+            set(APP_GIT_HASH "${_git_hash}-dirty")
+        else()
+            set(APP_GIT_HASH "${_git_hash}")
+        endif()
+    endif()
+endif()
+
+# 应用版本号与 Git 提交：关于页与 QCoreApplication::applicationVersion 用
 target_compile_definitions(${TARGET_NAME}
-  PRIVATE APP_VERSION="${PROJECT_VERSION}")
+  PRIVATE APP_VERSION="${PROJECT_VERSION}"
+          APP_GIT_HASH="${APP_GIT_HASH}")
 
 # 一键演示要用的解释器路径：构建期就定下来，运行期不用猜
 include("${CMAKE_SOURCE_DIR}/cmake/funq_tests.cmake")
@@ -233,31 +259,6 @@ if(WIN32)
     set(APP_ICON_PATH
     "${CMAKE_CURRENT_SOURCE_DIR}/resources/icons/app_icon.ico")
     set(APP_MANIFEST_PATH "${CMAKE_CURRENT_SOURCE_DIR}/resources/app.manifest")
-
-    # 版本页显示哪次构建：取短 hash，工作区有改动时加 -dirty
-    set(APP_GIT_HASH "")
-    find_package(Git QUIET)
-    if(Git_FOUND)
-        execute_process(
-            COMMAND "${GIT_EXECUTABLE}" rev-parse --short HEAD
-            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
-            OUTPUT_VARIABLE _git_hash
-            OUTPUT_STRIP_TRAILING_WHITESPACE
-            ERROR_QUIET
-            RESULT_VARIABLE _git_rc)
-        if(_git_rc EQUAL 0)
-            execute_process(
-                COMMAND "${GIT_EXECUTABLE}" status --porcelain
-                WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
-                OUTPUT_VARIABLE _git_status
-                ERROR_QUIET)
-            if(_git_status)
-                set(APP_GIT_HASH "${_git_hash}-dirty")
-            else()
-                set(APP_GIT_HASH "${_git_hash}")
-            endif()
-        endif()
-    endif()
 
     configure_file(
         "${CMAKE_SOURCE_DIR}/cmake/template/app.rc.in"

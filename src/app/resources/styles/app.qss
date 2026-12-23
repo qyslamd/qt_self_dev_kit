@@ -172,19 +172,68 @@ QGroupBox#settings-tab-appearance:disabled {
 
 /* ---------- 关于页 ---------- */
 
-#about-card {
+#about-page {
+    background-color: transparent;
+}
+
+#about-info-card, #about-command-card {
     background-color: @card;
     border: 1px solid @border;
     border-radius: @radius-lg;
 }
 
 #about-name {
-    color: @accent;
-    font-size: @font-title;
+    color: @ink;
+    font-size: 24px;
     font-weight: 600;
 }
 
-#about-text {
+#about-version {
+    color: @ink-muted;
+    font-size: @font-body;
+}
+
+#about-badge {
+    color: @success;
+    border: 1px solid @success;
+    border-radius: 4px;
+    padding: 1px 8px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+#about-description {
+    color: @ink-soft;
+    font-size: 14px;
+}
+
+#about-section-title {
+    color: @ink;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+#about-info-key {
+    color: @ink-muted;
+    font-size: @font-body;
+}
+
+#about-info-value {
+    color: @ink;
+    font-size: @font-body;
+}
+
+#about-command-line {
+    background-color: @surface-alt;
+    color: @ink-soft;
+    font-family: "Consolas", monospace;
+    font-size: @font-caption;
+    padding: 10px;
+    border: 1px solid @border;
+    border-radius: 8px;
+}
+
+#about-text, #about-font-note {
     color: @ink-muted;
     font-size: @font-caption;
 }
@@ -918,7 +967,8 @@ QMainWindow[backdrop="true"] #settings-stack QScrollArea[pageScroll="true"] {
    输入框、按钮、菜单、弹层仍保持实色，保证对比度与操作反馈 */
 QMainWindow[backdrop="true"] #settings-card,
 QMainWindow[backdrop="true"] #settings-nav-buttons,
-QMainWindow[backdrop="true"] #about-card,
+QMainWindow[backdrop="true"] #about-info-card,
+QMainWindow[backdrop="true"] #about-command-card,
 QMainWindow[backdrop="true"] #tetris-side-card,
 QMainWindow[backdrop="true"] #donut-stage,
 QMainWindow[backdrop="true"] #radial-stage,
