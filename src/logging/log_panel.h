@@ -24,8 +24,13 @@ public:
 
     void SetStore(LogStore* store);
 
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override;
+    void changeEvent(QEvent* event) override;
+
 private:
     void BuildUi();
+    void RefreshLogFont();
     void RebuildModules();
     void ApplyFilter();
     void UpdateCount();

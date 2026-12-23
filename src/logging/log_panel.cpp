@@ -7,6 +7,8 @@
 #include <QClipboard>
 #include <QComboBox>
 #include <QDesktopServices>
+#include <QEvent>
+#include <QFont>
 #include <QFontDatabase>
 #include <QFontMetrics>
 #include <QGuiApplication>
@@ -264,10 +266,65 @@ LogPanel::LogPanel(QWidget* parent) : QWidget(parent) {
     setObjectName(QStringLiteral("log-panel"));
     setAttribute(Qt::WA_StyledBackground, true);
     BuildUi();
+    if (qApp != nullptr) {
+        qApp->installEventFilter(this);
+    }
+    RefreshLogFont();
     SetStore(Logger::Store());
 }
 
-LogPanel::~LogPanel() = default;
+LogPanel::~LogPanel() {
+    if (qApp != nullptr) {
+        qApp->removeEventFilter(this);
+    }
+}
+
+bool LogPanel::eventFilter(QObject* watched, QEvent* event) {
+    if (watched == qApp &&
+        (event->type() == QEvent::ApplicationFontChange || event->type() == QEvent::StyleChange)) {
+        RefreshLogFont();
+    }
+    return QWidget::eventFilter(watched, event);
+}
+
+void LogPanel::changeEvent(QEvent* event) {
+    QWidget::changeEvent(event);
+    if (event != nullptr && event->type() == QEvent::FontChange) {
+        RefreshLogFont();
+    }
+}
+
+void LogPanel::RefreshLogFont() {
+    if (list_view_ == nullptr) {
+        return;
+    }
+    // 日志按列对齐：拉丁字符用等宽字体，中文/其他字符回退到当前界面字体链
+    QStringList families;
+    const QString fixed_family = QFontDatabase::systemFont(QFontDatabase::FixedFont).family();
+    if (!fixed_family.isEmpty()) {
+        families.append(fixed_family);
+    }
+    const QStringList ui_families =
+        qApp != nullptr ? qApp->property("uiFontFamilies").toStringList() : QStringList();
+    for (const QString& family : ui_families) {
+        if (!family.isEmpty() && !families.contains(family)) {
+            families.append(family);
+        }
+    }
+    if (families.isEmpty()) {
+        families.append(QApplication::font().family());
+    }
+
+    QFont font = QApplication::font();
+#if QT_VERSION >= QT_VERSION_CHECK(5, 13, 0)
+    font.setFamilies(families);
+#else
+    font.setFamily(families.first());
+#endif
+    font.setStyleHint(QFont::Monospace);
+    list_view_->setFont(font);
+    list_view_->viewport()->update();
+}
 
 void LogPanel::BuildUi() {
     auto* layout = new QVBoxLayout(this);
@@ -380,7 +437,6 @@ void LogPanel::BuildUi() {
     list_view_->setEditTriggers(QAbstractItemView::NoEditTriggers);
     list_view_->setSelectionMode(QAbstractItemView::ExtendedSelection);
     list_view_->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
-    list_view_->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
     layout->addWidget(list_view_, 1);
 
     auto* footer = new QHBoxLayout();

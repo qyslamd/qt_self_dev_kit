@@ -67,6 +67,8 @@ run_qsdk_gallery.bat --set log/dir=logs/custom
 - 面板控件 objectName：`log-level-*`、`log-module-filter`、`log-search-edit`、
   `log-regex-button`、`log-case-button`、`log-follow-button`、`log-copy-button`、
   `log-clear-button`、`log-open-dir-button`、`log-count-label`；
+- 面板正文使用固定宽度字体 + 当前界面字体链作为回退（拉丁字符等宽、中文跟随
+  `appearance/ui_font`），应用字体切后即时刷新；
 - 设置页控件 objectName：`settings-log-level`、`settingsLogFmtTime` … `settingsLogFmtMessage`、
   `settings-log-format-reset`、`settingsLogKeepDays`、`settingsLogMaxSize`、
   `settingsLogMaxCount`；
