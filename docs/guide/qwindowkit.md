@@ -6,6 +6,10 @@
 最大化/关闭），没有菜单栏。拖动、双击最大化、边缘缩放、Win11 贴靠布局都由
 QWindowKit 的原生窗口代理处理，没有自写 `WM_NCHITTEST` 逻辑。
 
+SARibbon 第二种窗口壳也复用同一份 `QWindowKit::Widgets` 静态库，但无边框代理由
+`SARibbonMainWindow` 自己安装和管理，`RibbonMainWindowBase` 不再安装第二个 agent；
+详见 [ribbon-shell.md](ribbon-shell.md)。
+
 验证过的内容：
 
 - x64 / x86 Debug 均编译链接通过（QWindowKit 编成静态库，无 DLL 需要分发）

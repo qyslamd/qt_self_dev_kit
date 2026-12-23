@@ -11,6 +11,9 @@
 
 写实际业务时派生 `MainWindowBase`，把页面换成自己的即可，不用碰窗口框架。
 
+> 库还提供第二种独立的窗口壳 `RibbonMainWindowBase`（基于 SARibbon 功能区），
+> 由应用层选择；两套壳不互相继承。见 [ribbon-shell.md](ribbon-shell.md)。
+
 验证过的内容：
 
 - `funq_smoke` 通过：页面临时增加/切换、标签拖动重排、顶部/左侧/右侧位置切换、
@@ -173,7 +176,7 @@ flowchart TB
 
 ## 横幅与侧栏内边距
 
-窗口级提示统一走 `BannerHost`（`shell/banner.h`）：调用方只给一句 `BannerSpec`，
+窗口级提示统一走 `BannerHost`（`widgets/banner.h`）：调用方只给一句 `BannerSpec`，
 摆放、排序和页面留白都由壳层负责。
 
 ```cpp

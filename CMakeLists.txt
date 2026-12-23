@@ -192,6 +192,25 @@ if(NOT TARGET QWindowKit::Widgets)
 endif()
 
 #===============================================================================
+# SARibbon —— 第二种窗口壳（静态库，静态链接进 qt_self_dev_kit）
+#===============================================================================
+
+# 必须在 add_subdirectory 前设置：上游用 option()，不会覆盖已有缓存
+set(SARIBBON_BUILD_STATIC_LIBS ON CACHE BOOL "SARibbon 编成静态库" FORCE)
+set(SARIBBON_BUILD_EXAMPLES OFF CACHE BOOL "不编 SARibbon 示例" FORCE)
+set(SARIBBON_INSTALL_IN_CURRENT_DIR OFF CACHE BOOL "不安装 SARibbon" FORCE)
+set(SARIBBON_ENABLE_SNAPLAYOUT ON CACHE BOOL "启用 Win11 snap layout" FORCE)
+if(TARGET QWindowKit::Widgets)
+    set(SARIBBON_USE_FRAMELESS_LIB ON CACHE BOOL "使用 QWindowKit 无边框集成" FORCE)
+else()
+    set(SARIBBON_USE_FRAMELESS_LIB OFF CACHE BOOL "使用 QWindowKit 无边框集成" FORCE)
+    message(WARNING "QWindowKit::Widgets 不存在，SARibbon 无边框集成关闭")
+endif()
+add_subdirectory(
+    "${CMAKE_SOURCE_DIR}/3rdparty/SARibbon-2.5.7"
+    "${CMAKE_BINARY_DIR}/3rdparty/SARibbon-2.5.7")
+
+#===============================================================================
 # 单元测试库与内嵌 UI 测试服务端
 #===============================================================================
 

@@ -1,0 +1,401 @@
+/* SARibbon 功能区专属样式（库资源，经 theme_style::ApplyStyleTokens 展开）
+ *
+ * 由 RibbonMainWindowBase 在应用级样式表之后套到窗口与系统按钮条上：
+ * 窗口级样式表优先于 qApp 样式表，因此这里要显式覆盖会级联进 SARibbon
+ * 标准控件子类的底座规则（QMenuBar / QTabBar / QToolButton / QListView 等）。
+ * 颜色全部来自 MD3 语义令牌，不写死具体色值。
+ */
+
+/* ---------- 功能区主体 ---------- */
+SARibbonBar {
+  background-color: @md-surface-container;
+  color: @md-on-surface;
+  border: none;
+  border-bottom: 1px solid @md-outline-variant;
+}
+
+SARibbonApplicationWidget {
+  background-color: @md-surface-container;
+  border: none;
+  color: @md-on-surface;
+}
+
+SARibbonCategory {
+  background-color: @md-surface;
+  border-top: 1px solid @md-outline-variant;
+}
+SARibbonCategory:focus {
+  outline: none;
+}
+
+SARibbonPanel {
+  background-color: @md-surface;
+  border: none;
+  color: @md-on-surface-variant;
+}
+
+SARibbonPanelLabel {
+  background-color: transparent;
+  color: @md-on-surface-variant;
+}
+
+SARibbonPanelOptionButton {
+  background-color: transparent;
+  border: none;
+  color: @md-on-surface-variant;
+}
+SARibbonPanelOptionButton:hover {
+  background-color: @md-surface-hover;
+}
+
+SARibbonSeparatorWidget {
+  background-color: transparent;
+  color: @md-outline-variant;
+}
+SARibbonCategory > SARibbonSeparatorWidget {
+  color: @md-outline-variant;
+  margin-top: 3px;
+  margin-bottom: 3px;
+}
+SARibbonPanel > SARibbonSeparatorWidget {
+  color: @md-outline-variant;
+}
+
+SARibbonStackedWidget {
+  background-color: @md-surface;
+  border: none;
+}
+SARibbonStackedWidget:focus {
+  outline: none;
+}
+
+SARibbonCtrlContainer {
+  background-color: transparent;
+}
+
+SARibbonTitleIconWidget {
+  background-color: transparent;
+}
+
+SARibbonQuickAccessBar {
+  background-color: transparent;
+}
+
+/* ---------- 应用按钮 ---------- */
+SARibbonApplicationButton {
+  background-color: @md-primary;
+  color: @md-on-primary;
+  border: none;
+  border-top-left-radius: @radius-sm;
+  border-top-right-radius: @radius-sm;
+}
+SARibbonApplicationButton:hover {
+  background-color: @md-primary-hover;
+}
+SARibbonApplicationButton:pressed {
+  background-color: @md-primary-pressed;
+}
+SARibbonApplicationButton:focus {
+  outline: none;
+}
+SARibbonApplicationButton::menu-indicator {
+  width: 0px;
+}
+
+/* ---------- 功能区页签 ---------- */
+SARibbonBar SARibbonTabBar {
+  background-color: transparent;
+  qproperty-drawBase: 0;
+  padding: 0;
+}
+SARibbonBar SARibbonTabBar::tab {
+  background-color: transparent;
+  color: @md-on-surface-variant;
+  border: 1px solid transparent;
+  border-radius: @radius-sm @radius-sm 0 0;
+  margin: 0 0 0 5px;
+  min-width: 50px;
+  padding: 4px 10px;
+}
+SARibbonBar SARibbonTabBar::tab:selected {
+  background-color: @md-surface;
+  color: @md-primary;
+  border: 1px solid @md-outline-variant;
+  border-bottom-color: @md-surface;
+  font-weight: 600;
+}
+SARibbonBar SARibbonTabBar::tab:hover:!selected {
+  background-color: @md-surface-hover;
+  color: @md-on-surface;
+}
+SARibbonBar SARibbonTabBar::tab:!selected {
+  color: @md-on-surface-variant;
+}
+
+/* ---------- 功能区按钮 ---------- */
+SARibbonToolButton {
+  border: none;
+  border-radius: @radius-sm;
+  background-color: @md-surface;
+  color: @md-on-surface;
+}
+SARibbonToolButton:hover {
+  background-color: @md-surface-hover;
+  color: @md-on-surface;
+  border: none;
+}
+SARibbonToolButton:pressed {
+  background-color: @md-surface-pressed;
+  color: @md-on-surface;
+  border: none;
+}
+SARibbonToolButton:checked {
+  background-color: @md-secondary-container;
+  color: @md-on-secondary-container;
+  border: 1px solid @md-primary;
+}
+SARibbonToolButton:disabled {
+  color: @md-disabled-content;
+}
+SARibbonToolButton:focus {
+  outline: none;
+}
+
+SARibbonButtonGroupWidget {
+  background-color: transparent;
+}
+SARibbonButtonGroupWidget > QToolButton {
+  border: none;
+  border-radius: @radius-sm;
+  background-color: transparent;
+  color: @md-on-surface;
+  padding: 0 2px;
+}
+SARibbonButtonGroupWidget > QToolButton:hover {
+  background-color: @md-surface-hover;
+}
+SARibbonButtonGroupWidget > QToolButton:pressed {
+  background-color: @md-surface-pressed;
+}
+SARibbonButtonGroupWidget > QToolButton:checked {
+  background-color: @md-primary;
+  color: @md-on-primary;
+  border: 1px solid @md-primary;
+}
+SARibbonButtonGroupWidget > QToolButton:disabled {
+  color: @md-disabled-content;
+}
+SARibbonButtonGroupWidget > QToolButton[popupMode="1"] {
+  padding-right: 12px;
+}
+SARibbonButtonGroupWidget > QToolButton[popupMode="1"]::menu-button:hover {
+  background-color: @md-surface-hover;
+}
+SARibbonButtonGroupWidget > QToolButton[popupMode="1"]::menu-button:pressed {
+  background-color: @md-primary;
+}
+SARibbonButtonGroupWidget > QToolButton[popupMode="2"] {
+  padding-right: 8px;
+}
+SARibbonButtonGroupWidget > QToolButton[popupMode="0"] {
+  padding: 0 2px;
+}
+
+SARibbonPanel > SARibbonButtonGroupWidget {
+  background-color: transparent;
+  border: 1px solid @md-outline-variant;
+  border-radius: @radius-sm;
+}
+SARibbonPanel > SARibbonButtonGroupWidget > QToolButton {
+  border: none;
+  border-radius: 0;
+  background-color: transparent;
+  color: @md-on-surface;
+}
+SARibbonPanel > SARibbonButtonGroupWidget > QToolButton:hover {
+  background-color: @md-surface-hover;
+}
+SARibbonPanel > SARibbonButtonGroupWidget > QToolButton:pressed {
+  background-color: @md-surface-pressed;
+}
+SARibbonPanel > SARibbonButtonGroupWidget > QToolButton:checked {
+  background-color: @md-primary;
+  color: @md-on-primary;
+}
+
+/* ---------- 功能区菜单 / 画廊 ---------- */
+SARibbonMenu {
+  background-color: @md-surface;
+  color: @md-on-surface;
+  border: 1px solid @md-outline-variant;
+  border-radius: @radius-md;
+  padding: 4px;
+}
+SARibbonMenu::item {
+  padding: 5px 8px;
+  background-color: transparent;
+  border-radius: @radius-sm;
+}
+SARibbonMenu::item:selected {
+  background-color: @md-secondary-container;
+  color: @md-on-secondary-container;
+}
+SARibbonMenu::item:hover {
+  background-color: @md-surface-hover;
+  color: @md-on-surface;
+  border: none;
+}
+SARibbonMenu::icon {
+  margin-left: 1px;
+}
+
+SARibbonGallery {
+  background-color: @md-surface;
+  color: @md-on-surface;
+  border: 1px solid @md-outline-variant;
+  border-radius: @radius-sm;
+}
+SARibbonGalleryGroup {
+  background-color: transparent;
+  color: @md-on-surface;
+  border: none;
+  outline: none;
+  selection-background-color: @md-secondary-container;
+  selection-color: @md-on-secondary-container;
+}
+SARibbonGalleryGroup::item {
+  background-color: transparent;
+  color: @md-on-surface;
+  border: 1px solid transparent;
+  border-radius: @radius-sm;
+  padding: 2px;
+}
+SARibbonGalleryGroup::item:hover {
+  background-color: @md-surface-hover;
+  border: 1px solid @md-outline-variant;
+}
+SARibbonGalleryGroup::item:selected {
+  background-color: @md-secondary-container;
+  color: @md-on-secondary-container;
+  border: 1px solid @md-primary;
+}
+
+SARibbonGalleryButton {
+  background-color: @md-surface;
+  color: @md-on-surface;
+  border: 1px solid @md-outline-variant;
+  border-radius: @radius-sm;
+}
+
+SARibbonGalleryViewport {
+  background-color: @md-surface;
+}
+
+/* ---------- 功能区里的常用输入控件 ---------- */
+SARibbonPanel > QLineEdit {
+  background-color: @md-surface-container-highest;
+  border: 1px solid @md-outline;
+  border-radius: @radius-sm;
+  color: @md-on-surface;
+  selection-background-color: @md-secondary-container;
+  selection-color: @md-on-secondary-container;
+}
+SARibbonPanel > QLineEdit:hover,
+SARibbonPanel > QLineEdit:focus {
+  border-color: @md-primary;
+}
+
+SARibbonPanel > QCheckBox,
+SARibbonPanel > QRadioButton {
+  background-color: transparent;
+  color: @md-on-surface;
+}
+
+SARibbonPanel > QComboBox {
+  background-color: @md-surface-container-highest;
+  border: 1px solid @md-outline;
+  border-radius: @radius-sm;
+  color: @md-on-surface;
+  padding: 2px 6px;
+}
+SARibbonPanel > QComboBox:hover,
+SARibbonPanel > QComboBox:focus {
+  border-color: @md-primary;
+}
+SARibbonPanel > QComboBox::drop-down {
+  border: none;
+  width: 1em;
+}
+SARibbonPanel > QComboBox::down-arrow {
+  image: url(:/SARibbon/image/resource/ArrowDown.png);
+}
+
+/* ---------- 分类滚动按钮 ---------- */
+SARibbonCategoryScrollButton {
+  background-color: @md-surface;
+  color: @md-on-surface-variant;
+  border: 1px solid @md-outline-variant;
+  border-radius: @radius-sm;
+}
+SARibbonCategoryScrollButton[arrowType="3"] {
+  border-right-width: 1px;
+}
+SARibbonCategoryScrollButton[arrowType="4"] {
+  border-left-width: 1px;
+}
+SARibbonCategoryScrollButton:hover {
+  background-color: @md-surface-hover;
+  color: @md-on-surface;
+}
+
+/* ---------- 系统窗口按钮 ---------- */
+SARibbonSystemToolButton {
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+}
+SARibbonSystemToolButton:focus {
+  outline: none;
+}
+SARibbonSystemToolButton#SAMinimizeWindowButton {
+  background-position: center;
+  background-repeat: no-repeat;
+  background-image: url(@icon-titlebar-min);
+}
+SARibbonSystemToolButton#SAMinimizeWindowButton:hover {
+  background-color: @md-surface-hover;
+}
+SARibbonSystemToolButton#SAMinimizeWindowButton:pressed {
+  background-color: @md-surface-pressed;
+}
+SARibbonSystemToolButton#SAMaximizeWindowButton {
+  background-position: center;
+  background-repeat: no-repeat;
+  background-image: url(@icon-titlebar-max);
+}
+SARibbonSystemToolButton#SAMaximizeWindowButton:hover {
+  background-color: @md-surface-hover;
+}
+SARibbonSystemToolButton#SAMaximizeWindowButton:pressed {
+  background-color: @md-surface-pressed;
+}
+SARibbonSystemToolButton#SAMaximizeWindowButton:checked {
+  background-image: url(@icon-titlebar-restore);
+}
+/* 关闭键图标由 SARibbonSystemToolButton 的 enter/leave 事件切换（setIcon），
+   这里不设 background-image；悬停时按钮底色变红、图标切白叉 */
+SARibbonSystemToolButton#SACloseWindowButton {
+  background-color: transparent;
+}
+SARibbonSystemToolButton#SACloseWindowButton:hover {
+  background-color: @md-error;
+}
+SARibbonSystemToolButton#SACloseWindowButton:pressed {
+  background-color: @md-error-pressed;
+}
+
+/* ---------- 窗口根节点 ---------- */
+SARibbonMainWindow {
+  background-color: @md-surface-container-lowest;
+}

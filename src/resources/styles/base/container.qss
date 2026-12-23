@@ -119,3 +119,31 @@ QFrame[homeCard="true"] {
   border: 1px solid @md-outline-variant;
   border-radius: 10px;
 }
+
+/* ---------- 横幅（widgets/banner.*，两种窗口壳共用） ---------- */
+/* 默认外观按 BannerBar 类 + bannerKind 属性给：任何 AddOrUpdate 加进来的条目
+   先有这套底色和字色；需要特殊配色时按 id 覆盖（id 选择器优先级更高）。
+   颜色来自主题与主题色：info 用主题色染底，warning 用语义警告色，action 用次要表面 */
+BannerBar {
+  background-color: @md-primary-container;
+  border: none;
+  border-radius: @radius-md;
+}
+BannerBar[bannerKind="warning"] {
+  background-color: @md-warning-container;
+}
+BannerBar[bannerKind="action"] {
+  background-color: @md-surface-container-high;
+}
+BannerBar > QLabel {
+  color: @md-on-primary-container;
+  font-size: @font-caption;
+  font-weight: 600;
+}
+BannerBar[bannerKind="warning"] > QLabel {
+  color: @md-on-warning-container;
+}
+BannerBar[bannerKind="action"] > QLabel {
+  color: @md-on-surface;
+  font-weight: 400;
+}

@@ -1,0 +1,15 @@
+diff --git a/src/SARibbonBar/CMakeLists.txt b/src/SARibbonBar/CMakeLists.txt
+index e180d0b..73d4ca2 100644
+--- a/src/SARibbonBar/CMakeLists.txt
++++ b/src/SARibbonBar/CMakeLists.txt
+@@ -313,7 +313,9 @@ install(FILES
+ 
+ # 资源文件生成
+ 
+-if(WIN32)
++# 静态构建会整体链进 qt_self_dev_kit.dll，版本资源由宿主 DLL 统一管理；
++# 静态库若自带 .rc.res，/WHOLEARCHIVE 归档链接时会和宿主资源冲突 (LNK1241)
++if(WIN32 AND NOT SARIBBON_BUILD_STATIC_LIBS)
+ 	create_win32_resource_version(
+         TARGET ${SARIBBON_LIB_NAME}
+         FILENAME ${SARIBBON_LIB_NAME}

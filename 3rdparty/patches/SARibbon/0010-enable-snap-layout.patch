@@ -1,0 +1,25 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 0eedf0e..fd1720f 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -17,7 +17,7 @@ option(SARIBBON_BUILD_EXAMPLES "build the examples" ON)
+ # frameless能提供windows的窗口特效，如边缘吸附，且对高分屏多屏幕的支持更好,默认开启
+ option(SARIBBON_USE_FRAMELESS_LIB "Using the QWindowKit library as a frameless solution" OFF)
+ # frameless能提供windows的窗口特效，如边缘吸附，且对高分屏多屏幕的支持更好,默认开启
+-option(SARIBBON_ENABLE_SNAPLAYOUT "Whether to enable the Snap Layout effect in Windows 11, this option only takes effect when SARIBBON_USE_FRAMELESS_LIB=ON" OFF)
++option(SARIBBON_ENABLE_SNAPLAYOUT "Whether to enable the Snap Layout effect in Windows 11, this option only takes effect when SARIBBON_USE_FRAMELESS_LIB=ON" ON)
+ # 在当前目录安装，此操作会让库安装在当前目录下，新建类似bin_qt5.14.2_msvc_x64这样的文件夹，否则就安装到默认位置，windows的默认位置一般位于C:\Program Files
+ if(WIN32)
+     option(SARIBBON_INSTALL_IN_CURRENT_DIR "Whether to install in the current directory" ON)
+diff --git a/src/SARibbonBar/CMakeLists.txt b/src/SARibbonBar/CMakeLists.txt
+index 9177a16..fdad509 100644
+--- a/src/SARibbonBar/CMakeLists.txt
++++ b/src/SARibbonBar/CMakeLists.txt
+@@ -191,6 +191,7 @@ if(_SARIBBON_USE_FRAMELESS_LIB)
+     #使用frameless必须设置SARIBBON_USE_3RDPARTY_FRAMELESSHELPER宏为1,此宏必须为PUBLIC
+     target_compile_definitions(${SARIBBON_LIB_NAME} PUBLIC SARIBBON_USE_3RDPARTY_FRAMELESSHELPER=1)
+     message(STATUS "macros predefined:#define SARIBBON_USE_3RDPARTY_FRAMELESSHELPER 1")
++    option(SARIBBON_ENABLE_SNAPLAYOUT "Win11 系统按钮排布浮窗（注册后 QWK 走 HTZOOM/HTCLOSE 原生路径）；本仓 Qt 5.15.2 x86 实测浮窗、hover 白叉与关窗路径均正常" ON)
+     if(SARIBBON_ENABLE_SNAPLAYOUT)
+         # 是否开启windows11的snap layout效果，目前这个在不同qt版本下有bug
+         target_compile_definitions(${SARIBBON_LIB_NAME} PUBLIC SARIBBON_ENABLE_SNAP_LAYOUT=1)

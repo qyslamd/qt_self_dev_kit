@@ -1,0 +1,169 @@
+/* ribbon_gallery 项目层样式：中央示例页、设置页；功能区样式由库资源 ribbon.qss 管 */
+
+#ribbon-hero-root {
+  background-color: @md-surface-container-lowest;
+}
+
+#ribbon-hero-title {
+  color: @md-on-surface;
+  font-size: @font-heading;
+  font-weight: 600;
+}
+
+#ribbon-hero-subtitle {
+  color: @md-on-surface-variant;
+  font-size: @font-body;
+}
+
+#ribbon-card {
+  background-color: @md-surface-container-low;
+  border: 1px solid @md-outline-variant;
+  border-radius: @radius-lg;
+}
+
+#ribbon-click-count {
+  color: @md-primary;
+  font-weight: 600;
+}
+
+/* ---------- 设置页（从 qsdk_gallery 裁剪，颜色走令牌） ---------- */
+#settings-page {
+  background-color: transparent;
+}
+
+/* 设置页分类滚动区不要底座 QScrollArea 的边框和实底 */
+#ribbon-content-stack QScrollArea[pageScroll="true"] {
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+#settings-card {
+  background-color: @md-surface-container-low;
+  border: 1px solid @md-outline-variant;
+  border-radius: @radius-lg;
+}
+
+/* 主题色色块网格 */
+QGroupBox#settings-accent {
+  background-color: transparent;
+  border: 1px solid @md-outline-variant;
+  border-radius: @radius-lg;
+  margin-top: 0px;
+  padding: 26px 14px 14px 14px;
+  color: @md-on-surface;
+}
+
+QGroupBox#settings-accent::title {
+  subcontrol-origin: padding;
+  subcontrol-position: top left;
+  left: 12px;
+  top: 8px;
+  padding: 0 4px;
+  color: @md-on-surface-variant;
+  font-size: @font-caption;
+  font-weight: 600;
+}
+
+QGroupBox#settings-accent:hover {
+  border-color: @md-outline-variant;
+}
+
+QGroupBox#settings-accent:disabled {
+  color: @md-outline;
+}
+
+QPushButton#settings-accent-custom {
+  border-radius: 8px;
+  padding: 5px 12px;
+}
+
+QPushButton#settings-accent-custom:checked {
+  background-color: @md-secondary-container;
+  color: @md-on-secondary-container;
+  border: 1px solid @md-primary;
+}
+
+/* MD3 颜色选择对话框 */
+QDialog#md3-color-dialog {
+  background-color: @md-surface-container-high;
+}
+
+#md3-color-dialog QLabel {
+  background-color: transparent;
+  color: @md-on-surface;
+}
+
+#md3-color-dialog QLabel#md3-color-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+#md3-color-dialog QLabel[role="caption"] {
+  color: @md-on-surface-variant;
+  font-size: @font-caption;
+}
+
+#md3-color-dialog QLabel#md3-color-field-label {
+  color: @md-on-surface-variant;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#settings-title {
+  color: @md-on-surface;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+#settings-label {
+  color: @md-on-surface;
+  font-size: @font-body;
+}
+
+#settings-note {
+  color: @md-on-surface-variant;
+  font-size: 11px;
+}
+
+#settings-nav-pane {
+  background-color: transparent;
+}
+
+#settings-nav-heading {
+  color: @md-on-surface;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+#settings-nav-buttons {
+  background-color: @md-surface-container;
+  border: 1px solid @md-outline-variant;
+  border-radius: @radius-lg;
+}
+
+#settings-nav-buttons QToolButton {
+  color: @md-on-surface-variant;
+  background-color: transparent;
+  border: none;
+  border-radius: @radius-sm;
+  padding-left: 10px;
+  text-align: left;
+}
+
+#settings-nav-buttons QToolButton:hover {
+  background-color: @md-primary-hover;
+  color: @md-on-surface;
+}
+
+#settings-nav-buttons QToolButton:checked {
+  background-color: @md-secondary-container;
+  color: @md-on-secondary-container;
+  font-weight: 600;
+}
+
+#config-path-label,
+#override-label {
+  color: @md-on-surface-variant;
+  font-size: @font-caption;
+}

@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/translations">
+        <file alias="SARibbon_zh_CN.qm">@SARIBBON_QM_FILE@</file>
+    </qresource>
+</RCC>

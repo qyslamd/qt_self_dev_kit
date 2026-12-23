@@ -2,7 +2,7 @@
 #define QWIDGET_NEW_UI_MAINWINDOW_BASE_H_
 
 #include "qt_self_dev_kit_export.h"
-#include "shell/banner.h"
+#include "widgets/banner.h"
 
 #include <QIcon>
 #include <QMainWindow>

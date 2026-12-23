@@ -34,6 +34,8 @@ set(QT_SELF_DEV_KIT_SOURCES
     widgets/arc_gauge.h
     widgets/attitude_indicator.cpp
     widgets/attitude_indicator.h
+    widgets/banner.cpp
+    widgets/banner.h
     widgets/calendar_picker.cpp
     widgets/calendar_picker.h
     widgets/chart_widget.cpp
@@ -91,10 +93,10 @@ set(QT_SELF_DEV_KIT_SOURCES
     widgets/win10_progress.cpp
     widgets/win10_progress.h
 
-    shell/banner.cpp
-    shell/banner.h
     shell/mainwindow_base.cpp
     shell/mainwindow_base.h
+    shell/ribbon_main_window_base.cpp
+    shell/ribbon_main_window_base.h
     shell/systembutton.cpp
     shell/systembutton.h
     shell/tab_scroll_frame.cpp
@@ -196,6 +198,22 @@ set(TOUR_RESOURCES tour/tour_res.qrc)
 qt5_add_resources(TOUR_RESOURCES_CPP ${TOUR_RESOURCES})
 list(APPEND QT_SELF_DEV_KIT_SOURCES ${CORE_RESOURCES_CPP} ${TOUR_RESOURCES_CPP})
 
+# SARibbon 中文翻译：.ts 在源码树里，.qm 编到构建目录再嵌进资源。
+# 没有 LinguistTools 时跳过，资源不存在时 RibbonMainWindowBase 不装翻译器
+# 不带 CONFIG 的 find_package(Qt5LinguistTools) 认不到 local.cmake 的 Qt5_DIR；
+# 走 Qt5 组件的 LinguistTools 才跟其它 Qt 模块同一套查找路径
+find_package(Qt5 COMPONENTS LinguistTools CONFIG QUIET)
+if(Qt5LinguistTools_FOUND)
+    qt5_add_translation(RIBBON_QM_FILES resources/translations/SARibbon_zh_CN.ts)
+    set(SARIBBON_QM_FILE "${CMAKE_CURRENT_BINARY_DIR}/SARibbon_zh_CN.qm")
+    configure_file(
+        "${CMAKE_CURRENT_SOURCE_DIR}/resources/translations/i18n.qrc.in"
+        "${CMAKE_CURRENT_BINARY_DIR}/ribbon_i18n.qrc"
+        @ONLY)
+    qt5_add_resources(RIBBON_I18N_CPP "${CMAKE_CURRENT_BINARY_DIR}/ribbon_i18n.qrc")
+    list(APPEND QT_SELF_DEV_KIT_SOURCES ${RIBBON_QM_FILES} ${RIBBON_I18N_CPP})
+endif()
+
 # 日志核心：不依赖 Qt，只链 spdlog 与标准库。
 # 单独成静态库是为了让 Qt-free 单测能脱离 Qt 运行；它会被私有链进共享库，
 # spdlog 不进入 qt_self_dev_kit 的公开依赖。
@@ -231,9 +249,22 @@ target_include_directories(qt_self_dev_kit
     PUBLIC
         "${CMAKE_CURRENT_SOURCE_DIR}"
         "${CMAKE_CURRENT_SOURCE_DIR}/qt_markdown_view"
+        # SARibbon 公共头：应用可直接 include 并调用分类/面板/动作 API
+        "${CMAKE_SOURCE_DIR}/3rdparty/SARibbon-2.5.7/src/SARibbonBar"
+        "${CMAKE_SOURCE_DIR}/3rdparty/SARibbon-2.5.7/src/SARibbonBar/colorWidgets"
     PRIVATE
         "${FUNQ_SERVER_DIR}"
         "${CMAKE_CURRENT_SOURCE_DIR}/tour"
+)
+
+# 消费方按导入使用 SARibbon 符号；本库自身编译时与静态 SARibbon 一致按导出编译
+set(QT_SELF_DEV_KIT_RIBBON_PUBLIC_DEFS
+    SARIBBON_USE_3RDPARTY_FRAMELESSHELPER=1
+    SARIBBON_ENABLE_SNAP_LAYOUT=1
+)
+target_compile_definitions(qt_self_dev_kit
+    PUBLIC ${QT_SELF_DEV_KIT_RIBBON_PUBLIC_DEFS}
+    PRIVATE SA_RIBBON_BAR_MAKE_LIB SA_COLOR_WIDGETS_MAKE_LIB
 )
 
 set(_qt_self_dev_kit_private_libs
@@ -241,6 +272,7 @@ set(_qt_self_dev_kit_private_libs
     Qt5::Network
     Qt5::Test
     QWindowKit::Widgets
+    SARibbonBar
     material_color_utilities
     qlitehtml
     qlitemd::mdhtml_c
@@ -264,4 +296,8 @@ target_link_libraries(qt_self_dev_kit
 
 if(MSVC)
     target_compile_options(qt_self_dev_kit PRIVATE /W4 /WX- /EHsc)
+    # 静态 SARibbon 整库进入 DLL：所有带 dllexport 的目标文件都被链接并导出，
+    # 应用使用示例中未调到过的 SARibbon 公共 API 时也不会缺符号
+    target_link_options(qt_self_dev_kit PRIVATE
+        "/WHOLEARCHIVE:$<TARGET_FILE:SARibbonBar>")
 endif()

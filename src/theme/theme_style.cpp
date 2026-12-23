@@ -444,6 +444,14 @@ QString ApplyStyleTokens(const QString& qss, const ThemePalette& palette) {
                                             : QStringLiteral(":/resources/icons/svg/arrow_up.svg"));
     add_text("@icon-arrow-down", palette.dark ? QStringLiteral(":/resources/icons/svg/arrow_down_on_dark.svg")
                                               : QStringLiteral(":/resources/icons/svg/arrow_down.svg"));
+    // 功能区窗口按钮图标：深色主题用浅色稿，浅色主题用深色稿
+    add_text("@icon-titlebar-min", palette.dark ? QStringLiteral(":/SARibbon/image/resource/Titlebar_Min_Hover.svg")
+                                                : QStringLiteral(":/SARibbon/image/resource/Titlebar_Min.svg"));
+    add_text("@icon-titlebar-max", palette.dark ? QStringLiteral(":/SARibbon/image/resource/Titlebar_Max_Hover.svg")
+                                                : QStringLiteral(":/SARibbon/image/resource/Titlebar_Max.svg"));
+    add_text("@icon-titlebar-restore", palette.dark
+                                           ? QStringLiteral(":/SARibbon/image/resource/Titlebar_Normal_Hover.svg")
+                                           : QStringLiteral(":/SARibbon/image/resource/Titlebar_Normal.svg"));
     add_text("@space-xs", QString::number(design_tokens::kSpaceXs) + QStringLiteral("px"));
     add_text("@space-sm", QString::number(design_tokens::kSpaceSm) + QStringLiteral("px"));
     add_text("@space-md", QString::number(design_tokens::kSpaceMd) + QStringLiteral("px"));

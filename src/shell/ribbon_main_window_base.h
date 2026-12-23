@@ -1,0 +1,32 @@
+#ifndef QWIDGET_NEW_UI_SHELL_RIBBON_MAIN_WINDOW_BASE_H_
+#define QWIDGET_NEW_UI_SHELL_RIBBON_MAIN_WINDOW_BASE_H_
+
+#include "SARibbonMainWindow.h"
+#include "qt_self_dev_kit_export.h"
+
+#include <QScopedPointer>
+
+class RibbonMainWindowBasePrivate;
+
+// 第二种窗口壳：基于 SARibbon 的功能区主窗口。
+// 只负责 SARibbon 资源/翻译初始化、主题适配与刷新；分类、面板、动作和中央内容
+// 由应用层通过 ribbonBar() 和公共 SARibbon 头自行建立。不继承 MainWindowBase。
+class QT_SELF_DEV_KIT_API RibbonMainWindowBase : public SARibbonMainWindow {
+    Q_OBJECT
+public:
+    explicit RibbonMainWindowBase(QWidget* parent = nullptr,
+                                  SARibbonMainWindowStyles style = SARibbonMainWindowStyleFlag::UseRibbonMenuBar |
+                                                                   SARibbonMainWindowStyleFlag::UseRibbonFrame,
+                                  const Qt::WindowFlags flags = Qt::WindowFlags());
+    ~RibbonMainWindowBase() override;
+
+    // 按当前主题/主题色重套应用样式表与功能区专属样式。构造时自动调用；
+    // 主题、主题色、界面字体或系统深浅色变化时也会自动刷新。
+    // 应用在 qApp 上再次 setStyleSheet 后可以手动调用它以让功能区样式重新生效。
+    void ApplyRibbonAppearance();
+
+private:
+    QScopedPointer<RibbonMainWindowBasePrivate> d_ptr;
+};
+
+#endif  // QWIDGET_NEW_UI_SHELL_RIBBON_MAIN_WINDOW_BASE_H_

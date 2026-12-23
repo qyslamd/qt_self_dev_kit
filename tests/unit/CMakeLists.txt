@@ -147,6 +147,20 @@ add_unit_test(NAME markdown_outline_widget_test
     QT_MODULES Widgets
     ENV "QT_QPA_PLATFORM=offscreen")
 
+# Ribbon 窗口壳：功能区资源、主题样式展开与深浅切换刷新
+add_unit_test(NAME ribbon_shell_test
+    NO_GTEST_MAIN
+    SOURCES
+        ribbon_shell_test.cpp
+    LIBS
+        qt_self_dev_kit
+    INCLUDES
+        "${LIB_SOURCE_DIR}"
+    QT_MODULES
+        Widgets
+    ENV "QT_QPA_PLATFORM=offscreen"
+    TIMEOUT 30)
+
 # 日志核心：不链 Qt、不需要 Qt 在 PATH 上
 add_unit_test(NAME log_core_test
     SOURCES log_core_test.cpp
@@ -224,3 +238,8 @@ funq_tests_add_probe(NAME funq_demo PORT 9033 TIMEOUT 240
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_funq_demo.py")
 funq_tests_add_probe(NAME funq_close PORT 9039 TIMEOUT 40
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_close.py")
+
+# SARibbon 窗口壳示例：拉起 ribbon_gallery，用 funq 驱动页面/主题/横幅/设置页
+set(_ribbon_funq_launcher "${CMAKE_SOURCE_DIR}/tests/ui/ribbon_funq_app.py")
+funq_tests_add_probe(NAME funq_ribbon PORT 9051 TIMEOUT 90
+    LAUNCHER "${_ribbon_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_ribbon.py")

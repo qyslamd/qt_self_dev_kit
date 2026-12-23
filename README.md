@@ -2,16 +2,17 @@
 
 [![Windows CI](https://github.com/qyslamd/qt_self_dev_kit/actions/workflows/windows-ci.yml/badge.svg?branch=main)](https://github.com/qyslamd/qt_self_dev_kit/actions/workflows/windows-ci.yml)
 
-Qt 5 Widgets 自研控件与桌面框架集合，共享库产物为 `qt_self_dev_kit`（`qt_self_dev_kit.dll`），
-产品应用为 `qsdk_gallery`（`qsdk_gallery.exe`）。当前主要在 Windows + MSVC + Ninja +
-Qt 5.15.2 上验证。
+Qt 5 Widgets 自研控件与桌面框架集合，共享库产物为 `qt_self_dev_kit`（`qt_self_dev_kit.dll`）。
+当前应用示例有 `app/qsdk_gallery`（`qsdk_gallery.exe`，传统无边框窗口壳）与
+`app/ribbon_gallery`（`ribbon_gallery.exe`，SARibbon 功能区窗口壳）。当前主要在
+Windows + MSVC + Ninja + Qt 5.15.2 上验证。
 
 ## 目录
 
 | 路径 | 用途 |
 | --- | --- |
 | `src/` | 共享库源码：`config`、`logging`、`theme`、`widgets`、`shell`、`tour`、`qt_markdown_view`、`funq_embed`、`resources` |
-| `app/` | 多个 gallery 应用；当前 `app/qsdk_gallery/` 为产品应用，后续按子目录扩展 |
+| `app/` | 多个 gallery 应用；`app/qsdk_gallery/`（传统壳）与 `app/ribbon_gallery/`（Ribbon 壳） |
 | `tests/` | C++ 单元测试与 funq UI 探针 |
 | `3rdparty/` | 三方库归档、补丁；解压产物不入库 |
 | `cmake/` | CMake 模块与模板 |
@@ -78,9 +79,14 @@ QWK 主题兜底），不代表已完成适配。
 归档在 `3rdparty/`，configure 时自动解压并打补丁）。接入方式与踩坑见
 `docs/guide/qwindowkit.md`。
 
-主窗口分两层：`MainWindowBase` 管窗口框架（标题栏、标签条、侧栏、重启提示），
-`MainWindow` 只登记本应用的页面。做业务时派生基类、用 `AddPage` 换页面即可，
-见 `docs/guide/mainwindow-base.md`。
+共享库提供两种顶层窗口壳，由应用层选择：
+
+- `MainWindowBase` 管窗口框架（标题栏、标签条、侧栏、重启提示），
+  `MainWindow` 只登记本应用的页面；派生基类、用 `AddPage` 换页面即可，
+  见 `docs/guide/mainwindow-base.md`。
+- `RibbonMainWindowBase` 基于随仓库提供的 SARibbon 2.5.7（静态链接进共享库），
+  应用直接 include SARibbon 公共头并建立分类/面板/动作与中央内容；主题、样式与
+  中文翻译由库适配，见 `docs/guide/ribbon-shell.md`。
 
 首页是一排卡片：点卡片按需创建对应页面，标签上的叉可以把页面关掉（首页常驻，
 不可关闭）。
@@ -103,11 +109,28 @@ QWK 主题兜底），不代表已完成适配。
 
 详见 `docs/guide/config.md`。
 
+## SARibbon 依赖
+
+- 归档：`3rdparty/SARibbon-2.5.7.zip`，configure 时解压；
+- 补丁：`3rdparty/patches/SARibbon/0001`–`0010`（Qt5 锁定、CMake 最低版本、
+  QWindowKit in-tree target、去掉 install EXPORT、静态库符号导出、自定义主题路径、
+  静态构建跳过版本资源与上游翻译回写、关闭键 hover 白叉、Win11 snap layout）；
+- 静态链接进 `qt_self_dev_kit.dll`，应用只链接 `qt_self_dev_kit` 即可使用 SARibbon
+  公共 API；默认启用 QWindowKit 无边框集成与 Win11 snap layout；
+- `BannerBar`/`BannerHost` 与 `ShowToast` 都在 `widgets/`，两种窗口壳和示例页共用；
+- 功能区样式在库资源 `src/resources/styles/ribbon.qss`，中文翻译在
+  `src/resources/translations/SARibbon_zh_CN.ts`。
+
+接入细节与已知边界见 `docs/guide/ribbon-shell.md`。
+
 ## 测试
 
 ```bat
 :: 单元测试 + 内嵌 funq 的 UI 测试（funq_smoke / funq_guide / funq_toolbox / funq_toast 等）
 ctest --test-dir build/msvc2019-ninja-x86-relwithdebinfo --output-on-failure
+
+:: Ribbon 窗口壳主题/资源测试与 funq 驱动的 ribbon_gallery 探针
+ctest --test-dir build/msvc2019-ninja-x86-relwithdebinfo -R "ribbon_shell_test|funq_ribbon" --output-on-failure
 
 :: 只跑 UI 冒烟
 ctest --test-dir build/msvc2019-ninja-x86-relwithdebinfo -R funq_smoke --output-on-failure

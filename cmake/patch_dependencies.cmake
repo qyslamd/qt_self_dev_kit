@@ -19,6 +19,9 @@ set(PATCH_TARGETS
     "qlitehtml=qlitehtml-180e3eb"
     # material-color-utilities：MSVC C++17 复合字面量、M_PI、optional 与窄化转换
     "material-color-utilities=material-color-utilities-e7dd2e6"
+    # SARibbon：Qt5 锁定、CMake 最低版本、QWindowKit in-tree target、去 install EXPORT、
+    # 静态链接进共享库的符号导出、自定义主题路径
+    "SARibbon=SARibbon-2.5.7"
 )
 
 if(NOT EXISTS "${PATCHES_DIR}")
