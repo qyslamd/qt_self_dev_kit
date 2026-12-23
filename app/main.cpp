@@ -3,6 +3,7 @@
 #include "config/config_cmdline.h"
 #include "config/config_manager.h"
 #include "funq_embed/funq_embed.h"
+#include "logging/logger.h"
 #include "mainwindow.h"
 #include "theme/cursor_theme_manager.h"
 #include "theme/theme_style.h"
@@ -41,6 +42,8 @@ int main(int argc, char* argv[]) {
     // 组织/应用名要在读启动配置之前设好：缩放配置的默认路径用得到它们
     QCoreApplication::setOrganizationName(QStringLiteral("qsdk_gallery"));
     QCoreApplication::setApplicationName(QStringLiteral("qsdk_gallery"));
+    // 先把 Qt 消息接入日志核心的启动期缓冲，配置迁移等早期 qWarning 不丢
+    Logger::InstallMessageHandler();
     config_cmdline::MigrateLegacyConfigIfNeeded(argc, argv);
     config_cmdline::ApplyBootUiScale(argc, argv);
 
@@ -61,6 +64,17 @@ int main(int argc, char* argv[]) {
         {QString::fromLatin1(kConfigUiScaleIndex), kConfigUiScaleIndexDefault},
     });
     config_cmdline::ApplyCommandLineOverrides();
+
+    // 日志系统必须早于样式/光标/funq/窗口初始化，配置与 --set 已就绪
+    Logger::Init();
+    Logger::Log(LogLevel::kInfo, "MAIN",
+                QStringLiteral("应用启动，版本: %1，Qt: %2")
+                    .arg(QCoreApplication::applicationVersion(), QString::fromLatin1(qVersion())));
+    Logger::Log(LogLevel::kInfo, "MAIN",
+                QStringLiteral("配置: %1；日志目录: %2").arg(config.filePath(), Logger::LogDirectory()));
+    Logger::Log(LogLevel::kInfo, "MAIN",
+                QStringLiteral("命令行: %1")
+                    .arg(QCoreApplication::arguments().join(QLatin1Char(' '))));
 
     // 自定义光标：读配置并挂全局事件过滤器（Polish/Show/CursorChange 时换肤），
     // 之后新建的控件也会被替换；析构时恢复系统光标
@@ -100,5 +114,8 @@ int main(int argc, char* argv[]) {
     MainWindow window;
     window.show();
 
-    return app.exec();
+    const int ret = app.exec();
+    Logger::Log(LogLevel::kInfo, "MAIN", QStringLiteral("应用程序退出"));
+    Logger::Shutdown();
+    return ret;
 }

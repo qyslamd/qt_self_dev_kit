@@ -154,6 +154,15 @@ add_unit_test(NAME log_core_test
     LABELS LOG
     TIMEOUT 30)
 
+# 日志 Qt 桥：Qt 消息 handler、配置热更新与 LogStore
+add_unit_test(NAME log_bridge_test
+    SOURCES log_bridge_test.cpp
+    LIBS qt_self_dev_kit
+    INCLUDES "${LIB_SOURCE_DIR}"
+    QT_MODULES Core
+    LABELS LOG
+    TIMEOUT 30)
+
 # UI 自动化测试：拉起本应用并用内嵌 funq 驱动界面，全程不碰真实鼠标。
 # 已有实例在跑时 launcher 以 77 退出，ctest 记为 SKIP。
 include("${CMAKE_SOURCE_DIR}/cmake/funq_tests.cmake")

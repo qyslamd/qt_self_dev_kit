@@ -6,6 +6,13 @@ set(QT_SELF_DEV_KIT_SOURCES
     config/config_manager.cpp
     config/config_manager.h
 
+    logging/log_store.cpp
+    logging/log_store.h
+    logging/qt_log_sink.cpp
+    logging/qt_log_sink.h
+    logging/logger.cpp
+    logging/logger.h
+
     theme/cursor_theme_manager.cpp
     theme/cursor_theme_manager.h
     theme/design_tokens.h
