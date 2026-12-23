@@ -167,3 +167,15 @@ QDialog#md3-color-dialog {
   color: @md-on-surface-variant;
   font-size: @font-caption;
 }
+
+/* ---------- 窗口材质开启（Mica / Acrylic） ---------- */
+/* 根节点透出系统材质，内容卡片换半透明玻璃底 */
+SARibbonMainWindow[backdrop="true"] #ribbon-hero-root {
+  background-color: transparent;
+}
+
+SARibbonMainWindow[backdrop="true"] #ribbon-card,
+SARibbonMainWindow[backdrop="true"] #settings-card,
+SARibbonMainWindow[backdrop="true"] #settings-nav-buttons {
+  background-color: @glass-card;
+}

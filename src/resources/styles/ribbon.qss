@@ -399,3 +399,22 @@ SARibbonSystemToolButton#SACloseWindowButton:pressed {
 SARibbonMainWindow {
   background-color: @md-surface-container-lowest;
 }
+
+/* ---------- 窗口材质开启（Mica / Acrylic） ---------- */
+/* 根节点透明透出系统材质，功能区表面改用半透明玻璃令牌 */
+SARibbonMainWindow[backdrop="true"] {
+  background-color: transparent;
+}
+SARibbonMainWindow[backdrop="true"] SARibbonBar,
+SARibbonMainWindow[backdrop="true"] SARibbonApplicationWidget,
+SARibbonMainWindow[backdrop="true"] SARibbonCategory,
+SARibbonMainWindow[backdrop="true"] SARibbonPanel {
+  background-color: @glass-panel;
+}
+SARibbonMainWindow[backdrop="true"] SARibbonToolButton {
+  background-color: transparent;
+}
+SARibbonMainWindow[backdrop="true"] SARibbonBar SARibbonTabBar::tab:selected {
+  background-color: @glass-card;
+  border-bottom-color: @glass-card;
+}

@@ -13,6 +13,9 @@ class RibbonMainWindowBasePrivate;
 // 由应用层通过 ribbonBar() 和公共 SARibbon 头自行建立。不继承 MainWindowBase。
 class QT_SELF_DEV_KIT_API RibbonMainWindowBase : public SARibbonMainWindow {
     Q_OBJECT
+    Q_PROPERTY(QString windowMaterial READ WindowMaterial)
+    Q_PROPERTY(bool backdropActive READ BackdropActive)
+    Q_PROPERTY(QString backdropEffect READ BackdropEffect)
 public:
     explicit RibbonMainWindowBase(QWidget* parent = nullptr,
                                   SARibbonMainWindowStyles style = SARibbonMainWindowStyleFlag::UseRibbonMenuBar |
@@ -25,7 +28,18 @@ public:
     // 应用在 qApp 上再次 setStyleSheet 后可以手动调用它以让功能区样式重新生效。
     void ApplyRibbonAppearance();
 
+    // 窗口材质：windowMaterial 是配置请求值（off / mica / acrylic），backdropActive 是原生材质实际生效，
+    // backdropEffect 记录当前用的是 mica / acrylic-material / dwm-blur（空表示未启用）
+    QString WindowMaterial() const;
+    bool BackdropActive() const;
+    QString BackdropEffect() const;
+
+protected:
+    void showEvent(QShowEvent* event) override;
+
 private:
+    void ApplyWindowMaterial();
+
     QScopedPointer<RibbonMainWindowBasePrivate> d_ptr;
 };
 

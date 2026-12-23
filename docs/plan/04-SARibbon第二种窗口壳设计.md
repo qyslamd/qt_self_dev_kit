@@ -45,7 +45,7 @@
 - 补丁节奏：先移植 `eph2805-new` 的 0001–0004（Qt5 锁定、CMake 最低版本、
   QWindowKit in-tree target、去掉 install EXPORT），再补导出、自定义主题、
   静态构建资源/翻译三个补丁（共 0001–0008）；另已纳入关闭键 hover 白叉
-  （0009）与 Win11 snap layout 默认开启（0010）两个行为补丁。
+  （0009）、Win11 snap layout 默认开启（0010）与暴露 QWK 代理供材质复用（0011）。
 - **应用落点**：新建独立示例 `app/ribbon_gallery`，不改 `app/qsdk_gallery` 的
   默认壳与既有行为。
 - **翻译**：引入上游 `SARibbon_zh_CN.ts`，在构建期编译为 `.qm` 并嵌入资源，
@@ -223,21 +223,21 @@ SARibbon 补丁必须提供可维护的自定义主题路径，使库能够：
 ## 9.1 实施记录（2026-12-23）
 
 - 依赖与补丁：`3rdparty/SARibbon-2.5.7.zip`；`3rdparty/patches/SARibbon/`
-  0001–0010（含静态导出、自定义主题路径、静态构建资源/翻译跳过、关闭键 hover
-  白叉与 snap layout 默认开启），解压与打补丁流程已登记；MSVC `/WHOLEARCHIVE`
-  保证 SARibbon 公共符号全部导出。
+  0001–0011（含静态导出、自定义主题路径、静态构建资源/翻译跳过、关闭键 hover
+  白叉、snap layout 默认开启与 QWK 代理暴露），解压与打补丁流程已登记；MSVC
+  `/WHOLEARCHIVE` 保证 SARibbon 公共符号全部导出。
 - 库：`src/shell/ribbon_main_window_base.*`、`src/resources/styles/ribbon.qss`、
   `src/resources/translations/SARibbon_zh_CN.ts`；顶层 CMake 在 QWindowKit 之后
   添加 SARibbon，并公开传递 include 与宏，应用只需链接 `qt_self_dev_kit`。
 - 主题：`RibbonMainWindowBase::ApplyRibbonAppearance()` 先套应用级样式表，
   再加载展开后的 `ribbon.qss`，并用 `ThemePalette` 显式设置上下文高亮、标签基线；
-  `@icon-titlebar-*` 令牌按深浅色选择窗口按钮图标。
+  `@icon-titlebar-*` 令牌按深浅色选择窗口按钮图标。窗口材质复用补丁 0011 暴露的
+  QWK 代理，支持 off/mica/acrylic 与 `dwm-blur` 回退，`backdrop=true` 时切玻璃令牌。
 - 示例与测试：新增 `app/ribbon_gallery/`（含从 `qsdk_gallery` 复制裁剪的设置页、
   复用 `widgets/banner.*` 与 `ShowToast`、接入 funq）；新增 `ribbon_shell_test`
-  与 `funq_ribbon` 探针。x86 relwithdebinfo 构建通过，原 37 项测试与新增 2 项
-  共 39 项全部通过。
-- 后续可选项：Ribbon 壳窗口材质（Mica / Acrylic）适配；设置页界面缩放/字体等
-  依赖额外启动或资源的能力。
+  与 `funq_ribbon` 探针（探针覆盖窗口材质切换）。x86 relwithdebinfo 构建通过，
+  原 37 项测试与新增 2 项共 39 项全部通过。
+- 后续可选项：设置页界面缩放/字体等依赖额外启动或资源的能力。
 
 ## 10. 实施时优先核实的风险
 

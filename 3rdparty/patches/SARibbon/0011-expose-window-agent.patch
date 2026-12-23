@@ -1,0 +1,44 @@
+diff --git a/src/SARibbonBar/SARibbonMainWindow.cpp b/src/SARibbonBar/SARibbonMainWindow.cpp
+index 70664d1..f229170 100644
+--- a/src/SARibbonBar/SARibbonMainWindow.cpp
++++ b/src/SARibbonBar/SARibbonMainWindow.cpp
+@@ -301,6 +301,15 @@ void SARibbonMainWindow::setFramelessHitTestVisible(QWidget* w, bool visible)
+ 	auto helper = d_ptr->mFramelessHelper;
+ 	helper->setHitTestVisible(const_cast< QWidget* >(w), visible);
+ }
++
++/**
++ * @brief 供宿主库复用同一代理设置窗口属性（如 Mica/Acrylic 背景材质与 dark-mode）
++ * @return QWK 窗口代理指针
++ */
++QWK::WidgetWindowAgent* SARibbonMainWindow::framelessWindowAgent() const
++{
++	return d_ptr->mFramelessHelper;
++}
+ #else
+ 
+ /**
+diff --git a/src/SARibbonBar/SARibbonMainWindow.h b/src/SARibbonBar/SARibbonMainWindow.h
+index 80a760e..c35f36b 100644
+--- a/src/SARibbonBar/SARibbonMainWindow.h
++++ b/src/SARibbonBar/SARibbonMainWindow.h
+@@ -6,6 +6,10 @@
+ 
+ #if !SARIBBON_USE_3RDPARTY_FRAMELESSHELPER
+ class SAFramelessHelper;
++#else
++namespace QWK {
++class WidgetWindowAgent;
++}
+ #endif
+ class QAction;
+ class SARibbonBar;
+@@ -83,6 +87,8 @@ public:
+ #else
+ 	// 如果ribbon中有自定义的窗口在标题栏等非点击区域加入后，想能点击，需要调用此接口告知可点击
+ 	void setFramelessHitTestVisible(QWidget* w, bool visible = true);
++	// 供宿主库复用同一代理设置窗口属性（如 Mica/Acrylic 背景材质与 dark-mode）
++	QWK::WidgetWindowAgent* framelessWindowAgent() const;
+ #endif
+ 	// 此函数仅用于控制最小最大化和关闭按钮的显示
+ 	void updateWindowFlag(Qt::WindowFlags flags);

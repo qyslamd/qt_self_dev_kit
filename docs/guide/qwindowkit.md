@@ -8,7 +8,8 @@ QWindowKit 的原生窗口代理处理，没有自写 `WM_NCHITTEST` 逻辑。
 
 SARibbon 第二种窗口壳也复用同一份 `QWindowKit::Widgets` 静态库，但无边框代理由
 `SARibbonMainWindow` 自己安装和管理，`RibbonMainWindowBase` 不再安装第二个 agent；
-详见 [ribbon-shell.md](ribbon-shell.md)。
+窗口材质通过 SARibbon 补丁暴露的 `framelessWindowAgent()` 复用该代理，详见
+[ribbon-shell.md](ribbon-shell.md)。
 
 验证过的内容：
 

@@ -48,6 +48,9 @@ QLabel* MakeCardTitle(const QString& text, QWidget* parent) {
 constexpr int kThemeSystem = 0;
 constexpr int kThemeLight = 1;
 constexpr int kThemeDark = 2;
+constexpr int kMaterialOff = 0;
+constexpr int kMaterialMica = 1;
+constexpr int kMaterialAcrylic = 2;
 
 int ThemeIndexFromSetting(const QString& setting) {
     const QString value = setting.trimmed().toLower();
@@ -68,6 +71,28 @@ QString ThemeSettingFromIndex(int index) {
         return QString::fromLatin1(kAppearanceThemeDark);
     default:
         return QString::fromLatin1(kAppearanceThemeSystem);
+    }
+}
+
+int MaterialIndexFromSetting(const QString& setting) {
+    const QString value = setting.trimmed().toLower();
+    if (value == QLatin1String(kAppearanceWindowMaterialMica)) {
+        return kMaterialMica;
+    }
+    if (value == QLatin1String(kAppearanceWindowMaterialAcrylic)) {
+        return kMaterialAcrylic;
+    }
+    return kMaterialOff;
+}
+
+QString MaterialSettingFromIndex(int index) {
+    switch (index) {
+    case kMaterialMica:
+        return QString::fromLatin1(kAppearanceWindowMaterialMica);
+    case kMaterialAcrylic:
+        return QString::fromLatin1(kAppearanceWindowMaterialAcrylic);
+    default:
+        return QString::fromLatin1(kAppearanceWindowMaterialOff);
     }
 }
 
@@ -226,6 +251,25 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     layout->addWidget(accent_grid_);
     UpdateThemeControls();
 
+    auto* material_row = new QHBoxLayout();
+    material_row->addWidget(MakeRowLabel(QStringLiteral("窗口材质"), card));
+    material_row->addStretch(1);
+    auto* material =
+        new SegmentedSwitch(QStringList{QStringLiteral("关闭"), QStringLiteral("云母"), QStringLiteral("亚克力")},
+                            QStringList{QStringLiteral(":/icons/window-material-off.svg"),
+                                        QStringLiteral(":/icons/window-material-mica.svg"),
+                                        QStringLiteral(":/icons/window-material-acrylic.svg")},
+                            card);
+    material->setObjectName(QStringLiteral("settings-window-material"));
+    material->setToolTip(
+        QStringLiteral("云母（Mica）取桌面壁纸色调，亚克力（Acrylic）更通透；Win10 或不支持时回退到模糊背景"));
+    material->setAccessibleName(QStringLiteral("窗口材质"));
+    const QString material_value = ConfigManager::instance().get<QString>(
+        QString::fromLatin1(kConfigWindowMaterial), QString::fromLatin1(kConfigWindowMaterialDefault));
+    material->SetCurrentIndex(MaterialIndexFromSetting(material_value), false);
+    material_row->addWidget(material);
+    layout->addLayout(material_row);
+
     auto* banner_anchor_row = new QHBoxLayout();
     banner_anchor_row->addWidget(MakeRowLabel(QStringLiteral("横幅位置"), card));
     banner_anchor_row->addStretch(1);
@@ -357,6 +401,7 @@ void SettingsPage::InitSignals() {
 void SettingsPage::WireAppearanceCard() {
     auto* theme = findChild<SegmentedSwitch*>(QStringLiteral("settings-theme"));
     auto* accent = findChild<AccentColorGrid*>(QStringLiteral("settings-accent"));
+    auto* material = findChild<SegmentedSwitch*>(QStringLiteral("settings-window-material"));
     auto* banner_anchor = findChild<SegmentedSwitch*>(QStringLiteral("settings-banner-anchor"));
     auto* banner_growth = findChild<SegmentedSwitch*>(QStringLiteral("settings-banner-growth"));
     auto* tooltip = findChild<QAbstractButton*>(QStringLiteral("settings-custom-tooltip"));
@@ -383,6 +428,11 @@ void SettingsPage::WireAppearanceCard() {
             return;
         }
         accent->SetCurrentHex(selected.name());
+    });
+    connect(material, &SegmentedSwitch::CurrentIndexChanged, this, [](int index) {
+        ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigWindowMaterial),
+                                               MaterialSettingFromIndex(index));
+        ConfigManager::instance().sync();
     });
     connect(banner_anchor, &SegmentedSwitch::CurrentIndexChanged, this, [](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigBannerAnchor),

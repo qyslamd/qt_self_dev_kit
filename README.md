@@ -112,9 +112,10 @@ QWK 主题兜底），不代表已完成适配。
 ## SARibbon 依赖
 
 - 归档：`3rdparty/SARibbon-2.5.7.zip`，configure 时解压；
-- 补丁：`3rdparty/patches/SARibbon/0001`–`0010`（Qt5 锁定、CMake 最低版本、
+- 补丁：`3rdparty/patches/SARibbon/0001`–`0011`（Qt5 锁定、CMake 最低版本、
   QWindowKit in-tree target、去掉 install EXPORT、静态库符号导出、自定义主题路径、
-  静态构建跳过版本资源与上游翻译回写、关闭键 hover 白叉、Win11 snap layout）；
+  静态构建跳过版本资源与上游翻译回写、关闭键 hover 白叉、Win11 snap layout、
+  暴露 QWK 窗口代理供窗口材质复用）；
 - 静态链接进 `qt_self_dev_kit.dll`，应用只链接 `qt_self_dev_kit` 即可使用 SARibbon
   公共 API；默认启用 QWindowKit 无边框集成与 Win11 snap layout；
 - `BannerBar`/`BannerHost` 与 `ShowToast` 都在 `widgets/`，两种窗口壳和示例页共用；

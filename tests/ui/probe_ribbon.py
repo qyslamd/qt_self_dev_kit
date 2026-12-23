@@ -122,6 +122,39 @@ finally:
     time.sleep(0.4)
 print("主题与主题色联动正常")
 
+# --- 4b. 窗口材质（关闭 / 云母 / 亚克力） ---------------------------------------
+material = suffix_widget("settings-window-material")
+material_orig = int(material.properties().get("currentIndex"))
+material_count = int(material.properties().get("count") or 0)
+check(material_count >= 3, "窗口材质分段选项不足: %r" % material_count)
+material_values = {0: "off", 1: "mica", 2: "acrylic"}
+try:
+    for index in (1, 2, 0):
+        material.set_property("currentIndex", index)
+        check(wait_for(lambda: int(material.properties().get("currentIndex")) == index, timeout=3.0),
+              "窗口材质分段没有切到第 %d 项" % index)
+        check(wait_for(lambda: window.properties().get("windowMaterial") == material_values[index], timeout=3.0),
+              "窗口材质配置没有跟随: %r != %r"
+              % (window.properties().get("windowMaterial"), material_values[index]))
+        if os.name == "nt":
+            should_be_active = index != 0
+            check(wait_for(lambda: bool(window.properties().get("backdropActive")) == should_be_active, timeout=5.0),
+                  "切换窗口材质到 %s 后原生材质状态不对: active=%r effect=%r"
+                  % (material_values[index], window.properties().get("backdropActive"),
+                     window.properties().get("backdropEffect")))
+            if index == 1:
+                check(window.properties().get("backdropEffect") in ("mica", "dwm-blur"),
+                      "云母模式实际材质不对: %r" % window.properties().get("backdropEffect"))
+            elif index == 2:
+                check(window.properties().get("backdropEffect") in ("acrylic-material", "dwm-blur"),
+                      "亚克力模式实际材质不对: %r" % window.properties().get("backdropEffect"))
+finally:
+    material.set_property("currentIndex", material_orig)
+    check(wait_for(lambda: window.properties().get("windowMaterial") == material_values.get(material_orig, "off"),
+                   timeout=4.0), "恢复窗口材质失败")
+    time.sleep(0.3)
+print("窗口材质切换正常")
+
 # --- 5. 横幅位置与增长方向 -------------------------------------------------
 host = suffix_widget("banner-host")
 content_stack = suffix_widget("ribbon-content-stack")

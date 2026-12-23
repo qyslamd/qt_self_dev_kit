@@ -51,7 +51,7 @@ target_link_libraries(my_app PRIVATE qt_self_dev_kit)
 | 项 | 位置 / 说明 |
 | --- | --- |
 | 归档 | `3rdparty/SARibbon-2.5.7.zip`（解压到 `3rdparty/SARibbon-2.5.7/`） |
-| 补丁 | `3rdparty/patches/SARibbon/0001`–`0010`，由 `cmake/patch_dependencies.cmake` 按序应用 |
+| 补丁 | `3rdparty/patches/SARibbon/0001`–`0011`，由 `cmake/patch_dependencies.cmake` 按序应用 |
 | CMake 顺序 | 顶层 `CMakeLists.txt` 在 `QWindowKit::Widgets` 创建之后 `add_subdirectory(SARibbon-2.5.7)` |
 | 链接 | MSVC 下加 `/WHOLEARCHIVE:$<TARGET_FILE:SARibbonBar>`，保证所有带导出标记的 SARibbon 目标文件都进入 DLL |
 | 构建配置 | `SARIBBON_BUILD_STATIC_LIBS=ON`、`SARIBBON_BUILD_EXAMPLES=OFF`、`SARIBBON_INSTALL_IN_CURRENT_DIR=OFF`、`SARIBBON_ENABLE_SNAPLAYOUT=ON`、`SARIBBON_USE_FRAMELESS_LIB=ON` |
@@ -82,6 +82,9 @@ target_link_libraries(my_app PRIVATE qt_self_dev_kit)
    图标路径存到 `normalIconPath`/`hoverIconPath` 属性由宿主主题替换。
 10. `0010-enable-snap-layout.patch`：默认开启 `SARIBBON_ENABLE_SNAPLAYOUT`，
     Windows 11 系统按钮的 snap layout 走 QWK 原生路径。
+11. `0011-expose-window-agent.patch`：在 `SARIBBON_USE_3RDPARTY_FRAMELESSHELPER`
+    分支暴露 `framelessWindowAgent()`，让 `RibbonMainWindowBase` 复用 SARibbon 已安装的
+    QWK 代理设置 Mica/Acrylic 与 dark-mode，不重复创建代理。
 
 ## 主题适配
 
@@ -102,6 +105,11 @@ target_link_libraries(my_app PRIVATE qt_self_dev_kit)
 - 配置 `appearance/theme`、`appearance/accent`、`appearance/ui_font` 或系统
   深浅色变化时自动刷新；应用若在 `qApp` 上重新 `setStyleSheet()`，可以再调用
   `ApplyRibbonAppearance()` 让功能区样式重新生效。
+- 窗口材质（`appearance/window_material`：off / mica / acrylic）由
+  `RibbonMainWindowBase::ApplyWindowMaterial()` 复用 `framelessWindowAgent()`
+  设置 QWK 背景属性与 `dark-mode`，失败时回退 `dwm-blur`；`backdropActive` /
+  `backdropEffect` / `windowMaterial` 作为只读属性供 funq 断言。窗口属性
+  `backdrop=true` 时 `ribbon.qss` 与示例 `app.qss` 切到 `@glass-*` 令牌。
 
 ## 资源与翻译
 
@@ -118,16 +126,16 @@ target_link_libraries(my_app PRIVATE qt_self_dev_kit)
 
 - 功能区建立外观/功能区/视图/示例分类，包含主题、主题色、功能区样式和页面切换；
 - 中央内容用 `QStackedWidget` 在示例页与设置页间切换；设置页从 `qsdk_gallery`
-  复制裁剪，保留主题、主题色、横幅位置/增长、自绘提示气泡、自定义鼠标指针与
-  窗口大小（去掉标签条/材质/缩放/字体/调试服务/日志等 Ribbon 壳不适用的项）；
+  复制裁剪，保留主题、主题色、窗口材质、横幅位置/增长、自绘提示气泡、自定义
+  鼠标指针与窗口大小（去掉标签条/缩放/字体/调试服务/日志等 Ribbon 壳不适用的项）；
 - `BannerBar`/`BannerHost` 已移到 `src/widgets/banner.*`（默认样式在底座
   `container.qss`），Ribbon 示例把它放在中央内容里并支持横幅位置/增长配置；
 - 点击、主题切换与横幅按钮通过 `widgets/toast.h` 的 `ShowToast()` 弹出提示。
 
 `ribbon_gallery` 接入了内嵌 funq 服务端（同 `QSDK_FUNQ` / `QSDK_FUNQ_PORT`），
 支持 `--config` 与 `--set`；`tests/ui/ribbon_funq_app.py` 负责拉起隔离配置的实例，
-`tests/ui/probe_ribbon.py` 用 funq 验证功能区、横幅/Toast、设置页、主题主题色与
-横幅锚点/增长。
+`tests/ui/probe_ribbon.py` 用 funq 验证功能区、横幅/Toast、设置页、主题主题色、
+窗口材质与横幅锚点/增长。
 
 ## 验证
 
@@ -139,14 +147,14 @@ ctest --test-dir build\msvc2019-ninja-x86-relwithdebinfo --output-on-failure
 
 - `ribbon_shell_test`：验证功能区存在、主题样式无未展开 token、深浅切换会刷新样式。
 - `funq_ribbon`：通过内嵌 funq 驱动 `ribbon_gallery` 的示例页、Banner/Toast、
-  设置页分类、主题/主题色、横幅位置与增长方向。
+  设置页分类、主题/主题色、窗口材质（云母/亚克力/关闭）、横幅位置与增长方向。
 - 现有 `qsdk_gallery` 与原功能测试保持通过（共 39 项）。
 
 ## 已知边界
 
 - 不支持在同一个窗口实例里运行时切换两种壳；需要两种布局时由应用层分别实现
   窗口类并选择创建哪一个。
-- Ribbon 壳暂未接入窗口材质（Mica / Acrylic）配置；QWK 窗口代理由
-  `SARibbonMainWindow` 自己安装，库不再重复安装第二个 agent。
+- 窗口材质复用 `SARibbonMainWindow` 自己安装的 QWK 代理（已通过补丁 0011
+  暴露），库不再重复安装第二个 agent；不支持材质的系统会回退 `dwm-blur`。
 - Ribbon 设置页暂不包含界面缩放、界面字体、调试服务与日志项；字号/字体仍可
   通过 `--set` 或配置文件调整。
