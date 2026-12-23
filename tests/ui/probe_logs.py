@@ -109,6 +109,8 @@ time.sleep(0.3)
 
 for name in ("settings-log-level", "settings-log-dir", "settings-log-open-dir",
              "settings-log-open-panel", "settings-log-redact-status",
+             "settings-log-test-debug", "settings-log-test-info", "settings-log-test-warn",
+             "settings-log-test-error", "settings-log-test-fatal",
              "settingsLogFmtTime", "settingsLogFmtLevel", "settingsLogFmtThread",
              "settingsLogFmtModule", "settingsLogFmtSource", "settingsLogFmtFunc",
              "settingsLogFmtMessage", "settings-log-format-reset",
@@ -156,10 +158,20 @@ finally:
     level_combo.set_property("currentIndex", original_level)
     time.sleep(0.2)
 
-# 打开日志面板按钮
+# 打开日志面板按钮；先点几个等级示例日志，确认能进入日志列表
+for name in ("settings-log-test-info", "settings-log-test-warn",
+             "settings-log-test-error", "settings-log-test-fatal"):
+    by_name(name).click()
+    time.sleep(0.1)
 by_name("settings-log-open-panel").click()
 check(wait_for(lambda: "日志" in funq_common.main_tabs(client).tab_texts(), timeout=3.0),
       "点击打开日志面板后没有出现日志页")
+time.sleep(0.4)
+search = by_name("log-search-edit")
+search.set_property("text", "示例日志")
+check(wait_for(lambda: count_entries() > 0, timeout=3.0),
+      "等级示例日志没有进入日志面板: %r" % count_entries())
+search.set_property("text", "")
 print("设置页日志格式编辑器正常")
 
 print("LOGS OK")

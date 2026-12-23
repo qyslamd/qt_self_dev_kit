@@ -159,6 +159,6 @@ QWK 原生材质铺在窗口背后；样式表只要不画不透明底色，材�
 ## 换图标/改主题
 
 - 图标在 `src/resources/window-bar/`，登记在 `src/resources/core.qrc`；
-- 主题样式在 `src/resources/styles/base/`（基础样式）与 `app/resources/styles/app.qss`（产品样式），
+- 主题样式在 `src/resources/styles/base/`（基础样式）与 `app/qsdk_gallery/resources/styles/app.qss`（产品样式），
   启动时由 `ApplyStyleSheet` 从 exe 旁的 `qss/` 读入并做令牌替换；
 - 新增资源记得同步 qrc 清单，AUTORCC 会自动重新生成。

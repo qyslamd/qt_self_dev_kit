@@ -6,7 +6,7 @@
 
 - `MainWindowBase`（`src/shell/mainwindow_base.h/.cpp`）：无边框窗口代理、
   标题栏、标签条、左/右侧可收起抽屉、重启提示条。
-- `MainWindow`（`app/mainwindow.h/.cpp`）：本应用只做一件事——用
+- `MainWindow`（`app/qsdk_gallery/mainwindow.h/.cpp`）：本应用只做一件事——用
   `AddPage` 登记首页、关于、设置三页。
 
 写实际业务时派生 `MainWindowBase`，把页面换成自己的即可，不用碰窗口框架。

@@ -11,7 +11,7 @@ Qt 5.15.2 上验证。
 | 路径 | 用途 |
 | --- | --- |
 | `src/` | 共享库源码：`config`、`logging`、`theme`、`widgets`、`shell`、`tour`、`qt_markdown_view`、`funq_embed`、`resources` |
-| `app/` | 产品应用：入口、窗口、页面、`config`、`theme`、`util`、`resources` |
+| `app/` | 多个 gallery 应用；当前 `app/qsdk_gallery/` 为产品应用，后续按子目录扩展 |
 | `tests/` | C++ 单元测试与 funq UI 探针 |
 | `3rdparty/` | 三方库归档、补丁；解压产物不入库 |
 | `cmake/` | CMake 模块与模板 |

@@ -5,7 +5,7 @@
 配置框架移植自 eph205 的 `src/core/config`：`QSettings(INI)` 后端 + 注册默认值 +
 命令行一次性覆盖 + 变更信号。设置页把常用的几项做成了 UI，写入同一份配置。
 共享库只提供 `ConfigManager`、默认值注册与 override 能力；`--config`、`--set`、
-启动缩放和环境变量由 `app/config/` 处理。
+启动缩放和环境变量由 `app/qsdk_gallery/config/` 处理。
 
 验证过的内容：
 
@@ -18,7 +18,7 @@
 ## 配置项
 
 核心键定义在 `src/config/config_defs.h`；页面专属键（`docs/reader/*`）和应用启动键
-（`ui/scale_index`）定义在 `app/config/app_config_defs.h`，由 app 在启动时注册默认值：
+（`ui/scale_index`）定义在 `app/qsdk_gallery/config/app_config_defs.h`，由 app 在启动时注册默认值：
 
 | 键 | 默认值 | 说明 |
 | --- | --- | --- |
@@ -117,7 +117,7 @@ PICK 模式与日志级别/格式/脱敏是运行期即时生效。日志系统�
 
 ## 重启提示（与 eph205 一致）
 
-改动 `app/config/app_config_defs.h` 里 `kConfigRestartRequiredKeys` 的任一键后，内容区顶部浮出提示条（排在调试
+改动 `app/qsdk_gallery/config/app_config_defs.h` 里 `kConfigRestartRequiredKeys` 的任一键后，内容区顶部浮出提示条（排在调试
 提示之下）：
 
 - 文案「有设置需要重启才能生效」
@@ -143,7 +143,7 @@ objectName（`settingsRowBadge` / `restartHintBar` / `restartNowButton` /
 - 两层都只有一份文件，深浅主题的差异全部由 MD3 角色令牌表达（`@md-primary*`、
   `@md-surface*`、`@md-on-surface*`、`@md-outline*` 等），由 `theme_style.cpp`
   按主题替换；旧 `@accent-*` / `@base-*` 等只作为兼容别名保留。基础样式源文件在
-  `src/resources/styles/base/`，产品样式在 `app/resources/styles/app.qss`，POST_BUILD
+  `src/resources/styles/base/`，产品样式在 `app/qsdk_gallery/resources/styles/app.qss`，POST_BUILD
   分别拷到 exe 旁的 `qss/base/` 与 `qss/app.qss`
 - **只改 QSS 不会触发拷贝**：拷贝挂在 exe 的 POST_BUILD 上，没有源码改动时
   `build.bat` 只会输出 "ninja: no work to do"，跑的仍是旧样式。要么动一下

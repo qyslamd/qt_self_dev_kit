@@ -2,7 +2,7 @@ include("${CMAKE_SOURCE_DIR}/cmake/test_helpers.cmake")
 
 # C++ 单元测试源码；UI 自动化探针脚本放在 tests/ui，重复运行脚本在 tests/scripts。
 
-set(APP_SOURCE_DIR "${CMAKE_SOURCE_DIR}/app")
+set(APP_SOURCE_DIR "${CMAKE_SOURCE_DIR}/app/qsdk_gallery")
 set(LIB_SOURCE_DIR "${CMAKE_SOURCE_DIR}/src")
 
 # 引导几何：纯函数，只依赖 Qt Core 的矩形类型

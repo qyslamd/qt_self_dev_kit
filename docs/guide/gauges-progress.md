@@ -7,7 +7,7 @@
 - 仪表盘族：`GaugeBase`、`ArcGauge`、`RingGauge`、`HalfGauge`、`NeedleGauge`、`AttitudeIndicator`
 - 进度条族：`ProgressBase`、`CircleProgress`、`DotCircleProgress`、`HourglassProgress`、`WaterProgress`、`Win10Progress`
 
-默认配色全部改为跟随本仓主题令牌（`theme_style::CurrentThemePalette()`），亮色/暗色主题与主题色切换后即时重绘，不需要重启。演示入口是首页的「仪表盘」卡片（`app/pages/gauges/gauges_page.*`），底部「忙碌态」开关会把进度条族切到不确定进度。
+默认配色全部改为跟随本仓主题令牌（`theme_style::CurrentThemePalette()`），亮色/暗色主题与主题色切换后即时重绘，不需要重启。演示入口是首页的「仪表盘」卡片（`app/qsdk_gallery/pages/gauges/gauges_page.*`），底部「忙碌态」开关会把进度条族切到不确定进度。
 
 两个卡片右侧各有一列可滚动属性面板：`gauges-inspector` 编辑仪表盘族，`gauges-progress-inspector` 编辑进度条族。顶部下拉切换当前编辑的控件，下面按「基础与动画 / 控件专属 / 配色」分组开放数值、量程刻度、几何尺寸、样式枚举、文字、动画与颜色；配色按钮点击打开取色器，"恢复主题色" 会清空颜色覆盖并重新跟随主题。顶部仪表盘面板的预设下拉选择 Default 同样会清空颜色覆盖。
 

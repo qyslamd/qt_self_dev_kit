@@ -5,9 +5,9 @@
 exe 的图标、版本信息、应用清单都由一个生成出来的 `app.rc` 携带：
 
 - 模板：`cmake/template/app.rc.in`
-- 生成位置：构建目录 `app/app.rc`（`configure_file`，`@ONLY`）
-- 资源源文件：`app/resources/icons/app_icon.ico`、
-  `app/resources/app.manifest`
+- 生成位置：构建目录 `app/qsdk_gallery/app.rc`（`configure_file`，`@ONLY`）
+- 资源源文件：`app/qsdk_gallery/resources/icons/app_icon.ico`、
+  `app/qsdk_gallery/resources/app.manifest`
 
 验证过的内容（x64 Debug）：
 

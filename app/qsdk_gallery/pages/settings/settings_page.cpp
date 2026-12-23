@@ -49,6 +49,21 @@ const LogFormatDef kLogFormatDefs[] = {
     {"settingsLogFmtMessage", kConfigLogFmtMessage, kConfigLogFmtDefaultMessage},
 };
 
+struct LogSampleDef {
+    const char* label;
+    const char* object_name;
+    LogLevel level;
+    const char* message;
+};
+
+const LogSampleDef kLogSampleDefs[] = {
+    {"Debug", "settings-log-test-debug", LogLevel::kDebug, "这是一条 Debug 示例日志：仅排查时使用"},
+    {"Info", "settings-log-test-info", LogLevel::kInfo, "这是一条 Info 示例日志：常规信息记录"},
+    {"Warn", "settings-log-test-warn", LogLevel::kWarn, "这是一条 Warn 示例日志：需要注意但未失败"},
+    {"Error", "settings-log-test-error", LogLevel::kError, "这是一条 Error 示例日志：操作失败"},
+    {"Fatal", "settings-log-test-fatal", LogLevel::kFatal, "这是一条 Fatal 示例日志：严重错误（仅演示，不会退出）"},
+};
+
 QLabel* MakeNote(const QString& text, QWidget* parent) {
     auto* label = new QLabel(text, parent);
     label->setObjectName(QStringLiteral("settings-note"));
@@ -663,6 +678,21 @@ QWidget* SettingsPage::BuildLogCard() {
     redact_note->setObjectName(QStringLiteral("settings-log-redact-status"));
     basic_layout->addWidget(redact_note);
 
+    auto* sample_row = new QHBoxLayout();
+    sample_row->addWidget(MakeRowLabel(QStringLiteral("等级示例日志"), basic_card));
+    sample_row->addStretch(1);
+    for (const LogSampleDef& def : kLogSampleDefs) {
+        auto* button = new QToolButton(basic_card);
+        button->setObjectName(QString::fromLatin1(def.object_name));
+        button->setText(QString::fromLatin1(def.label));
+        button->setToolTip(QStringLiteral("输出一条 %1 级别示例日志到日志面板；受当前日志级别过滤")
+                               .arg(QString::fromLatin1(def.label)));
+        button->setCursor(Qt::PointingHandCursor);
+        sample_row->addWidget(button);
+    }
+    basic_layout->addLayout(sample_row);
+    basic_layout->addWidget(MakeNote(QStringLiteral("示例日志用于观察日志面板的等级配色；Debug 需先将日志级别切到 Debug。"), basic_card));
+
     root_layout->addWidget(basic_card);
 
     // ---------- 日志格式 ----------
@@ -939,6 +969,17 @@ void SettingsPage::WireLogCard() {
                 main_window->ShowLogsPage();
             }
         });
+    }
+
+    for (const LogSampleDef& def : kLogSampleDefs) {
+        auto* button = findChild<QAbstractButton*>(QString::fromLatin1(def.object_name));
+        if (button != nullptr) {
+            const LogLevel level = def.level;
+            const char* message = def.message;
+            connect(button, &QAbstractButton::clicked, this, [level, message]() {
+                Logger::Log(level, "DEMO", QString::fromUtf8(message));
+            });
+        }
     }
 
     for (const LogFormatDef& def : kLogFormatDefs) {

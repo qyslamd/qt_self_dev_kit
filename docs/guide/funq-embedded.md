@@ -42,7 +42,7 @@ funq 的服务端直接编进 `qsdk_gallery.exe`，测试通过 TCP 连上后用
    `QWIDGET_FUNQ_PORT`），只监听 127.0.0.1，默认关闭。
 4. 通用测试基础设施：
    - `src/funq_embed`：内嵌服务端；
-   - `app/funq_demo`：应用内一键演示用的 `Runner` 与 `Hud`（命名空间 `funq_demo`）；
+   - `app/qsdk_gallery/funq_demo`：应用内一键演示用的 `Runner` 与 `Hud`（命名空间 `funq_demo`）；
    - `tests/ui/funq_kit`：Python 通用辅助包（连接、`wait_for`、
      `scroll_into_view`、下拉选择）与通用 launcher（`launcher.py`）；
    - `cmake/funq_tests.cmake`：构建期集成（`funq_tests_add_probe` 注册 ctest、
@@ -211,9 +211,9 @@ client.widget(alias="tetris_start_button").click()
 | 部件 | 位置 | 职责 |
 | --- | --- | --- |
 | `funq_embed::Server` | `src/funq_embed` | 内嵌服务端与连接信号 |
-| `funq_demo::Runner` | `app/funq_demo/demo_runner.*` | 演示脚本进程：启动、流式输出、超时收尾 |
-| `funq_demo::Hud` | `app/funq_demo/demo_hud.*` | 顶层浮层：进度、输出、状态，暴露 `reportStatus` 槽 |
-| `FunqDemoPanel` | `app/pages/settings/funq_demo_panel.*` | 应用薄配置：拼 `Spec`（解释器、脚本、端口、节奏）并调用 `Hud::Run` |
+| `funq_demo::Runner` | `app/qsdk_gallery/funq_demo/demo_runner.*` | 演示脚本进程：启动、流式输出、超时收尾 |
+| `funq_demo::Hud` | `app/qsdk_gallery/funq_demo/demo_hud.*` | 顶层浮层：进度、输出、状态，暴露 `reportStatus` 槽 |
+| `FunqDemoPanel` | `app/qsdk_gallery/pages/settings/funq_demo_panel.*` | 应用薄配置：拼 `Spec`（解释器、脚本、端口、节奏）并调用 `Hud::Run` |
 
 两个约束值得知道：
 
@@ -296,7 +296,7 @@ WIDGET: `MainWindow::central-area::...::settings-custom-tooltip` (pos: 12, 18)
     ...
 ```
 
-输出同时写入 `stdout` 和 `qInfo()`。Windows 下 `app/CMakeLists.txt` 的
+输出同时写入 `stdout` 和 `qInfo()`。Windows 下 `app/qsdk_gallery/CMakeLists.txt` 的
 `qsdk_gallery` 不再使用 `WIN32` 子系统，而是控制台程序，启动后会带一个
 命令行窗口，拾取结果可以直接在窗口里看到；关闭主窗口时命令行一起退出。
 

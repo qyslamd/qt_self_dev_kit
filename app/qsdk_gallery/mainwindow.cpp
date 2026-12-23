@@ -4,6 +4,7 @@
 #include "config/app_env.h"
 #include "config/config_manager.h"
 #include "funq_embed/funq_embed.h"
+#include "logging/logger.h"
 #include "logging/log_panel.h"
 #include "pages/about/about_page.h"
 #include "pages/controls/controls_page.h"
@@ -171,6 +172,7 @@ void MainWindow::InitHomePage() {
     for (const PageSpec& spec : specs_) {
         entries.append(HomePageEntry{spec.id, spec.title, spec.description, spec.icon});
     }
+    Logger::Log(LogLevel::kDebug, "UI", QStringLiteral("主页注册卡片: %1 个").arg(entries.size()));
     auto* home = new HomePage(entries, this);
     AddPage(QStringLiteral("首页"), home, QIcon(QStringLiteral(":/icons/home.svg")));
     // 用 lambda 转一层：OpenPage 有 QString 和 QVariant 两个重载，直接取函数指针会歧义
@@ -188,6 +190,9 @@ void MainWindow::InitHomePage() {
         if (page != nullptr && page->objectName() == QLatin1String("guide-page") && tour_controller_ != nullptr) {
             tour_controller_->stop();
         }
+        Logger::Log(LogLevel::kInfo, "UI",
+                    QStringLiteral("关闭页面: %1")
+                        .arg(page != nullptr ? page->objectName() : QStringLiteral("(null)")));
     });
 }
 
@@ -197,6 +202,8 @@ void MainWindow::InitSignals() {
     connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
         for (const char* item : kConfigRestartRequiredKeys) {
             if (key == QLatin1String(item)) {
+                Logger::Log(LogLevel::kWarn, "CONFIG",
+                            QStringLiteral("修改了需要重启的配置项: %1").arg(key));
                 ShowRestartBar();
                 return;
             }
@@ -294,6 +301,7 @@ QVariant MainWindow::OpenPage(const QVariant& id) {
             return QVariant(true);
         }
     }
+    Logger::Log(LogLevel::kWarn, "UI", QStringLiteral("请求的页面不存在: %1").arg(key));
     return QVariant(false);
 }
 
@@ -348,6 +356,8 @@ void MainWindow::OpenPage(const QString& id) {
         for (int i = 0; i < PageCount(); ++i) {
             if (PageAt(i) == opened) {
                 SetCurrentPage(i);
+                Logger::Log(LogLevel::kDebug, "UI",
+                            QStringLiteral("切换到已打开页面: %1").arg(id));
                 return;
             }
         }
@@ -360,11 +370,15 @@ void MainWindow::OpenPage(const QString& id) {
         }
         QWidget* page = spec.create();
         if (page == nullptr) {
+            Logger::Log(LogLevel::kError, "UI",
+                        QStringLiteral("页面创建失败: %1").arg(spec.title));
             return;
         }
         AddPage(spec.title, page, spec.icon, spec.wrap_scroll);
         open_pages_.insert(id, page);
         SetCurrentPage(PageCount() - 1);
+        Logger::Log(LogLevel::kInfo, "UI", QStringLiteral("打开页面: %1").arg(spec.title));
         return;
     }
+    Logger::Log(LogLevel::kWarn, "UI", QStringLiteral("请求的页面不存在: %1").arg(id));
 }

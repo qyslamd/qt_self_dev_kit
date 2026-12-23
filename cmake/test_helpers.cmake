@@ -54,8 +54,8 @@ set(TEST_DEFAULT_TIMEOUT 10 CACHE STRING "单元测试默认超时（秒）")
 #
 # 例：
 #   add_unit_test(NAME tetris_model_test
-#       SOURCES tetris_model_test.cpp ${CMAKE_SOURCE_DIR}/app/pages/tetris/tetris_model.cpp
-#       INCLUDES ${CMAKE_SOURCE_DIR}/app)
+#       SOURCES tetris_model_test.cpp ${CMAKE_SOURCE_DIR}/app/qsdk_gallery/pages/tetris/tetris_model.cpp
+#       INCLUDES ${CMAKE_SOURCE_DIR}/app/qsdk_gallery)
 macro(add_unit_test)
     cmake_parse_arguments(ETEST "NO_GTEST_MAIN" "NAME;TIMEOUT"
         "SOURCES;LIBS;INCLUDES;QT_MODULES;LABELS;ENV" ${ARGN})

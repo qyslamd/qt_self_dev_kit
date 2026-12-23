@@ -84,6 +84,7 @@ int main(int argc, char* argv[]) {
     InstallTourTheme();
     theme_style::RegisterStyleSheetProvider([]() { return TourStyle::styleSheet(); });
     theme_style::ApplyStyleSheet(app, theme_style::ResolveThemeSetting(), QString(), theme_style::ResolveAccentHex());
+    Logger::Log(LogLevel::kDebug, "THEME", QStringLiteral("主题与样式表已应用"));
 
     // 外部驱动点击：funq 投递鼠标事件前先显示实心圆并等显示完，保证反馈先于控件动作
     ClickFeedback::Install();
@@ -104,11 +105,14 @@ int main(int argc, char* argv[]) {
             funq_port = config.get<int>(QString::fromLatin1(kConfigFunqPort), kConfigFunqDefaultPort);
         }
         funq_embed::Server::Instance().Start(funq_port);
+        Logger::Log(LogLevel::kWarn, "FUNQ",
+                    QStringLiteral("内嵌 funq 调试服务已开启: 127.0.0.1:%1（仅限测试/调试环境）").arg(funq_port));
     }
 
     // 控件拾取模式：配置开启时随程序启动，运行中可在设置页切换
     if (config.get<bool>(QString::fromLatin1(kConfigPickEnabled), kConfigPickDefaultEnabled)) {
         funq_embed::PickMode::Instance().Start();
+        Logger::Log(LogLevel::kWarn, "FUNQ", QStringLiteral("控件拾取模式（PICK）已开启"));
     }
 
     MainWindow window;

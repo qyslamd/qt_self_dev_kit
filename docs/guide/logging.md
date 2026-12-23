@@ -45,7 +45,7 @@ run_qsdk_gallery.bat --set log/dir=logs/custom
 
 ## 启动与关闭顺序
 
-1. `app/main.cpp` 设好 organization/applicationName 后先调用
+1. `app/qsdk_gallery/main.cpp` 设好 organization/applicationName 后先调用
    `Logger::InstallMessageHandler()`，让配置迁移等早期 Qt 警告进入启动缓冲；
 2. `QApplication`、`ConfigManager` 与 `--set` 覆盖就绪后调用 `Logger::Init()`，随后记录
    版本、Qt 版本、配置文件/日志目录与命令行（经脱敏）；
@@ -73,5 +73,8 @@ run_qsdk_gallery.bat --set log/dir=logs/custom
   Error/Fatal 用 `md3.error`（Fatal 加粗），颜色取自主题令牌，深浅主题即时跟随；
 - 设置页控件 objectName：`settings-log-level`、`settingsLogFmtTime` … `settingsLogFmtMessage`、
   `settings-log-format-reset`、`settingsLogKeepDays`、`settingsLogMaxSize`、
-  `settingsLogMaxCount`；
+  `settingsLogMaxCount`；「等级示例日志」五个按钮 `settings-log-test-debug/info/warn/error/fatal`
+  可一键输出五档示例日志，方便肉眼核对等级配色（Debug 需先把日志级别切到 Debug）；
+- 关键路径日志：启动/退出、页面打开与关闭、funq 服务/拾取开启、修改需重启配置、
+  页面不存在/创建失败等，方便从日志面板追问界面行为；
 - 面板/设置页的 UI 探针见 `tests/ui/probe_logs.py`。

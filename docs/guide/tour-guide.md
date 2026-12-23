@@ -14,7 +14,7 @@
 
 本仓的「引导演示」标签页直接放库自带的 `TourHomePage`（embedded 模式）：
 主题卡片页面本身就是页面栈里的一页，点击卡片后在真实应用界面上开始演示。
-不再做示例靶控件；主题定义在 `app/pages/guide/tour_topics.*`，步骤目标按
+不再做示例靶控件；主题定义在 `app/qsdk_gallery/pages/guide/tour_topics.*`，步骤目标按
 “页面 id + objectName”在进入步骤时动态解析，配合本仓懒创建的页面。
 
 ## 结构
@@ -36,8 +36,8 @@ src/tour/
   resources/styles/tour_default.qss
   tour_highlight_* / tour_target_resolver.* / tour_widget_resolver.* /
   tour_overlay_presenter.* / tour_bridge.*   外部高亮桥（见下）
-app/pages/guide/tour_topics.*  本仓真实界面的引导主题（目标运行时解析）
-app/theme/tour_theme_bridge.*  把本仓 theme_style 接到 tour
+app/qsdk_gallery/pages/guide/tour_topics.*  本仓真实界面的引导主题（目标运行时解析）
+app/qsdk_gallery/theme/tour_theme_bridge.*  把本仓 theme_style 接到 tour
 tests/unit/tour_geometry_test.cpp   几何单测
 ```
 
@@ -48,7 +48,7 @@ tour 库不直接 include 应用的 `theme_style`，而是留两个钩子：
 - `TourStyle::setTokenReplacer`：替换 `tour_default.qss` 里的令牌
 - `SetTourColorProvider`：给自绘的遮罩底、气泡底、高亮 accent 取色
 
-应用的 `app/theme/tour_theme_bridge.cpp` 在启动时把二者接到
+应用的 `app/qsdk_gallery/theme/tour_theme_bridge.cpp` 在启动时把二者接到
 `theme_style::ApplyStyleTokens` / `CurrentThemePalette()`，同时用
 `theme_style::RegisterStyleSheetProvider` 把 `TourStyle::styleSheet()` 并入
 应用样式表流水线。这样：
