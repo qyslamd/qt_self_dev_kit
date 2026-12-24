@@ -1,7 +1,7 @@
 # QComboBox 的 Material Design 3 差距与设计
 
 日期：2026-12-24　状态：已实施（2026-12-24）
-参考：`material-3` skill（`C:\Users\slamdd\.agents\skills\material-3`）、当前 `input.qss`、`NoShadowQComboBox`、`Md3Button` / `SegmentedSwitch` / `QuickSwitch` 的自绘实现
+参考：`material-3` skill（`C:\Users\slamdd\.agents\skills\material-3`）、当前 `input.qss`、`NoShadowQComboBox`、`Md3Button` / `SegmentedSwitch` / `Md3Switch` 的自绘实现
 
 ## 1. 结论摘要
 
@@ -142,7 +142,7 @@ MD3 Exposed dropdown menu 的标准形态是“Outlined Text Field + Menu”，T
 
 ### 4.6 动效与材质
 
-- MD3 Expressive 使用 spring 物理动效；Qt Widgets 没有原生 M3 motion scheme，项目已有 `Md3Button` / `QuickSwitch` 的 `QVariantAnimation + OutCurve` 约定，应沿用这个务实方案：
+- MD3 Expressive 使用 spring 物理动效；Qt Widgets 没有原生 M3 motion scheme，项目已有 `Md3Button` / `Md3Switch` 的 `QVariantAnimation + OutCurve` 约定，应沿用这个务实方案：
   - hover/focus 状态层淡入淡出：约 `kDurationFast`（120ms）；
   - 箭头旋转 180°：约 160ms `OutCubic`；
   - 菜单出现淡入：可选 140ms，不做 spring 以免在 Qt5 上引入额外依赖；
@@ -314,6 +314,6 @@ flowchart TB
 ## 8. 参考文件
 
 - 当前实现：`src/widgets/no_shadow_combobox.h/.cpp`、`src/resources/styles/base/input.qss`（144–236 行）、`src/theme/md3_palette.h`、`src/theme/theme_style.cpp`
-- 自绘控件范例：`src/widgets/md3_button.cpp`、`src/widgets/segmented_switch.cpp`、`src/widgets/quick_switch.cpp`
+- 自绘控件范例：`src/widgets/md3_button.cpp`、`src/widgets/segmented_switch.cpp`、`src/widgets/md3_switch.cpp`
 - 主题与材质约定：`docs/plan/05-应用级主题协调器设计.md`、`docs/guide/qwindowkit.md`、`docs/guide/design-tokens.md`
 - MD3 规范参考：`C:\Users\slamdd\.agents\skills\material-3\SKILL.md`、`references/component-catalog.md`（Menu、Text Field）、`references/typography-and-shape.md`、`references/color-system.md`

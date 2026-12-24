@@ -7,7 +7,7 @@
 #include "theme/cursor_theme_defs.h"
 #include "widgets/md3_color_dialog.h"
 #include "widgets/md3_combobox.h"
-#include "widgets/quick_switch.h"
+#include "widgets/md3_switch.h"
 #include "widgets/segmented_switch.h"
 
 #include <QAbstractButton>
@@ -303,7 +303,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     auto* tooltip_row = new QHBoxLayout();
     tooltip_row->addWidget(MakeRowLabel(QStringLiteral("自绘提示气泡"), card));
     tooltip_row->addStretch(1);
-    auto* tooltip = new QuickSwitch(card);
+    auto* tooltip = new Md3Switch(card);
     tooltip->setObjectName(QStringLiteral("settings-custom-tooltip"));
     tooltip->setToolTip(QStringLiteral("关掉之后回退到系统默认的提示样式"));
     tooltip->setChecked(
@@ -314,7 +314,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     auto* cursor_row = new QHBoxLayout();
     cursor_row->addWidget(MakeRowLabel(QStringLiteral("自定义鼠标指针"), card));
     cursor_row->addStretch(1);
-    auto* cursor = new QuickSwitch(card);
+    auto* cursor = new Md3Switch(card);
     cursor->setObjectName(QStringLiteral("settings-cursor-enabled"));
     cursor->setToolTip(QStringLiteral("启用 Naiwa 点阵指针；关闭后恢复系统指针"));
     cursor->setChecked(

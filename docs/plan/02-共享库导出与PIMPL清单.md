@@ -31,7 +31,7 @@ relwithdebinfo 构建通过、ctest 34/34 通过。
 
 ### 控件
 
-- 基础按钮：`HoverButton`、`Md3Button`、`QuickSwitch`、`SegmentedSwitch`、
+- 基础按钮：`HoverButton`、`Md3Button`、`Md3Switch`、`SegmentedSwitch`、
   `Md3ComboBox`
 - 进度与仪表：`ProgressBase`、`ProgressBar`、`IndeterminateProgressBar`、
   `ProgressRing`、`IndeterminateProgressRing`、`GaugeBase`、`ArcGauge`、

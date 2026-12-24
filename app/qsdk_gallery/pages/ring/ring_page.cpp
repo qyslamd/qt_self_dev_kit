@@ -4,7 +4,7 @@
 #include "pages/ring/multi_ring_menu.h"
 #include "pages/ring/radial_navigator.h"
 #include "pages/ring/radial_navigator_v1.h"
-#include "widgets/quick_switch.h"
+#include "widgets/md3_switch.h"
 
 #include <QColorDialog>
 #include <QComboBox>
@@ -114,14 +114,14 @@ QWidget* TextField(QWidget* parent, const QString& title, QLineEdit** edit) {
     return field;
 }
 
-QWidget* SwitchRow(QWidget* parent, const QString& title, QuickSwitch** toggle) {
+QWidget* SwitchRow(QWidget* parent, const QString& title, Md3Switch** toggle) {
     auto* row = new QWidget(parent);
     auto* layout = new QHBoxLayout(row);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(8);
     layout->addWidget(MakeFieldLabel(title, row));
     layout->addStretch(1);
-    *toggle = new QuickSwitch(row);
+    *toggle = new Md3Switch(row);
     layout->addWidget(*toggle);
     return row;
 }
@@ -481,7 +481,7 @@ QWidget* RingPage::BuildRadialTab() {
         duration_value->setText(QStringLiteral("%1 ms").arg(navigator->animationDuration()));
     });
 
-    QuickSwitch* animated_switch = nullptr;
+    Md3Switch* animated_switch = nullptr;
     inspector.layout->addWidget(SwitchRow(inspector.panel, QStringLiteral("展开动画 Animated"), &animated_switch));
     animated_switch->setObjectName(QStringLiteral("radial-animated-switch"));
     animated_switch->setChecked(navigator->isAnimated());
@@ -622,7 +622,7 @@ QWidget* RingPage::BuildRadialV1Tab() {
         stagger_value->setText(QStringLiteral("%1 ms").arg(navigator->staggerMs()));
     });
 
-    QuickSwitch* outside_switch = nullptr;
+    Md3Switch* outside_switch = nullptr;
     inspector.layout->addWidget(SwitchRow(inspector.panel, QStringLiteral("点击外部收起"), &outside_switch));
     outside_switch->setObjectName(QStringLiteral("radial-v1-outside-switch"));
     outside_switch->setChecked(navigator->dismissOnOutsideClick());
@@ -747,27 +747,27 @@ QWidget* RingPage::BuildBaguaTab() {
         speed_value->setText(QStringLiteral("%1 °/s").arg(qRound(wheel->RotationSpeed())));
     });
 
-    QuickSwitch* auto_switch = nullptr;
+    Md3Switch* auto_switch = nullptr;
     inspector.layout->addWidget(SwitchRow(inspector.panel, QStringLiteral("自动旋转 AutoRotate"), &auto_switch));
     auto_switch->setObjectName(QStringLiteral("bagua-auto-switch"));
     auto_switch->setChecked(wheel->AutoRotate());
     connect(auto_switch, &QAbstractButton::clicked, this, [wheel](bool checked) { wheel->SetAutoRotate(checked); });
 
-    QuickSwitch* solar_switch = nullptr;
+    Md3Switch* solar_switch = nullptr;
     inspector.layout->addWidget(SwitchRow(inspector.panel, QStringLiteral("二十四节气 SolarTerms"), &solar_switch));
     solar_switch->setObjectName(QStringLiteral("bagua-solar-switch"));
     solar_switch->setChecked(wheel->ShowSolarTerms());
     connect(solar_switch, &QAbstractButton::clicked, this,
             [wheel](bool checked) { wheel->SetShowSolarTerms(checked); });
 
-    QuickSwitch* trigram_switch = nullptr;
+    Md3Switch* trigram_switch = nullptr;
     inspector.layout->addWidget(SwitchRow(inspector.panel, QStringLiteral("八卦 Trigrams"), &trigram_switch));
     trigram_switch->setObjectName(QStringLiteral("bagua-trigram-switch"));
     trigram_switch->setChecked(wheel->ShowTrigrams());
     connect(trigram_switch, &QAbstractButton::clicked, this,
             [wheel](bool checked) { wheel->SetShowTrigrams(checked); });
 
-    QuickSwitch* earlier_switch = nullptr;
+    Md3Switch* earlier_switch = nullptr;
     inspector.layout->addWidget(SwitchRow(inspector.panel, QStringLiteral("先天八卦 EarlierHeaven"), &earlier_switch));
     earlier_switch->setObjectName(QStringLiteral("bagua-earlier-switch"));
     earlier_switch->setChecked(wheel->IsEarlierHeaven());
@@ -777,7 +777,7 @@ QWidget* RingPage::BuildBaguaTab() {
                                 : QStringLiteral("后天八卦：离南坎北、震东兑西；平移坐标中心后按扇区旋转绘制"));
     });
 
-    QuickSwitch* traditional_switch = nullptr;
+    Md3Switch* traditional_switch = nullptr;
     inspector.layout->addWidget(
         SwitchRow(inspector.panel, QStringLiteral("传统五行色 TraditionalColors"), &traditional_switch));
     traditional_switch->setObjectName(QStringLiteral("bagua-traditional-switch"));

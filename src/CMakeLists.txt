@@ -72,8 +72,8 @@ set(QT_SELF_DEV_KIT_SOURCES
     widgets/progress_bar.h
     widgets/progress_base.cpp
     widgets/progress_base.h
-    widgets/quick_switch.cpp
-    widgets/quick_switch.h
+    widgets/md3_switch.cpp
+    widgets/md3_switch.h
     widgets/realtime_plot_widget.cpp
     widgets/realtime_plot_widget.h
     widgets/ring_gauge.cpp

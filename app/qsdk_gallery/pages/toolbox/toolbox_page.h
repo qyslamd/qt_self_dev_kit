@@ -4,7 +4,7 @@
 #include <QWidget>
 
 class QLabel;
-class QuickSwitch;
+class Md3Switch;
 
 // 控件工具箱：把可复用的自绘控件集中在一页，方便对照与复制
 class ToolboxPage : public QWidget {
@@ -20,7 +20,7 @@ private:
     QWidget* MakeToastCard();
     QWidget* MakeNoteCard();
 
-    QuickSwitch* switch_ = nullptr;
+    Md3Switch* switch_ = nullptr;
     QLabel* switch_state_ = nullptr;
     QLabel* click_count_ = nullptr;
     QLabel* md3_click_count_ = nullptr;

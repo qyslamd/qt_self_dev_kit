@@ -9,7 +9,7 @@
 #include "widgets/hourglass_progress.h"
 #include "widgets/needle_gauge.h"
 #include "widgets/progress_base.h"
-#include "widgets/quick_switch.h"
+#include "widgets/md3_switch.h"
 #include "widgets/ring_gauge.h"
 #include "widgets/water_progress.h"
 #include "widgets/win10_progress.h"
@@ -202,7 +202,7 @@ QWidget* SwitchRow(QWidget* parent, const QString& title, bool checked, const QS
     layout->setSpacing(8);
     layout->addWidget(MakeFieldLabel(title, row));
     layout->addStretch(1);
-    auto* toggle = new QuickSwitch(row);
+    auto* toggle = new Md3Switch(row);
     toggle->setObjectName(object_name);
     toggle->setChecked(checked);
     layout->addWidget(toggle);
@@ -431,7 +431,7 @@ void GaugesPage::InitUi() {
 }
 
 void GaugesPage::InitSignals() {
-    auto* busy = findChild<QuickSwitch*>(QStringLiteral("gauges-busy-switch"));
+    auto* busy = findChild<Md3Switch*>(QStringLiteral("gauges-busy-switch"));
     if (busy != nullptr) {
         connect(busy, &QAbstractButton::toggled, this, &GaugesPage::OnBusyToggled);
     }
@@ -580,7 +580,7 @@ QWidget* GaugesPage::MakeProgressCard() {
     busy_row->setContentsMargins(0, 0, 0, 0);
     busy_row->setSpacing(10);
     busy_row->addWidget(MakeLabel(QStringLiteral("忙碌态"), QStringLiteral("gauges-row-label"), card));
-    auto* busy = new QuickSwitch(card);
+    auto* busy = new Md3Switch(card);
     busy->setObjectName(QStringLiteral("gauges-busy-switch"));
     busy->setToolTip(QStringLiteral("切到不确定进度：SetRange(0, 0)"));
     busy_row->addWidget(busy);

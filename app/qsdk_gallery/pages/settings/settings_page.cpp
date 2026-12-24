@@ -12,7 +12,7 @@
 #include "theme/theme_style.h"
 #include "widgets/md3_color_dialog.h"
 #include "widgets/md3_combobox.h"
-#include "widgets/quick_switch.h"
+#include "widgets/md3_switch.h"
 #include "widgets/segmented_switch.h"
 
 #include <QCheckBox>
@@ -409,7 +409,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     auto* ripple_row = new QHBoxLayout();
     ripple_row->addWidget(MakeRowLabel(QStringLiteral("标签点击涟漪"), card));
     ripple_row->addStretch(1);
-    auto* ripple = new QuickSwitch(card);
+    auto* ripple = new Md3Switch(card);
     ripple->setObjectName(QStringLiteral("settings-tab-ripple"));
     ripple->setToolTip(QStringLiteral("点击标签时从落点扩散一圈主题色波纹"));
     ripple->setChecked(
@@ -449,7 +449,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     auto* tooltip_row = new QHBoxLayout();
     tooltip_row->addWidget(MakeRowLabel(QStringLiteral("自绘提示气泡"), card));
     tooltip_row->addStretch(1);
-    auto* tooltip = new QuickSwitch(card);
+    auto* tooltip = new Md3Switch(card);
     tooltip->setObjectName(QStringLiteral("settings-custom-tooltip"));
     tooltip->setToolTip(QStringLiteral("关掉之后回退到系统默认的提示样式"));
     tooltip->setChecked(
@@ -461,7 +461,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     auto* cursor_row = new QHBoxLayout();
     cursor_row->addWidget(MakeRowLabel(QStringLiteral("自定义鼠标指针"), card));
     cursor_row->addStretch(1);
-    auto* cursor = new QuickSwitch(card);
+    auto* cursor = new Md3Switch(card);
     cursor->setObjectName(QStringLiteral("settings-cursor-enabled"));
     cursor->setToolTip(QStringLiteral("启用 Naiwa 点阵指针；关闭后恢复系统指针"));
     cursor->setChecked(
@@ -513,7 +513,7 @@ QWidget* SettingsPage::BuildDebugCard() {
     layout->addWidget(MakeCardTitle(QStringLiteral("调试服务"), card));
 
     auto* enable_row = new QHBoxLayout();
-    auto* enable = new QuickSwitch(card);
+    auto* enable = new Md3Switch(card);
     enable->setObjectName(QStringLiteral("settings-funq-enabled"));
 
     // 环境变量 QSDK_FUNQ 的优先级高于配置，而且会被"重启"原样继承。
@@ -578,7 +578,7 @@ QWidget* SettingsPage::BuildDebugCard() {
     auto* pick_row = new QHBoxLayout();
     pick_row->addWidget(MakeRowLabel(QStringLiteral("控件拾取模式（PICK）"), card));
     pick_row->addStretch(1);
-    auto* pick = new QuickSwitch(card);
+    auto* pick = new Md3Switch(card);
     pick->setObjectName(QStringLiteral("settings-pick-enabled"));
     pick->setToolTip(QStringLiteral("开启后按住 Ctrl+Shift 并左键点击控件，控件路径与属性会打印到控制台"));
     pick->setChecked(

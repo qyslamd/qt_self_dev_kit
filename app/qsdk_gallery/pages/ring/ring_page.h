@@ -13,7 +13,7 @@ class QSlider;
 class QTabWidget;
 class QTimer;
 class QToolButton;
-class QuickSwitch;
+class Md3Switch;
 
 // 环形导航页：用 QTabWidget 并排展示五种环形控件：
 // DonutMenu（默认页）、RadialNavigator、RadialNavigatorV1、MultiRingMenu 与 BaguaWheel。
@@ -57,9 +57,9 @@ private:
     QLineEdit* center_title_edit_ = nullptr;
     QLineEdit* center_subtitle_edit_ = nullptr;
 
-    QuickSwitch* edit_mode_switch_ = nullptr;
-    QuickSwitch* context_edit_switch_ = nullptr;
-    QuickSwitch* sub_ring_switch_ = nullptr;
+    Md3Switch* edit_mode_switch_ = nullptr;
+    Md3Switch* context_edit_switch_ = nullptr;
+    Md3Switch* sub_ring_switch_ = nullptr;
 
     QVector<QToolButton*> color_buttons_;
 

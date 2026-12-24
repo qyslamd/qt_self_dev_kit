@@ -2,7 +2,7 @@
 
 #include "pages/grid/tile_card.h"
 #include "pages/grid/tile_grid_widget.h"
-#include "widgets/quick_switch.h"
+#include "widgets/md3_switch.h"
 
 #include <QComboBox>
 #include <QFrame>
@@ -25,14 +25,14 @@ QLabel* MakeFieldLabel(const QString& text, QWidget* parent) {
     return label;
 }
 
-QWidget* SwitchRow(QWidget* parent, const QString& title, QuickSwitch** toggle) {
+QWidget* SwitchRow(QWidget* parent, const QString& title, Md3Switch** toggle) {
     auto* row = new QWidget(parent);
     auto* layout = new QHBoxLayout(row);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(8);
     layout->addWidget(MakeFieldLabel(title, row));
     layout->addStretch(1);
-    *toggle = new QuickSwitch(row);
+    *toggle = new Md3Switch(row);
     layout->addWidget(*toggle);
     return row;
 }
@@ -117,7 +117,7 @@ TileGridPage::TileGridPage(QWidget* parent) : QWidget(parent) {
     Inspector inspector = MakeInspector(this, QStringLiteral("tile-grid-inspector"));
     inspector.layout->addWidget(MakeSectionTitle(QStringLiteral("布局与拖拽"), inspector.panel));
 
-    QuickSwitch* auto_switch = nullptr;
+    Md3Switch* auto_switch = nullptr;
     inspector.layout->addWidget(SwitchRow(inspector.panel, QStringLiteral("自动排列 AutoLayout"), &auto_switch));
     auto_switch->setObjectName(QStringLiteral("tile-grid-auto-switch"));
     auto_switch->setChecked(canvas->AutoLayout());
@@ -126,7 +126,7 @@ TileGridPage::TileGridPage(QWidget* parent) : QWidget(parent) {
         status->setText(checked ? QStringLiteral("布局模式：自动排列") : QStringLiteral("布局模式：自由布局"));
     });
 
-    QuickSwitch* edit_switch = nullptr;
+    Md3Switch* edit_switch = nullptr;
     inspector.layout->addWidget(SwitchRow(inspector.panel, QStringLiteral("允许拖拽 EditEnabled"), &edit_switch));
     edit_switch->setObjectName(QStringLiteral("tile-grid-edit-switch"));
     edit_switch->setChecked(canvas->EditEnabled());
@@ -134,20 +134,20 @@ TileGridPage::TileGridPage(QWidget* parent) : QWidget(parent) {
 
     inspector.layout->addWidget(MakeSectionTitle(QStringLiteral("调试覆盖"), inspector.panel));
 
-    QuickSwitch* base_switch = nullptr;
+    Md3Switch* base_switch = nullptr;
     inspector.layout->addWidget(SwitchRow(inspector.panel, QStringLiteral("基础网格 BaseGrid"), &base_switch));
     base_switch->setObjectName(QStringLiteral("tile-grid-base-switch"));
     base_switch->setChecked(canvas->ShowBaseGrid());
     connect(base_switch, &QAbstractButton::clicked, this, [canvas](bool checked) { canvas->SetShowBaseGrid(checked); });
 
-    QuickSwitch* judge_switch = nullptr;
+    Md3Switch* judge_switch = nullptr;
     inspector.layout->addWidget(SwitchRow(inspector.panel, QStringLiteral("判定网格 JudgeGrid"), &judge_switch));
     judge_switch->setObjectName(QStringLiteral("tile-grid-judge-switch"));
     judge_switch->setChecked(canvas->ShowJudgeGrid());
     connect(judge_switch, &QAbstractButton::clicked, this,
             [canvas](bool checked) { canvas->SetShowJudgeGrid(checked); });
 
-    QuickSwitch* occupied_switch = nullptr;
+    Md3Switch* occupied_switch = nullptr;
     inspector.layout->addWidget(SwitchRow(inspector.panel, QStringLiteral("已占网格 OccupiedGrid"), &occupied_switch));
     occupied_switch->setObjectName(QStringLiteral("tile-grid-occupied-switch"));
     occupied_switch->setChecked(canvas->ShowOccupiedGrid());

@@ -16,16 +16,18 @@
 - `funq_toast`：在控件工具箱里点信息提示出现浮层且文案正确，2.8 秒后自动消失；错误提示
   文案切换正常
 
-## QuickSwitch（`widgets/quick_switch.*`）
+## Md3Switch（`widgets/md3_switch.*`）
 
-- 44×24 胶囊 + 白色圆钮，`QAbstractButton` 子类，默认 checkable
-- 两条独立 `QVariantAnimation`：旋钮位置 160ms OutCubic、悬停高亮 120ms
-- 轨道颜色：关 = `QPalette::Mid`，开 = `QPalette::Highlight`，中间按旋钮
-  进度插值；禁用态整体降透明度
-- 键盘焦点画虚线环，`WA_Hover` 负责 enter/leave
+- Material Design 3 Switch：52×32 轨道 + 16/24 随选中态变化的圆形手柄；
+  控件尺寸 60×40，留出 4px 给 40px 状态层，避免圆被裁掉
+- 关：轨道 `surface-container-highest` + 2px `outline` 描边 + `outline` 手柄；
+  开：轨道 `primary` + `on-primary` 手柄；禁用按 MD3 12% 容器 / 38% 内容
+- 状态层：hover 8%、focus/pressed 10%，40px 圆形跟随手柄移动，120ms 过渡；
+  手柄位置与尺寸变化用 `QVariantAnimation`，220ms OutCubic
+- 键盘焦点通过状态层表达，不再画额外虚线环；`WA_Hover` 负责 enter/leave
 
-坑：`QAbstractButton` 的 `toggled` 在程序里 `setChecked(true)` 也会触发，
-初始化时若先连接再设置初始值，会多跑一次动画。构造里先设状态再连信号。
+坑：`QAbstractButton` 的 `toggled` 在程序里 `setChecked(true)` 也会触发；
+页面还没显示时（`!isVisible()`）直接把手柄落到目标位置，避免打开页面时播放一次初始化动画。
 
 ## HoverButton（`widgets/hover_button.*`）
 

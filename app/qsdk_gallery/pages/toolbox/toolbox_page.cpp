@@ -3,7 +3,7 @@
 #include "widgets/hover_button.h"
 #include "widgets/md3_button.h"
 #include "widgets/md3_combobox.h"
-#include "widgets/quick_switch.h"
+#include "widgets/md3_switch.h"
 #include "widgets/toast.h"
 
 #include <QAbstractButton>
@@ -64,13 +64,13 @@ QWidget* ToolboxPage::MakeSwitchCard() {
     auto* layout = new QVBoxLayout(card);
     layout->setContentsMargins(18, 16, 18, 16);
     layout->setSpacing(10);
-    layout->addWidget(MakeSectionTitle(QStringLiteral("开关 QuickSwitch"), card));
+    layout->addWidget(MakeSectionTitle(QStringLiteral("开关 Md3Switch"), card));
 
     auto* row = new QHBoxLayout();
     row->setContentsMargins(0, 0, 0, 0);
     row->setSpacing(10);
     row->addWidget(MakeLabel(QStringLiteral("启用示例功能"), QStringLiteral("toolbox-row-label"), card));
-    switch_ = new QuickSwitch(card);
+    switch_ = new Md3Switch(card);
     switch_->setObjectName(QStringLiteral("toolbox-switch"));
     row->addWidget(switch_);
     switch_state_ = MakeLabel(QStringLiteral("当前：关"), QStringLiteral("toolbox-value"), card);
@@ -82,7 +82,7 @@ QWidget* ToolboxPage::MakeSwitchCard() {
     disabled_row->setContentsMargins(0, 0, 0, 0);
     disabled_row->setSpacing(10);
     disabled_row->addWidget(MakeLabel(QStringLiteral("禁用态"), QStringLiteral("toolbox-row-label"), card));
-    auto* disabled = new QuickSwitch(card);
+    auto* disabled = new Md3Switch(card);
     disabled->setObjectName(QStringLiteral("toolbox-switch-disabled"));
     disabled->setChecked(true);
     disabled->setEnabled(false);
