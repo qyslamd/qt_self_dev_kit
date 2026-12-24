@@ -8,7 +8,6 @@
 #include "theme/cursor_theme_manager.h"
 #include "theme/theme_manager.h"
 #include "theme/theme_style.h"
-#include "tour/tour_style.h"
 #include "widgets/click_feedback.h"
 
 #include <QApplication>
@@ -79,7 +78,6 @@ int main(int argc, char* argv[]) {
     CursorThemeManager cursor_theme;
     cursor_theme.Install();
 
-    InstallTourTheme();
     ThemeManager::Instance().Install();
     Logger::Log(LogLevel::kDebug, "THEME", QStringLiteral("主题与样式表已应用"));
 

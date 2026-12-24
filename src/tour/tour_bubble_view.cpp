@@ -1,16 +1,34 @@
 #include "tour_bubble_view.h"
 
-#include "tour_style.h"
+#include "theme/design_tokens.h"
+#include "theme/theme_style.h"
+#include "widgets/md3_button.h"
 
 #include <QAbstractAnimation>
 #include <QColor>
+#include <QEvent>
+#include <QFont>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPainter>
 #include <QPainterPath>
+#include <QPalette>
 #include <QPropertyAnimation>
-#include <QPushButton>
 #include <QVBoxLayout>
+
+namespace {
+
+void SetLabelColor(QLabel* label, const QColor& color) {
+    QPalette palette = label->palette();
+    if (palette.color(QPalette::WindowText) == color && palette.color(QPalette::Text) == color) {
+        return;
+    }
+    palette.setColor(QPalette::WindowText, color);
+    palette.setColor(QPalette::Text, color);
+    label->setPalette(palette);
+}
+
+}  // namespace
 
 TourBubbleView::TourBubbleView(QWidget* overlay)
     : QWidget(overlay),
@@ -18,9 +36,9 @@ TourBubbleView::TourBubbleView(QWidget* overlay)
       countdown_label_(new QLabel(this)),
       title_label_(new QLabel(this)),
       text_label_(new QLabel(this)),
-      skip_btn_(new QPushButton(QStringLiteral("跳过"), this)),
-      prev_btn_(new QPushButton(QStringLiteral("上一步"), this)),
-      next_btn_(new QPushButton(QStringLiteral("下一步"), this)),
+      skip_btn_(new Md3Button(QStringLiteral("跳过"), this)),
+      prev_btn_(new Md3Button(QStringLiteral("上一步"), this)),
+      next_btn_(new Md3Button(QStringLiteral("下一步"), this)),
       anime_(new QPropertyAnimation(this)) {
     // 这个名字是 funq 用例的寻址锚点（tourOverlay::bubble_self::bubble_text），
     // 与"气泡必须是遮罩的直接子控件"一样，不能改
@@ -59,25 +77,56 @@ void TourBubbleView::InitUi() {
     button_row->addItem(new QSpacerItem(40, 20, QSizePolicy::Expanding, QSizePolicy::Minimum));
 
     skip_btn_->setObjectName(QStringLiteral("bubble_skip"));
+    skip_btn_->SetVariant(Md3Button::Variant::Text);
+    skip_btn_->SetCornerRadius(design_tokens::kRadiusSm);
     button_row->addWidget(skip_btn_);
 
     prev_btn_->setObjectName(QStringLiteral("bubble_prev"));
+    prev_btn_->SetVariant(Md3Button::Variant::Outlined);
+    prev_btn_->SetCornerRadius(design_tokens::kRadiusSm);
     button_row->addWidget(prev_btn_);
 
     next_btn_->setObjectName(QStringLiteral("bubble_next"));
+    next_btn_->SetVariant(Md3Button::Variant::Filled);
+    next_btn_->SetCornerRadius(design_tokens::kRadiusSm);
     button_row->addWidget(next_btn_);
 
     main_layout->addWidget(countdown_label_);
     main_layout->addWidget(title_label_);
     main_layout->addWidget(text_label_);
     main_layout->addLayout(button_row);
+
+    applyThemeStyle();
 }
 
 void TourBubbleView::InitSignals() {
     // 停表在 TourOverlay 那边做：三个按钮与自动挡翻页走同一个出口
-    connect(skip_btn_, &QPushButton::clicked, this, &TourBubbleView::skipClicked);
-    connect(prev_btn_, &QPushButton::clicked, this, &TourBubbleView::prevClicked);
-    connect(next_btn_, &QPushButton::clicked, this, &TourBubbleView::nextClicked);
+    connect(skip_btn_, &QAbstractButton::clicked, this, &TourBubbleView::skipClicked);
+    connect(prev_btn_, &QAbstractButton::clicked, this, &TourBubbleView::prevClicked);
+    connect(next_btn_, &QAbstractButton::clicked, this, &TourBubbleView::nextClicked);
+}
+
+void TourBubbleView::applyThemeStyle() {
+    if (title_label_ == nullptr) {
+        return;
+    }
+    const theme_style::ThemePalette palette = theme_style::CurrentThemePalette();
+
+    QFont title_font = title_label_->font();
+    title_font.setPixelSize(design_tokens::kFontTitle);
+    title_font.setWeight(QFont::DemiBold);
+    title_label_->setFont(title_font);
+    SetLabelColor(title_label_, palette.md3.on_surface);
+
+    QFont caption_font = text_label_->font();
+    caption_font.setPixelSize(design_tokens::kFontCaption);
+    text_label_->setFont(caption_font);
+    SetLabelColor(text_label_, palette.md3.on_surface);
+
+    QFont countdown_font = countdown_label_->font();
+    countdown_font.setPixelSize(design_tokens::kFontCaption);
+    countdown_label_->setFont(countdown_font);
+    SetLabelColor(countdown_label_, palette.md3.on_surface_variant);
 }
 
 void TourBubbleView::setTitle(const QString& title) {
@@ -184,6 +233,13 @@ void TourBubbleView::paintEvent(QPaintEvent* event) {
     paintCountdown(&p);
 }
 
+void TourBubbleView::changeEvent(QEvent* event) {
+    QWidget::changeEvent(event);
+    if (event->type() == QEvent::PaletteChange || event->type() == QEvent::StyleChange) {
+        applyThemeStyle();
+    }
+}
+
 void TourBubbleView::paintBubble(QPainter* painter) {
     const int margin = kLayoutMargin - 9;
     const QRectF bubble_rect = rect().marginsRemoved(QMargins(margin, margin, margin, margin));
@@ -194,11 +250,13 @@ void TourBubbleView::paintBubble(QPainter* painter) {
     if (has_anchor_) {
         path.addPath(arrowPath());
     }
-    painter->fillPath(path, QBrush(TourBubbleColor()));
+    QColor bubble = theme_style::CurrentThemePalette().md3.surface_container_low;
+    bubble.setAlpha(245);
+    painter->fillPath(path, QBrush(bubble));
 }
 
 void TourBubbleView::paintCountdown(QPainter* painter) {
-    // 画不画由 updateCountdownDisplay 落地（见那里的注释），这里只读它
+    // 画不画由 setCountdown 落地（见那里的注释），这里只读它
     if (!countdown_shown_) {
         return;
     }
@@ -211,7 +269,7 @@ void TourBubbleView::paintCountdown(QPainter* painter) {
     QPainterPath path;
     path.addRoundedRect(bar_rect, kCornerRadius, kCornerRadius);
     // 倒计时条用 accent 淡色
-    QColor bar = TourAccentColor();
+    QColor bar = theme_style::CurrentThemePalette().md3.primary;
     bar.setAlpha(140);
     painter->fillPath(path, QBrush(bar));
 }

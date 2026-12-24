@@ -20,7 +20,7 @@
 #include "shell/mainwindow_base.h"
 #include "tour/tour_bridge.h"
 #include "tour/tour_controller.h"
-#include "tour/tour_homepage.h"
+#include "pages/guide/tour_homepage.h"
 #include "tour/tour_overlay.h"
 #include "widgets/toast.h"
 

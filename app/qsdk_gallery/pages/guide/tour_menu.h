@@ -1,8 +1,6 @@
 #ifndef QWIDGET_NEW_UI_TOUR_TOUR_MENU_H_
 #define QWIDGET_NEW_UI_TOUR_TOUR_MENU_H_
 
-#include "qt_self_dev_kit_export.h"
-
 #include <QObject>
 #include <QPointer>
 
@@ -23,7 +21,7 @@ QMenuBar* HostMenuBar(QMainWindow* window);
 // 给 QMainWindow 宿主用的便利层：在菜单栏挂一个「功能引导」入口。
 // 引擎本身不知道菜单这回事——不想用菜单的宿主直接用 TourController 与
 // TourHomePage 即可
-class QT_SELF_DEV_KIT_API TourMenu : public QObject {
+class TourMenu : public QObject {
     Q_OBJECT
 
 public:

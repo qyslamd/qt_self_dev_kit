@@ -204,11 +204,6 @@ void FillLegacyRoles(const Md3Palette& md3, ThemePalette* result) {
     result->banner_action_secondary_hover_bg = md3.surface_container_high_hover;
 }
 
-QVector<StyleSheetProvider>& StyleSheetProviders() {
-    static QVector<StyleSheetProvider> providers;
-    return providers;
-}
-
 }  // namespace
 
 const QVector<AccentPreset>& AccentPresets() {
@@ -705,25 +700,7 @@ void ApplyStyleSheet(QApplication& app, const QString& theme_setting, const QStr
         sheet += app_sheet;
     }
 
-    for (const StyleSheetProvider& provider : StyleSheetProviders()) {
-        if (!provider) {
-            continue;
-        }
-        const QString extra = provider();
-        if (extra.isEmpty()) {
-            continue;
-        }
-        if (!sheet.isEmpty()) {
-            sheet += QLatin1Char('\n');
-        }
-        sheet += extra;
-    }
-
     app.setStyleSheet(ApplyStyleTokens(sheet, palette));
-}
-
-void RegisterStyleSheetProvider(StyleSheetProvider provider) {
-    StyleSheetProviders().append(std::move(provider));
 }
 
 }  // namespace theme_style

@@ -20,7 +20,7 @@
 namespace {
 
 // 自动挡的时长与 tick 间隔；总 tick 数由这两个推出来
-constexpr int kCountDownSeconds = 5;
+constexpr int kCountDownSeconds = 3;
 constexpr int kCountDownTickMs = 30;
 constexpr int kCountDownMaxTicks = kCountDownSeconds * 1000 / kCountDownTickMs;
 

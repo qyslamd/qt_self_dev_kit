@@ -20,7 +20,7 @@ class TourStep;
 
 // 演示层的协调者：遮罩 / 气泡各是一个类（见那两个头文件），倒计时状态收在
 // 本类的 Private 里；本体负责把三者摆到一起——三种模式（讲解 / 实操 / 被动）、
-// 按步骤刷内容、外部驱动的高亮、宿主窗口的跟随与层级。自绘颜色见 tour_style.h
+// 按步骤刷内容、外部驱动的高亮、宿主窗口的跟随与层级。自绘颜色直接读 theme_style palette
 class QT_SELF_DEV_KIT_API TourOverlay : public QWidget {
     Q_OBJECT
 

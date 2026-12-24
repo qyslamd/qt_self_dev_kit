@@ -8,7 +8,6 @@
 #include <QString>
 #include <QStringList>
 #include <QVector>
-#include <functional>
 
 class QApplication;
 
@@ -174,10 +173,6 @@ QT_SELF_DEV_KIT_API void ApplyStyleSheet(QApplication& app, const QString& theme
                                          const QString& style_root = QString(), const QString& accent_hex = QString(),
                                          const QString& window_material = QString());
 
-// 额外样式表提供者：在项目层之后追加（原始 QSS，同样参与令牌替换）。
-// 用于项目级库自带样式（如 tour），主题重套时也会一并刷新。
-using StyleSheetProvider = std::function<QString()>;
-QT_SELF_DEV_KIT_API void RegisterStyleSheetProvider(StyleSheetProvider provider);
 
 }  // namespace theme_style
 

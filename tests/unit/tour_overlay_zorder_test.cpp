@@ -2,8 +2,8 @@
 #include "tour_controller.h"
 #include "tour_overlay.h"
 
+#include <QAbstractButton>
 #include <QApplication>
-#include <QPushButton>
 #include <QTest>
 #include <QWidget>
 #include <gtest/gtest.h>
@@ -80,7 +80,7 @@ TEST(TourOverlayZOrder, BubbleStaysAboveOverlayAfterCrossTopicTransition) {
     ASSERT_NE(bubble, nullptr);
     ASSERT_TRUE(bubble->isVisible());
 
-    auto* next = bubble->findChild<QPushButton*>(QStringLiteral("bubble_next"));
+    auto* next = bubble->findChild<QAbstractButton*>(QStringLiteral("bubble_next"));
     ASSERT_NE(next, nullptr);
     next->click();
     QTest::qWait(150);

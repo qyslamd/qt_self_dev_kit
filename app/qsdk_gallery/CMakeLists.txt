@@ -44,6 +44,10 @@ add_executable(${TARGET_NAME}
     pages/ring/radial_navigator_v1.h
     pages/ring/ring_page.cpp
     pages/ring/ring_page.h
+    pages/guide/tour_homepage.cpp
+    pages/guide/tour_homepage.h
+    pages/guide/tour_menu.cpp
+    pages/guide/tour_menu.h
     pages/guide/tour_topics.cpp
     pages/guide/tour_topics.h
     pages/home/home_page.cpp

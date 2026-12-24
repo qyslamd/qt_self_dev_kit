@@ -42,9 +42,6 @@
         <!-- SARibbon 功能区专属样式：库内资源，经 ApplyStyleTokens 展开 -->
         <file>styles/ribbon.qss</file>
 
-        <!-- 引导聚光灯（tour）样式模板：库内资源，经令牌替换展开 -->
-        <file>styles/tour_default.qss</file>
-
         <!-- 标题栏系统按钮图标：白色线稿，代码里按主色反色染 -->
         <file>window-bar/close.svg</file>
         <file>window-bar/maximize.svg</file>

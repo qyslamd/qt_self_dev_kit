@@ -5,8 +5,8 @@
 #include <QMenu>
 #include <QMenuBar>
 #include <QString>
-#include <tour_controller.h>
-#include <tour_homepage.h>
+#include "pages/guide/tour_homepage.h"
+#include "tour/tour_controller.h"
 
 QMenuBar* HostMenuBar(QMainWindow* window) {
     if (window == nullptr) {

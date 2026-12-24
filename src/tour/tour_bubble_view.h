@@ -6,14 +6,15 @@
 
 #include <QWidget>
 
+class QEvent;
 class QLabel;
 class QPainter;
 class QPainterPath;
 class QPropertyAnimation;
-class QPushButton;
+class Md3Button;
 
-// 气泡：圆角底、指向目标的三角箭头、倒计时条都是自绘；三层文字与三个按钮
-// 只设 objectName，由 QSS 覆盖。
+// 气泡：圆角底、指向目标的三角箭头、倒计时条都是自绘；三层文字的字体/颜色
+// 直接读主题 palette 与 design_tokens，三个按钮用 Md3Button（Text/Outlined/Filled）。
 //
 // 只管"气泡自己"：什么时候显示、挂在谁身上由 TourOverlay 定；靶按次给
 // （见 followAnchor），倒计时显示值由 TourOverlay 推送（见 setCountdown）
@@ -56,6 +57,7 @@ signals:
 
 protected:
     void paintEvent(QPaintEvent* event) override;
+    void changeEvent(QEvent* event) override;
 
 private:
     // 布局边距（箭头与倒计时条都从它推）、圆角、位移动画时长
@@ -65,6 +67,7 @@ private:
 
     void InitUi();
     void InitSignals();
+    void applyThemeStyle();
 
     void paintBubble(QPainter* painter);
     void paintCountdown(QPainter* painter);
@@ -78,9 +81,9 @@ private:
     QLabel* countdown_label_;
     QLabel* title_label_;
     QLabel* text_label_;
-    QPushButton* skip_btn_;
-    QPushButton* prev_btn_;
-    QPushButton* next_btn_;
+    Md3Button* skip_btn_;
+    Md3Button* prev_btn_;
+    Md3Button* next_btn_;
 
     QString title_;
     QString text_;

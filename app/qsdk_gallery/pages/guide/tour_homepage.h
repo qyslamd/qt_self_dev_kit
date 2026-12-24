@@ -1,8 +1,6 @@
 #ifndef QWIDGET_NEW_UI_TOUR_TOUR_HOMEPAGE_H_
 #define QWIDGET_NEW_UI_TOUR_TOUR_HOMEPAGE_H_
 
-#include "qt_self_dev_kit_export.h"
-
 #include <QWidget>
 
 class QCheckBox;
@@ -19,9 +17,9 @@ class TourTopic;
 
 // 引导首页的主题卡片：图标 + 名称 + 描述。
 //
-// 外观**只有 QSS 一个出处**（`tour_default.qss` 里的 `#tourCard` 那几条）：
+// 外观**只有 QSS 一个出处**（应用层 `app.qss` 里的 `#tourCard` 那几条）：
 // 底色/边框/圆角/选中/占位都在那儿，这里只做 QSS 表达不了的按下-抬起配对
-class QT_SELF_DEV_KIT_API TourCard : public QWidget {
+class TourCard : public QWidget {
     Q_OBJECT
 public:
     explicit TourCard(TourTopic* topic, QWidget* parent = nullptr);
@@ -54,7 +52,7 @@ private:
 // 引导首页：盖在宿主窗口之上的覆盖层（黑半透明遮罩 + 居中卡片），靠 raise()
 // 置顶，不用 QDialog 的事件循环。几何在 showEvent 里按父窗口算；
 // exec() 只是阻塞式兼容接口
-class QT_SELF_DEV_KIT_API TourHomePage : public QWidget {
+class TourHomePage : public QWidget {
     Q_OBJECT
 
 public:

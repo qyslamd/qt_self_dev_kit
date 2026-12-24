@@ -122,16 +122,10 @@ set(QT_SELF_DEV_KIT_SOURCES
     tour/tour_highlight_request.h
     tour/tour_highlight_service.cpp
     tour/tour_highlight_service.h
-    tour/tour_homepage.cpp
-    tour/tour_homepage.h
-    tour/tour_menu.cpp
-    tour/tour_menu.h
     tour/tour_overlay.cpp
     tour/tour_overlay.h
     tour/tour_overlay_mask.cpp
     tour/tour_overlay_mask.h
-    tour/tour_style.cpp
-    tour/tour_style.h
     tour/tour_widget_resolver.cpp
     tour/tour_widget_resolver.h
 

@@ -1,6 +1,6 @@
 #include "tour_overlay_mask.h"
 
-#include "tour_style.h"
+#include "theme/theme_style.h"
 
 #include <QEasingCurve>
 #include <QPainter>
@@ -71,10 +71,14 @@ QList<QRect> TourOverlayMask::TargetRects() const {
 }
 
 void TourOverlayMask::paint(QPainter* painter, const QRect& viewport) const {
+    const theme_style::ThemePalette palette = theme_style::CurrentThemePalette();
+    QColor mask_color(0, 0, 0);
+    mask_color.setAlpha(palette.dark ? 160 : 128);
+
     // 锚点 + 额外靶一起挖（设计 §3.2）。一处都没有就整块盖住
     const QList<QRect> rects = TargetRects();
     if (rects.isEmpty()) {
-        painter->fillRect(viewport, TourMaskColor());
+        painter->fillRect(viewport, mask_color);
         return;
     }
 
@@ -89,10 +93,10 @@ void TourOverlayMask::paint(QPainter* painter, const QRect& viewport) const {
         holes.addRoundedRect(r.adjusted(-kMargin, -kMargin, kMargin, kMargin), 8, 8);
     }
 
-    painter->fillPath(full_path - holes, TourMaskColor());
+    painter->fillPath(full_path - holes, mask_color);
 
     painter->save();
-    painter->setPen(QPen(TourAccentColor(), kBorderWidth, Qt::DashLine, Qt::RoundCap, Qt::RoundJoin));
+    painter->setPen(QPen(palette.md3.primary, kBorderWidth, Qt::DashLine, Qt::RoundCap, Qt::RoundJoin));
     for (const QRect& r : rects) {
         painter->drawRoundedRect(r.adjusted(-kMargin, -kMargin, kMargin, kMargin), 8, 8);
     }

@@ -1,7 +1,7 @@
 #include "tour_homepage.h"
 
-#include "tour_catalog.h"
-#include "tour_controller.h"
+#include "tour/tour_catalog.h"
+#include "tour/tour_controller.h"
 
 #include <QCheckBox>
 #include <QCoreApplication>

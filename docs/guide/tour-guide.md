@@ -9,10 +9,12 @@
 - `TourController`：流程推进、跨主题切换、自动/手动模式
 - `TourOverlay` / `TourOverlayMask` / `TourBubbleView`：
   顶层遮罩、气泡与倒计时
-- `TourHomePage` / `TourMenu`：主题卡片首页与菜单入口（宿主可选）
-- `TourBridge`：外部高亮桥接，按 SOLID 拆成独立组件
+- `TourBridge`：外部高亮桥接
 
-本仓的「引导演示」标签页直接放库自带的 `TourHomePage`（embedded 模式）：
+主题卡片首页、卡片与菜单入口属于应用层 UI，位于 `app/qsdk_gallery/pages/guide/`
+（`tour_homepage.*` / `tour_menu.*`），库不再提供。
+
+本仓的「引导演示」标签页直接放应用层的 `TourHomePage`（embedded 模式）：
 主题卡片页面本身就是页面栈里的一页，点击卡片后在真实应用界面上开始演示。
 不再做示例靶控件；主题定义在 `app/qsdk_gallery/pages/guide/tour_topics.*`，步骤目标按
 “页面 id + objectName”在进入步骤时动态解析，配合本仓懒创建的页面。
@@ -27,35 +29,27 @@ src/tour/
   tour_overlay_mask.*     遮罩绘制与高亮命中
   tour_bubble_view.*      气泡绘制、箭头、倒计时条
   tour_geometry.*         气泡摆位 + 遮罩铺放纯几何
-  tour_homepage.*         引导主题卡片首页
-  tour_menu.*             菜单挂载辅助
-  tour_style.*            样式模板、自绘颜色钩子与 InstallTourTheme
   tour_highlight_request.* / tour_highlight_service.* /
   tour_widget_resolver.* / tour_bridge.*   外部高亮桥（见下）
-src/resources/styles/tour_default.qss       tour 样式模板（core.qrc：:/styles/tour_default.qss）
-app/qsdk_gallery/pages/guide/tour_topics.*  本仓真实界面的引导主题（目标运行时解析）
+app/qsdk_gallery/pages/guide/tour_homepage.*  主题卡片首页与 TourCard（应用层 UI）
+app/qsdk_gallery/pages/guide/tour_menu.*      菜单挂载辅助
+app/qsdk_gallery/pages/guide/tour_topics.*    本仓真实界面的引导主题（目标运行时解析）
 tests/unit/tour_geometry_test.cpp   几何单测
 ```
 
-## 主题接线
+## 主题取色
 
-tour 核心通过两个钩子接入宿主主题：
+tour 不再携带样式表，也不需要宿主注入样式提供者：
 
-- `TourStyle::styleSheet()`：库内置的原始 QSS 模板，由宿主主题流水线统一替换 `@md-*` 令牌
-- `SetTourColorProvider`：给自绘的遮罩底、气泡底、高亮 accent 取色
+- 气泡圆角底、三角箭头、倒计时条、遮罩与高亮虚线框都是自绘，颜色直接读
+  `theme_style::CurrentThemePalette()`（MD3 `surface_container_low` / `primary` /
+  `on_surface` / `on_surface_variant` 等）
+- 气泡文字保留 `QLabel`，字号来自 `design_tokens`，颜色用同一套 palette；
+  按钮改用 `Md3Button`（skip=Text、prev=Outlined、next=Filled），自带主题取色与状态层
+- 主题切换时 `ThemeManager` 重设 palette / styleSheet 会触发重绘与 `changeEvent` 刷新文字颜色
 
-`src/tour/tour_style.cpp` 里的 `InstallTourTheme()` 完成本仓 `theme_style` 接入：
-注册样式表 provider（`TourStyle::styleSheet()`），并把自绘颜色接到
-`CurrentThemePalette()`。应用启动时在 `ThemeManager::Install()` 之前调用
-`InstallTourTheme()`。这样：
-
-- 浅色/深色与主题色都会同时作用于引导界面
-- 主题即时切换重套样式表时，tour 的模板会被一起重新替换，不会像 eph205 那样
-  只追加一次后丢失；自绘颜色每次读取当前 palette，切主题后重绘即可跟上
-
-`tour_default.qss` 已从硬编码浅色改为本仓 MD3 令牌（`@md-surface-container-low` /
-`@md-outline-variant` / `@md-on-surface` / `@md-secondary-container` /
-`@radius-*` / `@font-*` 等），没有未定义令牌。
+引导主页与主题卡片的 QSS 已迁到应用层 `app/qsdk_gallery/resources/styles/app.qss`
+（`#tourHome*` / `#tourCard*`）。
 
 ## 两个纯几何函数
 

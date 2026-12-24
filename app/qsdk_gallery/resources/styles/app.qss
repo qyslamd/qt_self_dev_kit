@@ -1143,3 +1143,50 @@ QGraphicsView#lightboxView {
     border: none;
     border-radius: 0;
 }
+
+/* ---------- 引导主页与主题卡片 ---------- */
+
+QToolButton#tourHomeClose {
+    color: @md-on-surface-variant;
+    font-size: @font-title;
+}
+QFrame#tourHomePanel {
+    background-color: @md-surface-container-low;
+    border: 1px solid @md-outline-variant;
+    border-radius: @radius-lg;
+}
+QLabel#tourHomeTitle {
+    color: @md-on-surface;
+    font-size: @font-heading;
+    font-weight: 600;
+}
+QLabel#tourHomeSub {
+    color: @md-on-surface-variant;
+    font-size: @font-body;
+}
+/* 卡片：底色/边框/圆角是本体，hover 走伪状态，选中与占位走动态属性。
+   顺序有意义：同等特异性下靠后的赢，所以 :hover → [placeholder] → [selected] 由弱到强 */
+QWidget#tourCard {
+    background-color: @md-surface-container-low;
+    border: 1px solid @md-outline-variant;
+    border-radius: @radius-md;
+}
+QWidget#tourCard:hover {
+    background-color: @md-surface-container;
+}
+QWidget#tourCard[placeholder="true"] {
+    border: 1px solid @md-outline;
+}
+QWidget#tourCard[selected="true"] {
+    background-color: @md-secondary-container;
+    border: 2px solid @md-primary;
+}
+QLabel#tourCardTitle {
+    color: @md-on-surface;
+    font-size: @font-body;
+    font-weight: 600;
+}
+QLabel#tourCardDesc {
+    color: @md-on-surface-variant;
+    font-size: @font-caption;
+}
