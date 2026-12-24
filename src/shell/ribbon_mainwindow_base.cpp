@@ -174,6 +174,8 @@ void RibbonMainWindowBase::ApplyWindowMaterial() {
     if (changed) {
         setProperty("backdrop", d_ptr->backdrop_active_);
         ApplyRibbonAppearance();
+        // backdrop 属性刚更新，按最新属性重套一次全局样式，避免 [backdrop] 规则残留旧状态
+        ThemeManager::Instance().Refresh();
     }
 }
 

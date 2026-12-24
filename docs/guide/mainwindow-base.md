@@ -125,12 +125,10 @@ flowchart LR
    `content-stack::settings-page` 变成
    `content-stack::settings-page-scroll::qt_scrollarea_viewport::settings-page`。
    滚动区的 objectName 取 `<页面名>-scroll`，别名表按这个规则同步改过了。
-2. **边框要靠动态属性关掉**：底座给 `QScrollArea` 配了 1px 边框和圆角，
-   套在页面外面会在选中标签下方多出一条横线。`setFrameShape(NoFrame)` 不管
-   用——QSS 的 `border` 优先级高于 frame 形状。做法是给容器加
-   `setProperty("pageScroll", true)`，项目层 QSS 用
-   `QScrollArea[pageScroll="true"]` 单独控制它的边框、底色和圆角；业务自己
-   用的 QScrollArea 不受影响。
+2. **边框与卡片由动态属性声明**：底座 `QScrollArea` 默认透明、无边框，
+   不会给所有滚动区套卡片。页面滚动容器加 `setProperty("pageScroll", true)`，
+   项目层 QSS 用 `QScrollArea[pageScroll="true"]` 单独控制它的底色和圆角；
+   业务自己用的 QScrollArea 要卡片外观时按自己的 objectName 显式声明。
 3. **卡片底色落在这一层**：滚动区设了 `QPalette::NoRole` + viewport 不自动
    填充，卡片底色和圆角由滚动容器自己画，页面保持透明。为什么不能画在内容栈
    上，见下一节。

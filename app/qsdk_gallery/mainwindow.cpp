@@ -314,7 +314,7 @@ void MainWindow::OpenPage(const QString& id) {
                 if (page == nullptr) {
                     continue;
                 }
-                AddPage(name, page);
+                AddPage(name, page, QIcon(), false);
             }
             kPagesAdded = true;
         } else {

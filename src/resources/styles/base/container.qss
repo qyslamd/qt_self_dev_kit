@@ -30,35 +30,33 @@ QGroupBox:disabled {
   color: @md-disabled-content;
 }
 
-/* QScrollArea：带边框与圆角的滚动容器
+/* QScrollArea：中性滚动容器，默认透明、无边框
  *
- * 三个必须知道的点：
+ * 卡片底色/描边/圆角属于业务视觉，由使用方按 objectName 或动态属性显式
+ * 声明（如页面滚动容器的 QScrollArea[pageScroll="true"]），底座不默认给
+ * 所有 QScrollArea 套卡片。三个必须知道的点：
  * 1. QScrollArea 的 viewport 是普通 QWidget（Qt 内部对象名
- *    qt_scrollarea_viewport），默认会绘制自己的背景，把 QScrollArea 的
- *    圆角盖成直角。必须把 viewport 设成透明，圆角边框才露得出来。
+ *    qt_scrollarea_viewport），默认会绘制自己的背景。这里设成透明，
+ *    让宿主的背景透出来；使用方自己画圆角卡片时圆角才不会被盖成直角。
  * 2. QSS 的 border-radius 不裁剪子控件。viewport 里的内容如果贴边，仍然会
  *    溢出圆角。要内容也圆角，得在业务层给内容容器留 margin（推荐 1~2px
  *    以上），QSS 本身做不到裁剪。
- * 3. 滚动条是 QScrollArea 的直接子控件，落在边框内侧。右下角可能与圆角
- *    重叠，可在 scrollbar.qss 里给 handle 加 1px margin 改善观感（可选）。
+ * 3. 滚动条是 QScrollArea 的直接子控件；使用方画了卡片边框时，滚动条会
+ *    落在边框内侧，可在业务 QSS 里调整滚动条与圆角的间距。
  */
 
 QScrollArea {
-  background-color: @md-surface;
-  border: 1px solid @md-outline;
-  border-radius: 8px;
+  background-color: transparent;
+  border: none;
 }
 
-/* viewport 透明：让 QScrollArea 的圆角边框露出来 */
 QScrollArea QWidget#qt_scrollarea_viewport {
   background-color: transparent;
   border: none;
-  border-radius: 7px; /* 8px 边框内缩 1px，视觉更贴合 */
 }
 
-/* viewport 的直接子控件默认透明，背景统一由 QScrollArea 提供。
- * 如果宿主希望某个子控件自己带背景（如 QGroupBox），那类控件在其它
- * 底座文件里已有更具体的类型规则，会覆盖这条。 */
+/* viewport 的直接子控件默认透明，避免透出 Qt 默认的面板底色；
+ * 需要背景的子控件自己声明（如 QGroupBox 或业务卡片）。 */
 QScrollArea QWidget#qt_scrollarea_viewport > QWidget {
   background-color: transparent;
 }

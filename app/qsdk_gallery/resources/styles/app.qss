@@ -618,8 +618,7 @@ QDialog#md3-color-dialog {
 
 /* ---------- 页面滚动容器 ---------- */
 /* 页面滚动容器就是那张浮起来的卡片：底色和圆角画在这里，页面自己保持透明。
-   底座给 QScrollArea 配的边框套在页面外面会在选中标签下方多出一条横线，
-   这里按动态属性覆盖掉，业务自己用的 QScrollArea 不受影响 */
+   底座 QScrollArea 默认中性透明，卡片外观由页面滚动容器显式声明。 */
 QScrollArea[pageScroll="true"] {
     background-color: @md-surface;
     border: none;
@@ -669,6 +668,13 @@ QScrollArea[pageScroll="true"] QScrollBar:horizontal {
     background-color: @md-surface-container-low;
     border: 1px solid @md-outline-variant;
     border-radius: @radius-lg;
+}
+
+/* 卡片里的滚动列表：显式声明自己的底色与描边，不依赖底座默认样式 */
+#controls-scroll-area {
+    background-color: @md-surface;
+    border: 1px solid @md-outline-variant;
+    border-radius: @radius-md;
 }
 
 #controls-section-title {

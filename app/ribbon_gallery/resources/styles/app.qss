@@ -31,7 +31,7 @@
   background-color: transparent;
 }
 
-/* 设置页分类滚动区不要底座 QScrollArea 的边框和实底 */
+/* 设置页分类滚动区只需要透明滚动，不画页面卡片 */
 #ribbon-content-stack QScrollArea[pageScroll="true"] {
   background-color: transparent;
   border: none;

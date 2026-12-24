@@ -1154,6 +1154,10 @@ void MainWindowBase::ApplyWindowMaterial() {
             d_func()->side_panel_->setProperty("backdrop", d_func()->backdrop_active_);
         }
         ApplyAppearance();
+        // backdrop 动态属性是刚更新的，而配置变更触发的 ThemeManager 刷新可能
+        // 已经先一步跑完（此时属性还是旧值），QSS 的 [backdrop] 规则不会自动
+        // 重算。这里按最新属性再刷一次全局样式，避免透明材质样式残留
+        ThemeManager::Instance().Refresh();
     }
 }
 

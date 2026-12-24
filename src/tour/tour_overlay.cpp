@@ -86,7 +86,7 @@ public:
         // 剩余秒数由"已过去的比例"反推
         const int total_seconds = countdown_max_ticks_ * kCountDownTickMs / 1000;
         const qreal remain = 1.0 - countdown_percent_;
-        countdown_remaining_ = static_cast<int>(total_seconds * remain);
+        countdown_remaining_ = static_cast<int>(total_seconds * remain) + 1;
         refreshBubbleCountdown();
         return false;
     }
