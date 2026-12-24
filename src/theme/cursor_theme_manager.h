@@ -19,7 +19,7 @@ public:
     ~CursorThemeManager() override;
 
     // 在 QApplication 创建之后调用一次；读取配置并开始监听变更。
-    void Start();
+    void Install();
 
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;

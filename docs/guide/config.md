@@ -81,16 +81,19 @@ run_qsdk_gallery.bat --config my.ini
 配置并立即 `sync()` 落盘。界面缩放、funq 服务端与日志文件策略/目录需要重启；
 PICK 模式与日志级别/格式/脱敏是运行期即时生效。日志系统详见 `docs/guide/logging.md`。
 
-**主题与主题色都是即时生效的。** 主窗口订阅 `configChanged`，命中就延后
-一拍重跑 `ApplyStyleSheet`、重算标签条 palette、重染标签图标（延后是为了不在设置页
-自己的信号栈里重抛光它正在用的控件）。单次切换实测 64~95 毫秒，其中约 60 毫秒是
-`setStyleSheet` 让所有控件重新抛光。早先因为不可见页面里的 QScintilla 与九个滚动区
-会让抛光明显变卡，曾回退成重启生效；现在按「语义优先」改回即时。
+**主题、主题色与界面字体都是即时生效的。** `ThemeManager` 统一监听 `ConfigManager`
+的主题相关键（`appearance/theme`、`appearance/accent`、`appearance/ui_font`、
+`appearance/window_material`），把同一轮事件循环里的多次修改合并为一次
+`ApplyStyleSheet`；窗口壳收到 `ThemeApplied` 后只刷新自己的局部 palette、标签条和
+缓存图标（延后是为了不在设置页自己的信号栈里重抛光它正在用的控件）。单次切换实测
+64~95 毫秒，其中约 60 毫秒是 `setStyleSheet` 让所有控件重新抛光。早先因为不可见
+页面里的 QScintilla 与九个滚动区会让抛光明显变卡，曾回退成重启生效；现在按「语义
+优先」改回即时。
 
-**跟随系统是实时的。** 配置值为 `system` 时，主窗口持有一个常驻 `QWK::StyleAgent`，
-订阅它的 `systemThemeChanged()`，系统深浅色一变就重套一次样式表；配置为 `light` /
-`dark` 时不受系统影响。设置页用一个自绘三态分段控件「系统 | 亮色 | 暗色」直接写
-`appearance/theme` 的三个值。
+**跟随系统是实时的。** 配置值为 `system` 时，`ThemeManager` 监听共享的
+`system_theme::Watcher`（内部持有唯一的 `QWK::StyleAgent`），系统深浅色或强调色
+变化时合并刷新一次全局主题；配置为 `light` / `dark` 时不受系统影响。设置页用一个
+自绘三态分段控件「系统 | 亮色 | 暗色」直接写 `appearance/theme` 的三个值。
 
 **系统主题只取系统深浅色与 source color**：应用仍保存平台原始调色板用于
 深浅判断和主题色兜底，但 `system` 模式下的所有颜色角色都由 MD3

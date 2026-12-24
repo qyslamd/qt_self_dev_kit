@@ -191,7 +191,7 @@ CursorThemeManager::~CursorThemeManager() {
     }
 }
 
-void CursorThemeManager::Start() {
+void CursorThemeManager::Install() {
     auto& config = ConfigManager::instance();
     size_px_ = ClampSize(config.get<int>(QString::fromLatin1(kConfigCursorSize), kConfigCursorDefaultSize));
     connect(&config, &ConfigManager::configChanged, this, &CursorThemeManager::OnConfigChanged);

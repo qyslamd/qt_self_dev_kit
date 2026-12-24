@@ -23,9 +23,9 @@ public:
                                   const Qt::WindowFlags flags = Qt::WindowFlags());
     ~RibbonMainWindowBase() override;
 
-    // 按当前主题/主题色重套应用样式表与功能区专属样式。构造时自动调用；
-    // 主题、主题色、界面字体或系统深浅色变化时也会自动刷新。
-    // 应用在 qApp 上再次 setStyleSheet 后可以手动调用它以让功能区样式重新生效。
+    // 按当前 ThemePalette 刷新本窗口的功能区样式与代码绘制颜色（不写全局主题）。
+    // 构造时及 ThemeManager::ThemeApplied 时自动调用；应用在 qApp 上重设样式表后
+    // 应让 ThemeManager 重新应用主题，再调用本方法刷新本地。
     void ApplyRibbonAppearance();
 
     // 窗口材质：windowMaterial 是配置请求值（off / mica / acrylic），backdropActive 是原生材质实际生效，

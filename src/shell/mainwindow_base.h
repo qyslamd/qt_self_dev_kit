@@ -140,7 +140,7 @@ private:
     void SetTabPosition(const QString& position);
     void ToggleSidePanel();
     // 显式传标签条：重建期间成员 tabs_ 还指着旧对象/为空，不能依赖它
-    // 按当前配置重套样式表，并刷新依赖配色的位图
+    // 按当前 ThemePalette 刷新本窗口的代码绘制颜色与缓存位图（不写全局主题）
     void ApplyAppearance();
     // 读配置并套用原生窗口材质（云母 / 亚克力，失败或 Win10 退回模糊背景）
     void ApplyWindowMaterial();

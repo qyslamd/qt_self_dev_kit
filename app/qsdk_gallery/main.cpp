@@ -6,6 +6,7 @@
 #include "logging/logger.h"
 #include "mainwindow.h"
 #include "theme/cursor_theme_manager.h"
+#include "theme/theme_manager.h"
 #include "theme/theme_style.h"
 #include "theme/tour_theme_bridge.h"
 #include "tour/tour_style.h"
@@ -73,17 +74,16 @@ int main(int argc, char* argv[]) {
     Logger::Log(LogLevel::kInfo, "MAIN",
                 QStringLiteral("配置: %1；日志目录: %2").arg(config.filePath(), Logger::LogDirectory()));
     Logger::Log(LogLevel::kInfo, "MAIN",
-                QStringLiteral("命令行: %1")
-                    .arg(QCoreApplication::arguments().join(QLatin1Char(' '))));
+                QStringLiteral("命令行: %1").arg(QCoreApplication::arguments().join(QLatin1Char(' '))));
 
     // 自定义光标：读配置并挂全局事件过滤器（Polish/Show/CursorChange 时换肤），
     // 之后新建的控件也会被替换；析构时恢复系统光标
     CursorThemeManager cursor_theme;
-    cursor_theme.Start();
+    cursor_theme.Install();
 
     InstallTourTheme();
     theme_style::RegisterStyleSheetProvider([]() { return TourStyle::styleSheet(); });
-    theme_style::ApplyStyleSheet(app, theme_style::ResolveThemeSetting(), QString(), theme_style::ResolveAccentHex());
+    ThemeManager::Instance().Install();
     Logger::Log(LogLevel::kDebug, "THEME", QStringLiteral("主题与样式表已应用"));
 
     // 外部驱动点击：funq 投递鼠标事件前先显示实心圆并等显示完，保证反馈先于控件动作

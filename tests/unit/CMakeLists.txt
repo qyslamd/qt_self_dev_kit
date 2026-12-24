@@ -78,6 +78,18 @@ add_unit_test(NAME theme_resolve_test
         "${LIB_SOURCE_DIR}"
     QT_MODULES Core)
 
+# 应用级主题管理器：监听配置、合并刷新并广播 ThemeApplied
+add_unit_test(NAME theme_manager_test
+    NO_GTEST_MAIN
+    TIMEOUT 30
+    SOURCES
+        theme_manager_test.cpp
+    LIBS
+        qt_self_dev_kit
+    INCLUDES
+        "${LIB_SOURCE_DIR}"
+    QT_MODULES Widgets)
+
 # MD3 颜色角色：material-color-utilities 的 HCT/Fidelity scheme 生成结果
 add_unit_test(NAME md3_palette_test
     SOURCES

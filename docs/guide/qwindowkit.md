@@ -90,15 +90,16 @@ AddTitleBarWidget(button);  // 加进扩展区并放行鼠标事件
 QWK 原生材质铺在窗口背后；样式表只要不画不透明底色，材质就能透出来。材质
 模式通过令牌维度进入主题解析，而不是在样式表里到处写覆盖值：
 
-1. `MainWindowBase::ApplyWindowMaterial()` 根据实际生效的效果确定档位：
-   `mica` 对应云母；`acrylic-material` 与 Win10 退回的 `dwm-blur` 都按亚克力
-   处理；关闭时为 `off`。
-2. `ApplyAppearance()` 把档位传给 `theme_style::ApplyStyleSheet()`；后者把档位
-   写进 `qApp` 的动态属性 `windowMaterial`，并解析出 `ThemePalette` 里的玻璃
-   令牌。`CurrentThemePalette()` 读取同一个属性，自绘控件因此拿到和 QSS 一致
-   的颜色。
-3. 云母与亚克力切换时 `backdrop` 仍然为真，所以 `ApplyWindowMaterial()` 还
-   记录上一次套用的档位 `applied_material_`，档位变化也触发重套样式表。
+1. `ThemeManager` 从全局配置 `appearance/window_material` 读取请求档位，传给
+   `theme_style::ApplyStyleSheet()`；后者把档位写进 `qApp` 的动态属性
+   `windowMaterial`，并解析出 `ThemePalette` 里的玻璃令牌。
+   `CurrentThemePalette()` 读取同一个属性，自绘控件因此拿到和 QSS 一致的颜色。
+2. `MainWindowBase::ApplyWindowMaterial()` 与 `RibbonMainWindowBase::ApplyWindowMaterial()`
+   只负责本窗口的 QWK 原生材质：请求 `mica`/`acrylic-material`，失败或 Win10
+   退回 `dwm-blur`，并维护 `backdropActive` / `backdropEffect` 与 `backdrop` 属性；
+   窗口的实际回退状态不再传给全局主题。
+3. 云母与亚克力切换时 `backdrop` 仍然为真，窗口记录上一次实际生效的档位
+   `applied_material_`，档位变化时只刷新本窗口局部表现。
 
 ### 玻璃令牌
 
@@ -165,5 +166,5 @@ QWK 原生材质铺在窗口背后；样式表只要不画不透明底色，材�
 
 - 图标在 `src/resources/window-bar/`，登记在 `src/resources/core.qrc`；
 - 主题样式在 `src/resources/styles/base/`（基础样式）与 `app/qsdk_gallery/resources/styles/app.qss`（产品样式），
-  启动时由 `ApplyStyleSheet` 从 exe 旁的 `qss/` 读入并做令牌替换；
+  启动时由 `ThemeManager` 调用 `ApplyStyleSheet` 从 exe 旁的 `qss/` 读入并做令牌替换；
 - 新增资源记得同步 qrc 清单，AUTORCC 会自动重新生成。

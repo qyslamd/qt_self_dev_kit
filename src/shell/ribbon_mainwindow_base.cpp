@@ -3,10 +3,9 @@
 #include "SARibbonBar.h"
 #include "config/config_defs.h"
 #include "config/config_manager.h"
-#include "theme/system_theme.h"
+#include "theme/theme_manager.h"
 #include "theme/theme_style.h"
 
-#include <QApplication>
 #include <QCoreApplication>
 #include <QFile>
 #include <QShowEvent>
@@ -82,22 +81,13 @@ RibbonMainWindowBase::RibbonMainWindowBase(QWidget* parent, SARibbonMainWindowSt
     }
 
     connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
-        if (key == QLatin1String(kConfigAppearanceTheme) || key == QLatin1String(kConfigAppearanceAccent) ||
-            key == QLatin1String(kConfigUiFont)) {
-            QTimer::singleShot(0, this, &RibbonMainWindowBase::ApplyRibbonAppearance);
-        }
-    });
-    connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
         if (key == QLatin1String(kConfigWindowMaterial)) {
             QTimer::singleShot(0, this, &RibbonMainWindowBase::ApplyWindowMaterial);
         }
     });
-    connect(&system_theme::Watcher::Instance(), &system_theme::Watcher::SystemInfoChanged, this, [this]() {
-        if (theme_style::ResolveThemeSetting() != QLatin1String(kAppearanceThemeSystem)) {
-            return;
-        }
-        QTimer::singleShot(0, this, &RibbonMainWindowBase::ApplyRibbonAppearance);
-    });
+    // 全局主题与系统主题监听统一由 ThemeManager 负责；窗口只按最新 palette 刷新本地表现
+    connect(&ThemeManager::Instance(), &ThemeManager::ThemeApplied, this,
+            [this](const theme_style::ThemePalette&) { ApplyRibbonAppearance(); });
 
     ApplyRibbonAppearance();
 }
@@ -176,18 +166,7 @@ void RibbonMainWindowBase::ApplyRibbonAppearance() {
     EnsureRibbonResources();
     InstallRibbonTranslator();
 
-    // 样式层的材质档位按实际生效的效果走：mica 用云母透明度，
-    // acrylic-material 与 Win10 退回的 dwm-blur 都用更实的亚克力透明度
-    QString material = QString::fromLatin1(kAppearanceWindowMaterialOff);
-    if (d_ptr->backdrop_active_) {
-        material = d_ptr->backdrop_effect_ == QStringLiteral("mica")
-                       ? QString::fromLatin1(kAppearanceWindowMaterialMica)
-                       : QString::fromLatin1(kAppearanceWindowMaterialAcrylic);
-    }
-    // 应用级样式表先套，随后窗口级功能区样式表覆盖；不依赖 qApp->setStyleSheet
-    // 与控件级样式表的偶然加载顺序
-    theme_style::ApplyStyleSheet(*qApp, theme_style::ResolveThemeSetting(), QString(), theme_style::ResolveAccentHex(),
-                                 material);
+    // 全局 palette / 字体 / 样式表由 ThemeManager 应用；这里只刷新本窗口功能区表现
 #ifdef Q_OS_WIN
     // 窗口材质跟随应用内深浅主题，否则手动深色配系统浅色时云母会和内容撞色
     if (d_ptr->window_agent_ != nullptr && !d_ptr->backdrop_effect_.isEmpty()) {

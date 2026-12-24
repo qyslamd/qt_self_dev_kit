@@ -27,6 +27,8 @@ set(QT_SELF_DEV_KIT_SOURCES
     theme/tab_palette.h
     theme/theme_paint.h
     theme/theme_resolve.h
+    theme/theme_manager.cpp
+    theme/theme_manager.h
     theme/theme_style.cpp
     theme/theme_style.h
 

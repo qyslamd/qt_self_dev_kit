@@ -4,6 +4,7 @@
 #include "funq_embed/funq_embed.h"
 #include "mainwindow.h"
 #include "theme/cursor_theme_manager.h"
+#include "theme/theme_manager.h"
 #include "theme/theme_style.h"
 #include "widgets/click_feedback.h"
 #include "widgets/tooltip_bubble.h"
@@ -81,12 +82,12 @@ int main(int argc, char* argv[]) {
     const QStringList arguments = QCoreApplication::arguments();
     ConfigManager& config = ConfigManager::instance(ConfigFileFromArguments(arguments));
     ApplyCommandLineOverrides(arguments);
-    theme_style::ApplyStyleSheet(app, theme_style::ResolveThemeSetting(), QString(), theme_style::ResolveAccentHex());
+    ThemeManager::Instance().Install();
 
     // 设置页里的自绘提示气泡与自定义鼠标指针开关：各自监听配置变更
     TooltipBubble::Install();
     CursorThemeManager cursor_theme;
-    cursor_theme.Start();
+    cursor_theme.Install();
 
     // 外部驱动的点击可视反馈：funq 投递鼠标事件前先显示实心圆
     ClickFeedback::Install();

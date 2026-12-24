@@ -6,7 +6,7 @@
 #include "shell/tabbar_style.h"
 #include "shell/titlebar.h"
 #include "theme/design_tokens.h"
-#include "theme/system_theme.h"
+#include "theme/theme_manager.h"
 #include "theme/theme_style.h"
 #include "widgets/click_feedback.h"
 #include "widgets/tooltip_bubble.h"
@@ -253,22 +253,9 @@ MainWindowBase::MainWindowBase(QWidget* parent) : QMainWindow(parent), d_ptr(new
     // 自绘提示气泡：拦下 QEvent::ToolTip，配置关掉就回退到 Qt 默认
     TooltipBubble::Install();
 
-    // 主题、主题色与界面字体即时生效：重套样式表，再让按配色生成的标签图标重新染色。
-    // 延后一拍：别在设置页自己的信号栈里重抛光它正在用的控件
-    connect(&ConfigManager::instance(), &ConfigManager::configChanged, this, [this](const QString& key) {
-        if (key == QLatin1String(kConfigAppearanceTheme) || key == QLatin1String(kConfigAppearanceAccent) ||
-            key == QLatin1String(kConfigUiFont)) {
-            QTimer::singleShot(0, this, &MainWindowBase::ApplyAppearance);
-        }
-    });
-    // 跟随系统：系统深浅色/强调色/标题栏着色变化时重套一次样式表；
-    // 手动指定 light/dark 时不干预。共享的 system_theme::Watcher 统一持有 QWK::StyleAgent
-    connect(&system_theme::Watcher::Instance(), &system_theme::Watcher::SystemInfoChanged, this, [this]() {
-        if (theme_style::ResolveThemeSetting() != QLatin1String(kAppearanceThemeSystem)) {
-            return;
-        }
-        QTimer::singleShot(0, this, &MainWindowBase::ApplyAppearance);
-    });
+    // 全局主题与系统主题监听统一由 ThemeManager 负责；窗口只按最新 palette 刷新本地表现
+    connect(&ThemeManager::Instance(), &ThemeManager::ThemeApplied, this,
+            [this](const theme_style::ThemePalette&) { ApplyAppearance(); });
 
     // 标签位置即时生效：配置一变就重建布局。延后一拍执行，
     // 避免在设置页自己的信号栈里把它删掉
@@ -1085,16 +1072,8 @@ QVariant MainWindowBase::RemovePage(const QVariant& page) {
 }
 
 void MainWindowBase::ApplyAppearance() {
-    // 样式层的材质档位按实际生效的效果走：mica 用云母透明度，
-    // acrylic-material 与 Win10 退回的 dwm-blur 都用更实的亚克力透明度
-    QString material = QString::fromLatin1(kAppearanceWindowMaterialOff);
-    if (d_func()->backdrop_active_) {
-        material = d_func()->backdrop_effect_ == QStringLiteral("mica")
-                       ? QString::fromLatin1(kAppearanceWindowMaterialMica)
-                       : QString::fromLatin1(kAppearanceWindowMaterialAcrylic);
-    }
-    theme_style::ApplyStyleSheet(*qApp, theme_style::ResolveThemeSetting(), QString(), theme_style::ResolveAccentHex(),
-                                 material);
+    // 全局 palette / 字体 / 样式表由 ThemeManager 应用；这里只刷新本窗口
+    // 由代码绘制、缓存位图和不走 QSS 的局部表现
 #ifdef Q_OS_WIN
     // 窗口材质跟随应用内深浅主题，否则手动深色配系统浅色时云母会和内容撞色
     if (d_func()->window_agent_ != nullptr && !d_func()->backdrop_effect_.isEmpty()) {

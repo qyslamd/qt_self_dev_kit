@@ -26,6 +26,7 @@ relwithdebinfo 构建通过、ctest 34/34 通过。
 - `system_theme` 命名空间及 `Watcher`
 - `svg_icon` 自由函数
 - `tab_palette`、`theme_paint`、`theme_resolve` 头文件内联函数
+- `ThemeManager`
 - `CursorThemeManager`
 
 ### 控件

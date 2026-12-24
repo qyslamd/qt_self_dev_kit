@@ -79,13 +79,14 @@ target_link_libraries(my_app PRIVATE qt_self_dev_kit)
 - 功能区专属样式在库资源 `src/resources/styles/ribbon.qss`（通过
   `theme_style::ApplyStyleTokens` 展开），未新增无法展开的 token；
   窗口按钮图标使用按深浅色解析的 `@icon-titlebar-*` 令牌。
-- `RibbonMainWindowBase::ApplyRibbonAppearance()` 的顺序：
-  1. 重套应用级样式表 `theme_style::ApplyStyleSheet(...)`；
-  2. 从 `ThemePalette` 组装 `SARibbonCustomTheme`：展开后的 `ribbon.qss`、
+- 全局主题由 `ThemeManager` 合并后调用 `theme_style::ApplyStyleSheet(...)` 应用；
+  `RibbonMainWindowBase::ApplyRibbonAppearance()` 只刷新本窗口（不再调用
+  `ApplyStyleSheet`）：
+  1. 从当前 `ThemePalette` 组装 `SARibbonCustomTheme`：展开后的 `ribbon.qss`、
      分类颜色、标签基线色与明暗标志；
-  3. 单次调用 `setRibbonCustomTheme()`，由 SARibbon 统一套窗口与系统按钮条样式、
+  2. 单次调用 `setRibbonCustomTheme()`，由 SARibbon 统一套窗口与系统按钮条样式、
      标签间距、分类高亮/标题颜色、标签基线与关闭键两态图标；
-  4. `update()` 触发重绘。
+  3. `update()` 触发重绘。
 - `ribbon.qss` 用 SARibbon 类型选择器限定范围，并显式覆盖会级联进功能区
   标准控件子类的底座规则（`QMenuBar`、`QTabBar`、`QToolButton`、`QListView`
   等）；普通页面控件仍由 `qss/base/*.qss` 与 `app.qss` 控制。
@@ -95,8 +96,9 @@ target_link_libraries(my_app PRIVATE qt_self_dev_kit)
   功能按钮用 `@radius-xs`（4px），悬停/按下用 `@md-surface-bright-hover/pressed`；
   页签只保留顶部圆角，面板间距 6px。
 - 配置 `appearance/theme`、`appearance/accent`、`appearance/ui_font` 或系统
-  深浅色变化时自动刷新；应用若在 `qApp` 上重新 `setStyleSheet()`，可以再调用
-  `ApplyRibbonAppearance()` 让功能区样式重新生效。
+  深浅色变化时，由 `ThemeManager` 合并刷新全局主题并发出 `ThemeApplied`，窗口收到后
+  自动调用 `ApplyRibbonAppearance()`；应用若在 `qApp` 上重新 `setStyleSheet()`，
+  先调用 `ThemeManager::Instance().Refresh()` 重新应用全局主题。
 - 窗口材质（`appearance/window_material`：off / mica / acrylic）由
   `RibbonMainWindowBase::ApplyWindowMaterial()` 复用 `framelessWindowAgent()`
   设置 QWK 背景属性与 `dark-mode`，失败时回退 `dwm-blur`；`backdropActive` /

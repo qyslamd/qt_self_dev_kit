@@ -6,6 +6,7 @@
 #include "config/config_defs.h"
 #include "config/config_manager.h"
 #include "pages/settings/settings_page.h"
+#include "theme/theme_manager.h"
 #include "theme/theme_style.h"
 #include "widgets/banner.h"
 #include "widgets/toast.h"
@@ -218,7 +219,7 @@ void MainWindow::BuildRibbon() {
     style_panel->addSmallAction(action_compact);
 
     auto* action_reapply = new QAction(QStringLiteral("重套主题"), this);
-    connect(action_reapply, &QAction::triggered, this, &MainWindow::ApplyRibbonAppearance);
+    connect(action_reapply, &QAction::triggered, this, []() { ThemeManager::Instance().Refresh(); });
     style_panel->addSmallAction(action_reapply);
 
     SARibbonPanel* demo_panel = ribbon_category->addPanel(QStringLiteral("交互"));

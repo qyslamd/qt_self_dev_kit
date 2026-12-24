@@ -32,8 +32,8 @@ exe 旁的 `fonts/`，和 `qss/`、`funq/`、`docs/` 一样属于运行时资源
 ## 配置项
 
 `appearance/ui_font`，默认 `misans`。设置页「外观」卡片的「界面字体」下拉对应
-这个键，修改后立即生效，不需要重启。`MainWindowBase` 监听该键并重新执行
-`ApplyAppearance()`。
+这个键，修改后立即生效，不需要重启。`ThemeManager` 监听该键并重新应用全局字体与
+主题，`MainWindowBase` 收到 `ThemeApplied` 后刷新本地绘制。
 
 ## 加载与回退
 
@@ -48,7 +48,7 @@ exe 旁的 `fonts/`，和 `qss/`、`funq/`、`docs/` 一样属于运行时资源
 5. 所需字体文件缺失时返回系统默认字体族，界面不会出现方框；
 6. 解析结果按配置值缓存在静态表里，换回同一字体不再重复注册。
 
-`ApplyStyleSheet()` 把字体族列表写进 `qApp` 的动态属性 `uiFontFamilies`
+`ThemeManager` 调用 `ApplyStyleSheet()` 时把字体族列表写进 `qApp` 的动态属性 `uiFontFamilies`
 （同时把最后一项中文族写进 `uiFontFamily`），并通过
 `QFont::setFamilies()` 设为全局默认字体。`MainWindowBase` 暴露只读属性
 `uiFont`，值是字体族列表用 `", "` 拼起来的字符串，供 funq 断言。
