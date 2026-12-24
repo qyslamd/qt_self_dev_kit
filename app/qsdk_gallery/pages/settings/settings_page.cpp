@@ -11,7 +11,7 @@
 #include "theme/cursor_theme_defs.h"
 #include "theme/theme_style.h"
 #include "widgets/md3_color_dialog.h"
-#include "widgets/no_shadow_combobox.h"
+#include "widgets/md3_combobox.h"
 #include "widgets/quick_switch.h"
 #include "widgets/segmented_switch.h"
 
@@ -347,7 +347,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     auto* font_row = new QHBoxLayout();
     font_row->addWidget(MakeRowLabel(QStringLiteral("界面字体"), card));
     font_row->addStretch(1);
-    auto* font_combo = new NoShadowQComboBox(card);
+    auto* font_combo = new Md3ComboBox(card);
     font_combo->setObjectName(QStringLiteral("settings-ui-font"));
     font_combo->setToolTip(QStringLiteral("只列随程序分发的字体；选系统默认时不加载随包字体，回退系统字体"));
     font_combo->addItem(QStringLiteral("系统默认"), QString::fromLatin1(kUiFontDefault));
@@ -369,7 +369,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     scale_row->addWidget(MakeRowLabel(QStringLiteral("界面缩放"), card));
     scale_row->addWidget(MakeRestartBadge(card));
     scale_row->addStretch(1);
-    auto* scale_combo = new NoShadowQComboBox(card);
+    auto* scale_combo = new Md3ComboBox(card);
     scale_combo->setObjectName(QStringLiteral("settings-ui-scale"));
     const QStringList scale_texts = {QStringLiteral("跟随系统"), QStringLiteral("125%"), QStringLiteral("150%"),
                                      QStringLiteral("175%"), QStringLiteral("200%")};
@@ -490,7 +490,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     auto* size_row = new QHBoxLayout();
     size_row->addWidget(MakeRowLabel(QStringLiteral("窗口大小"), card));
     size_row->addStretch(1);
-    window_size_combo_ = new NoShadowQComboBox(card);
+    window_size_combo_ = new Md3ComboBox(card);
     window_size_combo_->setObjectName(QStringLiteral("settings-window-size"));
     window_size_combo_->setToolTip(QStringLiteral("以常见分辨率作为窗口宽高（最大 1920x1080），选择后立即生效"));
     window_size_combo_->addItem(QStringLiteral("自定义"));
@@ -621,7 +621,7 @@ QWidget* SettingsPage::BuildLogCard() {
     auto* level_row = new QHBoxLayout();
     level_row->addWidget(MakeRowLabel(QStringLiteral("日志级别"), basic_card));
     level_row->addStretch(1);
-    auto* level = new NoShadowQComboBox(basic_card);
+    auto* level = new Md3ComboBox(basic_card);
     level->setObjectName(QStringLiteral("settings-log-level"));
     level->addItem(QStringLiteral("Debug"), QString::fromLatin1(kConfigLogLevelDebug));
     level->addItem(QStringLiteral("Info"), QString::fromLatin1(kConfigLogLevelInfo));

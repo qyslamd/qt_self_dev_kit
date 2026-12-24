@@ -6,7 +6,7 @@
 #include "pages/settings/accent_color_grid.h"
 #include "theme/cursor_theme_defs.h"
 #include "widgets/md3_color_dialog.h"
-#include "widgets/no_shadow_combobox.h"
+#include "widgets/md3_combobox.h"
 #include "widgets/quick_switch.h"
 #include "widgets/segmented_switch.h"
 
@@ -340,7 +340,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     auto* size_row = new QHBoxLayout();
     size_row->addWidget(MakeRowLabel(QStringLiteral("窗口大小"), card));
     size_row->addStretch(1);
-    window_size_combo_ = new NoShadowQComboBox(card);
+    window_size_combo_ = new Md3ComboBox(card);
     window_size_combo_->setObjectName(QStringLiteral("settings-window-size"));
     window_size_combo_->setToolTip(QStringLiteral("以常见分辨率作为窗口宽高（最大 1920x1080），选择后立即生效"));
     window_size_combo_->addItem(QStringLiteral("自定义"));

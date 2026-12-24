@@ -6,7 +6,7 @@
 
 - 开关、悬停按钮、Material 3 按钮是自绘控件：动画、水波纹、状态层与手绘元素
   QSS 表达不了，所以继承 `QAbstractButton` 自己画
-- 下拉复用 `NoShadowQComboBox`：只解决系统弹窗阴影问题，外观仍交给 QSS
+- 下拉使用 `Md3ComboBox`：继承 `QComboBox`，字段自绘 MD3 Outlined 样式，弹出菜单项由 delegate 绘制，并处理系统弹窗阴影
 - Toast 是宿主窗口上的浮层，不是页面子控件；切换页签、窗口缩放都跟随正确
 
 验证过的内容：
@@ -54,6 +54,16 @@
   切换变体会清空覆盖恢复主题默认
 - 固定高度 40，圆角默认全圆角（高度/2），可用 `SetCornerRadius` 改半径
 - 工具箱卡片 `toolbox-md3-card` 展示五种变体、禁用态和点击计数
+
+## Md3ComboBox（`widgets/md3_combobox.*`）
+
+- `QComboBox` 子类，保留现有模型、键盘操作和弹出容器；非 editable 时字段完全自绘
+- Outlined 字段：透明底 + `outline` 1px 描边，hover 改 `on-surface`，键盘焦点 / 弹出时 `primary` 2px（向内绘制不撑布局）
+- 状态层：hover 8%、focus 10%、pressed 10% `on-surface`，用 `QVariantAnimation` 做 120ms 过渡
+- 尾部箭头是字段内的 24px trailing icon，无左侧分隔线；弹出时 180° 旋转
+- 弹出仍走原生 `QComboBoxPrivateContainer::QComboBoxListView`，保留 `funq select_combo_row` 的路径兼容；菜单项用 `Md3MenuItemDelegate`：48px 行高、hover/focus 状态层、选中项尾部 check，不再画色块 + 1px 边框
+- 原 `NoShadowQComboBox` 的 `NoDropShadowWindowHint` / `FramelessWindowHint` / `WA_TranslucentBackground` 逻辑并入本控件
+- 原生 `QComboBox` 仍由 `input.qss` 的 `.QComboBox` 规则兜底（类选择器不命中 `Md3ComboBox` 子类）
 
 ## Toast（`widgets/toast.*`）
 

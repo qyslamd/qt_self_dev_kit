@@ -2,7 +2,7 @@
 
 #include "widgets/hover_button.h"
 #include "widgets/md3_button.h"
-#include "widgets/no_shadow_combobox.h"
+#include "widgets/md3_combobox.h"
 #include "widgets/quick_switch.h"
 #include "widgets/toast.h"
 
@@ -190,12 +190,12 @@ QWidget* ToolboxPage::MakeComboCard() {
     auto* layout = new QVBoxLayout(card);
     layout->setContentsMargins(18, 16, 18, 16);
     layout->setSpacing(10);
-    layout->addWidget(MakeSectionTitle(QStringLiteral("下拉 NoShadowQComboBox"), card));
+    layout->addWidget(MakeSectionTitle(QStringLiteral("下拉 Md3ComboBox"), card));
 
     auto* row = new QHBoxLayout();
     row->setContentsMargins(0, 0, 0, 0);
     row->setSpacing(10);
-    auto* combo = new NoShadowQComboBox(card);
+    auto* combo = new Md3ComboBox(card);
     combo->setObjectName(QStringLiteral("toolbox-combo"));
     combo->addItem(QStringLiteral("浅色"));
     combo->addItem(QStringLiteral("深色"));
@@ -270,8 +270,8 @@ QWidget* ToolboxPage::MakeNoteCard() {
     layout->setSpacing(8);
     layout->addWidget(MakeSectionTitle(QStringLiteral("为什么自绘"), card));
     auto* note = MakeLabel(QStringLiteral("动画（旋钮位移、文字滑动、覆盖层淡入）和手绘箭头 QSS 表达不了，"
-                                          "所以开关与按钮继承 QAbstractButton 自己画；下拉只借用 QSS，"
-                                          "用 NoShadowQComboBox 去掉系统弹窗阴影。"),
+                                          "所以开关与按钮继承 QAbstractButton 自己画；下拉用 Md3ComboBox 自绘 MD3 字段，"
+                                          "弹出菜单项交给 delegate，并去掉系统弹窗阴影与方角。"),
                            QStringLiteral("toolbox-note"), card);
     note->setWordWrap(true);
     layout->addWidget(note);

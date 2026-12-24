@@ -62,8 +62,8 @@ set(QT_SELF_DEV_KIT_SOURCES
     widgets/md3_color_dialog.h
     widgets/needle_gauge.cpp
     widgets/needle_gauge.h
-    widgets/no_shadow_combobox.cpp
-    widgets/no_shadow_combobox.h
+    widgets/md3_combobox.cpp
+    widgets/md3_combobox.h
     widgets/picker_column.cpp
     widgets/picker_column.h
     widgets/picker_panel.cpp
