@@ -33,27 +33,16 @@ public:
     QStringList lines_;
     QTimer hide_timer_;
     QPropertyAnimation* move_animation_ = nullptr;
-    bool tail_at_top_ = false;
-    int tail_x_ = 0;
 };
 
 namespace {
 
-constexpr int kTailHeight = 14;
-// 尾巴根部总宽的一半：比尖端半宽略大，配合贝塞尔做平滑肩部
-constexpr int kTailRootHalfWidth = 13;
-constexpr int kPaddingX = 14;
-constexpr int kPaddingY = 9;
-constexpr int kRadius = 10;
-constexpr int kAnchorGap = 6;
-constexpr int kMaxWidth = 187;
-constexpr int kMinBodyWidth = 56;
-// 透明窗口四周留给投影的边距，必须大于等于阴影模糊范围
-constexpr int kShadowMargin = 16;
-constexpr qreal kShadowOffsetY = 2.5;
-constexpr int kShadowAlpha = 78;
-// 三次方框模糊的半径：近似原先 blurRadius=14 的高斯投影
-constexpr int kShadowBlurRadius = 4;
+constexpr int kPaddingX = 8;
+constexpr int kPaddingY = 4;
+constexpr int kRadius = design_tokens::kRadiusXs;
+constexpr int kAnchorGap = 8;
+constexpr int kMaxWidth = 280;
+constexpr int kMinBodyWidth = 24;
 
 // 离开锚点后先等一小会儿：如果指针落到了另一个带提示的控件上就继续等，
 // 等它的 ToolTip 事件来了直接滑过去；落到别处再收起
@@ -97,155 +86,13 @@ QStringList WrapTooltipText(const QString& text, const QFont& font, int max_widt
 
 struct BubbleColors {
     QColor background;
-    QColor border;
     QColor text;
 };
 
 BubbleColors CurrentBubbleColors() {
-    // 中性底色，不跟强调色走：强调色气泡落在大块强调色上会糊成一片，
-    // 单靠反差描边补救不如直接换成深色/浅色底
-    if (theme_style::IsDarkTheme()) {
-        return {
-            QColor(36, 38, 43, 244),
-            QColor(255, 255, 255, 28),
-            QColor(242, 243, 246),
-        };
-    }
-    return {
-        QColor(255, 255, 255, 248),
-        QColor(0, 0, 0, 22),
-        QColor(30, 32, 36),
-    };
-}
-
-// 主体圆角矩形 + 平滑尾巴的一体路径。
-// 尾巴根部用三次贝塞尔与主体上/下边水平相切，避免 united(triangle) 产生尖锐折痕。
-QPainterPath BuildBubblePath(const QRectF& body, bool tail_at_top, qreal tip_x) {
-    const qreal l = body.left();
-    const qreal r = body.right();
-    const qreal t = body.top();
-    const qreal b = body.bottom();
-    const qreal rad = qMin<qreal>(kRadius, qMin(body.width(), body.height()) / 2.0);
-
-    const qreal min_tx = l + rad + kTailRootHalfWidth;
-    const qreal max_tx = r - rad - kTailRootHalfWidth;
-    const qreal tx = (min_tx <= max_tx) ? qBound(min_tx, tip_x, max_tx) : body.center().x();
-    const qreal root_l = tx - kTailRootHalfWidth;
-    const qreal root_r = tx + kTailRootHalfWidth;
-    const qreal th = kTailHeight;
-    const qreal tip_offset = th * 0.55;
-    // 控制点随尾巴根部宽度缩放，放大尾巴后肩部仍然平滑
-    const qreal shoulder = kTailRootHalfWidth * 0.35;
-    const qreal tip_curve = kTailRootHalfWidth * 0.22;
-
-    QPainterPath path;
-
-    if (tail_at_top) {
-        const qreal tip_y = t - th;
-
-        path.moveTo(l + rad, t);
-        path.lineTo(root_l, t);
-        // 左根到尖端：起点切线水平，向上凹收尖
-        path.cubicTo(root_l + shoulder, t, tx - tip_curve, t - tip_offset, tx, tip_y);
-        // 尖端到右根：对称返回，终点切线水平
-        path.cubicTo(tx + tip_curve, t - tip_offset, root_r - shoulder, t, root_r, t);
-        path.lineTo(r - rad, t);
-        path.arcTo(QRectF(r - 2 * rad, t, 2 * rad, 2 * rad), 90, -90);
-        path.lineTo(r, b - rad);
-        path.arcTo(QRectF(r - 2 * rad, b - 2 * rad, 2 * rad, 2 * rad), 0, -90);
-        path.lineTo(l + rad, b);
-        path.arcTo(QRectF(l, b - 2 * rad, 2 * rad, 2 * rad), -90, -90);
-        path.lineTo(l, t + rad);
-        path.arcTo(QRectF(l, t, 2 * rad, 2 * rad), 180, -90);
-        path.closeSubpath();
-    } else {
-        const qreal tip_y = b + th;
-
-        path.moveTo(l + rad, t);
-        path.lineTo(r - rad, t);
-        path.arcTo(QRectF(r - 2 * rad, t, 2 * rad, 2 * rad), 90, -90);
-        path.lineTo(r, b - rad);
-        path.arcTo(QRectF(r - 2 * rad, b - 2 * rad, 2 * rad, 2 * rad), 0, -90);
-
-        // 底边从右向左走，在 root_r 处向下出尾巴
-        path.lineTo(root_r, b);
-        path.cubicTo(root_r - shoulder, b, tx + tip_curve, b + tip_offset, tx, tip_y);
-        path.cubicTo(tx - tip_curve, b + tip_offset, root_l + shoulder, b, root_l, b);
-
-        path.lineTo(l + rad, b);
-        path.arcTo(QRectF(l, b - 2 * rad, 2 * rad, 2 * rad), -90, -90);
-        path.lineTo(l, t + rad);
-        path.arcTo(QRectF(l, t, 2 * rad, 2 * rad), 180, -90);
-        path.closeSubpath();
-    }
-
-    return path;
-}
-
-// 只模糊 alpha 通道：阴影是纯黑，预乘色通道恒为 0，写回 alpha 即可。
-// 三次方框模糊（每次先横后纵）近似高斯，逐行逐列滑动求和，避免卷积的开销
-void BlurShadowAlpha(QImage* image, int radius) {
-    const int w = image->width();
-    const int h = image->height();
-    if (w <= 0 || h <= 0 || radius <= 0) {
-        return;
-    }
-    QVector<int> a(w * h);
-    QVector<int> b(w * h);
-    for (int y = 0; y < h; ++y) {
-        const QRgb* line = reinterpret_cast<const QRgb*>(image->constScanLine(y));
-        for (int x = 0; x < w; ++x) {
-            a[y * w + x] = qAlpha(line[x]);
-        }
-    }
-    const int window = radius * 2 + 1;
-    for (int pass = 0; pass < 3; ++pass) {
-        for (int y = 0; y < h; ++y) {
-            const int row = y * w;
-            int sum = 0;
-            for (int dx = -radius; dx <= radius; ++dx) {
-                sum += a[row + qBound(0, dx, w - 1)];
-            }
-            for (int x = 0; x < w; ++x) {
-                b[row + x] = sum / window;
-                sum += a[row + qMin(w - 1, x + radius + 1)] - a[row + qMax(0, x - radius)];
-            }
-        }
-        for (int x = 0; x < w; ++x) {
-            int sum = 0;
-            for (int dy = -radius; dy <= radius; ++dy) {
-                sum += b[qBound(0, dy, h - 1) * w + x];
-            }
-            for (int y = 0; y < h; ++y) {
-                a[y * w + x] = sum / window;
-                sum += b[qMin(h - 1, y + radius + 1) * w + x] - b[qMax(0, y - radius) * w + x];
-            }
-        }
-    }
-    for (int y = 0; y < h; ++y) {
-        QRgb* line = reinterpret_cast<QRgb*>(image->scanLine(y));
-        for (int x = 0; x < w; ++x) {
-            line[x] = qRgba(0, 0, 0, a[y * w + x]);
-        }
-    }
-}
-
-// 顶层透明窗口不能挂 QGraphicsDropShadowEffect：效果会把脏区扩到窗口外，
-// Windows 的 UpdateLayeredWindowIndirect 收到越界矩形会报参数错误。
-// 这里自己把轮廓填成 alpha 位图再模糊，作为阴影画在气泡下面
-void DrawBubbleShadow(QPainter* painter, const QPainterPath& path, const QSize& logical_size, qreal dpr) {
-    const int pixel_width = qMax(1, qCeil(logical_size.width() * dpr));
-    const int pixel_height = qMax(1, qCeil(logical_size.height() * dpr));
-    QImage shadow(pixel_width, pixel_height, QImage::Format_ARGB32_Premultiplied);
-    shadow.fill(Qt::transparent);
-    {
-        QPainter shadow_painter(&shadow);
-        shadow_painter.setRenderHint(QPainter::Antialiasing, true);
-        shadow_painter.scale(dpr, dpr);
-        shadow_painter.fillPath(path.translated(0, kShadowOffsetY), QColor(0, 0, 0, kShadowAlpha));
-    }
-    BlurShadowAlpha(&shadow, qMax(1, qRound(kShadowBlurRadius * dpr)));
-    painter->drawImage(QRectF(QPointF(0, 0), QSizeF(logical_size)), shadow, QRectF(shadow.rect()));
+    // MD3 plain tooltip：inverse-surface 容器 + inverse-on-surface 文字，无尾巴无阴影
+    const theme_style::Md3Palette& md3 = theme_style::CurrentThemePalette().md3;
+    return {md3.inverse_surface, md3.inverse_on_surface};
 }
 
 }  // namespace
@@ -405,10 +252,8 @@ void TooltipBubble::ShowFor(QWidget* anchor, const QString& text, const QRect& a
     text_width = qMin(text_width, max_text_width);
 
     const int line_height = metrics.lineSpacing();
-    const int body_width = qMax(kMinBodyWidth, text_width + 2 * kPaddingX);
-    const int body_height = d_func()->lines_.size() * line_height + 2 * kPaddingY;
-    const int win_width = body_width + 2 * kShadowMargin;
-    const int win_height = body_height + kTailHeight + 2 * kShadowMargin;
+    const int win_width = qMax(kMinBodyWidth, text_width + 2 * kPaddingX);
+    const int win_height = d_func()->lines_.size() * line_height + 2 * kPaddingY;
 
     const QRect anchor_global =
         anchor_rect.isValid() ? anchor_rect : QRect(anchor->mapToGlobal(QPoint(0, 0)), anchor->size());
@@ -418,32 +263,13 @@ void TooltipBubble::ShowFor(QWidget* anchor, const QString& text, const QRect& a
     }
     const QRect available = screen != nullptr ? screen->availableGeometry() : QRect(0, 0, 1920, 1080);
 
-    // 视觉上尾巴尖离锚点 kAnchorGap；下面放不下才翻到上方
-    const int visual_need = kAnchorGap + kTailHeight + body_height;
-    const bool below = anchor_global.bottom() + visual_need <= available.bottom() - 2;
-    d_func()->tail_at_top_ = below;
-
-    int win_y = 0;
-    if (below) {
-        // 尾巴尖在窗口 y = kShadowMargin
-        win_y = anchor_global.bottom() + kAnchorGap - kShadowMargin;
-    } else {
-        // 尾巴尖在窗口底部 kShadowMargin 处
-        win_y = anchor_global.top() - kAnchorGap - (win_height - kShadowMargin);
-    }
-
-    // 约束视觉主体不超出屏幕；阴影可以稍微探出屏幕
-    win_y = qBound(available.top() - kShadowMargin + 2, win_y, available.bottom() - (win_height - kShadowMargin) - 2);
-
-    int win_x = anchor_global.center().x() - win_width / 2;
-    win_x = qBound(available.left() - kShadowMargin + 2, win_x, available.right() - (win_width - kShadowMargin) - 2);
-
-    // 尾巴尖相对主体左边的位置；限制在圆角与平滑肩部之外
-    const int tip_win_x = anchor_global.center().x() - win_x;
-    const int tip_body_x = tip_win_x - kShadowMargin;
-    const int min_tail_x = kRadius + kTailRootHalfWidth + 1;
-    const int max_tail_x = body_width - kRadius - kTailRootHalfWidth - 1;
-    d_func()->tail_x_ = qBound(min_tail_x, tip_body_x, qMax(min_tail_x, max_tail_x));
+    // 默认放在锚点下方 kAnchorGap；下面放不下才翻到上方
+    const bool below = anchor_global.bottom() + kAnchorGap + win_height <= available.bottom() - 2;
+    const int win_y = below ? anchor_global.bottom() + kAnchorGap
+                            : anchor_global.top() - kAnchorGap - win_height;
+    const int clamped_y = qBound(available.top() + 2, win_y, available.bottom() - win_height - 2);
+    const int centered_x = anchor_global.center().x() - win_width / 2;
+    const int win_x = qBound(available.left() + 2, centered_x, available.right() - win_width - 2);
 
     const bool was_visible = isVisible();
     setFixedSize(win_width, win_height);
@@ -451,10 +277,10 @@ void TooltipBubble::ShowFor(QWidget* anchor, const QString& text, const QRect& a
         // 已经显示着又换了锚点：从当前落点滑过去，别瞬移
         d_func()->move_animation_->stop();
         d_func()->move_animation_->setStartValue(pos());
-        d_func()->move_animation_->setEndValue(QPoint(win_x, win_y));
+        d_func()->move_animation_->setEndValue(QPoint(win_x, clamped_y));
         d_func()->move_animation_->start();
     } else {
-        move(win_x, win_y);
+        move(win_x, clamped_y);
         show();
         raise();
     }
@@ -475,20 +301,12 @@ void TooltipBubble::paintEvent(QPaintEvent* event) {
     painter.setRenderHint(QPainter::TextAntialiasing, true);
 
     const BubbleColors colors = CurrentBubbleColors();
+    const QRectF body_rect = QRectF(rect());
 
-    const qreal body_top = kShadowMargin + (d_func()->tail_at_top_ ? kTailHeight : 0);
-    const QRectF body_rect(kShadowMargin, body_top, width() - 2 * kShadowMargin,
-                           height() - 2 * kShadowMargin - kTailHeight);
-    const qreal tip_x = kShadowMargin + d_func()->tail_x_;
-
-    const QPainterPath path = BuildBubblePath(body_rect, d_func()->tail_at_top_, tip_x);
-
-    DrawBubbleShadow(&painter, path, size(), devicePixelRatioF());
-
-    // 填充 + 细边框
-    painter.setPen(QPen(colors.border, 1.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    // MD3 plain tooltip：4px 圆角、inverse-surface 实色容器、无尾巴无阴影
+    painter.setPen(Qt::NoPen);
     painter.setBrush(colors.background);
-    painter.drawPath(path);
+    painter.drawRoundedRect(body_rect, kRadius, kRadius);
 
     QFont label_font = font();
     label_font.setPixelSize(design_tokens::kFontCaption);
@@ -497,9 +315,9 @@ void TooltipBubble::paintEvent(QPaintEvent* event) {
 
     const QFontMetrics metrics(label_font);
     const int line_height = metrics.lineSpacing();
-    qreal line_top = body_rect.top() + kPaddingY;
+    qreal line_top = kPaddingY;
     for (const QString& line : d_func()->lines_) {
-        const QRectF line_rect(body_rect.left() + kPaddingX, line_top, body_rect.width() - 2 * kPaddingX, line_height);
+        const QRectF line_rect(kPaddingX, line_top, width() - 2 * kPaddingX, line_height);
         painter.drawText(line_rect, Qt::AlignCenter, line);
         line_top += line_height;
     }

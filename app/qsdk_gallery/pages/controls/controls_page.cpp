@@ -3,6 +3,7 @@
 #include "widgets/calendar_picker.h"
 #include "widgets/chart_widget.h"
 #include "widgets/date_picker.h"
+#include "widgets/md3_button.h"
 #include "widgets/progress_bar.h"
 #include "widgets/realtime_plot_widget.h"
 #include "widgets/smooth_scroll_delegate.h"
@@ -12,7 +13,6 @@
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
-#include <QPushButton>
 #include <QScrollArea>
 #include <QTime>
 #include <QTimer>
@@ -168,8 +168,9 @@ QWidget* ControlsPage::MakeDateTimeCard() {
     calendar_picker_->SetResetEnabled(true);
     row2->addWidget(calendar_picker_);
 
-    auto* open_button = new QPushButton(QStringLiteral("打开日历"), card);
+    auto* open_button = new Md3Button(QStringLiteral("打开日历"), card);
     open_button->setObjectName(QStringLiteral("controls-open-calendar"));
+    open_button->SetVariant(Md3Button::Variant::Filled);
     row2->addWidget(open_button);
     row2->addStretch(1);
     layout->addLayout(row2);
@@ -183,7 +184,7 @@ QWidget* ControlsPage::MakeDateTimeCard() {
     connect(calendar_picker_, &CalendarPicker::DateChanged, this, [this](const QDate&) { UpdateDateTimeLabel(); });
     connect(ymd_picker, &DatePicker::DateChanged, this, [this](const QDate&) { UpdateDateTimeLabel(); });
     connect(extended_time, &TimePicker::TimeChanged, this, [this](const QTime&) { UpdateDateTimeLabel(); });
-    connect(open_button, &QPushButton::clicked, calendar_picker_, &CalendarPicker::OpenPopup);
+    connect(open_button, &QAbstractButton::clicked, calendar_picker_, &CalendarPicker::OpenPopup);
     return card;
 }
 

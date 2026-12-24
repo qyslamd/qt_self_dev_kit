@@ -16,7 +16,8 @@
 namespace {
 
 QColor DefaultTrackColor(const theme_style::ThemePalette& palette) {
-    return palette.md3.secondary_container;
+    // MD3 进度指示器轨道：surface-container-highest，活动段用 primary
+    return palette.md3.surface_container_highest;
 }
 
 bool IsPaletteEvent(const QEvent* event) {
@@ -131,21 +132,20 @@ void ProgressBar::paintEvent(QPaintEvent* event) {
 
     const theme_style::ThemePalette palette = theme_style::CurrentThemePalette();
     const QColor track = track_color_.isValid() ? track_color_ : DefaultTrackColor(palette);
-    painter.setPen(track);
-    const int y = static_cast<int>(std::floor(height() / 2.0));
-    painter.drawLine(0, y, width(), y);
+    const qreal radius = height() / 2.0;
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(track);
+    painter.drawRoundedRect(QRectF(rect()), radius, radius);
     if (minimum() >= maximum()) {
         return;
     }
 
     const qreal ratio = qBound<qreal>(0.0, (animated_value_ - minimum()) / (maximum() - minimum()), 1.0);
-    const int progress_width = static_cast<int>(ratio * width());
-    if (progress_width <= 0) {
+    const qreal progress_width = ratio * width();
+    if (progress_width <= 0.01) {
         return;
     }
-    painter.setPen(Qt::NoPen);
     painter.setBrush(ResolvedBarColor());
-    const qreal radius = height() / 2.0;
     painter.drawRoundedRect(QRectF(0, 0, progress_width, height()), radius, radius);
 }
 
@@ -226,10 +226,15 @@ void IndeterminateProgressBar::paintEvent(QPaintEvent* event) {
     QPainter painter(this);
     painter.setRenderHints(QPainter::Antialiasing);
     painter.setPen(Qt::NoPen);
-    const QColor color = bar_color_.isValid() ? bar_color_ : theme_style::CurrentThemePalette().accent.accent;
+    const theme_style::ThemePalette palette = theme_style::CurrentThemePalette();
+    const QColor color = bar_color_.isValid() ? bar_color_ : palette.md3.primary;
+    const qreal radius = height() / 2.0;
+
+    // MD3 不确定进度：surface-container-highest 轨道 + 两段 primary 活动指示器
+    painter.setBrush(DefaultTrackColor(palette));
+    painter.drawRoundedRect(QRectF(rect()), radius, radius);
     painter.setBrush(color);
 
-    const qreal radius = height() / 2.0;
     const qreal short_x = (phase_ * 1.45 - 0.4) * width();
     const qreal long_x = (phase_ * 1.75 - 0.6) * width();
     const qreal short_w = 0.4 * width();
@@ -441,7 +446,7 @@ void IndeterminateProgressRing::paintEvent(QPaintEvent* event) {
     const QRectF ring_rect((width() - side) / 2.0, (height() - side) / 2.0, side, side);
     const theme_style::ThemePalette palette = theme_style::CurrentThemePalette();
     const QColor track = track_color_.isValid() ? track_color_ : DefaultTrackColor(palette);
-    const QColor bar = bar_color_.isValid() ? bar_color_ : palette.accent.accent;
+    const QColor bar = bar_color_.isValid() ? bar_color_ : palette.md3.primary;
 
     painter.setPen(QPen(track, pen_width, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
     painter.drawArc(ring_rect, 0, 360 * 16);

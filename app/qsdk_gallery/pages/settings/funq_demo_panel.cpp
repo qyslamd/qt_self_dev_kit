@@ -2,6 +2,7 @@
 
 #include "funq_demo/demo_hud.h"
 #include "funq_embed/funq_embed.h"
+#include "widgets/md3_button.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -9,7 +10,6 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QProcessEnvironment>
-#include <QPushButton>
 
 namespace {
 
@@ -25,9 +25,9 @@ FunqDemoPanel::FunqDemoPanel(QWidget* parent) : QWidget(parent) {
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(10);
 
-    start_ = new QPushButton(QStringLiteral("运行自动化演示"), this);
+    start_ = new Md3Button(QStringLiteral("运行自动化演示"), this);
     start_->setObjectName(QStringLiteral("funq-demo-start"));
-    start_->setCursor(Qt::PointingHandCursor);
+    start_->SetVariant(Md3Button::Variant::Filled);
 
     auto* hint = new QLabel(QStringLiteral("进度与脚本输出显示在右下角浮层"), this);
     hint->setObjectName(QStringLiteral("funq-demo-hint"));
@@ -36,7 +36,7 @@ FunqDemoPanel::FunqDemoPanel(QWidget* parent) : QWidget(parent) {
     layout->addWidget(hint);
     layout->addStretch(1);
 
-    connect(start_, &QPushButton::clicked, this, &FunqDemoPanel::StartDemo);
+    connect(start_, &QAbstractButton::clicked, this, &FunqDemoPanel::StartDemo);
 }
 
 void FunqDemoPanel::StartDemo() {

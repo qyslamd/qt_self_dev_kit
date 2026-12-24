@@ -1,4 +1,6 @@
-#include "segmented_switch.h"
+#include "md3_segmented_button.h"
+
+#include "theme/theme_style.h"
 
 #include <QEvent>
 #include <QFocusEvent>
@@ -52,10 +54,10 @@ QPixmap TintedIconPixmap(const QString& path, const QColor& color, int size) {
 
 }  // namespace
 
-SegmentedSwitch::SegmentedSwitch(const QStringList& labels, QWidget* parent)
-    : SegmentedSwitch(labels, QStringList(), parent) {}
+Md3SegmentedButton::Md3SegmentedButton(const QStringList& labels, QWidget* parent)
+    : Md3SegmentedButton(labels, QStringList(), parent) {}
 
-SegmentedSwitch::SegmentedSwitch(const QStringList& labels, const QStringList& icons, QWidget* parent)
+Md3SegmentedButton::Md3SegmentedButton(const QStringList& labels, const QStringList& icons, QWidget* parent)
     : QWidget(parent), labels_(labels), icons_(icons) {
     setCursor(Qt::PointingHandCursor);
     setFocusPolicy(Qt::StrongFocus);
@@ -98,7 +100,7 @@ SegmentedSwitch::SegmentedSwitch(const QStringList& labels, const QStringList& i
     });
 }
 
-void SegmentedSwitch::SetCurrentIndex(int index, bool animate) {
+void Md3SegmentedButton::SetCurrentIndex(int index, bool animate) {
     if (index < 0 || index >= Count()) {
         return;
     }
@@ -116,7 +118,7 @@ void SegmentedSwitch::SetCurrentIndex(int index, bool animate) {
     }
 }
 
-QSize SegmentedSwitch::sizeHint() const {
+QSize Md3SegmentedButton::sizeHint() const {
     int total_width = int(kInset * 2);
     for (const int width : segment_widths_) {
         total_width += width;
@@ -124,11 +126,11 @@ QSize SegmentedSwitch::sizeHint() const {
     return QSize(total_width, kHeight);
 }
 
-QRectF SegmentedSwitch::TrackRect() const {
+QRectF Md3SegmentedButton::TrackRect() const {
     return QRectF(rect()).adjusted(kInset, kInset, -kInset, -kInset);
 }
 
-QRectF SegmentedSwitch::SegmentRect(int index) const {
+QRectF Md3SegmentedButton::SegmentRect(int index) const {
     const QRectF track = TrackRect();
     qreal x = track.left();
     for (int i = 0; i < index && i < segment_widths_.size(); ++i) {
@@ -138,11 +140,11 @@ QRectF SegmentedSwitch::SegmentRect(int index) const {
     return QRectF(x, track.top(), width, track.height());
 }
 
-QRectF SegmentedSwitch::SegmentInnerRect(int index) const {
+QRectF Md3SegmentedButton::SegmentInnerRect(int index) const {
     return SegmentRect(index).adjusted(2.0, 2.0, -2.0, -2.0);
 }
 
-QRectF SegmentedSwitch::IndicatorRect(qreal position) const {
+QRectF Md3SegmentedButton::IndicatorRect(qreal position) const {
     const int count = Count();
     if (count <= 0) {
         return QRectF();
@@ -161,7 +163,7 @@ QRectF SegmentedSwitch::IndicatorRect(qreal position) const {
                   from.width() + (to.width() - from.width()) * fraction, from.height());
 }
 
-int SegmentedSwitch::IndexAt(const QPointF& pos) const {
+int Md3SegmentedButton::IndexAt(const QPointF& pos) const {
     const QRectF track = TrackRect();
     const int count = Count();
     if (!track.contains(pos) || count <= 0) {
@@ -177,7 +179,7 @@ int SegmentedSwitch::IndexAt(const QPointF& pos) const {
     return count - 1;
 }
 
-void SegmentedSwitch::StartAnimation() {
+void Md3SegmentedButton::StartAnimation() {
     animation_.stop();
     if (qFuzzyCompare(indicator_ + 1.0, current_ + 1.0)) {
         indicator_ = current_;
@@ -188,7 +190,7 @@ void SegmentedSwitch::StartAnimation() {
     animation_.start();
 }
 
-void SegmentedSwitch::changeEvent(QEvent* event) {
+void Md3SegmentedButton::changeEvent(QEvent* event) {
     QWidget::changeEvent(event);
     if (event->type() == QEvent::EnabledChange) {
         if (!isEnabled()) {
@@ -201,19 +203,19 @@ void SegmentedSwitch::changeEvent(QEvent* event) {
     }
 }
 
-void SegmentedSwitch::focusInEvent(QFocusEvent* event) {
+void Md3SegmentedButton::focusInEvent(QFocusEvent* event) {
     QWidget::focusInEvent(event);
     focus_visible_ = event->reason() != Qt::MouseFocusReason;
     update();
 }
 
-void SegmentedSwitch::focusOutEvent(QFocusEvent* event) {
+void Md3SegmentedButton::focusOutEvent(QFocusEvent* event) {
     QWidget::focusOutEvent(event);
     focus_visible_ = false;
     update();
 }
 
-void SegmentedSwitch::mousePressEvent(QMouseEvent* event) {
+void Md3SegmentedButton::mousePressEvent(QMouseEvent* event) {
     if (!isEnabled() || event->button() != Qt::LeftButton) {
         QWidget::mousePressEvent(event);
         return;
@@ -228,7 +230,7 @@ void SegmentedSwitch::mousePressEvent(QMouseEvent* event) {
     event->accept();
 }
 
-void SegmentedSwitch::mouseReleaseEvent(QMouseEvent* event) {
+void Md3SegmentedButton::mouseReleaseEvent(QMouseEvent* event) {
     if (!isEnabled() || event->button() != Qt::LeftButton || !pressed_) {
         QWidget::mouseReleaseEvent(event);
         return;
@@ -243,7 +245,7 @@ void SegmentedSwitch::mouseReleaseEvent(QMouseEvent* event) {
     event->accept();
 }
 
-void SegmentedSwitch::mouseMoveEvent(QMouseEvent* event) {
+void Md3SegmentedButton::mouseMoveEvent(QMouseEvent* event) {
     if (!isEnabled()) {
         QWidget::mouseMoveEvent(event);
         return;
@@ -256,7 +258,7 @@ void SegmentedSwitch::mouseMoveEvent(QMouseEvent* event) {
     QWidget::mouseMoveEvent(event);
 }
 
-void SegmentedSwitch::leaveEvent(QEvent* event) {
+void Md3SegmentedButton::leaveEvent(QEvent* event) {
     if (hovered_ != -1) {
         hovered_ = -1;
         update();
@@ -264,7 +266,7 @@ void SegmentedSwitch::leaveEvent(QEvent* event) {
     QWidget::leaveEvent(event);
 }
 
-void SegmentedSwitch::keyPressEvent(QKeyEvent* event) {
+void Md3SegmentedButton::keyPressEvent(QKeyEvent* event) {
     int next = current_;
     switch (event->key()) {
     case Qt::Key_Left:
@@ -287,7 +289,7 @@ void SegmentedSwitch::keyPressEvent(QKeyEvent* event) {
     event->accept();
 }
 
-void SegmentedSwitch::paintEvent(QPaintEvent* event) {
+void Md3SegmentedButton::paintEvent(QPaintEvent* event) {
     Q_UNUSED(event);
     const int count = Count();
     if (count <= 0) {
@@ -296,43 +298,43 @@ void SegmentedSwitch::paintEvent(QPaintEvent* event) {
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing, true);
     if (!isEnabled()) {
-        painter.setOpacity(0.45);
+        painter.setOpacity(0.38);
     }
 
-    const QPalette pal = palette();
+    const theme_style::Md3Palette& md3 = theme_style::CurrentThemePalette().md3;
     const QRectF track = TrackRect();
-    const qreal radius = 8.0;
-    const QColor highlight = pal.color(QPalette::Highlight);
-    const QColor border = pal.color(QPalette::Mid);
-    const QColor text = pal.color(QPalette::Text);
-    const QColor highlight_text = pal.color(QPalette::HighlightedText);
+    const qreal radius = track.height() / 2.0;
+    const qreal inner_radius = qMax(0.0, radius - 1.0 - 2.0);
+    const QColor border = md3.outline;
+    const QColor text = md3.on_surface_variant;
+    const QColor selected_text = md3.on_secondary_container;
 
-    // 轨道底 + 描边
+    // MD3 分段按钮：透明容器 + 1px outline，选中段用 secondary-container 填充
     painter.setPen(QPen(border, 1.0));
-    painter.setBrush(pal.color(QPalette::Button));
+    painter.setBrush(Qt::NoBrush);
     painter.drawRoundedRect(track.adjusted(0.5, 0.5, -0.5, -0.5), radius, radius);
 
-    // 分隔符：插在相邻分段之间，不贴上下边
+    // 分隔符：插在相邻分段之间
     painter.setPen(QPen(border, 1.0));
     qreal separator_x = track.left();
     for (int i = 0; i < count - 1; ++i) {
         separator_x += segment_widths_.at(i);
-        painter.drawLine(QPointF(separator_x, track.top() + 6.0), QPointF(separator_x, track.bottom() - 6.0));
+        painter.drawLine(QPointF(separator_x, track.top() + 7.0), QPointF(separator_x, track.bottom() - 7.0));
     }
 
-    // 悬停分段给一点很轻的提示
+    // 悬停分段：on-surface 8% 状态层
     if (hovered_ >= 0 && hovered_ != current_) {
-        QColor hover = highlight;
-        hover.setAlpha(28);
+        QColor hover = md3.on_surface;
+        hover.setAlphaF(0.08);
         painter.setPen(Qt::NoPen);
         painter.setBrush(hover);
-        painter.drawRoundedRect(SegmentInnerRect(hovered_), radius - 2.0, radius - 2.0);
+        painter.drawRoundedRect(SegmentInnerRect(hovered_), inner_radius, inner_radius);
     }
 
     // 当前分段的滑块：在分段之间滑动
     painter.setPen(Qt::NoPen);
-    painter.setBrush(highlight);
-    painter.drawRoundedRect(IndicatorRect(indicator_), radius - 2.0, radius - 2.0);
+    painter.setBrush(md3.secondary_container);
+    painter.drawRoundedRect(IndicatorRect(indicator_), inner_radius, inner_radius);
 
     // 分段内容：可选图标 + 文字；只有图标时居中，有文字时图标与文字作为一组居中
     QFont label_font = font();
@@ -344,7 +346,7 @@ void SegmentedSwitch::paintEvent(QPaintEvent* event) {
         const QString icon_path = i < icons_.size() ? icons_.at(i) : QString();
         const bool has_icon = !icon_path.isEmpty();
         const bool has_label = !label.isEmpty();
-        const QColor foreground = i == current_ ? highlight_text : text;
+        const QColor foreground = i == current_ ? selected_text : text;
         const QRectF segment = SegmentRect(i);
         if (!has_icon) {
             painter.setPen(foreground);
@@ -370,7 +372,7 @@ void SegmentedSwitch::paintEvent(QPaintEvent* event) {
     // 键盘焦点圈
     if (focus_visible_ && hasFocus()) {
         painter.setBrush(Qt::NoBrush);
-        painter.setPen(QPen(highlight, 1.5));
+        painter.setPen(QPen(md3.primary, 1.5));
         painter.drawRoundedRect(QRectF(rect()).adjusted(0.75, 0.75, -0.75, -0.75), radius + 2.0, radius + 2.0);
     }
 }

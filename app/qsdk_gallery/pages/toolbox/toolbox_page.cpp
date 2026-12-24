@@ -1,6 +1,5 @@
 #include "toolbox_page.h"
 
-#include "widgets/hover_button.h"
 #include "widgets/md3_button.h"
 #include "widgets/md3_combobox.h"
 #include "widgets/md3_switch.h"
@@ -10,9 +9,7 @@
 #include <QComboBox>
 #include <QFrame>
 #include <QHBoxLayout>
-#include <QIcon>
 #include <QLabel>
-#include <QPushButton>
 #include <QVBoxLayout>
 
 namespace {
@@ -44,7 +41,7 @@ ToolboxPage::ToolboxPage(QWidget* parent) : QWidget(parent) {
     root->setSpacing(14);
 
     root->addWidget(MakeLabel(QStringLiteral("控件工具箱"), QStringLiteral("toolbox-title"), this));
-    auto* desc = MakeLabel(QStringLiteral("通用自绘控件与临时提示示例：开关、悬停按钮、Material 3 按钮、无阴影下拉、"
+    auto* desc = MakeLabel(QStringLiteral("通用自绘控件与临时提示示例：开关、Material 3 按钮、无阴影下拉、"
                                           "Toast 浮层。配色跟随当前主题，可直接拷到其它项目使用。"),
                            QStringLiteral("toolbox-desc"), this);
     desc->setWordWrap(true);
@@ -101,17 +98,18 @@ QWidget* ToolboxPage::MakeButtonCard() {
     auto* layout = new QVBoxLayout(card);
     layout->setContentsMargins(18, 16, 18, 16);
     layout->setSpacing(10);
-    layout->addWidget(MakeSectionTitle(QStringLiteral("悬停按钮 HoverButton"), card));
+    layout->addWidget(MakeSectionTitle(QStringLiteral("按钮 Md3Button"), card));
 
     auto* row = new QHBoxLayout();
     row->setContentsMargins(0, 0, 0, 0);
     row->setSpacing(12);
 
-    auto* primary = new HoverButton(QStringLiteral("主要操作"), HoverButton::Primary, card);
+    auto* primary = new Md3Button(QStringLiteral("主要操作"), card);
     primary->setObjectName(QStringLiteral("toolbox-primary"));
-    auto* secondary = new HoverButton(QStringLiteral("次要操作"), HoverButton::Secondary, card);
+    primary->SetVariant(Md3Button::Variant::Filled);
+    auto* secondary = new Md3Button(QStringLiteral("次要操作"), card);
     secondary->setObjectName(QStringLiteral("toolbox-secondary"));
-    secondary->SetLeadingIcon(QIcon(QStringLiteral(":/icons/home.svg")));
+    secondary->SetVariant(Md3Button::Variant::Outlined);
     row->addWidget(primary);
     row->addWidget(secondary);
     row->addStretch(1);
@@ -226,9 +224,9 @@ QWidget* ToolboxPage::MakeToastCard() {
 
     QWidget* host = window();
     const auto make_button = [card](const QString& text, const QString& object_name) {
-        auto* button = new QPushButton(text, card);
+        auto* button = new Md3Button(text, card);
         button->setObjectName(object_name);
-        button->setCursor(Qt::PointingHandCursor);
+        button->SetVariant(Md3Button::Variant::FilledTonal);
         button->setFixedWidth(120);
         return button;
     };
@@ -237,13 +235,13 @@ QWidget* ToolboxPage::MakeToastCard() {
     auto* warning = make_button(QStringLiteral("警告提示"), QStringLiteral("toolbox-toast-warning"));
     auto* error = make_button(QStringLiteral("错误提示"), QStringLiteral("toolbox-toast-error"));
 
-    connect(info, &QPushButton::clicked, this,
+    connect(info, &QAbstractButton::clicked, this,
             [host]() { ShowToast(host, QStringLiteral("这是一条信息提示"), ToastKind::kInfo); });
-    connect(success, &QPushButton::clicked, this,
+    connect(success, &QAbstractButton::clicked, this,
             [host]() { ShowToast(host, QStringLiteral("操作已完成"), ToastKind::kSuccess); });
-    connect(warning, &QPushButton::clicked, this,
+    connect(warning, &QAbstractButton::clicked, this,
             [host]() { ShowToast(host, QStringLiteral("请注意：参数可能不生效"), ToastKind::kWarning); });
-    connect(error, &QPushButton::clicked, this,
+    connect(error, &QAbstractButton::clicked, this,
             [host]() { ShowToast(host, QStringLiteral("保存失败，请重试"), ToastKind::kError); });
 
     row->addWidget(info);

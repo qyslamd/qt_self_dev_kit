@@ -8,7 +8,7 @@
 #include "widgets/md3_color_dialog.h"
 #include "widgets/md3_combobox.h"
 #include "widgets/md3_switch.h"
-#include "widgets/segmented_switch.h"
+#include "widgets/md3_segmented_button.h"
 
 #include <QAbstractButton>
 #include <QColor>
@@ -227,7 +227,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     auto* theme_row = new QHBoxLayout();
     theme_row->addWidget(MakeRowLabel(QStringLiteral("主题"), card));
     theme_row->addStretch(1);
-    auto* theme_button = new SegmentedSwitch(
+    auto* theme_button = new Md3SegmentedButton(
         QStringList{QStringLiteral("系统"), QStringLiteral("亮色"), QStringLiteral("暗色")},
         QStringList{QStringLiteral(":/icons/theme-system.svg"), QStringLiteral(":/icons/theme-light.svg"),
                     QStringLiteral(":/icons/theme-dark.svg")},
@@ -256,7 +256,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     material_row->addWidget(MakeRowLabel(QStringLiteral("窗口材质"), card));
     material_row->addStretch(1);
     auto* material =
-        new SegmentedSwitch(QStringList{QStringLiteral("关闭"), QStringLiteral("云母"), QStringLiteral("亚克力")},
+        new Md3SegmentedButton(QStringList{QStringLiteral("关闭"), QStringLiteral("云母"), QStringLiteral("亚克力")},
                             QStringList{QStringLiteral(":/icons/window-material-off.svg"),
                                         QStringLiteral(":/icons/window-material-mica.svg"),
                                         QStringLiteral(":/icons/window-material-acrylic.svg")},
@@ -274,7 +274,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     auto* banner_anchor_row = new QHBoxLayout();
     banner_anchor_row->addWidget(MakeRowLabel(QStringLiteral("横幅位置"), card));
     banner_anchor_row->addStretch(1);
-    auto* banner_anchor = new SegmentedSwitch(
+    auto* banner_anchor = new Md3SegmentedButton(
         QStringList{QStringLiteral("顶部"), QStringLiteral("底部")},
         QStringList{QStringLiteral(":/icons/banner-top.svg"), QStringLiteral(":/icons/banner-bottom.svg")}, card);
     banner_anchor->setObjectName(QStringLiteral("settings-banner-anchor"));
@@ -288,7 +288,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     auto* banner_growth_row = new QHBoxLayout();
     banner_growth_row->addWidget(MakeRowLabel(QStringLiteral("横幅增长"), card));
     banner_growth_row->addStretch(1);
-    auto* banner_growth = new SegmentedSwitch(
+    auto* banner_growth = new Md3SegmentedButton(
         QStringList{QStringLiteral("向下"), QStringLiteral("向上")},
         QStringList{QStringLiteral(":/icons/banner-grow-down.svg"), QStringLiteral(":/icons/banner-grow-up.svg")},
         card);
@@ -400,16 +400,16 @@ void SettingsPage::InitSignals() {
 }
 
 void SettingsPage::WireAppearanceCard() {
-    auto* theme = findChild<SegmentedSwitch*>(QStringLiteral("settings-theme"));
+    auto* theme = findChild<Md3SegmentedButton*>(QStringLiteral("settings-theme"));
     auto* accent = findChild<AccentColorGrid*>(QStringLiteral("settings-accent"));
-    auto* material = findChild<SegmentedSwitch*>(QStringLiteral("settings-window-material"));
-    auto* banner_anchor = findChild<SegmentedSwitch*>(QStringLiteral("settings-banner-anchor"));
-    auto* banner_growth = findChild<SegmentedSwitch*>(QStringLiteral("settings-banner-growth"));
+    auto* material = findChild<Md3SegmentedButton*>(QStringLiteral("settings-window-material"));
+    auto* banner_anchor = findChild<Md3SegmentedButton*>(QStringLiteral("settings-banner-anchor"));
+    auto* banner_growth = findChild<Md3SegmentedButton*>(QStringLiteral("settings-banner-growth"));
     auto* tooltip = findChild<QAbstractButton*>(QStringLiteral("settings-custom-tooltip"));
     auto* cursor = findChild<QAbstractButton*>(QStringLiteral("settings-cursor-enabled"));
     auto* cursor_size = findChild<QSpinBox*>(QStringLiteral("settings-cursor-size"));
 
-    connect(theme, &SegmentedSwitch::CurrentIndexChanged, this, [this](int index) {
+    connect(theme, &Md3SegmentedButton::CurrentIndexChanged, this, [this](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceTheme),
                                                ThemeSettingFromIndex(index));
         ConfigManager::instance().sync();
@@ -430,17 +430,17 @@ void SettingsPage::WireAppearanceCard() {
         }
         accent->SetCurrentHex(selected.name());
     });
-    connect(material, &SegmentedSwitch::CurrentIndexChanged, this, [](int index) {
+    connect(material, &Md3SegmentedButton::CurrentIndexChanged, this, [](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigWindowMaterial),
                                                MaterialSettingFromIndex(index));
         ConfigManager::instance().sync();
     });
-    connect(banner_anchor, &SegmentedSwitch::CurrentIndexChanged, this, [](int index) {
+    connect(banner_anchor, &Md3SegmentedButton::CurrentIndexChanged, this, [](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigBannerAnchor),
                                                BannerAnchorSettingFromIndex(index));
         ConfigManager::instance().sync();
     });
-    connect(banner_growth, &SegmentedSwitch::CurrentIndexChanged, this, [](int index) {
+    connect(banner_growth, &Md3SegmentedButton::CurrentIndexChanged, this, [](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigBannerGrowth),
                                                BannerGrowthSettingFromIndex(index));
         ConfigManager::instance().sync();

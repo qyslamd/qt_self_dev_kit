@@ -9,6 +9,9 @@
 #include "theme/theme_manager.h"
 #include "theme/theme_style.h"
 #include "widgets/banner.h"
+#include "widgets/md3_button.h"
+#include "widgets/md3_checkbox.h"
+#include "widgets/md3_line_edit.h"
 #include "widgets/toast.h"
 
 #include <QAction>
@@ -22,7 +25,6 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
-#include <QPushButton>
 #include <QResizeEvent>
 #include <QScreen>
 #include <QStackedWidget>
@@ -287,15 +289,16 @@ QWidget* MainWindow::BuildDemoPage() {
     form->setContentsMargins(12, 12, 12, 12);
     form->setSpacing(10);
     form->addWidget(new QLabel(QStringLiteral("普通输入控件与按钮"), page_one));
-    auto* edit = new QLineEdit(page_one);
+    auto* edit = new Md3LineEdit(page_one);
     edit->setPlaceholderText(QStringLiteral("QLineEdit"));
     form->addWidget(edit);
     auto* combo = new QComboBox(page_one);
     combo->addItems({QStringLiteral("QComboBox 选项一"), QStringLiteral("选项二"), QStringLiteral("选项三")});
     form->addWidget(combo);
-    form->addWidget(new QCheckBox(QStringLiteral("QCheckBox"), page_one));
-    auto* count_button = new QPushButton(QStringLiteral("点击计数 +1"), page_one);
-    connect(count_button, &QPushButton::clicked, this, &MainWindow::BumpClickCount);
+    form->addWidget(new Md3CheckBox(QStringLiteral("QCheckBox"), page_one));
+    auto* count_button = new Md3Button(QStringLiteral("点击计数 +1"), page_one);
+    count_button->SetVariant(Md3Button::Variant::Filled);
+    connect(count_button, &QAbstractButton::clicked, this, &MainWindow::BumpClickCount);
     form->addWidget(count_button);
     form->addStretch(1);
     tabs->addTab(page_one, QStringLiteral("普通控件"));

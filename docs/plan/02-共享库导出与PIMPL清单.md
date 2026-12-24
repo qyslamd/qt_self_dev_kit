@@ -31,8 +31,8 @@ relwithdebinfo 构建通过、ctest 34/34 通过。
 
 ### 控件
 
-- 基础按钮：`HoverButton`、`Md3Button`、`Md3Switch`、`SegmentedSwitch`、
-  `Md3ComboBox`
+- 基础按钮与输入：`Md3Button`、`Md3IconButton`、`Md3Switch`、`Md3SegmentedButton`、
+  `Md3ComboBox`、`Md3CheckBox`、`Md3RadioButton`、`Md3Slider`、`Md3LineEdit`
 - 进度与仪表：`ProgressBase`、`ProgressBar`、`IndeterminateProgressBar`、
   `ProgressRing`、`IndeterminateProgressRing`、`GaugeBase`、`ArcGauge`、
   `RingGauge`、`HalfGauge`、`NeedleGauge`、`AttitudeIndicator`、`CircleProgress`、
@@ -47,7 +47,7 @@ relwithdebinfo 构建通过、ctest 34/34 通过。
 ### 壳层
 
 - `MainWindowBase`
-- `TitleBar`、`SegmentedSwitch`（控件侧已列出）
+- `TitleBar`、`Md3SegmentedButton`（控件侧已列出）
 - `TabBarStyle`、`TabAppearance` 及创建函数
 - `TabScrollFrame`
 - `BannerKind`、`BannerGrowth`、`BannerAnchor`、`BannerAction`、`BannerSpec`、

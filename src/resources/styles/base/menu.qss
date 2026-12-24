@@ -13,26 +13,29 @@ QMenuBar {
 }
 QMenuBar::item {
   background: transparent;
-  padding: 5px 10px;
+  padding: 6px 12px;
+  border-radius: 4px;
 }
 QMenuBar::item:selected {
-  background-color: @md-secondary-container;
-  border-radius: 3px;
+  background-color: @md-surface-hover;
+  color: @md-on-surface;
 }
 QMenuBar::item:pressed {
   background-color: @md-secondary-container;
+  color: @md-on-secondary-container;
 }
 
 QMenu {
-  background-color: @md-surface;
+  background-color: @md-surface-container;
   border: 1px solid @md-outline-variant;
-  border-radius: 6px;
-  padding: 4px;
+  border-radius: 4px;
+  padding: 8px;
   color: @md-on-surface;
 }
 QMenu::item {
-  padding: 6px 24px 6px 12px;
+  padding: 8px 24px 8px 12px;
   border-radius: 4px;
+  color: @md-on-surface;
 }
 QMenu::item:selected {
   background-color: @md-secondary-container;
@@ -43,8 +46,8 @@ QMenu::item:disabled {
 }
 QMenu::separator {
   height: 1px;
-  background-color: @md-disabled-container;
-  margin: 4px 8px;
+  background-color: @md-outline-variant;
+  margin: 8px 12px;
 }
 QMenu::icon {
   padding-left: 6px;

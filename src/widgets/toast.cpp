@@ -12,10 +12,11 @@
 
 namespace {
 
-constexpr int kBottomMargin = 28;
-constexpr int kPaddingX = 20;
-constexpr int kHeight = 38;
-constexpr int kMaxWidth = 520;
+constexpr int kBottomMargin = 16;
+constexpr int kPaddingX = 16;
+constexpr int kHeight = 48;
+constexpr int kMaxWidth = 568;
+constexpr int kRadius = 4;
 constexpr int kFadeInMs = design_tokens::kDurationFadeIn;
 constexpr int kFadeOutMs = design_tokens::kDurationFadeOut;
 
@@ -24,19 +25,10 @@ struct ToastColors {
     QColor foreground;
 };
 
-ToastColors KindColors(ToastKind kind) {
+ToastColors SnackbarColors() {
+    // MD3 snackbar 统一使用 inverse-surface / inverse-on-surface，语义靠文字表达
     const theme_style::Md3Palette& md3 = theme_style::CurrentThemePalette().md3;
-    switch (kind) {
-    case ToastKind::kSuccess:
-        return {md3.success_container, md3.on_success_container};
-    case ToastKind::kWarning:
-        return {md3.warning_container, md3.on_warning_container};
-    case ToastKind::kError:
-        return {md3.error_container, md3.on_error_container};
-    case ToastKind::kInfo:
-    default:
-        return {md3.primary_container, md3.on_primary_container};
-    }
+    return {md3.inverse_surface, md3.inverse_on_surface};
 }
 
 }  // namespace
@@ -129,10 +121,10 @@ void ToastOverlay::paintEvent(QPaintEvent* event) {
     painter.setRenderHint(QPainter::Antialiasing, true);
     painter.setOpacity(opacity_);
 
-    const ToastColors colors = KindColors(kind_);
+    const ToastColors colors = SnackbarColors();
     painter.setPen(Qt::NoPen);
     painter.setBrush(colors.background);
-    painter.drawRoundedRect(QRectF(rect()), height() / 2.0, height() / 2.0);
+    painter.drawRoundedRect(QRectF(rect()), kRadius, kRadius);
 
     painter.setPen(colors.foreground);
     painter.setFont(font());

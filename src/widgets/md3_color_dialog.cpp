@@ -1,6 +1,8 @@
 #include "widgets/md3_color_dialog.h"
 
-#include <QDialogButtonBox>
+#include "widgets/md3_button.h"
+#include "widgets/md3_line_edit.h"
+
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
@@ -326,7 +328,7 @@ Md3ColorDialog::Md3ColorDialog(const QColor& initial_color, QWidget* parent) : Q
     hex_row->setSpacing(8);
     auto* hex_label = new QLabel(QStringLiteral("Hex"), this);
     hex_label->setObjectName(QStringLiteral("md3-color-field-label"));
-    hex_edit_ = new QLineEdit(this);
+    hex_edit_ = new Md3LineEdit(this);
     hex_edit_->setObjectName(QStringLiteral("md3-color-hex"));
     hex_edit_->setMaxLength(7);
     hex_edit_->setPlaceholderText(QStringLiteral("#RRGGBB"));
@@ -338,7 +340,7 @@ Md3ColorDialog::Md3ColorDialog(const QColor& initial_color, QWidget* parent) : Q
         auto* spin = new QSpinBox(this);
         spin->setObjectName(name);
         spin->setRange(0, 255);
-        spin->setFixedWidth(64);
+        spin->setFixedWidth(84);
         connect(spin, QOverload<int>::of(&QSpinBox::valueChanged), this, [this](int) {
             const QColor color(red_spin_->value(), green_spin_->value(), blue_spin_->value());
             SetColor(color, true);
@@ -391,22 +393,25 @@ Md3ColorDialog::Md3ColorDialog(const QColor& initial_color, QWidget* parent) : Q
         hex_edit_->setText(CurrentColor().name());
     });
 
-    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
+    auto* buttons = new QWidget(this);
     buttons->setObjectName(QStringLiteral("md3-color-buttons"));
-    if (QPushButton* ok = buttons->button(QDialogButtonBox::Ok)) {
-        ok->setText(QStringLiteral("确定"));
-        ok->setObjectName(QStringLiteral("md3-color-ok"));
-        ok->setDefault(true);
-    }
-    if (QPushButton* cancel = buttons->button(QDialogButtonBox::Cancel)) {
-        cancel->setText(QStringLiteral("取消"));
-        cancel->setObjectName(QStringLiteral("md3-color-cancel"));
-        cancel->setProperty("role", QStringLiteral("secondary"));
-    }
-    connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
-    connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
+    auto* button_row = new QHBoxLayout(buttons);
+    button_row->setContentsMargins(0, 4, 0, 0);
+    button_row->setSpacing(8);
+    auto* cancel = new Md3Button(QStringLiteral("取消"), buttons);
+    cancel->setObjectName(QStringLiteral("md3-color-cancel"));
+    cancel->SetVariant(Md3Button::Variant::Text);
+    auto* ok = new Md3Button(QStringLiteral("确定"), buttons);
+    ok->setObjectName(QStringLiteral("md3-color-ok"));
+    ok->SetVariant(Md3Button::Variant::Filled);
+    button_row->addStretch(1);
+    button_row->addWidget(cancel);
+    button_row->addWidget(ok);
+    connect(ok, &QAbstractButton::clicked, this, &QDialog::accept);
+    connect(cancel, &QAbstractButton::clicked, this, &QDialog::reject);
     layout->addWidget(buttons);
 
+    ok->setFocus();
     UpdateWidgets(true);
     resize(480, sizeHint().height());
 }

@@ -3,7 +3,7 @@
 #include "config/config_defs.h"
 #include "systembutton.h"
 #include "theme/theme_style.h"
-#include "widgets/segmented_switch.h"
+#include "widgets/md3_segmented_button.h"
 
 #include <QApplication>
 #include <QEvent>
@@ -26,7 +26,7 @@ public:
     QHBoxLayout* extra_layout_ = nullptr;
     QLabel* icon_label_ = nullptr;
     QLabel* title_label_ = nullptr;
-    SegmentedSwitch* layout_switch_ = nullptr;
+    Md3SegmentedButton* layout_switch_ = nullptr;
     QToolButton* pin_button_ = nullptr;
     QToolButton* min_button_ = nullptr;
     QToolButton* max_button_ = nullptr;
@@ -142,7 +142,7 @@ TitleBar::TitleBar(QWidget* host, QWidget* parent) : QFrame(parent), d_ptr(new T
     d_func()->layout_->addSpacing(8);
 
     // 左侧布局分段控件：顶部 / 左侧 / 右侧三个图标；侧栏固定按钮在侧栏自己的顶部
-    d_func()->layout_switch_ = new SegmentedSwitch(
+    d_func()->layout_switch_ = new Md3SegmentedButton(
         QStringList{QString(), QString(), QString()},
         QStringList{QStringLiteral(":/icons/layout-top.svg"), QStringLiteral(":/icons/layout-left.svg"),
                     QStringLiteral(":/icons/layout-right.svg")},
@@ -153,7 +153,7 @@ TitleBar::TitleBar(QWidget* host, QWidget* parent) : QFrame(parent), d_ptr(new T
     d_func()->layout_switch_->setFocusPolicy(Qt::NoFocus);
     d_func()->layout_->addWidget(d_func()->layout_switch_);
     d_func()->layout_->addSpacing(6);
-    connect(d_func()->layout_switch_, &SegmentedSwitch::CurrentIndexChanged, this,
+    connect(d_func()->layout_switch_, &Md3SegmentedButton::CurrentIndexChanged, this,
             [this](int index) { emit LayoutPositionRequested(LayoutPositionFromIndex(index)); });
 
     d_func()->title_label_ = new QLabel(this);

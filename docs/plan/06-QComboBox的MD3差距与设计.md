@@ -1,7 +1,7 @@
 # QComboBox 的 Material Design 3 差距与设计
 
 日期：2026-12-24　状态：已实施（2026-12-24）
-参考：`material-3` skill（`C:\Users\slamdd\.agents\skills\material-3`）、当前 `input.qss`、`NoShadowQComboBox`、`Md3Button` / `SegmentedSwitch` / `Md3Switch` 的自绘实现
+参考：`material-3` skill（`C:\Users\slamdd\.agents\skills\material-3`）、当前 `input.qss`、`NoShadowQComboBox`、`Md3Button` / `Md3SegmentedButton` / `Md3Switch` 的自绘实现
 
 ## 1. 结论摘要
 
@@ -220,7 +220,7 @@ flowchart TB
    - 弹出定位、滚动条、向上/向下自动翻转继续交给 QComboBox 原生逻辑；仅做样式和 delegate，不重写弹出窗口管理。
 
 4. **主题与刷新**
-   - `paintEvent` 直接读取 `theme_style::CurrentThemePalette()`，与 `Md3Button` / `SegmentedSwitch` 一致；
+   - `paintEvent` 直接读取 `theme_style::CurrentThemePalette()`，与 `Md3Button` / `Md3SegmentedButton` 一致；
    - `changeEvent` 处理 `EnabledChange` / `PaletteChange` / `StyleChange` / `FontChange` 触发 `update()`；
    - 弹出菜单 QSS 通过 `ThemeManager` 重套样式表自动刷新；delegate 在 `paint` 时读取当前 palette/theme，避免缓存过期；
    - 材质模式（`backdropActive`）下不改变字段/菜单的 token：保持 `surface-container` 实色，符合 `qwindowkit.md` 的对比度约定。
@@ -314,6 +314,6 @@ flowchart TB
 ## 8. 参考文件
 
 - 当前实现：`src/widgets/no_shadow_combobox.h/.cpp`、`src/resources/styles/base/input.qss`（144–236 行）、`src/theme/md3_palette.h`、`src/theme/theme_style.cpp`
-- 自绘控件范例：`src/widgets/md3_button.cpp`、`src/widgets/segmented_switch.cpp`、`src/widgets/md3_switch.cpp`
+- 自绘控件范例：`src/widgets/md3_button.cpp`、`src/widgets/md3_segmented_button.cpp`、`src/widgets/md3_switch.cpp`
 - 主题与材质约定：`docs/plan/05-应用级主题协调器设计.md`、`docs/guide/qwindowkit.md`、`docs/guide/design-tokens.md`
 - MD3 规范参考：`C:\Users\slamdd\.agents\skills\material-3\SKILL.md`、`references/component-catalog.md`（Menu、Text Field）、`references/typography-and-shape.md`、`references/color-system.md`

@@ -46,7 +46,7 @@ TAB_POSITION_NAMES = {0: "top", 1: "left", 2: "right"}
 
 
 def click_segmented(client, alias, index):
-    """点击 SegmentedSwitch 指定分段；分段等宽时按整体宽高估算中心点。"""
+    """点击 Md3SegmentedButton 指定分段；分段等宽时按整体宽高估算中心点。"""
     widget = client.widget(alias=alias, wait_active=False)
     props = widget.properties()
     width, height = props.get("width"), props.get("height")

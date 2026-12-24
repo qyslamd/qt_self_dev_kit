@@ -8,9 +8,9 @@ class QFrame;
 class QHBoxLayout;
 class QLabel;
 class QMouseEvent;
-class QPushButton;
 class QShowEvent;
-class QToolButton;
+class Md3Button;
+class Md3IconButton;
 
 class TourController;
 class TourTopic;
@@ -91,8 +91,8 @@ private:
     QFrame* panel_ = nullptr;
     QLabel* title_label_ = nullptr;
     QLabel* sub_label_ = nullptr;
-    QToolButton* close_btn_ = nullptr;
-    QPushButton* all_btn_ = nullptr;
+    Md3IconButton* close_btn_ = nullptr;
+    Md3Button* all_btn_ = nullptr;
     QCheckBox* auto_check_ = nullptr;
     QHBoxLayout* cards_layout_ = nullptr;
     TourController* controller_ = nullptr;

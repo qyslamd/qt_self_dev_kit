@@ -10,10 +10,11 @@
 #include "pages/settings/tab_appearance_picker.h"
 #include "theme/cursor_theme_defs.h"
 #include "theme/theme_style.h"
+#include "widgets/md3_checkbox.h"
 #include "widgets/md3_color_dialog.h"
 #include "widgets/md3_combobox.h"
 #include "widgets/md3_switch.h"
-#include "widgets/segmented_switch.h"
+#include "widgets/md3_segmented_button.h"
 
 #include <QCheckBox>
 #include <QDesktopServices>
@@ -301,7 +302,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     auto* theme_row = new QHBoxLayout();
     theme_row->addWidget(MakeRowLabel(QStringLiteral("主题"), card));
     theme_row->addStretch(1);
-    auto* theme_button = new SegmentedSwitch(
+    auto* theme_button = new Md3SegmentedButton(
         QStringList{QStringLiteral("系统"), QStringLiteral("亮色"), QStringLiteral("暗色")},
         QStringList{QStringLiteral(":/icons/theme-system.svg"), QStringLiteral(":/icons/theme-light.svg"),
                     QStringLiteral(":/icons/theme-dark.svg")},
@@ -329,7 +330,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     material_row->addWidget(MakeRowLabel(QStringLiteral("窗口材质"), card));
     material_row->addStretch(1);
     auto* material =
-        new SegmentedSwitch(QStringList{QStringLiteral("关闭"), QStringLiteral("云母"), QStringLiteral("亚克力")},
+        new Md3SegmentedButton(QStringList{QStringLiteral("关闭"), QStringLiteral("云母"), QStringLiteral("亚克力")},
                             QStringList{QStringLiteral(":/icons/window-material-off.svg"),
                                         QStringLiteral(":/icons/window-material-mica.svg"),
                                         QStringLiteral(":/icons/window-material-acrylic.svg")},
@@ -385,7 +386,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     auto* position_row = new QHBoxLayout();
     position_row->addWidget(MakeRowLabel(QStringLiteral("标签位置"), card));
     position_row->addStretch(1);
-    auto* position_switch = new SegmentedSwitch(
+    auto* position_switch = new Md3SegmentedButton(
         QStringList{QStringLiteral("顶部"), QStringLiteral("左侧"), QStringLiteral("右侧")},
         QStringList{QStringLiteral(":/icons/layout-top.svg"), QStringLiteral(":/icons/layout-left.svg"),
                     QStringLiteral(":/icons/layout-right.svg")},
@@ -420,7 +421,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     auto* banner_anchor_row = new QHBoxLayout();
     banner_anchor_row->addWidget(MakeRowLabel(QStringLiteral("横幅位置"), card));
     banner_anchor_row->addStretch(1);
-    auto* banner_anchor = new SegmentedSwitch(
+    auto* banner_anchor = new Md3SegmentedButton(
         QStringList{QStringLiteral("顶部"), QStringLiteral("底部")},
         QStringList{QStringLiteral(":/icons/banner-top.svg"), QStringLiteral(":/icons/banner-bottom.svg")}, card);
     banner_anchor->setObjectName(QStringLiteral("settings-banner-anchor"));
@@ -434,7 +435,7 @@ QWidget* SettingsPage::BuildAppearanceCard() {
     auto* banner_growth_row = new QHBoxLayout();
     banner_growth_row->addWidget(MakeRowLabel(QStringLiteral("横幅增长"), card));
     banner_growth_row->addStretch(1);
-    auto* banner_growth = new SegmentedSwitch(
+    auto* banner_growth = new Md3SegmentedButton(
         QStringList{QStringLiteral("向下"), QStringLiteral("向上")},
         QStringList{QStringLiteral(":/icons/banner-grow-down.svg"), QStringLiteral(":/icons/banner-grow-up.svg")},
         card);
@@ -706,7 +707,7 @@ QWidget* SettingsPage::BuildLogCard() {
     };
     for (int i = 0; i < 7; ++i) {
         auto* row = new QHBoxLayout();
-        auto* check = new QCheckBox(QString::fromUtf8(rows[i].text), format_card);
+        auto* check = new Md3CheckBox(QString::fromUtf8(rows[i].text), format_card);
         check->setObjectName(QString::fromLatin1(kLogFormatDefs[i].object_name));
         check->setChecked(ConfigManager::instance().get<bool>(
             QString::fromLatin1(kLogFormatDefs[i].key), kLogFormatDefs[i].default_value));
@@ -834,21 +835,21 @@ void SettingsPage::InitSignals() {
 // 卡片里控件多，连接统一按 objectName 取回来：初始化只管搭界面，这里只管连信号。
 // 名字与 tests/ui/funq_target.alias 里的一致，探针和 QSS 用的是同一套 id。
 void SettingsPage::WireAppearanceCard() {
-    auto* theme = findChild<SegmentedSwitch*>(QStringLiteral("settings-theme"));
+    auto* theme = findChild<Md3SegmentedButton*>(QStringLiteral("settings-theme"));
     auto* accent = findChild<AccentColorGrid*>(QStringLiteral("settings-accent"));
     auto* ui_font = findChild<QComboBox*>(QStringLiteral("settings-ui-font"));
-    auto* position = findChild<SegmentedSwitch*>(QStringLiteral("settings-tab-position"));
+    auto* position = findChild<Md3SegmentedButton*>(QStringLiteral("settings-tab-position"));
     auto* tooltip = findChild<QAbstractButton*>(QStringLiteral("settings-custom-tooltip"));
     auto* scale = findChild<QComboBox*>(QStringLiteral("settings-ui-scale"));
     auto* appearance = findChild<TabAppearancePicker*>(QStringLiteral("settings-tab-appearance"));
     auto* ripple = findChild<QAbstractButton*>(QStringLiteral("settings-tab-ripple"));
-    auto* material = findChild<SegmentedSwitch*>(QStringLiteral("settings-window-material"));
-    auto* banner_anchor = findChild<SegmentedSwitch*>(QStringLiteral("settings-banner-anchor"));
-    auto* banner_growth = findChild<SegmentedSwitch*>(QStringLiteral("settings-banner-growth"));
+    auto* material = findChild<Md3SegmentedButton*>(QStringLiteral("settings-window-material"));
+    auto* banner_anchor = findChild<Md3SegmentedButton*>(QStringLiteral("settings-banner-anchor"));
+    auto* banner_growth = findChild<Md3SegmentedButton*>(QStringLiteral("settings-banner-growth"));
     auto* cursor = findChild<QAbstractButton*>(QStringLiteral("settings-cursor-enabled"));
     auto* cursor_size = findChild<QSpinBox*>(QStringLiteral("settings-cursor-size"));
 
-    connect(theme, &SegmentedSwitch::CurrentIndexChanged, this, [this](int index) {
+    connect(theme, &Md3SegmentedButton::CurrentIndexChanged, this, [this](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceTheme),
                                                ThemeSettingFromIndex(index));
         ConfigManager::instance().sync();
@@ -873,7 +874,7 @@ void SettingsPage::WireAppearanceCard() {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigUiFont), ui_font->itemData(index).toString());
         ConfigManager::instance().sync();
     });
-    connect(position, &SegmentedSwitch::CurrentIndexChanged, this, [](int index) {
+    connect(position, &Md3SegmentedButton::CurrentIndexChanged, this, [](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigTabPosition),
                                                TabPositionSettingFromIndex(index));
         ConfigManager::instance().sync();
@@ -894,17 +895,17 @@ void SettingsPage::WireAppearanceCard() {
         ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigTabRipple), checked);
         ConfigManager::instance().sync();
     });
-    connect(material, &SegmentedSwitch::CurrentIndexChanged, this, [](int index) {
+    connect(material, &Md3SegmentedButton::CurrentIndexChanged, this, [](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigWindowMaterial),
                                                MaterialSettingFromIndex(index));
         ConfigManager::instance().sync();
     });
-    connect(banner_anchor, &SegmentedSwitch::CurrentIndexChanged, this, [](int index) {
+    connect(banner_anchor, &Md3SegmentedButton::CurrentIndexChanged, this, [](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigBannerAnchor),
                                                BannerAnchorSettingFromIndex(index));
         ConfigManager::instance().sync();
     });
-    connect(banner_growth, &SegmentedSwitch::CurrentIndexChanged, this, [](int index) {
+    connect(banner_growth, &Md3SegmentedButton::CurrentIndexChanged, this, [](int index) {
         ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigBannerGrowth),
                                                BannerGrowthSettingFromIndex(index));
         ConfigManager::instance().sync();

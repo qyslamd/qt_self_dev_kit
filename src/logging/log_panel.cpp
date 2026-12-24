@@ -30,6 +30,7 @@
 #include "logging/log_store.h"
 #include "logging/logger.h"
 #include "theme/theme_style.h"
+#include "widgets/md3_line_edit.h"
 
 namespace {
 
@@ -402,7 +403,7 @@ void LogPanel::BuildUi() {
             [this](int) { ApplyFilter(); });
     toolbar->addWidget(module_combo_);
 
-    search_edit_ = new QLineEdit(this);
+    search_edit_ = new Md3LineEdit(this);
     search_edit_->setObjectName(QStringLiteral("log-search-edit"));
     search_edit_->setPlaceholderText(QStringLiteral("过滤文本"));
     search_edit_->setClearButtonEnabled(true);

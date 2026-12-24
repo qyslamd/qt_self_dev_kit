@@ -54,16 +54,24 @@ set(QT_SELF_DEV_KIT_SOURCES
     widgets/half_gauge.h
     widgets/hourglass_progress.cpp
     widgets/hourglass_progress.h
-    widgets/hover_button.cpp
-    widgets/hover_button.h
     widgets/md3_button.cpp
     widgets/md3_button.h
+    widgets/md3_checkbox.cpp
+    widgets/md3_checkbox.h
     widgets/md3_color_dialog.cpp
     widgets/md3_color_dialog.h
+    widgets/md3_line_edit.cpp
+    widgets/md3_line_edit.h
+    widgets/md3_radio_button.cpp
+    widgets/md3_radio_button.h
+    widgets/md3_slider.cpp
+    widgets/md3_slider.h
     widgets/needle_gauge.cpp
     widgets/needle_gauge.h
     widgets/md3_combobox.cpp
     widgets/md3_combobox.h
+    widgets/md3_icon_button.cpp
+    widgets/md3_icon_button.h
     widgets/picker_column.cpp
     widgets/picker_column.h
     widgets/picker_panel.cpp
@@ -78,8 +86,8 @@ set(QT_SELF_DEV_KIT_SOURCES
     widgets/realtime_plot_widget.h
     widgets/ring_gauge.cpp
     widgets/ring_gauge.h
-    widgets/segmented_switch.cpp
-    widgets/segmented_switch.h
+    widgets/md3_segmented_button.cpp
+    widgets/md3_segmented_button.h
     widgets/smooth_scroll_delegate.cpp
     widgets/smooth_scroll_delegate.h
     widgets/time_picker.cpp

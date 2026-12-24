@@ -2,6 +2,9 @@
 
 #include "tour/tour_catalog.h"
 #include "tour/tour_controller.h"
+#include "widgets/md3_button.h"
+#include "widgets/md3_checkbox.h"
+#include "widgets/md3_icon_button.h"
 
 #include <QCheckBox>
 #include <QCoreApplication>
@@ -18,7 +21,6 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QPalette>
-#include <QPushButton>
 #include <QResizeEvent>
 #include <QShowEvent>
 #include <QStyle>
@@ -192,11 +194,11 @@ void TourHomePage::InitUi() {
     header_layout->addLayout(title_box);
     header_layout->addStretch(1);
 
-    close_btn_ = new QToolButton(panel_);
+    close_btn_ = new Md3IconButton(panel_);
     close_btn_->setObjectName(QStringLiteral("tourHomeClose"));
     close_btn_->setIcon(style()->standardIcon(QStyle::SP_DockWidgetCloseButton));
     close_btn_->setIconSize(QSize(16, 16));
-    close_btn_->setCursor(Qt::PointingHandCursor);
+    close_btn_->setFixedSize(32, 32);
     header_layout->addWidget(close_btn_);
     if (embedded_) {
         close_btn_->hide();
@@ -214,23 +216,24 @@ void TourHomePage::InitUi() {
     bottom_layout->setContentsMargins(0, 0, 0, 0);
     bottom_layout->setSpacing(16);
 
-    auto_check_ = new QCheckBox(QStringLiteral("自动演示"), panel_);
+    auto_check_ = new Md3CheckBox(QStringLiteral("自动演示"), panel_);
     auto_check_->setObjectName(QStringLiteral("tourAutoCheck"));
     auto_check_->setLayoutDirection(Qt::RightToLeft);
     bottom_layout->addWidget(auto_check_);
 
     bottom_layout->addStretch(1);
 
-    all_btn_ = new QPushButton(QStringLiteral("全部演示"), panel_);
+    all_btn_ = new Md3Button(QStringLiteral("全部演示"), panel_);
     all_btn_->setObjectName(QStringLiteral("tourAllBtn"));
+    all_btn_->SetVariant(Md3Button::Variant::Filled);
     bottom_layout->addWidget(all_btn_);
 
     panel_layout->addLayout(bottom_layout);
 }
 
 void TourHomePage::InitSignals() {
-    connect(close_btn_, &QToolButton::clicked, this, &TourHomePage::hideHomePage);
-    connect(all_btn_, &QPushButton::clicked, this, [this] {
+    connect(close_btn_, &QAbstractButton::clicked, this, &TourHomePage::hideHomePage);
+    connect(all_btn_, &QAbstractButton::clicked, this, [this] {
         hideHomePage();
         if (controller_ != nullptr) {
             controller_->startAll(auto_check_->isChecked());

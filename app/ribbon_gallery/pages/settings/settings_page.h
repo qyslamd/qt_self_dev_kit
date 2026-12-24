@@ -12,7 +12,7 @@ class QSpinBox;
 class QStackedWidget;
 class QToolButton;
 class QVBoxLayout;
-class SegmentedSwitch;
+class Md3SegmentedButton;
 
 // Ribbon 壳的设置页：左侧分类导航，右侧分页内容（外观 / 配置）。
 // 从 qsdk_gallery 的设置页裁剪而来：只保留 Ribbon 壳能配置的主题、主题色、
@@ -43,7 +43,7 @@ private:
     QStackedWidget* page_stack_ = nullptr;
     QVector<QToolButton*> nav_buttons_;
     QComboBox* window_size_combo_ = nullptr;
-    SegmentedSwitch* theme_button_ = nullptr;
+    Md3SegmentedButton* theme_button_ = nullptr;
     AccentColorGrid* accent_grid_ = nullptr;
 };
 

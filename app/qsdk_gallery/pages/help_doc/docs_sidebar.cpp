@@ -1,6 +1,7 @@
 #include "pages/help_doc/docs_sidebar.h"
 
 #include "markdown_outline_widget.h"
+#include "widgets/md3_line_edit.h"
 
 #include <QFont>
 #include <QHash>
@@ -33,7 +34,7 @@ void DocsSidebar::InitUi() {
     documents_label->setObjectName(QStringLiteral("docsDocumentsLabel"));
     layout->addWidget(documents_label);
 
-    filter_edit_ = new QLineEdit(this);
+    filter_edit_ = new Md3LineEdit(this);
     filter_edit_->setObjectName(QStringLiteral("docsFilterEdit"));
     filter_edit_->setPlaceholderText(QStringLiteral("筛选文档"));
     filter_edit_->setClearButtonEnabled(true);

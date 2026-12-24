@@ -63,62 +63,64 @@ QTextEdit[error="true"], QPlainTextEdit[error="true"] {
 }
 
 /* 微调框族：QAbstractSpinBox 覆盖 QSpinBox / QDoubleSpinBox / QDateEdit /
-   QTimeEdit / QDateTimeEdit */
+   QTimeEdit / QDateTimeEdit。按 MD3 Outlined 字段对齐：透明底 + 1px outline，
+   hover 转 on-surface，focus 2px primary，上下按钮不再独立底色或分隔线 */
 QAbstractSpinBox {
-  background: @md-surface-container-high;
+  background: transparent;
   border: 1px solid @md-outline;
   border-radius: 8px;
-  padding: 8px 30px 8px 12px;
+  padding: 8px 40px 8px 16px;
   color: @md-on-surface;
   font-size: 13px;
   selection-background-color: @md-secondary-container;
   selection-color: @md-on-secondary-container;
-  min-height: 20px;
+  min-height: 22px;
 }
 QAbstractSpinBox:hover {
-  background: @md-surface-container-high;
-  border: 1px solid @md-primary;
+  background: transparent;
+  border: 1px solid @md-on-surface;
 }
 QAbstractSpinBox:focus {
   border: 2px solid @md-primary;
+  /* 边框加粗 1px 时内边距同步减 1，避免内容跳动 */
+  padding: 7px 39px 7px 15px;
+  background: transparent;
 }
 QAbstractSpinBox:disabled {
-  background: @md-surface-container-high;
+  background: transparent;
   color: @md-disabled-content;
-  border: 1px solid @md-outline;
+  border: 1px solid @md-outline-variant;
 }
 QAbstractSpinBox::up-button {
   subcontrol-origin: border;
   subcontrol-position: right top;
-  width: 28px;
+  width: 32px;
   /* 高度不写：交给 Qt 按控件高度对半分。写死像素会在两个按钮之间留缝，
      写 50% 也不行——Qt 会把它当成 50 像素 */
   border: none;
   border-top-right-radius: 7px;
-  border-left: 1px solid @md-outline;
   background: transparent;
 }
 QAbstractSpinBox::up-button:hover {
-  background: @md-surface-container-high-hover;
+  background: @md-surface-hover;
 }
 QAbstractSpinBox::up-button:pressed {
-  background: @md-surface-container-high-pressed;
+  background: @md-surface-pressed;
 }
 QAbstractSpinBox::down-button {
   subcontrol-origin: border;
   subcontrol-position: right bottom;
-  width: 28px;
+  width: 32px;
   /* 高度同 up-button：不写 */
   border: none;
   border-bottom-right-radius: 7px;
-  border-left: 1px solid @md-outline;
   background: transparent;
 }
 QAbstractSpinBox::down-button:hover {
-  background: @md-surface-container-high-hover;
+  background: @md-surface-hover;
 }
 QAbstractSpinBox::down-button:pressed {
-  background: @md-surface-container-high-pressed;
+  background: @md-surface-pressed;
 }
 /* 上下箭头：与 QComboBox 同一套 SVG，约束也一样（要有 image、不写
    subcontrol-position、尺寸等于 SVG 原生尺寸 16x8） */

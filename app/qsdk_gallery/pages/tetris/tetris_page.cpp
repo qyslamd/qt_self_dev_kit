@@ -1,11 +1,11 @@
 #include "tetris_page.h"
 
 #include "pages/tetris/tetris_board.h"
+#include "widgets/md3_button.h"
 
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
-#include <QPushButton>
 #include <QShowEvent>
 #include <QVBoxLayout>
 
@@ -71,12 +71,12 @@ TetrisPage::TetrisPage(QWidget* parent) : QWidget(parent) {
 
     side_layout->addStretch(1);
 
-    start_button_ = new QPushButton(QStringLiteral("开始"), side);
+    start_button_ = new Md3Button(QStringLiteral("开始"), side);
     start_button_->setObjectName(QStringLiteral("tetris-start-button"));
-    start_button_->setCursor(Qt::PointingHandCursor);
-    pause_button_ = new QPushButton(QStringLiteral("暂停"), side);
+    start_button_->SetVariant(Md3Button::Variant::Filled);
+    pause_button_ = new Md3Button(QStringLiteral("暂停"), side);
     pause_button_->setObjectName(QStringLiteral("tetris-pause-button"));
-    pause_button_->setCursor(Qt::PointingHandCursor);
+    pause_button_->SetVariant(Md3Button::Variant::Outlined);
     side_layout->addWidget(start_button_);
     side_layout->addWidget(pause_button_);
 
@@ -90,11 +90,11 @@ TetrisPage::TetrisPage(QWidget* parent) : QWidget(parent) {
 
     connect(board_, &TetrisBoardWidget::StateChanged, this, &TetrisPage::UpdateStats);
     connect(board_, &TetrisBoardWidget::PauseChanged, this, &TetrisPage::UpdatePauseButton);
-    connect(start_button_, &QPushButton::clicked, this, [this]() {
+    connect(start_button_, &QAbstractButton::clicked, this, [this]() {
         board_->StartGame();
         board_->setFocus();
     });
-    connect(pause_button_, &QPushButton::clicked, this, [this]() {
+    connect(pause_button_, &QAbstractButton::clicked, this, [this]() {
         board_->TogglePause();
         board_->setFocus();
     });

@@ -1,8 +1,8 @@
 #include "widgets/md3_color_dialog.h"
 
+#include <QAbstractButton>
 #include <QApplication>
 #include <QLineEdit>
-#include <QPushButton>
 #include <QSpinBox>
 #include <gtest/gtest.h>
 
@@ -55,7 +55,7 @@ TEST(Md3ColorDialog, InvalidHexRevertsOnEditingFinished) {
 TEST(Md3ColorDialog, ConfirmButtonExposesSelectedColor) {
     Md3ColorDialog dialog(QColor(QStringLiteral("#0078D4")));
     auto* hex = dialog.findChild<QLineEdit*>(QStringLiteral("md3-color-hex"));
-    auto* ok = dialog.findChild<QPushButton*>(QStringLiteral("md3-color-ok"));
+    auto* ok = dialog.findChild<QAbstractButton*>(QStringLiteral("md3-color-ok"));
     ASSERT_NE(hex, nullptr);
     ASSERT_NE(ok, nullptr);
     hex->setText(QStringLiteral("#abcdef"));

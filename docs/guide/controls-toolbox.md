@@ -4,14 +4,14 @@
 
 `控件工具箱` 一页把可复用的自绘控件和临时提示集中展示，Toast 浮层直接放在控件工具箱页的卡片里，不再单独占一个页面：
 
-- 开关、悬停按钮、Material 3 按钮是自绘控件：动画、水波纹、状态层与手绘元素
-  QSS 表达不了，所以继承 `QAbstractButton` 自己画
+- 开关与 Material 3 按钮是自绘控件：动画、水波纹、状态层与手绘元素
+  QSS 表达不了，所以继承 `QAbstractButton` 自己画；原 `HoverButton` 已收敛到 `Md3Button`
 - 下拉使用 `Md3ComboBox`：继承 `QComboBox`，字段自绘 MD3 Outlined 样式，弹出菜单项由 delegate 绘制，并处理系统弹窗阴影
 - Toast 是宿主窗口上的浮层，不是页面子控件；切换页签、窗口缩放都跟随正确
 
 验证过的内容：
 
-- `funq_toolbox`：点亮开关、点两个悬停按钮（计数到 2）、点五个 Md3Button（计数到 5）、
+- `funq_toolbox`：点亮开关、点两个基础 Md3Button（计数到 2）、点五个 Md3Button（计数到 5）、
   切换下拉，状态同步
 - `funq_toast`：在控件工具箱里点信息提示出现浮层且文案正确，2.8 秒后自动消失；错误提示
   文案切换正常
@@ -29,18 +29,20 @@
 坑：`QAbstractButton` 的 `toggled` 在程序里 `setChecked(true)` 也会触发；
 页面还没显示时（`!isVisible()`）直接把手柄落到目标位置，避免打开页面时播放一次初始化动画。
 
-## HoverButton（`widgets/hover_button.*`）
+## 已收敛：HoverButton
 
-- hover 进度是 `Q_PROPERTY(qreal hoverProgress)`，配 `QPropertyAnimation`
-  220ms OutCubic，`paintEvent` 只读进度
-- 文字随进度右滑 12px，颜色从基色混到白色；Primary 实心 accent，
-  Secondary 浅底 + 细边框，未 hover 时可带前导图标
-- 右侧手绘箭头随进度淡入；焦点虚线环与禁用态降透明度
-- 配色默认取 `QPalette::Highlight/Base/Mid/Text`，可用 `SetAccentColor`
-  覆盖
+原自绘 `HoverButton` 的滑动/覆盖层演示已淘汰，工具栏与示例页统一改用
+`Md3Button`（Filled / FilledTonal / Elevated / Outlined / Text）。`toolbox-primary` /
+`toolbox-secondary` 别名保留，分别对应 Filled 与 Outlined 变体。
 
-坑：`paintEvent` 里不要起动画；动画只在 `enterEvent/leaveEvent` 触发，
-否则每帧重启动画，进度永远到不了 1。
+## Md3IconButton（`widgets/md3_icon_button.*`）
+
+- Standard / Filled / FilledTonal / Outlined 四种变体，默认 40×40、20px 图标
+- 图标在绘制时按当前主题内容色重染（Standard/Outlined 用 `on-surface-variant`，
+  Filled 用 `on-primary`，FilledTonal 用 `on-secondary-container`）
+- hover 8%、focus 10%、pressed 10% 圆形状态层，120ms 过渡；禁用态 0.38 透明度
+- 文档工具栏的图标按钮（后退/前进/查找/缩放/导出/打印）已迁移到本控件，
+  文字工具按钮迁移到 `Md3Button::Variant::Text`
 
 ## Md3Button（`widgets/md3_button.*`）
 
@@ -67,7 +69,36 @@
 - 原 `NoShadowQComboBox` 的 `NoDropShadowWindowHint` / `FramelessWindowHint` / `WA_TranslucentBackground` 逻辑并入本控件
 - 原生 `QComboBox` 仍由 `input.qss` 的 `.QComboBox` 规则兜底（类选择器不命中 `Md3ComboBox` 子类）
 
-## Toast（`widgets/toast.*`）
+## Md3CheckBox / Md3RadioButton（`widgets/md3_checkbox.*` / `md3_radio_button.*`）
+
+- MD3 复选：18px 圆角方框 + 2px 描边，选中 `primary` / `on-primary`，支持半选横线
+- MD3 单选：20px 圆环 + 2px 描边，选中 `primary` 圆环 + 10px 内点
+- 40px 圆形状态层：hover 8%、focus/pressed 10%，120ms 过渡；禁用态 38%
+- 保留 `QCheckBox` / `QRadioButton` 基类，`checked/toggled/stateChanged` 语义不变
+
+## Md3Slider（`widgets/md3_slider.*`）
+
+- 横向 MD3 滑块：16px 圆角轨道 + 20px `primary` 手柄，活动段 `primary`、轨道
+  `surface-container-highest`
+- 40px 圆形状态层跟随手柄；拖动时按命中几何直接改写 `value`，键盘/滚轮语义保留
+- 纵向回落基类绘制
+
+## Md3LineEdit（`widgets/md3_line_edit.*`）
+
+- MD3 Outlined 单行文本字段：透明底 + 1px `outline` 描边，圆角 8px；
+  hover 描边转 `on-surface`，聚焦变 `primary` 2px；`error` 动态属性为 `true` 时描边用 `error`
+- 字段容器自绘，文本/选区/光标/清除按钮仍交给 `QLineEdit`；字号与内边距对齐
+  16px 左内边距、40px 高度
+- `QAbstractSpinBox` 的 QSS 同步对齐为 Outlined 字段（透明底、hover/focus 描边、
+  上下按钮无独立底色与分隔线）
+
+## Md3SegmentedButton（`widgets/md3_segmented_button.*`）
+
+- 原 `SegmentedSwitch` 改名并按 MD3 分段按钮重画：透明容器 + 1px `outline`、
+  选中段 `secondary-container` / `on-secondary-container`、悬停 8% 状态层、
+  键盘焦点 `primary` 圈；仍保持 32px 高度以适配标题栏
+
+## Toast（MD3 Snackbar 风格，`widgets/toast.*`）
 
 接口只有两个：
 
@@ -78,6 +109,8 @@ void ShowToast(QWidget* host, const QString& text, ToastKind kind = ToastKind::k
 ```
 
 - 浮层是宿主窗口的子控件（`toast-overlay`），底部居中、`WA_TransparentForMouseEvents`
+- 外观按 MD3 Snackbar：`inverse-surface` 底 + `inverse-on-surface` 文字，4px 圆角，
+  48px 高度、16px 水平内边距、底部 16px 边距，最大宽度 568px
 - 同一宿主只保留一个实例：`findChild` 复用，重复调用更新文案并重置计时
 - 出现 140ms 淡入，停留 `duration_ms`，200ms 淡出后 `hide()`
 - 宿主 Resize 时在事件过滤器里重算位置，不会跑到窗口外
@@ -90,6 +123,20 @@ void ShowToast(QWidget* host, const QString& text, ToastKind kind = ToastKind::k
 2. 浮层不要用 `Qt::Tool`/顶层窗口：它应该跟着宿主走，而且要能被
    `findChild` 按 objectName 找到；子控件 + `raise()` 足够。
 3. 浮层要 `WA_TransparentForMouseEvents`，否则会挡住底部按钮的点击。
+
+## TooltipBubble（MD3 Plain Tooltip 风格，`widgets/tooltip_bubble.*`）
+
+- 容器与文字改为 `inverse-surface` / `inverse-on-surface`，4px 圆角、8px 水平 /
+  4px 垂直内边距；去掉尾巴与投影，位置默认在锚点下方 8px、屏幕不够时翻到上方
+- 保留 `objectName("tooltip-bubble")`、`text` 属性、`TriggerFor`、长文本换行、点击收起与
+  配置关闭后回退 Qt 默认提示的行为
+
+## 进度控件（`widgets/progress_bar.*`）
+
+- 线性/环形进度轨道统一改 `surface-container-highest`，`ProgressBar` 轨道改为圆角胶囊；
+  活动段用 `primary`（错误 `error`、暂停 `warning`）
+- `IndeterminateProgressBar` 补上轨道并用 `primary` 两段活动指示器；
+  `IndeterminateProgressRing` 的旋转弧也改读 `primary`
 
 ## 外部驱动
 

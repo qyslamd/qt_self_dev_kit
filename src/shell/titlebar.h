@@ -12,7 +12,7 @@
 class QHBoxLayout;
 class QLabel;
 class QToolButton;
-class SegmentedSwitch;
+class Md3SegmentedButton;
 class TitleBarPrivate;
 
 // 自绘标题栏：左边标题，中间是给业务控件预留的扩展区，右边是系统按钮。

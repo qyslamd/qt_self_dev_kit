@@ -7,6 +7,9 @@
 #include "qt_markdown_view.h"
 #include "theme/svg_icon.h"
 #include "theme/theme_style.h"
+#include "widgets/md3_button.h"
+#include "widgets/md3_icon_button.h"
+#include "widgets/md3_line_edit.h"
 
 #include <QAction>
 #include <QActionGroup>
@@ -49,27 +52,25 @@ constexpr int kToolIconSize = 16;
 constexpr int kSidebarWidth = 280;
 constexpr int kScrollDurationMs = 220;
 
-QToolButton* CreateToolButton(const QString& object_name, const QString& icon_path, const QString& tooltip,
-                              QWidget* parent) {
-    auto* button = new QToolButton(parent);
+Md3IconButton* CreateToolButton(const QString& object_name, const QString& icon_path, const QString& tooltip,
+                                QWidget* parent) {
+    auto* button = new Md3IconButton(parent);
     button->setObjectName(object_name);
     button->setProperty("iconPath", icon_path);
     button->setIcon(MakeSvgIcon(icon_path, theme_style::CurrentThemePalette().ink_muted));
     button->setIconSize(QSize(kToolIconSize, kToolIconSize));
     button->setFixedSize(kToolButtonSize, kToolButtonSize);
     button->setToolTip(tooltip);
-    button->setCursor(Qt::PointingHandCursor);
     return button;
 }
 
-QToolButton* CreateTextToolButton(const QString& object_name, const QString& text, const QString& tooltip, int width,
-                                  QWidget* parent) {
-    auto* button = new QToolButton(parent);
+Md3Button* CreateTextToolButton(const QString& object_name, const QString& text, const QString& tooltip, int width,
+                                QWidget* parent) {
+    auto* button = new Md3Button(text, parent);
     button->setObjectName(object_name);
-    button->setText(text);
+    button->SetVariant(Md3Button::Variant::Text);
     button->setFixedSize(width, kToolButtonSize);
     button->setToolTip(tooltip);
-    button->setCursor(Qt::PointingHandCursor);
     return button;
 }
 
@@ -203,7 +204,7 @@ void DocsViewerPage::InitUi() {
     find_layout->setContentsMargins(8, 4, 8, 4);
     find_layout->setSpacing(6);
 
-    find_edit_ = new QLineEdit(find_bar_);
+    find_edit_ = new Md3LineEdit(find_bar_);
     find_edit_->setObjectName(QStringLiteral("docsFindEdit"));
     find_edit_->setPlaceholderText(QStringLiteral("在文档中查找"));
     find_edit_->setClearButtonEnabled(true);
@@ -290,22 +291,22 @@ void DocsViewerPage::InitSignals() {
     connect(view_, &QtMarkdownView::renderFinished, this, &DocsViewerPage::onRenderFinished);
     connect(view_, &QtMarkdownView::loadFailed, this, &DocsViewerPage::onLoadFailed);
 
-    connect(back_button_, &QToolButton::clicked, this, &DocsViewerPage::onBack);
-    connect(forward_button_, &QToolButton::clicked, this, &DocsViewerPage::onForward);
-    connect(find_button_, &QToolButton::clicked, this, &DocsViewerPage::onShowFind);
-    connect(zoom_out_button_, &QToolButton::clicked, this, &DocsViewerPage::onZoomOut);
-    connect(zoom_reset_button_, &QToolButton::clicked, this, &DocsViewerPage::onZoomReset);
-    connect(zoom_in_button_, &QToolButton::clicked, this, &DocsViewerPage::onZoomIn);
-    connect(export_button_, &QToolButton::clicked, this, &DocsViewerPage::onExportHtml);
-    connect(print_button_, &QToolButton::clicked, this, &DocsViewerPage::onPrint);
-    connect(find_prev_button_, &QToolButton::clicked, this, &DocsViewerPage::onFindPrevious);
-    connect(find_next_button_, &QToolButton::clicked, this, &DocsViewerPage::onFindNext);
-    connect(find_close_button_, &QToolButton::clicked, this, &DocsViewerPage::onCloseFind);
-    connect(back_to_top_, &QToolButton::clicked, this, &DocsViewerPage::onScrollToTop);
+    connect(back_button_, &QAbstractButton::clicked, this, &DocsViewerPage::onBack);
+    connect(forward_button_, &QAbstractButton::clicked, this, &DocsViewerPage::onForward);
+    connect(find_button_, &QAbstractButton::clicked, this, &DocsViewerPage::onShowFind);
+    connect(zoom_out_button_, &QAbstractButton::clicked, this, &DocsViewerPage::onZoomOut);
+    connect(zoom_reset_button_, &QAbstractButton::clicked, this, &DocsViewerPage::onZoomReset);
+    connect(zoom_in_button_, &QAbstractButton::clicked, this, &DocsViewerPage::onZoomIn);
+    connect(export_button_, &QAbstractButton::clicked, this, &DocsViewerPage::onExportHtml);
+    connect(print_button_, &QAbstractButton::clicked, this, &DocsViewerPage::onPrint);
+    connect(find_prev_button_, &QAbstractButton::clicked, this, &DocsViewerPage::onFindPrevious);
+    connect(find_next_button_, &QAbstractButton::clicked, this, &DocsViewerPage::onFindNext);
+    connect(find_close_button_, &QAbstractButton::clicked, this, &DocsViewerPage::onCloseFind);
+    connect(back_to_top_, &QAbstractButton::clicked, this, &DocsViewerPage::onScrollToTop);
 
     connect(find_edit_, &QLineEdit::textChanged, this, &DocsViewerPage::onFindTextChanged);
 
-    connect(appearance_button_, &QToolButton::clicked, this, [this]() {
+    connect(appearance_button_, &QAbstractButton::clicked, this, [this]() {
         appearance_menu_->exec(appearance_button_->mapToGlobal(QPoint(0, appearance_button_->height())));
     });
     connect(appearance_menu_, &QMenu::triggered, this, &DocsViewerPage::onAppearanceAction);
@@ -572,12 +573,7 @@ void DocsViewerPage::ApplyReaderStyles(bool persist_preferences) {
     }
     const theme_style::ThemePalette palette = theme_style::CurrentThemePalette();
     const MarkdownTheme theme = palette.dark ? MarkdownTheme::Dark : MarkdownTheme::Light;
-    for (QToolButton* button : findChildren<QToolButton*>()) {
-        const QVariant path = button->property("iconPath");
-        if (path.isValid()) {
-            button->setIcon(MakeSvgIcon(path.toString(), palette.ink_muted));
-        }
-    }
+    // Md3IconButton 会在绘制时按当前主题内容色重染图标，不需要在这里重设图标
     const QString css = DocsReaderStyleSheet(preferences_, palette);
     if (css != applied_css_) {
         pending_anchor_ = CurrentHeadingAnchor();

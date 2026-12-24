@@ -4,7 +4,7 @@
 #include <QWidget>
 
 class QLabel;
-class QPushButton;
+class Md3Button;
 class TetrisBoardWidget;
 class TetrisNextWidget;
 
@@ -26,8 +26,8 @@ private:
     QLabel* score_value_ = nullptr;
     QLabel* level_value_ = nullptr;
     QLabel* lines_value_ = nullptr;
-    QPushButton* start_button_ = nullptr;
-    QPushButton* pause_button_ = nullptr;
+    Md3Button* start_button_ = nullptr;
+    Md3Button* pause_button_ = nullptr;
 };
 
 #endif  // QWIDGET_NEW_UI_TETRIS_PAGE_H_

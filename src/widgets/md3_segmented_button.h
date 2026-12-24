@@ -1,5 +1,5 @@
-#ifndef QWIDGET_NEW_UI_SHARED_SEGMENTED_SWITCH_H_
-#define QWIDGET_NEW_UI_SHARED_SEGMENTED_SWITCH_H_
+#ifndef QWIDGET_NEW_UI_WIDGETS_MD3_SEGMENTED_BUTTON_H_
+#define QWIDGET_NEW_UI_WIDGETS_MD3_SEGMENTED_BUTTON_H_
 
 #include "qt_self_dev_kit_export.h"
 
@@ -8,16 +8,16 @@
 #include <QVector>
 #include <QWidget>
 
-// 自绘分段选择控件：分隔符 + 滑块高亮，分段数量由 labels 决定。
-// 每段宽度按文字和可选图标自适应，值直接对应各配置项的枚举字符串，切换即时生效。
-// icons 与 labels 按下标对应，空字符串表示该段没有图标；只有图标时按紧凑图标按钮宽度绘制。
-class QT_SELF_DEV_KIT_API SegmentedSwitch : public QWidget {
+// Material Design 3 分段按钮：透明容器 + outline 描边 + secondary-container 选中段，
+// 分段数量由 labels 决定；每段宽度按文字和可选图标自适应，切换时滑块滑动过渡。
+// 为了能在 36px 标题栏里使用，视觉高度保持 32px（紧凑桌面版），图标与文字按下标对应。
+class QT_SELF_DEV_KIT_API Md3SegmentedButton : public QWidget {
     Q_OBJECT
     Q_PROPERTY(int currentIndex READ CurrentIndex WRITE SetCurrentIndex NOTIFY CurrentIndexChanged)
     Q_PROPERTY(int count READ Count)
 public:
-    explicit SegmentedSwitch(const QStringList& labels, QWidget* parent = nullptr);
-    SegmentedSwitch(const QStringList& labels, const QStringList& icons, QWidget* parent = nullptr);
+    explicit Md3SegmentedButton(const QStringList& labels, QWidget* parent = nullptr);
+    Md3SegmentedButton(const QStringList& labels, const QStringList& icons, QWidget* parent = nullptr);
 
     int CurrentIndex() const { return current_; }
     int Count() const { return static_cast<int>(labels_.size()); }
@@ -62,4 +62,4 @@ private:
     int pressed_index_ = -1;
 };
 
-#endif  // QWIDGET_NEW_UI_SHARED_SEGMENTED_SWITCH_H_
+#endif  // QWIDGET_NEW_UI_WIDGETS_MD3_SEGMENTED_BUTTON_H_

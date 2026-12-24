@@ -7,6 +7,9 @@
 #include "widgets/gauge_base.h"
 #include "widgets/half_gauge.h"
 #include "widgets/hourglass_progress.h"
+#include "widgets/md3_button.h"
+#include "widgets/md3_line_edit.h"
+#include "widgets/md3_slider.h"
 #include "widgets/needle_gauge.h"
 #include "widgets/progress_base.h"
 #include "widgets/md3_switch.h"
@@ -24,7 +27,6 @@
 #include <QLineEdit>
 #include <QPainter>
 #include <QPixmap>
-#include <QPushButton>
 #include <QScrollArea>
 #include <QSlider>
 #include <QStackedWidget>
@@ -169,7 +171,7 @@ QWidget* SliderField(QWidget* parent, const QString& title, int minimum, int max
     head_layout->addWidget(value_label);
     layout->addWidget(head);
 
-    auto* slider = new QSlider(Qt::Horizontal, field);
+    auto* slider = new Md3Slider(Qt::Horizontal, field);
     slider->setObjectName(object_name);
     slider->setRange(minimum, maximum);
     slider->setSingleStep(step);
@@ -186,7 +188,7 @@ QWidget* TextField(QWidget* parent, const QString& title, const QString& text, c
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(4);
     layout->addWidget(MakeFieldLabel(title, field));
-    auto* edit = new QLineEdit(field);
+    auto* edit = new Md3LineEdit(field);
     edit->setObjectName(object_name);
     edit->setClearButtonEnabled(true);
     edit->setText(text);
@@ -243,10 +245,10 @@ QWidget* ColorField(QWidget* parent, const QString& title, const QColor& color, 
     return row;
 }
 
-QPushButton* ResetColorsButton(QWidget* parent, const QString& object_name) {
-    auto* button = new QPushButton(QStringLiteral("恢复主题色"), parent);
+Md3Button* ResetColorsButton(QWidget* parent, const QString& object_name) {
+    auto* button = new Md3Button(QStringLiteral("恢复主题色"), parent);
     button->setObjectName(object_name);
-    button->setCursor(Qt::PointingHandCursor);
+    button->SetVariant(Md3Button::Variant::Outlined);
     return button;
 }
 
@@ -360,11 +362,11 @@ void WireColorButtons(QWidget* context, const QString& reset_name, const QVector
             RefreshColorButton(button, binding.get());
         });
     }
-    auto* reset = context->findChild<QPushButton*>(reset_name);
+    auto* reset = context->findChild<Md3Button*>(reset_name);
     if (reset == nullptr) {
         return;
     }
-    QObject::connect(reset, &QPushButton::clicked, context, [context, bindings, reset_action]() {
+    QObject::connect(reset, &QAbstractButton::clicked, context, [context, bindings, reset_action]() {
         if (reset_action) {
             reset_action();
         } else {

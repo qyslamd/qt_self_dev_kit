@@ -5,7 +5,7 @@
 
 #include <QWidget>
 
-class QPushButton;
+class Md3Button;
 
 namespace funq_demo {
 class Hud;
@@ -22,7 +22,7 @@ private:
     funq_demo::Spec BuildDemoSpec() const;
 
     funq_demo::Hud* hud_ = nullptr;
-    QPushButton* start_ = nullptr;
+    Md3Button* start_ = nullptr;
 };
 
 #endif  // QWIDGET_NEW_UI_PAGES_SETTINGS_FUNQ_DEMO_PANEL_H_

@@ -4,6 +4,9 @@
 #include "pages/ring/multi_ring_menu.h"
 #include "pages/ring/radial_navigator.h"
 #include "pages/ring/radial_navigator_v1.h"
+#include "widgets/md3_button.h"
+#include "widgets/md3_line_edit.h"
+#include "widgets/md3_slider.h"
 #include "widgets/md3_switch.h"
 
 #include <QColorDialog>
@@ -16,7 +19,6 @@
 #include <QPainter>
 #include <QPalette>
 #include <QPixmap>
-#include <QPushButton>
 #include <QScrollArea>
 #include <QSignalBlocker>
 #include <QSlider>
@@ -69,10 +71,10 @@ QLabel* MakeValueLabel(QWidget* parent) {
     return label;
 }
 
-QPushButton* MakeActionButton(const QString& text, QWidget* parent) {
-    auto* button = new QPushButton(text, parent);
+Md3Button* MakeActionButton(const QString& text, QWidget* parent) {
+    auto* button = new Md3Button(text, parent);
     button->setObjectName(QStringLiteral("donut-action-button"));
-    button->setCursor(Qt::PointingHandCursor);
+    button->SetVariant(Md3Button::Variant::FilledTonal);
     return button;
 }
 
@@ -94,7 +96,7 @@ QWidget* SliderField(QWidget* parent, const QString& title, int minimum, int max
     head_layout->addWidget(*value);
     layout->addWidget(head);
 
-    *slider = new QSlider(Qt::Horizontal, field);
+    *slider = new Md3Slider(Qt::Horizontal, field);
     (*slider)->setRange(minimum, maximum);
     (*slider)->setSingleStep(1);
     (*slider)->setPageStep(10);
@@ -108,7 +110,7 @@ QWidget* TextField(QWidget* parent, const QString& title, QLineEdit** edit) {
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(4);
     layout->addWidget(MakeFieldLabel(title, field));
-    *edit = new QLineEdit(field);
+    *edit = new Md3LineEdit(field);
     (*edit)->setClearButtonEnabled(true);
     layout->addWidget(*edit);
     return field;
@@ -896,7 +898,7 @@ QWidget* RingPage::BuildPanel(QWidget* parent) {
     success_button->setObjectName(QStringLiteral("donut-success-button"));
     failure_button->setObjectName(QStringLiteral("donut-failure-button"));
     reset_button->setObjectName(QStringLiteral("donut-reset-button"));
-    for (QPushButton* button :
+    for (Md3Button* button :
          {open_button, close_button, pulse_button, progress_button, success_button, failure_button, reset_button}) {
         layout->addWidget(button);
     }
@@ -933,27 +935,27 @@ QWidget* RingPage::BuildPanel(QWidget* parent) {
     connect(sub_ring_switch_, &QAbstractButton::clicked, this,
             [this](bool checked) { menu_->SetReserveSubRing(checked); });
 
-    connect(open_button, &QPushButton::clicked, this, [this]() {
+    connect(open_button, &QAbstractButton::clicked, this, [this]() {
         menu_->PlayOpenAnimation();
         SetStatus(QStringLiteral("PlayOpenAnimation：切片按 28ms 交错打开"));
     });
-    connect(close_button, &QPushButton::clicked, this, [this]() {
+    connect(close_button, &QAbstractButton::clicked, this, [this]() {
         menu_->PlayCloseAnimation([this]() {
             menu_->PlayOpenAnimation();
             SetStatus(QStringLiteral("PlayCloseAnimation 回调：已经重新打开"));
         });
         SetStatus(QStringLiteral("PlayCloseAnimation：淡出后回调"));
     });
-    connect(pulse_button, &QPushButton::clicked, this, [this]() {
+    connect(pulse_button, &QAbstractButton::clicked, this, [this]() {
         menu_->PulseCenter();
         SetStatus(QStringLiteral("PulseCenter：中心圆脉冲一次"));
     });
-    connect(progress_button, &QPushButton::clicked, this, [this]() { StartProgress(); });
-    connect(success_button, &QPushButton::clicked, this,
+    connect(progress_button, &QAbstractButton::clicked, this, [this]() { StartProgress(); });
+    connect(success_button, &QAbstractButton::clicked, this,
             [this]() { FinishProgress(donut::DonutMenu::DonutProgressOutcome::Succeeded, QStringLiteral("成功")); });
-    connect(failure_button, &QPushButton::clicked, this,
+    connect(failure_button, &QAbstractButton::clicked, this,
             [this]() { FinishProgress(donut::DonutMenu::DonutProgressOutcome::Failed, QStringLiteral("失败")); });
-    connect(reset_button, &QPushButton::clicked, this, [this]() {
+    connect(reset_button, &QAbstractButton::clicked, this, [this]() {
         preset_combo_->setCurrentIndex(0);
         ApplyDefaults();
     });
