@@ -6,7 +6,7 @@
 
 - `MainWindowBase`：原有 QWindowKit 无边框壳（标题栏、标签条、侧栏、重启提示），
   `app/qsdk_gallery` 默认继续使用它。
-- `RibbonMainWindowBase`（`src/shell/ribbon_main_window_base.h/.cpp`）：以
+- `RibbonMainWindowBase`（`src/shell/ribbon_mainwindow_base.h/.cpp`）：以
   `SARibbonMainWindow` 为基类，提供 SARibbon 资源/翻译初始化与主题适配；
   分类、面板、动作和中央内容由应用层建立。不继承 `MainWindowBase`，也不伪造
   标签页或侧栏。
@@ -18,7 +18,7 @@ SARibbon 类型封装隐藏。示例见 `app/ribbon_gallery/`。
 ## 应用侧用法
 
 ```cpp
-#include "shell/ribbon_main_window_base.h"
+#include "shell/ribbon_mainwindow_base.h"
 #include "SARibbonBar.h"
 #include "SARibbonCategory.h"
 #include "SARibbonPanel.h"
@@ -51,7 +51,7 @@ target_link_libraries(my_app PRIVATE qt_self_dev_kit)
 | 项 | 位置 / 说明 |
 | --- | --- |
 | 归档 | `3rdparty/SARibbon-2.5.7.zip`（解压到 `3rdparty/SARibbon-2.5.7/`） |
-| 补丁 | `3rdparty/patches/SARibbon/0001`–`0011`，由 `cmake/patch_dependencies.cmake` 按序应用 |
+| 补丁 | `3rdparty/patches/SARibbon/0001`–`0012`，由 `cmake/patch_dependencies.cmake` 按序应用 |
 | CMake 顺序 | 顶层 `CMakeLists.txt` 在 `QWindowKit::Widgets` 创建之后 `add_subdirectory(SARibbon-2.5.7)` |
 | 链接 | MSVC 下加 `/WHOLEARCHIVE:$<TARGET_FILE:SARibbonBar>`，保证所有带导出标记的 SARibbon 目标文件都进入 DLL |
 | 构建配置 | `SARIBBON_BUILD_STATIC_LIBS=ON`、`SARIBBON_BUILD_EXAMPLES=OFF`、`SARIBBON_INSTALL_IN_CURRENT_DIR=OFF`、`SARIBBON_ENABLE_SNAPLAYOUT=ON`、`SARIBBON_USE_FRAMELESS_LIB=ON` |
@@ -85,6 +85,10 @@ target_link_libraries(my_app PRIVATE qt_self_dev_kit)
 11. `0011-expose-window-agent.patch`：在 `SARIBBON_USE_3RDPARTY_FRAMELESSHELPER`
     分支暴露 `framelessWindowAgent()`，让 `RibbonMainWindowBase` 复用 SARibbon 已安装的
     QWK 代理设置 Mica/Acrylic 与 dark-mode，不重复创建代理。
+12. `0012-custom-theme-bundle.patch`：新增 `SARibbonCustomTheme` 与
+    `setRibbonCustomTheme()`，一次传入展开后的 QSS、分类颜色、标签基线色与明暗标志；
+    SARibbon 内部统一处理窗口/系统按钮条样式表、标签间距、代码绘制颜色与关闭键图标，
+    不再由宿主多次 `setStyleSheet` 或按 objectName 查子控件。无自定义主题时仍走内建主题。
 
 ## 主题适配
 
@@ -94,11 +98,11 @@ target_link_libraries(my_app PRIVATE qt_self_dev_kit)
   窗口按钮图标使用按深浅色解析的 `@icon-titlebar-*` 令牌。
 - `RibbonMainWindowBase::ApplyRibbonAppearance()` 的顺序：
   1. 重套应用级样式表 `theme_style::ApplyStyleSheet(...)`；
-  2. 生成展开后的 `ribbon.qss`，通过 `setRibbonThemeStyleSheet()` 设到窗口，
-     让窗口级样式表在应用级之后重新生效（参考 `etest-demo` 的做法）；
-  3. `setRibbonTheme(RibbonThemeDark / RibbonThemeOffice2013)` 保留布局行为；
-  4. 再用 `ThemePalette` 显式设置分类高亮色、上下文标题文字色、标签基线色；
-  5. 系统按钮条单独套同一份 QSS；关闭键按深浅主题设置常态/悬停图标，悬停白叉。
+  2. 从 `ThemePalette` 组装 `SARibbonCustomTheme`：展开后的 `ribbon.qss`、
+     分类颜色、标签基线色与明暗标志；
+  3. 单次调用 `setRibbonCustomTheme()`，由 SARibbon 统一套窗口与系统按钮条样式、
+     标签间距、分类高亮/标题颜色、标签基线与关闭键两态图标；
+  4. `update()` 触发重绘。
 - `ribbon.qss` 用 SARibbon 类型选择器限定范围，并显式覆盖会级联进功能区
   标准控件子类的底座规则（`QMenuBar`、`QTabBar`、`QToolButton`、`QListView`
   等）；普通页面控件仍由 `qss/base/*.qss` 与 `app.qss` 控制。

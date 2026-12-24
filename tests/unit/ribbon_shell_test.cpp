@@ -1,7 +1,8 @@
 #include "SARibbonBar.h"
+#include "SARibbonSystemButtonBar.h"
 #include "config/config_defs.h"
 #include "config/config_manager.h"
-#include "shell/ribbon_main_window_base.h"
+#include "shell/ribbon_mainwindow_base.h"
 
 #include <QApplication>
 #include <QCoreApplication>
@@ -21,9 +22,12 @@ int main(int argc, char** argv) {
 TEST(RibbonShell, BuildsRibbonBarWithFullyExpandedTheme) {
     RibbonMainWindowBase window;
     ASSERT_NE(window.ribbonBar(), nullptr);
-    const QString style = window.ribbonBar()->styleSheet();
+    const QString style = window.styleSheet();
     EXPECT_FALSE(style.isEmpty());
     EXPECT_FALSE(style.contains(QLatin1Char('@')));
+    const auto* system_bar = window.windowButtonBar();
+    ASSERT_NE(system_bar, nullptr);
+    EXPECT_EQ(system_bar->styleSheet(), style);
 }
 
 TEST(RibbonShell, ThemeSwitchRefreshesRibbonStyle) {
@@ -33,12 +37,12 @@ TEST(RibbonShell, ThemeSwitchRefreshesRibbonStyle) {
     ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceTheme),
                                            QString::fromLatin1(kAppearanceThemeLight));
     QCoreApplication::processEvents();
-    const QString light = window.ribbonBar()->styleSheet();
+    const QString light = window.styleSheet();
 
     ConfigManager::instance().set<QString>(QString::fromLatin1(kConfigAppearanceTheme),
                                            QString::fromLatin1(kAppearanceThemeDark));
     QCoreApplication::processEvents();
-    const QString dark = window.ribbonBar()->styleSheet();
+    const QString dark = window.styleSheet();
 
     EXPECT_FALSE(light.isEmpty());
     EXPECT_FALSE(dark.isEmpty());

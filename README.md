@@ -1,6 +1,7 @@
 # qt-self-dev-kit
 
 [![Windows CI](https://github.com/qyslamd/qt_self_dev_kit/actions/workflows/windows-ci.yml/badge.svg?branch=main)](https://github.com/qyslamd/qt_self_dev_kit/actions/workflows/windows-ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Qt 5 Widgets 自研控件与桌面框架集合，共享库产物为 `qt_self_dev_kit`（`qt_self_dev_kit.dll`）。
 当前应用示例有 `app/qsdk_gallery`（`qsdk_gallery.exe`，传统无边框窗口壳）与
@@ -112,10 +113,10 @@ QWK 主题兜底），不代表已完成适配。
 ## SARibbon 依赖
 
 - 归档：`3rdparty/SARibbon-2.5.7.zip`，configure 时解压；
-- 补丁：`3rdparty/patches/SARibbon/0001`–`0011`（Qt5 锁定、CMake 最低版本、
+- 补丁：`3rdparty/patches/SARibbon/0001`–`0012`（Qt5 锁定、CMake 最低版本、
   QWindowKit in-tree target、去掉 install EXPORT、静态库符号导出、自定义主题路径、
   静态构建跳过版本资源与上游翻译回写、关闭键 hover 白叉、Win11 snap layout、
-  暴露 QWK 窗口代理供窗口材质复用）；
+  暴露 QWK 窗口代理供窗口材质复用、一次性自定义主题聚合入口）；
 - 静态链接进 `qt_self_dev_kit.dll`，应用只链接 `qt_self_dev_kit` 即可使用 SARibbon
   公共 API；默认启用 QWindowKit 无边框集成与 Win11 snap layout；
 - `BannerBar`/`BannerHost` 与 `ShowToast` 都在 `widgets/`，两种窗口壳和示例页共用；
@@ -166,3 +167,7 @@ $env:QSDK_FUNQ_PORT="9001"; python tests\ui\probe_demo.py --port 9001 --delay-ac
 切换都在程序窗口里；控制台会逐步打印走到第几步，最后一行 `DEMO OK`。
 
 单元测试统一用 `cmake/test_helpers.cmake` 的 `add_unit_test(NAME ... SOURCES ...)` 注册：产物进 `build/tests`，自动链接 gtest 并注入 Qt 运行环境，`ENV "KEY=VALUE"` 可追加环境变量；Windows 下测试 `PATH` 会自动包含 `bin/` 以加载 `qt_self_dev_kit.dll`。
+
+## 许可证
+
+本仓库自有代码使用 MIT 许可证，见 [LICENSE](LICENSE)。第三方组件沿用各自许可证，归档与补丁位于 `3rdparty/`。

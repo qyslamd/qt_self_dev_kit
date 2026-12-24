@@ -95,8 +95,8 @@ set(QT_SELF_DEV_KIT_SOURCES
 
     shell/mainwindow_base.cpp
     shell/mainwindow_base.h
-    shell/ribbon_main_window_base.cpp
-    shell/ribbon_main_window_base.h
+    shell/ribbon_mainwindow_base.cpp
+    shell/ribbon_mainwindow_base.h
     shell/systembutton.cpp
     shell/systembutton.h
     shell/tab_scroll_frame.cpp

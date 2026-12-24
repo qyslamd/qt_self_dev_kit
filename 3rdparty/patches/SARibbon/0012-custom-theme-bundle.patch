@@ -1,0 +1,166 @@
+diff --git a/src/SARibbonBar/SARibbonMainWindow.cpp b/src/SARibbonBar/SARibbonMainWindow.cpp
+index 65d230c..ff81c84 100644
+--- a/src/SARibbonBar/SARibbonMainWindow.cpp
++++ b/src/SARibbonBar/SARibbonMainWindow.cpp
+@@ -3,10 +3,12 @@
+ #include "SARibbonBar.h"
+ #include "SARibbonElementManager.h"
+ #include "SARibbonTabBar.h"
++#include <QAbstractButton>
+ #include <QApplication>
+ #include <QDebug>
+ #include <QFile>
+ #include <QHash>
++#include <QIcon>
+ #include <QWindowStateChangeEvent>
+ #include <QScreen>
+ 
+@@ -50,6 +52,8 @@ public:
+ #endif
+ 	SARibbonMainWindowEventFilter* mEventFilter { nullptr };
+ 	QString mCustomThemeStyleSheet;
++	SARibbonCustomTheme mCustomTheme;
++	bool mUseCustomTheme { false };
+ };
+ 
+ SARibbonMainWindow::PrivateData::PrivateData(SARibbonMainWindow* p) : q_ptr(p)
+@@ -287,6 +291,9 @@ void SARibbonMainWindow::setRibbonBar(SARibbonBar* ribbon)
+ 		d_ptr->mEventFilter = new SARibbonMainWindowEventFilter(this);
+ 		installEventFilter(d_ptr->mEventFilter);
+ 	}
++	if (d_ptr->mUseCustomTheme) {
++		setRibbonCustomTheme(d_ptr->mCustomTheme);
++	}
+ }
+ 
+ #if SARIBBON_USE_3RDPARTY_FRAMELESSHELPER
+@@ -411,6 +418,9 @@ void SARibbonMainWindow::updateWindowFlag(Qt::WindowFlags flags)
+ 			g->updateWindowFlag(flags);
+ 		}
+ 	}
++	if (d_ptr->mUseCustomTheme) {
++		setRibbonCustomTheme(d_ptr->mCustomTheme);
++	}
+ }
+ 
+ /**
+@@ -425,6 +435,11 @@ void SARibbonMainWindow::updateWindowFlag(Qt::WindowFlags flags)
+  */
+ void SARibbonMainWindow::setRibbonTheme(SARibbonTheme theme)
+ {
++    if (d_ptr->mUseCustomTheme) {
++        // 自定义主题的配色与样式由宿主维护，重复调用时重套当前自定义主题即可
++        setRibbonCustomTheme(d_ptr->mCustomTheme);
++        return;
++    }
+     if (d_ptr->mCustomThemeStyleSheet.isEmpty()) {
+         SA::setBuiltInRibbonTheme(this, theme);
+     } else {
+@@ -445,12 +460,65 @@ void SARibbonMainWindow::setRibbonTheme(SARibbonTheme theme)
+ 
+ void SARibbonMainWindow::setRibbonThemeStyleSheet(const QString& styleSheet)
+ {
++	d_ptr->mUseCustomTheme = false;
++	d_ptr->mCustomTheme.style_sheet = styleSheet;
+ 	d_ptr->mCustomThemeStyleSheet = styleSheet;
+ 	if (!styleSheet.isEmpty()) {
+ 		setStyleSheet(styleSheet);
+ 	}
+ }
+ 
++void SARibbonMainWindow::setRibbonCustomTheme(const SARibbonCustomTheme& theme)
++{
++	d_ptr->mCustomTheme = theme;
++	if (theme.style_sheet.isEmpty()) {
++		d_ptr->mUseCustomTheme = false;
++		d_ptr->mCustomThemeStyleSheet.clear();
++		setRibbonTheme(ribbonTheme());
++		return;
++	}
++	d_ptr->mUseCustomTheme = true;
++	d_ptr->mCustomThemeStyleSheet = theme.style_sheet;
++	d_ptr->mCurrentRibbonTheme = theme.dark ? SARibbonTheme::RibbonThemeDark
++	                                        : SARibbonTheme::RibbonThemeOffice2013;
++
++	// 窗口级样式表覆盖应用级 QSS；系统按钮条单独套一份相同样式
++	setStyleSheet(theme.style_sheet);
++	if (SARibbonSystemButtonBar* sys_bar = d_ptr->mWindowButtonGroup) {
++		sys_bar->setStyleSheet(theme.style_sheet);
++	}
++
++	if (SARibbonBar* bar = ribbonBar()) {
++		bar->setAttribute(Qt::WA_StyledBackground, true);
++		if (SARibbonTabBar* tab = bar->ribbonTabBar()) {
++			PrivateData::updateTabBarMargins(tab, d_ptr->mCurrentRibbonTheme);
++		}
++		// 分类配色与标签基线由主题提供，避免内建主题的硬编码颜色残留
++		if (theme.context_category_color.isValid()) {
++			bar->setContextCategoryColorList({ theme.context_category_color });
++		}
++		const QColor highlight = theme.context_category_highlight;
++		bar->setContextCategoryColorHighLight([highlight](const QColor&) { return highlight; });
++		bar->setContextCategoryTitleTextColor(theme.context_title_text_color);
++		bar->setTabBarBaseLineColor(theme.tab_bar_base_line_color);
++	}
++
++	// 关闭键常态/悬停图标随主题明暗切换，hover 固定白叉
++	if (SARibbonSystemButtonBar* sys_bar = d_ptr->mWindowButtonGroup) {
++		if (QAbstractButton* close_button = sys_bar->closeButton()) {
++			const QString normal_path = theme.dark
++			    ? QStringLiteral(":/SARibbon/image/resource/Titlebar_Close_Hover.svg")
++			    : QStringLiteral(":/SARibbon/image/resource/Titlebar_Close.svg");
++			const QString hover_path = QStringLiteral(":/SARibbon/image/resource/Titlebar_Close_Hover.svg");
++			close_button->setIcon(QIcon(normal_path));
++			close_button->setIconSize(QSize(16, 16));
++			close_button->setProperty("normalIconPath", normal_path);
++			close_button->setProperty("hoverIconPath", hover_path);
++		}
++	}
++	update();
++}
++
+ SARibbonTheme SARibbonMainWindow::ribbonTheme() const
+ {
+ 	return (d_ptr->mCurrentRibbonTheme);
+diff --git a/src/SARibbonBar/SARibbonMainWindow.h b/src/SARibbonBar/SARibbonMainWindow.h
+index 6ff92b3..e1ab1a1 100644
+--- a/src/SARibbonBar/SARibbonMainWindow.h
++++ b/src/SARibbonBar/SARibbonMainWindow.h
+@@ -1,6 +1,7 @@
+ ﻿#ifndef SARIBBONMAINWINDOW_H
+ #define SARIBBONMAINWINDOW_H
+ #include "SARibbonGlobal.h"
++#include <QColor>
+ #include <QMainWindow>
+ #include <QString>
+ 
+@@ -15,6 +16,19 @@ class QAction;
+ class SARibbonBar;
+ class SARibbonSystemButtonBar;
+ class QScreen;
++
++/**
++ * @brief 宿主自定义主题：一次传入展开后的样式表与代码绘制颜色，覆盖内建主题
++ */
++struct SARibbonCustomTheme
++{
++    bool dark { false };
++    QString style_sheet;
++    QColor context_category_color;
++    QColor context_category_highlight;
++    QColor context_title_text_color;
++    QColor tab_bar_base_line_color;
++};
+ /**
+  * @brief 如果要使用SARibbonBar，必须使用此类代替QMainWindow
+  *
+@@ -98,6 +112,9 @@ public:
+ 	// 自定义主题路径：设置后 setRibbonTheme() 仍更新标签间距/分类高亮/标签基线等
+ 	// 布局行为，但不再加载内建颜色样式表，改用这里提供的完整 QSS。传空串恢复内建样式
+ 	void setRibbonThemeStyleSheet(const QString& styleSheet);
++	// 完整自定义主题：一次应用样式表、分类颜色、标签基线与关闭键图标，
++	// 不再使用内建主题的 QSS 与硬编码颜色；style_sheet 为空恢复内建主题
++	void setRibbonCustomTheme(const SARibbonCustomTheme& theme);
+ 	SARibbonTheme ribbonTheme() const;
+ 	// 判断当前是否使用ribbon模式
+ 	bool isUseRibbon() const;

@@ -1,19 +1,15 @@
-#include "ribbon_main_window_base.h"
+#include "ribbon_mainwindow_base.h"
 
 #include "SARibbonBar.h"
-#include "SARibbonTabBar.h"
 #include "config/config_defs.h"
 #include "config/config_manager.h"
 #include "theme/system_theme.h"
 #include "theme/theme_style.h"
 
-#include <QAbstractButton>
 #include <QApplication>
 #include <QCoreApplication>
 #include <QFile>
-#include <QIcon>
 #include <QShowEvent>
-#include <QSize>
 #include <QTimer>
 #include <QTranslator>
 #include <QWKWidgets/widgetwindowagent.h>
@@ -199,40 +195,14 @@ void RibbonMainWindowBase::ApplyRibbonAppearance() {
     }
 #endif
     const theme_style::ThemePalette palette = theme_style::CurrentThemePalette();
-    const QString ribbon_qss = theme_style::ApplyStyleTokens(ReadRibbonStyleSheet(), palette);
-
-    auto* bar = ribbonBar();
-    if (bar != nullptr) {
-        bar->setAttribute(Qt::WA_StyledBackground, true);
-        setRibbonThemeStyleSheet(ribbon_qss);
-        setRibbonTheme(palette.dark ? SARibbonTheme::RibbonThemeDark : SARibbonTheme::RibbonThemeOffice2013);
-        bar->setStyleSheet(ribbon_qss);
-
-        // 代码绘制的颜色也接到 ThemePalette，避免内建主题色残留
-        bar->setContextCategoryColorList({palette.md3.secondary_container});
-        const QColor context_highlight = palette.md3.primary;
-        bar->setContextCategoryColorHighLight([context_highlight](const QColor&) { return context_highlight; });
-        bar->setContextCategoryTitleTextColor(palette.md3.on_secondary_container);
-        bar->setTabBarBaseLineColor(palette.md3.outline_variant);
-    } else {
-        setRibbonThemeStyleSheet(ribbon_qss);
-        setRibbonTheme(palette.dark ? SARibbonTheme::RibbonThemeDark : SARibbonTheme::RibbonThemeOffice2013);
-    }
-
-    // 系统按钮条是独立子窗口，单独套一份相同的功能区样式
-    if (QWidget* system_bar = findChild<QWidget*>(QStringLiteral("objSARibbonSystemButtonBar"))) {
-        system_bar->setStyleSheet(ribbon_qss);
-    }
-
-    // 关闭键常态/悬停图标：浅色主题深叉，深色主题白叉；悬停始终白叉（红底）
-    if (auto* close_button = findChild<QAbstractButton*>(QStringLiteral("SACloseWindowButton"))) {
-        const QString normal_path = palette.dark ? QStringLiteral(":/SARibbon/image/resource/Titlebar_Close_Hover.svg")
-                                                 : QStringLiteral(":/SARibbon/image/resource/Titlebar_Close.svg");
-        const QString hover_path = QStringLiteral(":/SARibbon/image/resource/Titlebar_Close_Hover.svg");
-        close_button->setIcon(QIcon(normal_path));
-        close_button->setIconSize(QSize(16, 16));
-        close_button->setProperty("normalIconPath", normal_path);
-        close_button->setProperty("hoverIconPath", hover_path);
-    }
+    SARibbonCustomTheme ribbon_theme;
+    ribbon_theme.dark = palette.dark;
+    ribbon_theme.style_sheet = theme_style::ApplyStyleTokens(ReadRibbonStyleSheet(), palette);
+    ribbon_theme.context_category_color = palette.md3.secondary_container;
+    ribbon_theme.context_category_highlight = palette.md3.primary;
+    ribbon_theme.context_title_text_color = palette.md3.on_secondary_container;
+    ribbon_theme.tab_bar_base_line_color = palette.md3.outline_variant;
+    // 一次交给 SARibbon 统一套到窗口、系统按钮条与代码绘制颜色
+    setRibbonCustomTheme(ribbon_theme);
     update();
 }

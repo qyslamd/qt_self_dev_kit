@@ -1,7 +1,7 @@
 #ifndef RIBBON_GALLERY_MAINWINDOW_H_
 #define RIBBON_GALLERY_MAINWINDOW_H_
 
-#include "shell/ribbon_main_window_base.h"
+#include "shell/ribbon_mainwindow_base.h"
 
 #include <QSize>
 #include <QVariant>
