@@ -18,8 +18,8 @@ flowchart LR
     C -- 关掉 --> E[交给 Qt，弹默认 QToolTip]
 ```
 
-- `TooltipBubble::Install()` 在 `qApp` 上装一次事件过滤器，`MainWindowBase`
-  构造时调用
+- `TooltipBubble::Install()` 在 `qApp` 上装一次事件过滤器，由两种窗口壳
+  （`MainWindowBase` / `RibbonMainWindowBase`）构造时自动调用
 - 拦到 `QEvent::ToolTip` 就读被悬停控件的 `toolTip()`，有文字就自己显示、
   返回 `true` 把事件吃掉——原生提示就不会再弹
 - 配置 `appearance/custom_tooltip`（设置页「自绘提示气泡」）关掉时直接返回

@@ -1,5 +1,7 @@
 #include "funq_embed.h"
 
+#include "config/config_defs.h"
+#include "config/config_manager.h"
 #include "funq.h"
 #include "pick.h"
 #include "widgets/click_feedback.h"
@@ -75,6 +77,38 @@ Server& Server::Instance() {
 }
 
 Server::Server(QObject* parent) : QObject(parent) {}
+
+QString EnableEnv() {
+    const QString value = qEnvironmentVariable("QSDK_FUNQ").trimmed();
+    return value.isEmpty() ? qEnvironmentVariable("QWIDGET_FUNQ").trimmed() : value;
+}
+
+int PortEnv() {
+    const int port = qEnvironmentVariableIntValue("QSDK_FUNQ_PORT");
+    return port > 0 ? port : qEnvironmentVariableIntValue("QWIDGET_FUNQ_PORT");
+}
+
+QString PythonEnv() {
+    const QString value = qEnvironmentVariable("QSDK_FUNQ_PYTHON").trimmed();
+    return value.isEmpty() ? qEnvironmentVariable("QWIDGET_FUNQ_PYTHON").trimmed() : value;
+}
+
+int StartFromConfig() {
+    const ConfigManager& config = ConfigManager::instance();
+    const QString enable_env = EnableEnv();
+    const bool enabled = enable_env.isEmpty()
+                             ? config.get<bool>(QString::fromLatin1(kConfigFunqEnabled), kConfigFunqDefaultEnabled)
+                             : enable_env == QLatin1String("1");
+    if (!enabled) {
+        return 0;
+    }
+    int port = PortEnv();
+    if (port <= 0) {
+        port = config.get<int>(QString::fromLatin1(kConfigFunqPort), kConfigFunqDefaultPort);
+    }
+    Server::Instance().Start(port);
+    return Server::Instance().Port();
+}
 
 bool Server::Start(int port) {
     if (started_) {

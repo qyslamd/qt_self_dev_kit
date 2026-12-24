@@ -7,10 +7,9 @@ add_executable(${TARGET_NAME}
     main.cpp
     mainwindow.cpp
     mainwindow.h
+    config/app_config_cmdline.cpp
+    config/app_config_cmdline.h
     config/app_config_defs.h
-    config/app_env.h
-    config/config_cmdline.cpp
-    config/config_cmdline.h
     util/window_size_tracker.h
     funq_demo/demo_hud.cpp
     funq_demo/demo_hud.h

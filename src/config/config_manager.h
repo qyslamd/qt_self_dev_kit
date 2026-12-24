@@ -19,6 +19,14 @@ public:
     // 默认配置文件路径；启动早期（ConfigManager 尚未创建时）也用它读盘
     static QString defaultConfigFilePath();
 
+    // 取命令行指定的配置文件，支持 "--config path" 与 "--config=path"；
+    // 未指定时返回空串，instance() 走默认路径
+    static QString ConfigFileFromArguments();
+
+    // 注入命令行 --set 覆盖：支持 "--set key=value" 与 "--set=key=value"。
+    // 只影响本次进程，不写配置文件
+    static void ApplyCommandLineOverrides();
+
     ~ConfigManager() override;
 
     ConfigManager(const ConfigManager&) = delete;

@@ -1,7 +1,6 @@
 #include "settings_page.h"
 
 #include "config/app_config_defs.h"
-#include "config/app_env.h"
 #include "config/config_manager.h"
 #include "funq_embed/funq_embed.h"
 #include "logging/logger.h"
@@ -519,7 +518,7 @@ QWidget* SettingsPage::BuildDebugCard() {
 
     // 环境变量 QSDK_FUNQ 的优先级高于配置，而且会被"重启"原样继承。
     // 这时开关必须显示真实状态并置灰，否则会出现"关着却还开着服务端"的错觉
-    const QString funq_env = FunqEnableEnvValue();
+    const QString funq_env = funq_embed::EnableEnv();
     const bool funq_from_env = !funq_env.isEmpty();
     if (funq_from_env) {
         enable->setChecked(funq_env == QLatin1String("1"));
@@ -545,7 +544,7 @@ QWidget* SettingsPage::BuildDebugCard() {
 
     // 端口同理：QSDK_FUNQ_PORT 优先于配置，设了就以它为准并锁住输入框。
     // 只设了 QSDK_FUNQ 时端口仍读配置，这里保持可编辑
-    const int funq_env_port = FunqPortEnvValue();
+    const int funq_env_port = funq_embed::PortEnv();
     const bool port_from_env = funq_env_port > 0;
     if (port_from_env) {
         funq_port_->setValue(funq_env_port);
@@ -1026,7 +1025,7 @@ void SettingsPage::WireDebugCard() {
     auto* pick = findChild<QAbstractButton*>(QStringLiteral("settings-pick-enabled"));
     auto* enable = findChild<QAbstractButton*>(QStringLiteral("settings-funq-enabled"));
     // 环境变量优先：端口在环境变量决定开关时不能改
-    const bool port_from_env = !FunqEnableEnvValue().isEmpty();
+    const bool port_from_env = !funq_embed::EnableEnv().isEmpty();
 
     connect(pick, &QAbstractButton::toggled, this, [](bool checked) {
         ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigPickEnabled), checked);

@@ -1,7 +1,6 @@
 #include "mainwindow.h"
 
 #include "config/app_config_defs.h"
-#include "config/app_env.h"
 #include "config/config_manager.h"
 #include "funq_embed/funq_embed.h"
 #include "logging/logger.h"
@@ -283,7 +282,7 @@ void MainWindow::UpdateFunqBanner() {
     if (controlled) {
         spec.text = QStringLiteral("您的应用正在被外部自动化工具控制");
     } else {
-        const bool from_env = !FunqEnableEnvValue().isEmpty();
+        const bool from_env = !funq_embed::EnableEnv().isEmpty();
         spec.text = from_env ? QStringLiteral("调试服务已开启：127.0.0.1:%1（由环境变量 QSDK_FUNQ 开启）").arg(port)
                              : QStringLiteral("调试服务已开启：127.0.0.1:%1，外部工具可以连接并操作本应用").arg(port);
     }

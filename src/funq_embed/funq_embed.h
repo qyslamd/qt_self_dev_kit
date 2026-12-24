@@ -4,6 +4,7 @@
 #include "qt_self_dev_kit_export.h"
 
 #include <QObject>
+#include <QString>
 
 // 把 funq 的测试服务端编进程序本身，替代 DLL 注入。
 //
@@ -58,6 +59,17 @@ private:
     int port_ = 0;
     bool client_wired_ = false;
 };
+
+// funq 启动参数的环境变量接口：QSDK_FUNQ / QSDK_FUNQ_PORT / QSDK_FUNQ_PYTHON，
+// 过渡期兼容旧的 QWIDGET_FUNQ 系列名字
+QT_SELF_DEV_KIT_API QString EnableEnv();
+QT_SELF_DEV_KIT_API int PortEnv();
+QT_SELF_DEV_KIT_API QString PythonEnv();
+
+// 环境变量优先、配置其次决定是否启动服务端并监听哪个端口（键在
+// config/config_defs.h：dev/funq_enabled、dev/funq_port）。
+// 返回实际监听端口；未开启返回 0
+QT_SELF_DEV_KIT_API int StartFromConfig();
 
 }  // namespace funq_embed
 

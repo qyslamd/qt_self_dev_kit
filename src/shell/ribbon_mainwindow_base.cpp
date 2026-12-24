@@ -5,9 +5,11 @@
 #include "config/config_manager.h"
 #include "theme/theme_manager.h"
 #include "theme/theme_style.h"
+#include "widgets/tooltip_bubble.h"
 
 #include <QCoreApplication>
 #include <QFile>
+#include <QMetaType>
 #include <QShowEvent>
 #include <QTimer>
 #include <QTranslator>
@@ -20,7 +22,16 @@ static void EnsureRibbonResources() {
     Q_INIT_RESOURCE(SARibbonResource);
 }
 
+// SARibbonMainWindow 的属性 ribbonTheme 用了 SARibbonTheme，但 SARibbon 自己没声明
+// 元类型；funq 等通过 QVariant 读属性时会报 unregistered datatype，这里补上注册
+Q_DECLARE_METATYPE(SARibbonTheme)
+
 namespace {
+
+void EnsureRibbonMetaTypes() {
+    static const int registered = qRegisterMetaType<SARibbonTheme>("SARibbonTheme");
+    Q_UNUSED(registered);
+}
 
 QString NormalizeWindowMaterial(const QString& value) {
     const QString normalized = value.trimmed().toLower();
@@ -68,6 +79,7 @@ RibbonMainWindowBase::RibbonMainWindowBase(QWidget* parent, SARibbonMainWindowSt
     : SARibbonMainWindow(parent, style, flags), d_ptr(new RibbonMainWindowBasePrivate) {
     setObjectName(QStringLiteral("ribbon-main-window"));
     EnsureRibbonResources();
+    EnsureRibbonMetaTypes();
     InstallRibbonTranslator();
 #if SARIBBON_USE_3RDPARTY_FRAMELESSHELPER
     // Qt < 5.14 时 SARibbon 会关闭 frameless，此时没有可复用的 QWK 代理
@@ -85,6 +97,9 @@ RibbonMainWindowBase::RibbonMainWindowBase(QWidget* parent, SARibbonMainWindowSt
             QTimer::singleShot(0, this, &RibbonMainWindowBase::ApplyWindowMaterial);
         }
     });
+    // 自绘提示气泡：拦下 QEvent::ToolTip，配置关掉就回退到 Qt 默认
+    TooltipBubble::Install();
+
     // 全局主题与系统主题监听统一由 ThemeManager 负责；窗口只按最新 palette 刷新本地表现
     connect(&ThemeManager::Instance(), &ThemeManager::ThemeApplied, this,
             [this](const theme_style::ThemePalette&) { ApplyRibbonAppearance(); });

@@ -19,6 +19,9 @@ target_include_directories(${TARGET_NAME} PRIVATE
 # 只链接 qt_self_dev_kit：SARibbon 公共头与导入库由库的公开接口传递
 target_link_libraries(${TARGET_NAME} PRIVATE qt_self_dev_kit)
 
+# 应用版本号：QCoreApplication::applicationVersion 与启动日志用
+target_compile_definitions(${TARGET_NAME} PRIVATE APP_VERSION="${PROJECT_VERSION}")
+
 if(MSVC)
     target_link_options(${TARGET_NAME} PRIVATE "/STACK:33554432")
 endif()

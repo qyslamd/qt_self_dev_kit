@@ -8,6 +8,7 @@
 #include <QMap>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QStringList>
 #include <memory>
 
 class ConfigManager::Private {
@@ -68,6 +69,39 @@ public:
     QMap<QString, QVariant> default_values;
     QHash<QString, QVariant> overrides;
 };
+
+QString ConfigManager::ConfigFileFromArguments() {
+    const QStringList args = QCoreApplication::arguments();
+    for (int i = 0; i < args.size(); ++i) {
+        if (args.at(i) == QLatin1String("--config") && i + 1 < args.size()) {
+            return args.at(i + 1);
+        }
+        if (args.at(i).startsWith(QLatin1String("--config="))) {
+            return args.at(i).mid(QStringLiteral("--config=").size());
+        }
+    }
+    return QString();
+}
+
+void ConfigManager::ApplyCommandLineOverrides() {
+    const QStringList args = QCoreApplication::arguments();
+    for (int i = 0; i < args.size(); ++i) {
+        QString item;
+        if (args.at(i) == QLatin1String("--set") && i + 1 < args.size()) {
+            item = args.at(++i);
+        } else if (args.at(i).startsWith(QLatin1String("--set="))) {
+            item = args.at(i).mid(QStringLiteral("--set=").size());
+        }
+        if (item.isEmpty()) {
+            continue;
+        }
+        const int eq = item.indexOf(QLatin1Char('='));
+        if (eq <= 0) {
+            continue;
+        }
+        instance().setOverride(item.left(eq), item.mid(eq + 1));
+    }
+}
 
 ConfigManager::ConfigManager(const QString& config_file) : d_ptr(new Private(config_file)) {
     d_func()->InitDefaultValues();

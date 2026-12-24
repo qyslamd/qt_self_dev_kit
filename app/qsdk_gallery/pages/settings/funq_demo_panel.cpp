@@ -1,6 +1,5 @@
 #include "pages/settings/funq_demo_panel.h"
 
-#include "config/app_env.h"
 #include "funq_demo/demo_hud.h"
 #include "funq_embed/funq_embed.h"
 
@@ -63,7 +62,7 @@ funq_demo::Spec FunqDemoPanel::BuildDemoSpec() const {
     }
 
     // 解释器：构建期写进来的路径，允许用环境变量临时替换
-    QString python = FunqPythonEnvValue();
+    QString python = funq_embed::PythonEnv();
     if (python.isEmpty()) {
 #ifdef APP_FUNQ_PYTHON
         python = QString::fromUtf8(APP_FUNQ_PYTHON);
