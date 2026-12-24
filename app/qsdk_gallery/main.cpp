@@ -9,7 +9,6 @@
 #include "theme/cursor_theme_manager.h"
 #include "theme/theme_manager.h"
 #include "theme/theme_style.h"
-#include "widgets/click_feedback.h"
 
 #include <QApplication>
 #include <QCoreApplication>
@@ -17,7 +16,6 @@
 #include <QIcon>
 #include <QMetaType>
 #include <QTabBar>
-#include <QWidget>
 
 #ifndef APP_VERSION
 #define APP_VERSION "0.0.0"
@@ -83,14 +81,6 @@ int main(int argc, char* argv[]) {
 
     ThemeManager::Instance().Install();
     Logger::Log(LogLevel::kDebug, "THEME", QStringLiteral("主题与样式表已应用"));
-
-    // 外部驱动点击：funq 投递鼠标事件前先显示实心圆并等显示完，保证反馈先于控件动作
-    ClickFeedback::Install();
-    funq_embed::SetClickFeedbackHook([](QObject* target, const QPoint& global_pos) {
-        if (auto* widget = qobject_cast<QWidget*>(target)) {
-            ClickFeedback::Show(widget, global_pos);
-        }
-    });
 
     // UI 测试入口：环境变量优先，其次配置；只监听回环，默认关闭
     const QString funq_env = FunqEnableEnvValue();

@@ -1,8 +1,5 @@
 #include "widgets/click_feedback.h"
 
-#include "config/config_defs.h"
-#include "config/config_manager.h"
-
 #include <QApplication>
 #include <QDialog>
 #include <QElapsedTimer>
@@ -97,7 +94,6 @@ bool IsClickThrough(QWidget* overlay, const QPoint& global) {
 }  // namespace
 
 TEST(ClickFeedbackTest, OverlayIsTopLevelAndWaitsUntilFinished) {
-    ConfigManager::instance().setOverride(QString::fromLatin1(kConfigClickFeedback), true);
     ClickFeedback* feedback = ClickFeedback::Install();
     ASSERT_NE(feedback, nullptr);
     EXPECT_TRUE(feedback->isWindow());
@@ -157,7 +153,6 @@ TEST(ClickFeedbackTest, OverlayIsTopLevelAndWaitsUntilFinished) {
 }
 
 TEST(ClickFeedbackTest, HiddenWhenHostInactive) {
-    ConfigManager::instance().setOverride(QString::fromLatin1(kConfigClickFeedback), true);
     ClickFeedback* feedback = ClickFeedback::Install();
     ASSERT_NE(feedback, nullptr);
 
@@ -203,7 +198,6 @@ TEST(ClickFeedbackTest, HiddenWhenHostInactive) {
 }
 
 TEST(ClickFeedbackTest, OverlayCoversModalDialog) {
-    ConfigManager::instance().setOverride(QString::fromLatin1(kConfigClickFeedback), true);
     ClickFeedback* feedback = ClickFeedback::Install();
     ASSERT_NE(feedback, nullptr);
 

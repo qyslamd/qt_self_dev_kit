@@ -576,16 +576,6 @@ QWidget* SettingsPage::BuildDebugCard() {
     }
     layout->addWidget(MakeNote(note, card));
 
-    auto* feedback_row = new QHBoxLayout();
-    feedback_row->addWidget(MakeRowLabel(QStringLiteral("外部点击反馈"), card));
-    feedback_row->addStretch(1);
-    auto* feedback = new QuickSwitch(card);
-    feedback->setObjectName(QStringLiteral("settings-click-feedback"));
-    feedback->setChecked(
-        ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigClickFeedback), kConfigClickFeedbackDefault));
-    feedback_row->addWidget(feedback);
-    layout->addLayout(feedback_row);
-
     auto* pick_row = new QHBoxLayout();
     pick_row->addWidget(MakeRowLabel(QStringLiteral("控件拾取模式（PICK）"), card));
     pick_row->addStretch(1);
@@ -1033,16 +1023,11 @@ void SettingsPage::WireLogCard() {
 }
 
 void SettingsPage::WireDebugCard() {
-    auto* feedback = findChild<QAbstractButton*>(QStringLiteral("settings-click-feedback"));
     auto* pick = findChild<QAbstractButton*>(QStringLiteral("settings-pick-enabled"));
     auto* enable = findChild<QAbstractButton*>(QStringLiteral("settings-funq-enabled"));
     // 环境变量优先：端口在环境变量决定开关时不能改
     const bool port_from_env = !FunqEnableEnvValue().isEmpty();
 
-    connect(feedback, &QAbstractButton::toggled, this, [](bool checked) {
-        ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigClickFeedback), checked);
-        ConfigManager::instance().sync();
-    });
     connect(pick, &QAbstractButton::toggled, this, [](bool checked) {
         ConfigManager::instance().set<bool>(QString::fromLatin1(kConfigPickEnabled), checked);
         ConfigManager::instance().sync();

@@ -66,7 +66,7 @@ funq_tooltip / funq_shell / funq_home / funq_demo / funq_close。
 | --- | --- |
 | `probe_smoke.py` | 打开所有页面、标签条切页与拖拽重排、设置页基础控件可访问 |
 | `probe_click_pacing.py` | 服务端前置点击反馈：点击返回时实心圆已显示完并清理 |
-| `probe_settings.py` | 设置分类翻页、主题与主题色联动（含自定义 hex）、标签外观即时重绘、标签点击涟漪开关、自定义指针开关与尺寸、窗口大小预设、界面缩放重启提示条、调试开关环境变量接管、点击反馈开关、外部控制提示与客户端计数 |
+| `probe_settings.py` | 设置分类翻页、主题与主题色联动（含自定义 hex）、标签外观即时重绘、标签点击涟漪开关、自定义指针开关与尺寸、窗口大小预设、界面缩放重启提示条、调试开关环境变量接管、外部控制提示与客户端计数 |
 | `probe_tooltip.py` | 自绘提示气泡拦截真实 ToolTip 事件、点击收起、关闭配置后回退 Qt 默认 |
 | `probe_shell.py` | 标题栏置顶、最小化与恢复、左侧栏固定/收起/悬停抽屉 |
 | `probe_home.py` | 首页「添加所有页面」「测试添加50个页面」及重复添加警告 Toast |
@@ -315,7 +315,8 @@ Shift+Ctrl 会触发拾取输出、输出里包含完整控件路径和属性、
 
 外部驱动的点击反馈是一个独立的静态实心圆圈，不再使用扩散涟漪动画。整体链路分成“服务端前置反馈”和“客户端兼容等待”两层：
 
-- 应用端 `ClickFeedback` 暴露只读属性 `feedbackEnabled`、`activeCount` 和 `preClickWait`，funq 别名是 `click_feedback`
+- `funq_embed::Server::Start()` 自动安装 `ClickFeedback`；应用端暴露只读属性 `feedbackEnabled`、`activeCount` 和 `preClickWait`，funq 别名是 `click_feedback`
+- 外部点击反馈默认固定启用；仅 `QSDK_CLICK_FEEDBACK=0/false/off` 可关闭（给追求测试速度的开发者用），不再通过配置/设置页开关
 - `funq_kit.session.connect(..., pace=True)` 会检查 `preClickWait`：为 true 说明被测程序已经在服务端等完反馈，客户端不再重复等待；老程序没有该属性时仍走 `activeCount` 轮询兼容路径
 
 ### 点击前反馈钩子
@@ -323,7 +324,7 @@ Shift+Ctrl 会触发拾取输出、输出里包含完整控件路径和属性、
 反馈触发在 funq 服务端投递鼠标事件之前（补丁 `0014-click-feedback-hook.patch`）：
 
 - `Funq` 暴露 `ClickFeedbackHook`，`mouse_click()`（覆盖 `widget_click`、列表项/表头/图形项点击）和 `DragNDropResponse` 按下前调用 `Funq::notifyClickFeedback(target, globalPos)`
-- 应用在 `main.cpp` 通过 `funq_embed::SetClickFeedbackHook` 注册 `ClickFeedback::Show(widget, globalPos)`
+- `funq_embed::Server::Start()` 把 `ClickFeedback::Show(widget, globalPos)` 接到该钩子，应用 `main.cpp` 不再显式安装/注册
 - `ClickFeedback::Show` 在目标顶层窗口添加实心圆后进入本地 `QEventLoop`，首帧绘制完成（`firstFramePainted`）后保持约 90ms 再隐藏并返回；首帧迟迟不出现时 250ms 超时兜底
 - 目标顶层窗口未激活或已最小化时直接跳过，不显示实心圆也不等待：用户切到其它程序后，浮层不会盖到别的窗口上
 - 钩子返回后 funq 才投递 Press/Release，因此控件动作发生在实心圆消失之后，单次点击延迟约 100ms

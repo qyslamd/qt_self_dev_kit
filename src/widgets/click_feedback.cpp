@@ -1,7 +1,5 @@
 #include "click_feedback.h"
 
-#include "config/config_defs.h"
-#include "config/config_manager.h"
 #include "theme/design_tokens.h"
 
 #include <QApplication>
@@ -9,6 +7,7 @@
 #include <QEventLoop>
 #include <QPainter>
 #include <QPen>
+#include <QString>
 #include <QTimer>
 
 namespace {
@@ -20,22 +19,18 @@ constexpr qreal kCircleRadius = 11.0;
 ClickFeedback* g_feedback = nullptr;
 bool g_enabled = true;
 
+// 默认启用；只给追求测试速度的开发者一个环境变量旁路
+bool ClickFeedbackEnabledFromEnv() {
+    const QString value = qEnvironmentVariable("QSDK_CLICK_FEEDBACK").trimmed().toLower();
+    return value != QLatin1String("0") && value != QLatin1String("false") && value != QLatin1String("off");
+}
+
 }  // namespace
 
 ClickFeedback* ClickFeedback::Install() {
     if (g_feedback == nullptr) {
         g_feedback = new ClickFeedback();
-        g_enabled =
-            ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigClickFeedback), kConfigClickFeedbackDefault);
-        QObject::connect(&ConfigManager::instance(), &ConfigManager::configChanged, g_feedback, [](const QString& key) {
-            if (key == QLatin1String(kConfigClickFeedback)) {
-                g_enabled = ConfigManager::instance().get<bool>(QString::fromLatin1(kConfigClickFeedback),
-                                                                kConfigClickFeedbackDefault);
-                if (!g_enabled && g_feedback != nullptr) {
-                    g_feedback->ClearFeedback();
-                }
-            }
-        });
+        g_enabled = ClickFeedbackEnabledFromEnv();
     }
     return g_feedback;
 }
@@ -84,13 +79,6 @@ void ClickFeedback::Show(QWidget* target, const QPoint& global_pos) {
 
 bool ClickFeedback::IsEnabled() {
     return g_enabled;
-}
-
-void ClickFeedback::SetEnabled(bool enabled) {
-    g_enabled = enabled;
-    if (!g_enabled && g_feedback != nullptr) {
-        g_feedback->ClearFeedback();
-    }
 }
 
 bool ClickFeedback::FeedbackEnabled() const {

@@ -7,7 +7,6 @@
 #include "theme/cursor_theme_manager.h"
 #include "theme/theme_manager.h"
 #include "theme/theme_style.h"
-#include "widgets/click_feedback.h"
 #include "widgets/tooltip_bubble.h"
 
 #include <QApplication>
@@ -15,7 +14,6 @@
 #include <QGuiApplication>
 #include <QIcon>
 #include <QMetaType>
-#include <QPoint>
 #include <QStringList>
 
 Q_DECLARE_METATYPE(SARibbonTheme)
@@ -93,14 +91,6 @@ int main(int argc, char* argv[]) {
     TooltipBubble::Install();
     CursorThemeManager cursor_theme;
     cursor_theme.Install();
-
-    // 外部驱动的点击可视反馈：funq 投递鼠标事件前先显示实心圆
-    ClickFeedback::Install();
-    funq_embed::SetClickFeedbackHook([](QObject* target, const QPoint& global_pos) {
-        if (auto* widget = qobject_cast<QWidget*>(target)) {
-            ClickFeedback::Show(widget, global_pos);
-        }
-    });
 
     // UI 自动化入口：环境变量优先，其次配置；只监听回环，默认关闭
     const QString funq_env = FunqEnableEnvValue();

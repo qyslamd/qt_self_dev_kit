@@ -4,18 +4,12 @@
 #include "qt_self_dev_kit_export.h"
 
 #include <QObject>
-#include <QPoint>
-#include <functional>
 
 // 把 funq 的测试服务端编进程序本身，替代 DLL 注入。
 //
 // 注入版由 DllMain 调 Funq::activate()；这里由宿主显式调用一次 Server::Start。
 // 只监听 127.0.0.1，端口由调用方给；端口占用只会让服务端起不来，不影响程序。
 namespace funq_embed {
-
-// 点击前反馈钩子：funq 投递模拟鼠标事件前调用，宿主可在此期间先展示点击反馈
-using ClickFeedbackHook = std::function<void(QObject* target, const QPoint& global_pos)>;
-QT_SELF_DEV_KIT_API void SetClickFeedbackHook(ClickFeedbackHook hook);
 
 // 控件拾取模式（PICK）：按住 Ctrl+Shift 并左键点击界面控件，把控件路径与属性
 // 打印到控制台和 Qt 日志。与服务端互不干扰，可运行中开关。
@@ -42,7 +36,8 @@ public:
     // 进程内单例；不依赖 QApplication，可在 main 里直接使用
     static Server& Instance();
 
-    // 必须在 GUI 线程、QApplication 建好之后调用；重复调用只认第一次
+    // 必须在 GUI 线程、QApplication 建好之后调用；重复调用只认第一次。
+    // 启动时自动安装外部点击反馈（ClickFeedback）并接线到 funq 点击前钩子
     bool Start(int port);
 
     // 已经在监听的端口；没启动过返回 0

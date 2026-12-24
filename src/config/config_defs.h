@@ -117,10 +117,6 @@ constexpr int kConfigWindowDefaultWidth = 1180;
 constexpr int kConfigWindowDefaultHeight = 760;
 
 // ===== 内嵌 funq 调试服务 =====
-// 外部驱动的点击反馈：funq 点控件时在落点闪一个黄色实心圆，改完即时生效
-constexpr const char* kConfigClickFeedback = "dev/click_feedback";
-constexpr bool kConfigClickFeedbackDefault = true;
-
 // 开启后 main 在 QApplication 之后启动服务端，只监听 127.0.0.1，重启生效
 constexpr const char* kConfigFunqEnabled = "dev/funq_enabled";
 constexpr bool kConfigFunqDefaultEnabled = false;

@@ -2,11 +2,14 @@
 
 #include "funq.h"
 #include "pick.h"
+#include "widgets/click_feedback.h"
 
 #include <QByteArray>
 #include <QCoreApplication>
 #include <QEvent>
 #include <QObject>
+#include <QPoint>
+#include <QWidget>
 #include <utility>
 
 namespace funq_embed {
@@ -66,10 +69,6 @@ bool PickMode::IsActive() const {
     return filter_ != nullptr;
 }
 
-void SetClickFeedbackHook(ClickFeedbackHook hook) {
-    Funq::setClickFeedbackHook(std::move(hook));
-}
-
 Server& Server::Instance() {
     static Server instance;
     return instance;
@@ -86,6 +85,14 @@ bool Server::Start(int port) {
     }
     port_ = port;
     started_ = true;
+
+    // 外部驱动点击时默认显示点击反馈：由库自己安装并接线，应用无需在 main 里显式调用
+    ClickFeedback::Install();
+    Funq::setClickFeedbackHook([](QObject* target, const QPoint& global_pos) {
+        if (auto* widget = qobject_cast<QWidget*>(target)) {
+            ClickFeedback::Show(widget, global_pos);
+        }
+    });
 
     // Funq::activate 从环境变量取端口与主机。主机显式写死回环：不依赖
     // 服务端自己的默认值，避免在任何情况下监听到外部网卡上。

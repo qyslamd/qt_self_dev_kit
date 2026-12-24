@@ -8,7 +8,6 @@
 #include "theme/design_tokens.h"
 #include "theme/theme_manager.h"
 #include "theme/theme_style.h"
-#include "widgets/click_feedback.h"
 #include "widgets/tooltip_bubble.h"
 
 #include <QApplication>
@@ -248,8 +247,6 @@ MainWindowBase::MainWindowBase(QWidget* parent) : QMainWindow(parent), d_ptr(new
     full_screen_shortcut->setContext(Qt::WindowShortcut);
     connect(full_screen_shortcut, &QShortcut::activated, this, &MainWindowBase::ToggleFullScreen);
 
-    // 外部驱动的点击可视化：装在窗口上，funq 点控件时出圈
-    ClickFeedback::Install();
     // 自绘提示气泡：拦下 QEvent::ToolTip，配置关掉就回退到 Qt 默认
     TooltipBubble::Install();
 

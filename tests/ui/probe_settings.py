@@ -374,49 +374,8 @@ if env_port > 0:
     check(int(port_spin.properties().get("value")) == env_port,
           "端口框没有显示环境变量端口: %r != %d" % (port_spin.properties().get("value"), env_port))
 
-feedback_switch = client.widget(alias="settings_click_feedback", wait_active=False)
 feedback = client.widget(alias="click_feedback", wait_active=False)
-nav_debug = client.widget(alias="settings_nav_debug")
-feedback_orig = bool(feedback_switch.properties().get("checked"))
-
-
-def click_elapsed():
-    start = time.time()
-    nav_debug.click()
-    return time.time() - start
-
-
-try:
-    if feedback_orig:
-        feedback_switch.click()
-    check(wait_for(lambda: not bool(feedback_switch.properties().get("checked"))),
-          "点击反馈开关没有关闭")
-    check(wait_for(lambda: feedback.properties().get("feedbackEnabled") is False, timeout=3.0),
-          "关闭开关后点击反馈未停用")
-    elapsed_off = click_elapsed()
-    check(feedback.properties().get("activeCount") == 0 and not feedback.properties().get("visible"),
-          "关闭反馈后仍显示了反馈圆")
-    check(elapsed_off < 0.08, "关闭反馈后点击仍被等待: %.3fs" % elapsed_off)
-
-    feedback_switch.click()
-    check(wait_for(lambda: bool(feedback_switch.properties().get("checked"))),
-          "点击反馈开关没有打开")
-    check(wait_for(lambda: feedback.properties().get("feedbackEnabled") is True, timeout=3.0),
-          "打开开关后点击反馈未启用")
-    # 点击反馈只在宿主窗口激活时显示，先把应用拉到前台再测耗时
-    window.activate_focus()
-    time.sleep(0.25)
-    elapsed_on = click_elapsed()
-    check(elapsed_on >= 0.075, "打开反馈后点击没有等待反馈结束: %.3fs" % elapsed_on)
-    check(elapsed_on - elapsed_off >= 0.04,
-          "点击反馈开关前后耗时差异不明显: %.3fs -> %.3fs" % (elapsed_off, elapsed_on))
-    check(feedback.properties().get("activeCount") == 0 and not feedback.properties().get("visible"),
-          "点击返回后反馈圆未清理")
-finally:
-    if bool(feedback_switch.properties().get("checked")) != feedback_orig:
-        feedback_switch.click()
-        wait_for(lambda: bool(feedback_switch.properties().get("checked")) == feedback_orig)
-    time.sleep(0.25)
+check(bool(feedback.properties().get("feedbackEnabled", True)), "点击反馈应固定启用")
 
 pick_switch = client.widget(alias="settings_pick_enabled", wait_active=False)
 pick_orig = bool(pick_switch.properties().get("checked"))
@@ -431,6 +390,6 @@ finally:
     check(wait_for(lambda: bool(window.properties().get("pickModeActive")) == pick_orig, timeout=3.0),
           "恢复 PICK 开关后运行时状态没有还原")
     time.sleep(0.25)
-print("调试卡片环境变量、点击反馈开关与 PICK 模式正常")
+print("调试卡片环境变量与 PICK 模式正常")
 
 print("SETTINGS OK")

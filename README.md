@@ -101,6 +101,7 @@ QWK 主题兜底），不代表已完成适配。
 
 - 命令行：`--config <file>`、`--set key=value` / `--set=key=value`（应用层解析）
 - 环境变量：`QSDK_FUNQ`、`QSDK_FUNQ_PORT`（兼容旧名 `QWIDGET_FUNQ`、`QWIDGET_FUNQ_PORT`）；
+  `QSDK_CLICK_FEEDBACK=0/false/off` 可关闭外部点击反馈（仅供追求测试速度时用）；
   库主题入口仍支持 `QWIDGET_THEME`、`QWIDGET_ACCENT`
 - 日志：Qt-free 核心 + Qt 桥；`log/level`、`log/format/*`、`log/redact` 即时生效，
   `log/dir`、`log/max_file_size`、`log/max_file_count`、`log/keep_days` 重启生效；

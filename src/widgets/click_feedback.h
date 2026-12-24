@@ -27,13 +27,14 @@ class QT_SELF_DEV_KIT_API ClickFeedback : public QWidget {
     Q_PROPERTY(bool preClickWait READ PreClickWait)
 
 public:
-    // 启动时调用一次；重复调用返回同一份
+    // 由 funq_embed::Server::Start() 自动安装；也可手动调用（测试/自定义接入），
+    // 重复调用返回同一份。默认固定启用；仅当环境变量
+    // QSDK_CLICK_FEEDBACK=0/false/off 时关闭（给追求测试速度的开发者用）
     static ClickFeedback* Install();
     // 在目标控件所在顶层窗口的 global_pos 处显示实心圆圈，保持一小段时间后隐藏并返回
     static void Show(QWidget* target, const QPoint& global_pos);
 
     static bool IsEnabled();
-    static void SetEnabled(bool enabled);
     bool FeedbackEnabled() const;
     int ActiveCount() const;
     bool PreClickWait() const;
