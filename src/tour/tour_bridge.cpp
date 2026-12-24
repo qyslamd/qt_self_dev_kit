@@ -1,17 +1,14 @@
 #include "tour_bridge.h"
 
-#include "tour_highlight_presenter.h"
 #include "tour_highlight_service.h"
-#include "tour_target_resolver.h"
+#include "tour_widget_resolver.h"
 
 #include <QVariantMap>
 
-TourBridge::TourBridge(std::unique_ptr<TourTargetResolver> resolver, std::unique_ptr<TourHighlightPresenter> presenter,
-                       QWidget* parent)
+TourBridge::TourBridge(QWidget* host, TourOverlay* overlay, QWidget* parent)
     : QWidget(parent),
-      resolver_(std::move(resolver)),
-      presenter_(std::move(presenter)),
-      service_(std::make_unique<TourHighlightService>(*resolver_, *presenter_)) {
+      resolver_(std::make_unique<TourWidgetResolver>(host)),
+      service_(std::make_unique<TourHighlightService>(*resolver_, overlay)) {
     // show() 不能省：funq 客户端等控件 visible 才返回。0 尺寸 + 不挡鼠标，
     // 它只是 funq 的寻址落脚点（objectName 是脚本的锚点）
     setWindowFlags(Qt::Tool | Qt::FramelessWindowHint);

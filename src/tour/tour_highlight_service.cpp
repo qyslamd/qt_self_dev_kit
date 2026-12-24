@@ -1,8 +1,8 @@
 #include "tour_highlight_service.h"
 
-#include "tour_highlight_presenter.h"
 #include "tour_highlight_request.h"
-#include "tour_target_resolver.h"
+#include "tour_overlay.h"
+#include "tour_widget_resolver.h"
 
 #include <QDebug>
 #include <QList>
@@ -33,11 +33,11 @@ QString RectText(const QRect& rect) {
 
 }  // namespace
 
-TourHighlightService::TourHighlightService(const TourTargetResolver& resolver, TourHighlightPresenter& presenter)
-    : resolver_(resolver), presenter_(presenter) {}
+TourHighlightService::TourHighlightService(const TourWidgetResolver& resolver, TourOverlay* overlay)
+    : resolver_(resolver), overlay_(overlay) {}
 
 QVariantMap TourHighlightService::ShowHighlight(const QVariantMap& args) {
-    if (!presenter_.IsReady()) {
+    if (overlay_ == nullptr) {
         return ErrorResult(QStringLiteral("演示层尚未就绪"));
     }
 
@@ -80,7 +80,7 @@ QVariantMap TourHighlightService::ShowHighlight(const QVariantMap& args) {
     }
 
     // 被动模式：只显示、不交互，推进全由外部脚本给
-    presenter_.SetPassiveMode(true);
+    overlay_->setPassiveMode(true);
 
     if (request.tab_index >= 0) {
         QTabBar* bar = qobject_cast<QTabBar*>(anchor);
@@ -102,23 +102,21 @@ QVariantMap TourHighlightService::ShowHighlight(const QVariantMap& args) {
             extra_rects.append(QRect(extra->mapToGlobal(QPoint(0, 0)), extra->size()));
         }
         const QRect global_tab(bar->mapToGlobal(tab_rect.topLeft()), tab_rect.size());
-        if (!presenter_.ShowRect(bar->window(), global_tab, extra_rects, request.title, request.text)) {
-            return ErrorResult(QStringLiteral("演示层尚未就绪"));
-        }
-    } else if (!presenter_.ShowWidget(anchor, extras, request.title, request.text)) {
-        return ErrorResult(QStringLiteral("演示层尚未就绪"));
+        overlay_->showHighlightRect(bar->window(), global_tab, request.title, request.text, extra_rects);
+    } else {
+        overlay_->showHighlight(anchor, request.title, request.text, extras);
     }
 
     if (request.countdown_seconds > 0) {
-        presenter_.ShowCountdown(request.countdown_seconds);
+        overlay_->showCountdown(request.countdown_seconds);
     }
 
-    const QRect rect = presenter_.HighlightRect();
-    const QRect overlay = presenter_.OverlayGeometry();
+    const QRect rect = overlay_->highlightRect();
+    const QRect overlay = overlay_->geometry();
     QVariantMap result;
     result[QStringLiteral("ok")] = true;
     result[QStringLiteral("message")] = QStringLiteral("高亮 %1").arg(TargetLabel(anchor_spec));
-    result[QStringLiteral("count")] = presenter_.HighlightCount();
+    result[QStringLiteral("count")] = overlay_->highlightCount();
     result[QStringLiteral("rect")] = RectText(rect);
     result[QStringLiteral("overlay")] = RectText(overlay);
     QWidget* host_window = anchor->window();
@@ -136,10 +134,10 @@ QVariantMap TourHighlightService::ShowHighlight(const QVariantMap& args) {
 }
 
 QVariantMap TourHighlightService::HideHighlight() {
-    if (!presenter_.IsReady()) {
+    if (overlay_ == nullptr) {
         return ErrorResult(QStringLiteral("演示层尚未就绪"));
     }
-    presenter_.Clear();
+    overlay_->clearHighlight();
     QVariantMap result;
     result[QStringLiteral("ok")] = true;
     result[QStringLiteral("message")] = QStringLiteral("已清除高亮");

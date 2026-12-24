@@ -7,8 +7,8 @@
 
 - `TourCatalog` / `TourTopic` / `TourStep`：主题、步骤与回调
 - `TourController`：流程推进、跨主题切换、自动/手动模式
-- `TourOverlay` / `TourOverlayMask` / `TourBubbleView` / `TourCountdown`：
-  顶层遮罩、气泡、倒计时
+- `TourOverlay` / `TourOverlayMask` / `TourBubbleView`：
+  顶层遮罩、气泡与倒计时
 - `TourHomePage` / `TourMenu`：主题卡片首页与菜单入口（宿主可选）
 - `TourBridge`：外部高亮桥接，按 SOLID 拆成独立组件
 
@@ -23,35 +23,31 @@
 src/tour/
   tour_catalog.*          主题 / 步骤 / 目录（纯类）
   tour_controller.*       流程控制器（视口、主题切换、自动模式）
-  tour_overlay.*          演示层协调：遮罩 + 气泡 + 倒计时
+  tour_overlay.*          演示层协调：遮罩 + 气泡 + 倒计时（计时状态在 Private 内）
   tour_overlay_mask.*     遮罩绘制与高亮命中
   tour_bubble_view.*      气泡绘制、箭头、倒计时条
-  tour_bubble_placer.*    气泡摆位纯几何
-  tour_mask_geometry.*    遮罩铺放纯几何
-  tour_countdown.*        倒计时状态
+  tour_geometry.*         气泡摆位 + 遮罩铺放纯几何
   tour_homepage.*         引导主题卡片首页
   tour_menu.*             菜单挂载辅助
-  tour_style.*            库样式模板与令牌替换钩子
-  tour_colors.*           自绘颜色钩子
-  resources/styles/tour_default.qss
-  tour_highlight_* / tour_target_resolver.* / tour_widget_resolver.* /
-  tour_overlay_presenter.* / tour_bridge.*   外部高亮桥（见下）
+  tour_style.*            样式模板、自绘颜色钩子与 InstallTourTheme
+  tour_highlight_request.* / tour_highlight_service.* /
+  tour_widget_resolver.* / tour_bridge.*   外部高亮桥（见下）
+src/resources/styles/tour_default.qss       tour 样式模板（core.qrc：:/styles/tour_default.qss）
 app/qsdk_gallery/pages/guide/tour_topics.*  本仓真实界面的引导主题（目标运行时解析）
-app/qsdk_gallery/theme/tour_theme_bridge.*  把本仓 theme_style 接到 tour
 tests/unit/tour_geometry_test.cpp   几何单测
 ```
 
 ## 主题接线
 
-tour 库不直接 include 应用的 `theme_style`，而是留两个钩子：
+tour 核心通过两个钩子接入宿主主题：
 
-- `TourStyle::setTokenReplacer`：替换 `tour_default.qss` 里的令牌
+- `TourStyle::styleSheet()`：库内置的原始 QSS 模板，由宿主主题流水线统一替换 `@md-*` 令牌
 - `SetTourColorProvider`：给自绘的遮罩底、气泡底、高亮 accent 取色
 
-应用的 `app/qsdk_gallery/theme/tour_theme_bridge.cpp` 在启动时把二者接到
-`theme_style::ApplyStyleTokens` / `CurrentThemePalette()`，同时用
-`theme_style::RegisterStyleSheetProvider` 把 `TourStyle::styleSheet()` 并入
-应用样式表流水线。这样：
+`src/tour/tour_style.cpp` 里的 `InstallTourTheme()` 完成本仓 `theme_style` 接入：
+注册样式表 provider（`TourStyle::styleSheet()`），并把自绘颜色接到
+`CurrentThemePalette()`。应用启动时在 `ThemeManager::Install()` 之前调用
+`InstallTourTheme()`。这样：
 
 - 浅色/深色与主题色都会同时作用于引导界面
 - 主题即时切换重套样式表时，tour 的模板会被一起重新替换，不会像 eph205 那样
@@ -75,23 +71,21 @@ tour 库不直接 include 应用的 `theme_style`，而是留两个钩子：
 - 遮罩 = 宿主矩形 ∪ 以宿主中心为中心的“最小视口”，再裁到屏幕可用区
 - 宿主比气泡还小时（登录框、小弹窗）把遮罩撑大，气泡四个方向才有地方摆
 
-## 外部高亮桥（SOLID 拆分）
+## 外部高亮桥
 
-`TourBridge` 只做 funq 协议适配，不再一个类包办全部逻辑：
+`TourBridge` 只做 funq 协议适配；解析、找靶、校验与展示交给 `TourHighlightService` 和 `TourOverlay`：
 
 | 角色 | 文件 | 职责 |
 | --- | --- | --- |
 | 协议适配 | `tour_bridge.*` | `Q_INVOKABLE showHighlight/hideHighlight`，`QVariant` 进出；地址 `objectName=tourBridge` |
 | 请求模型 | `tour_highlight_request.*` | 解析 `path/paths/name/tab/countdown/title/text` |
-| 目标解析 | `tour_target_resolver.h`、`tour_widget_resolver.*` | 路径（funq 风格）或 objectName 解析成 `QWidget*` |
-| 应用服务 | `tour_highlight_service.*` | 校验可见/同窗口、处理页签矩形靶、组装返回结果 |
-| 展示端口 | `tour_highlight_presenter.h`、`tour_overlay_presenter.*` | 抽象高亮展示；实现调用 `TourOverlay` |
+| 目标解析 | `tour_widget_resolver.*` | 路径（funq 风格）或 objectName 解析成 `QWidget*` |
+| 应用服务 | `tour_highlight_service.*` | 校验可见/同窗口、处理页签矩形靶、调用 `TourOverlay`、组装返回结果 |
 
-- **SRP**：适配、解析、校验、展示各归一处
-- **DIP**：`TourHighlightService` 依赖 `TourTargetResolver` / `TourHighlightPresenter` 抽象，由 `MainWindow` 构造注入
-- **OCP**：新增目标写法只需加解析实现或请求分支，不改桥和展示层
-- **LSP**：解析器找不到返回空指针，不抛异常、不静默降级到别的实现
-- **ISP**：展示端口只暴露高亮需要的操作，桥接层看不到倒计时/步骤等无关接口
+- 目标解析与展示没有拆抽象接口/端口层：当前只有唯一实现与唯一展示方（`TourOverlay`），
+  直连减少跳转；将来若需要脱离 UI 单测，再按需抽接口
+- 新增目标写法只需在 `TourWidgetResolver` / 请求解析里加分支，不改桥和展示层
+- 解析器找不到返回空指针，不抛异常、不静默降级
 
 调用协议：
 

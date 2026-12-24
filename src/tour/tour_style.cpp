@@ -1,17 +1,19 @@
 #include "tour_style.h"
 
+#include "theme/theme_style.h"
+
 #include <QApplication>
-#include <QCoreApplication>
+#include <QColor>
 #include <QFile>
-#include <QtDebug>
+#include <QString>
 
 namespace {
 
-const char kStyleSheetPath[] = ":/resources/styles/tour_default.qss";
+const char kStyleSheetPath[] = ":/styles/tour_default.qss";
 
-TourStyle::TokenReplacer& Replacer() {
-    static TourStyle::TokenReplacer replacer;
-    return replacer;
+TourColorProvider& ColorProvider() {
+    static TourColorProvider provider;
+    return provider;
 }
 
 QString ReadStyleSheetText() {
@@ -24,48 +26,58 @@ QString ReadStyleSheetText() {
 
 }  // namespace
 
-// 静态库里的 qrc 符号没人引用就不会被链进来，这里是那个引用。必须在全局
-// 作用域：Q_INIT_RESOURCE 展开后调的是 rcc 生成的全局函数
-static void InitTourResources() {
-    Q_INIT_RESOURCE(tour_res);
+void SetTourColorProvider(TourColorProvider provider) {
+    ColorProvider() = std::move(provider);
+}
+
+QColor TourMaskColor() {
+    if (ColorProvider()) {
+        return ColorProvider()(TourColorRole::kMask);
+    }
+    return QColor(0, 0, 0, 128);
+}
+
+QColor TourBubbleColor() {
+    if (ColorProvider()) {
+        return ColorProvider()(TourColorRole::kBubble);
+    }
+    QColor color(0xF0, 0xF0, 0xF0);
+    color.setAlpha(245);
+    return color;
+}
+
+QColor TourAccentColor() {
+    if (ColorProvider()) {
+        return ColorProvider()(TourColorRole::kAccent);
+    }
+    const QColor configured(qApp != nullptr ? qApp->property("accentColor").toString() : QString());
+    return configured.isValid() ? configured : QColor("#007ACC");
 }
 
 QString TourStyle::styleSheet() {
-    static const bool initialized = (InitTourResources(), true);
-    Q_UNUSED(initialized);
+    // 样式模板已并入 core.qrc；确保核心资源已注册（确保链入并最先加载）
+    theme_style::EnsureStyleResources();
     return ReadStyleSheetText();
 }
 
-void TourStyle::setTokenReplacer(TokenReplacer replacer) {
-    Replacer() = std::move(replacer);
-}
-
-QString TourStyle::styledSheet() {
-    const QString own = styleSheet();
-    if (own.isEmpty()) {
-        return QString();
-    }
-    return Replacer() ? Replacer()(own) : own;
-}
-
-void TourStyle::ensureApplied() {
-    static bool applied = false;
-    if (applied) {
-        return;
-    }
-
-    QApplication* app = qobject_cast<QApplication*>(QCoreApplication::instance());
-    if (app == nullptr) {
-        return;  // 不记账，等下一次有机会再试
-    }
-
-    const QString styled = styledSheet();
-    if (styled.isEmpty()) {
-        qWarning() << "引导样式表读取失败，引导界面将无样式：" << kStyleSheetPath;
-        return;
-    }
-
-    // 追加而非覆盖：宿主可能已经设过自己的样式表
-    app->setStyleSheet(app->styleSheet() + QLatin1Char('\n') + styled);
-    applied = true;
+void InstallTourTheme() {
+    theme_style::RegisterStyleSheetProvider([]() { return TourStyle::styleSheet(); });
+    SetTourColorProvider([](TourColorRole role) {
+        const theme_style::ThemePalette palette = theme_style::CurrentThemePalette();
+        switch (role) {
+        case TourColorRole::kMask: {
+            QColor mask(0, 0, 0);
+            mask.setAlpha(palette.dark ? 160 : 128);
+            return mask;
+        }
+        case TourColorRole::kBubble: {
+            QColor bubble(palette.md3.surface_container_low);
+            bubble.setAlpha(245);
+            return bubble;
+        }
+        case TourColorRole::kAccent:
+            return palette.md3.primary;
+        }
+        return QColor();
+    });
 }

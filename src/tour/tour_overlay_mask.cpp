@@ -1,6 +1,6 @@
 #include "tour_overlay_mask.h"
 
-#include "tour_colors.h"
+#include "tour_style.h"
 
 #include <QEasingCurve>
 #include <QPainter>

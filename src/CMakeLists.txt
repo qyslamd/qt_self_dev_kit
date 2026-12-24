@@ -110,38 +110,28 @@ set(QT_SELF_DEV_KIT_SOURCES
 
     tour/tour_bridge.cpp
     tour/tour_bridge.h
-    tour/tour_bubble_placer.cpp
-    tour/tour_bubble_placer.h
     tour/tour_bubble_view.cpp
     tour/tour_bubble_view.h
     tour/tour_catalog.cpp
     tour/tour_catalog.h
-    tour/tour_colors.cpp
-    tour/tour_colors.h
     tour/tour_controller.cpp
     tour/tour_controller.h
-    tour/tour_countdown.cpp
-    tour/tour_countdown.h
-    tour/tour_highlight_presenter.h
+    tour/tour_geometry.cpp
+    tour/tour_geometry.h
     tour/tour_highlight_request.cpp
     tour/tour_highlight_request.h
     tour/tour_highlight_service.cpp
     tour/tour_highlight_service.h
     tour/tour_homepage.cpp
     tour/tour_homepage.h
-    tour/tour_mask_geometry.cpp
-    tour/tour_mask_geometry.h
     tour/tour_menu.cpp
     tour/tour_menu.h
     tour/tour_overlay.cpp
     tour/tour_overlay.h
     tour/tour_overlay_mask.cpp
     tour/tour_overlay_mask.h
-    tour/tour_overlay_presenter.cpp
-    tour/tour_overlay_presenter.h
     tour/tour_style.cpp
     tour/tour_style.h
-    tour/tour_target_resolver.h
     tour/tour_widget_resolver.cpp
     tour/tour_widget_resolver.h
 
@@ -196,9 +186,7 @@ set(QT_SELF_DEV_KIT_SOURCES
 
 set(CORE_RESOURCES resources/core.qrc)
 qt5_add_resources(CORE_RESOURCES_CPP ${CORE_RESOURCES})
-set(TOUR_RESOURCES tour/tour_res.qrc)
-qt5_add_resources(TOUR_RESOURCES_CPP ${TOUR_RESOURCES})
-list(APPEND QT_SELF_DEV_KIT_SOURCES ${CORE_RESOURCES_CPP} ${TOUR_RESOURCES_CPP})
+list(APPEND QT_SELF_DEV_KIT_SOURCES ${CORE_RESOURCES_CPP})
 
 # SARibbon 中文翻译：.ts 在源码树里，.qm 编到构建目录再嵌进资源。
 # 没有 LinguistTools 时跳过，资源不存在时 RibbonMainWindowBase 不装翻译器

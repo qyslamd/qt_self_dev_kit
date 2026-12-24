@@ -1,5 +1,0 @@
-<RCC>
-    <qresource prefix="/">
-        <file>resources/styles/tour_default.qss</file>
-    </qresource>
-</RCC>

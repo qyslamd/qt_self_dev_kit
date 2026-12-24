@@ -8,8 +8,6 @@ add_executable(${TARGET_NAME}
     config/app_env.h
     config/config_cmdline.cpp
     config/config_cmdline.h
-    theme/tour_theme_bridge.cpp
-    theme/tour_theme_bridge.h
     util/window_size_tracker.h
     funq_demo/demo_hud.cpp
     funq_demo/demo_hud.h

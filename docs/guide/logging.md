@@ -13,7 +13,7 @@
 验证过的内容：
 
 - 启动早于 `Logger::Init()` 的 `qWarning` / `LOG_*` 进入启动缓冲，Init 时带原始时间戳
-  与 `[启动期]` 标记回放，不丢配置迁移等早期线索；
+  与 `[启动期]` 标记回放，不丢早期线索；
 - 修改 `log/level`、`log/format/*`、`log/redact` 即时生效，文件滚动参数重启生效；
 - 日志文件默认在 `AppLocalDataLocation/logs/<应用名>.log`，可用 `log/dir` 覆盖，不引入
   日志专用环境变量；
@@ -46,7 +46,7 @@ run_qsdk_gallery.bat --set log/dir=logs/custom
 ## 启动与关闭顺序
 
 1. `app/qsdk_gallery/main.cpp` 设好 organization/applicationName 后先调用
-   `Logger::InstallMessageHandler()`，让配置迁移等早期 Qt 警告进入启动缓冲；
+   `Logger::InstallMessageHandler()`，让早期 Qt 警告进入启动缓冲；
 2. `QApplication`、`ConfigManager` 与 `--set` 覆盖就绪后调用 `Logger::Init()`，随后记录
    版本、Qt 版本、配置文件/日志目录与命令行（经脱敏）；
 3. 退出时记录退出日志并调用 `Logger::Shutdown()`。

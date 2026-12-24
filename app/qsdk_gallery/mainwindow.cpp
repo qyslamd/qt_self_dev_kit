@@ -22,8 +22,6 @@
 #include "tour/tour_controller.h"
 #include "tour/tour_homepage.h"
 #include "tour/tour_overlay.h"
-#include "tour/tour_overlay_presenter.h"
-#include "tour/tour_widget_resolver.h"
 #include "widgets/toast.h"
 
 #include <QGuiApplication>
@@ -105,8 +103,7 @@ void MainWindow::InitUi() {
     tour_controller_ = new TourController(this);
     tour_controller_->setViewport(this);
     RegisterAppTourTopics(this, tour_controller_);
-    tour_bridge_ = std::make_unique<TourBridge>(std::make_unique<TourWidgetResolver>(this),
-                                                std::make_unique<TourOverlayPresenter>(tour_controller_->overlay()));
+    tour_bridge_ = std::make_unique<TourBridge>(this, tour_controller_->overlay());
 
     InitHomePage();
 }

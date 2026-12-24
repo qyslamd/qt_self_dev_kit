@@ -5,57 +5,11 @@
 #include "config/config_manager.h"
 
 #include <QCoreApplication>
-#include <QDebug>
-#include <QDir>
-#include <QFile>
 #include <QFileInfo>
 #include <QSettings>
 #include <QStringList>
 
 namespace config_cmdline {
-
-namespace {
-
-bool HasExplicitConfigArg(int argc, char* argv[]) {
-    for (int i = 1; i < argc; ++i) {
-        const QString arg = QString::fromLocal8Bit(argv[i]);
-        if (arg == QLatin1String("--config") || arg.startsWith(QLatin1String("--config="))) {
-            return true;
-        }
-    }
-    return false;
-}
-
-QString LegacyDefaultConfigFilePath() {
-    const QString org = QCoreApplication::organizationName();
-    const QString app = QCoreApplication::applicationName();
-    QCoreApplication::setOrganizationName(QStringLiteral("qwidget_new_ui"));
-    QCoreApplication::setApplicationName(QStringLiteral("qwidget_new_ui"));
-    const QString path = ConfigManager::defaultConfigFilePath();
-    QCoreApplication::setOrganizationName(org);
-    QCoreApplication::setApplicationName(app);
-    return path;
-}
-
-}  // namespace
-
-void MigrateLegacyConfigIfNeeded(int argc, char* argv[]) {
-    if (HasExplicitConfigArg(argc, argv)) {
-        return;
-    }
-    const QString new_path = ConfigManager::defaultConfigFilePath();
-    if (QFileInfo::exists(new_path)) {
-        return;
-    }
-    const QString legacy_path = LegacyDefaultConfigFilePath();
-    if (legacy_path == new_path || !QFileInfo::exists(legacy_path)) {
-        return;
-    }
-    QDir().mkpath(QFileInfo(new_path).absolutePath());
-    if (!QFile::copy(legacy_path, new_path)) {
-        qWarning() << "迁移旧配置失败" << legacy_path << "->" << new_path;
-    }
-}
 
 void ApplyBootUiScale(int argc, char* argv[]) {
     QString config_file;

@@ -14,14 +14,13 @@ class QPainter;
 
 class TourBubbleView;
 class TourOverlayMask;
-class TourCountdown;
 class TourOverlayPrivate;
 class TourTopic;
 class TourStep;
 
-// 演示层的协调者：遮罩 / 气泡 / 倒计时各是一个类（见那三个头文件），本体只
-// 负责把三者摆到一起——三种模式（讲解 / 实操 / 被动）、按步骤刷内容、外部
-// 驱动的高亮、宿主窗口的跟随与层级。自绘颜色见 tour_colors.h
+// 演示层的协调者：遮罩 / 气泡各是一个类（见那两个头文件），倒计时状态收在
+// 本类的 Private 里；本体负责把三者摆到一起——三种模式（讲解 / 实操 / 被动）、
+// 按步骤刷内容、外部驱动的高亮、宿主窗口的跟随与层级。自绘颜色见 tour_style.h
 class QT_SELF_DEV_KIT_API TourOverlay : public QWidget {
     Q_OBJECT
 
@@ -36,7 +35,7 @@ public:
     ~TourOverlay() override;
 
     void updateUi(TourTopic* const topic, TourStep* const step, bool can_prev, bool can_next);
-    // 自动挡开关。纯转发给倒计时，留着是为了不让控制器知道那个类
+    // 自动挡开关。纯转发给内部倒计时状态，留着是为了不让控制器知道实现细节
     void setIsAutoMode(bool auto_mode);
     // 实操模式：遮罩对鼠标穿透（点击落到下层真实控件），气泡改挂顶层窗口保持
     // 可点。默认关闭 = 讲解式（目标不响应、点空白退出）
@@ -94,7 +93,7 @@ private:
     void InitUi();
     void InitSignals();
 
-    // 摆气泡。算法在 tour_bubble_placer，坐标原点由气泡自己换算
+    // 摆气泡。算法在 tour_geometry，坐标原点由气泡自己换算
     void changeBubblePosition();
 
     // 遮罩置顶后，独立顶层的实操气泡也要跟着置顶

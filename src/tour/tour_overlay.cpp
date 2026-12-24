@@ -2,8 +2,7 @@
 
 #include "tour_bubble_view.h"
 #include "tour_catalog.h"
-#include "tour_countdown.h"
-#include "tour_mask_geometry.h"
+#include "tour_geometry.h"
 #include "tour_overlay_mask.h"
 
 #include <QApplication>
@@ -15,16 +14,103 @@
 #include <QPointer>
 #include <QScreen>
 #include <QShowEvent>
+#include <QTimer>
 #include <variant>
+
+namespace {
+
+// 自动挡的时长与 tick 间隔；总 tick 数由这两个推出来
+constexpr int kCountDownSeconds = 5;
+constexpr int kCountDownTickMs = 30;
+constexpr int kCountDownMaxTicks = kCountDownSeconds * 1000 / kCountDownTickMs;
+
+}  // namespace
 
 class TourOverlayPrivate {
 public:
+    void setCountdownAutoMode(bool auto_mode) {
+        countdown_auto_mode_ = auto_mode;
+        countdown_tick_ = 0;
+        countdown_max_ticks_ = kCountDownMaxTicks;
+        countdown_silent_ = false;
+        if (!countdown_auto_mode_) {
+            countdown_timer_.stop();
+        }
+        refreshBubbleCountdown();
+    }
+
+    void startAutoCountdown() {
+        if (!countdown_auto_mode_) {
+            return;
+        }
+        countdown_max_ticks_ = kCountDownMaxTicks;
+        // 起表这一帧就得把状态刷出去，否则第一帧还是上一次留下的空白
+        countdown_percent_ = 0.0;
+        countdown_tick_ = 0;
+        countdown_remaining_ = kCountDownSeconds;
+        refreshBubbleCountdown();
+        countdown_timer_.start();
+    }
+
+    void startSilentCountdown(int seconds) {
+        if (seconds <= 0) {
+            return;
+        }
+        countdown_silent_ = true;
+        countdown_max_ticks_ = seconds * 1000 / kCountDownTickMs;
+        countdown_percent_ = 0.0;
+        countdown_tick_ = 0;
+        countdown_remaining_ = seconds;
+        refreshBubbleCountdown();
+        countdown_timer_.start();
+    }
+
+    void stopCountdown() { countdown_timer_.stop(); }
+
+    // 推进一个 tick；返回 true 表示自动挡走到头、该翻页了
+    bool tickCountdown() {
+        // 走满本次该走的 tick 数就到点
+        if (++countdown_tick_ >= countdown_max_ticks_) {
+            countdown_percent_ = 1.0;
+            countdown_timer_.stop();
+            countdown_tick_ = 0;  // 复位，避免下次续接残留值
+            const bool was_silent = countdown_silent_;
+            // 静默那趟走到头：只收显示，不推进
+            countdown_silent_ = false;
+            refreshBubbleCountdown();
+            return !was_silent;
+        }
+
+        countdown_percent_ = static_cast<qreal>(countdown_tick_) / static_cast<qreal>(countdown_max_ticks_);
+
+        // 剩余秒数由"已过去的比例"反推
+        const int total_seconds = countdown_max_ticks_ * kCountDownTickMs / 1000;
+        const qreal remain = 1.0 - countdown_percent_;
+        countdown_remaining_ = static_cast<int>(total_seconds * remain);
+        refreshBubbleCountdown();
+        return false;
+    }
+
+    void refreshBubbleCountdown() {
+        if (bubble_ != nullptr) {
+            bubble_->setCountdown(countdown_percent_, countdown_remaining_, countdown_auto_mode_ || countdown_silent_);
+        }
+    }
+
     TourOverlayMask* mask_ = nullptr;
-    TourCountdown* countdown_ = nullptr;
     TourBubbleView* bubble_ = nullptr;
     QPointer<QWidget> host_;
     bool passive_mode_ = false;
     bool interactive_ = false;
+
+    // 倒计时状态（原 TourCountdown）：自动挡走到头翻页；静默趟只显示不推进
+    QTimer countdown_timer_;
+    bool countdown_auto_mode_ = false;
+    bool countdown_silent_ = false;
+    qreal countdown_percent_ = 0.0;
+    int countdown_tick_ = 0;
+    int countdown_max_ticks_ = kCountDownMaxTicks;
+    int countdown_remaining_ = 0;
 };
 
 namespace {
@@ -61,8 +147,14 @@ QRect RectInOverlay(const QWidget* overlay, const Target& target) {
 }  // namespace
 
 TourOverlay::TourOverlay(QWidget* parent) : QWidget(parent), d_ptr(new TourOverlayPrivate) {
+    d_func()->countdown_timer_.setInterval(kCountDownTickMs);
+    connect(&d_func()->countdown_timer_, &QTimer::timeout, this, [this] {
+        // 自动挡走到头 = 该翻页了；静默那趟 tickCountdown 返回 false，只收显示
+        if (d_func()->tickCountdown()) {
+            emit nextClicked();
+        }
+    });
     d_func()->mask_ = new TourOverlayMask(this);
-    d_func()->countdown_ = new TourCountdown(this);
     // 独立顶层窗口（无 Qt 父子，宿主由 setHost 记）：无边框、不进任务栏，
     // 半透明让宿主内容透出（遮罩底色自绘）
     setWindowFlags(Qt::Tool | Qt::FramelessWindowHint);
@@ -87,7 +179,7 @@ TourOverlay::~TourOverlay() {
 }
 
 void TourOverlay::InitUi() {
-    d_func()->bubble_ = new TourBubbleView(d_func()->countdown_, this);
+    d_func()->bubble_ = new TourBubbleView(this);
 }
 
 void TourOverlay::InitSignals() {
@@ -96,21 +188,17 @@ void TourOverlay::InitSignals() {
 
     // 按钮点击：先停表再往外发，不然自动挡走到头还会再翻一页
     connect(d_func()->bubble_, &TourBubbleView::nextClicked, this, [this] {
-        d_func()->countdown_->stop();
+        d_func()->stopCountdown();
         emit nextClicked();
     });
     connect(d_func()->bubble_, &TourBubbleView::prevClicked, this, [this] {
-        d_func()->countdown_->stop();
+        d_func()->stopCountdown();
         emit prevClicked();
     });
     connect(d_func()->bubble_, &TourBubbleView::skipClicked, this, [this] {
-        d_func()->countdown_->stop();
+        d_func()->stopCountdown();
         emit skipClicked();
     });
-
-    // 自动挡走到头 = 该翻页了。静默那趟不发这个信号（只收显示），
-    // 下一步做什么由脚本决定
-    connect(d_func()->countdown_, &TourCountdown::finished, this, &TourOverlay::nextClicked);
 }
 
 void TourOverlay::updateUi(TourTopic* const topic, TourStep* const step, bool can_prev, bool can_next) {
@@ -162,16 +250,15 @@ void TourOverlay::updateUi(TourTopic* const topic, TourStep* const step, bool ca
     changeBubblePosition();
 
     // 自动挡：本步起表（起表那一帧的状态刷新在倒计时里）
-    if (d_func()->countdown_->autoMode()) {
-        d_func()->countdown_->startAuto();
+    if (d_func()->countdown_auto_mode_) {
+        d_func()->startAutoCountdown();
     }
 }
 
 void TourOverlay::setIsAutoMode(bool auto_mode) {
     // 纯转发，**但要留着**：控制器只该知道"这一趟是不是自动挡"，不该知道倒计时
-    // 是单独一个类（那是演示层的内部结构）。倒计时的复位、停表、显隐都在它自己
-    // 那里（见 TourCountdown::setAutoMode）
-    d_func()->countdown_->setAutoMode(auto_mode);
+    // 的实现细节。倒计时的复位、停表、显隐都在 Private 那里（见 setCountdownAutoMode）
+    d_func()->setCountdownAutoMode(auto_mode);
 }
 
 void TourOverlay::updateMouseTransparency() {
@@ -229,7 +316,7 @@ void TourOverlay::setPassiveMode(bool passive) {
     d_func()->bubble_->setButtonsVisible(!passive);
     updateMouseTransparency();
     if (passive) {
-        d_func()->countdown_->stop();
+        d_func()->stopCountdown();
     }
 }
 
@@ -300,7 +387,7 @@ void TourOverlay::finishShowHighlight(const QString& title, const QString& text)
 
 void TourOverlay::showCountdown(int seconds) {
     // 走"静默"那一趟：只显示、不推进
-    d_func()->countdown_->startSilent(seconds);
+    d_func()->startSilentCountdown(seconds);
 }
 
 void TourOverlay::clearHighlight() {
@@ -342,7 +429,7 @@ void TourOverlay::mousePressEvent(QMouseEvent* event) {
     }
 
     // 点空白 = 退出引导
-    d_func()->countdown_->stop();
+    d_func()->stopCountdown();
     emit skipClicked();
     QWidget::mousePressEvent(event);
 }

@@ -102,7 +102,6 @@ QWK 主题兜底），不代表已完成适配。
 - 命令行：`--config <file>`、`--set key=value` / `--set=key=value`（应用层解析）
 - 环境变量：`QSDK_FUNQ`、`QSDK_FUNQ_PORT`（兼容旧名 `QWIDGET_FUNQ`、`QWIDGET_FUNQ_PORT`）；
   库主题入口仍支持 `QWIDGET_THEME`、`QWIDGET_ACCENT`
-- 应用名改为 `qsdk_gallery` 后，首次启动会把旧 `qwidget_new_ui` 的默认 INI 复制到新路径
 - 日志：Qt-free 核心 + Qt 桥；`log/level`、`log/format/*`、`log/redact` 即时生效，
   `log/dir`、`log/max_file_size`、`log/max_file_count`、`log/keep_days` 重启生效；
   默认目录 `AppLocalDataLocation/logs`，设置页「日志」分类可改级别/格式与打开日志面板；

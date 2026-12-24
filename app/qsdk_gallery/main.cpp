@@ -8,7 +8,6 @@
 #include "theme/cursor_theme_manager.h"
 #include "theme/theme_manager.h"
 #include "theme/theme_style.h"
-#include "theme/tour_theme_bridge.h"
 #include "tour/tour_style.h"
 #include "widgets/click_feedback.h"
 
@@ -43,9 +42,8 @@ int main(int argc, char* argv[]) {
     // 组织/应用名要在读启动配置之前设好：缩放配置的默认路径用得到它们
     QCoreApplication::setOrganizationName(QStringLiteral("qsdk_gallery"));
     QCoreApplication::setApplicationName(QStringLiteral("qsdk_gallery"));
-    // 先把 Qt 消息接入日志核心的启动期缓冲，配置迁移等早期 qWarning 不丢
+    // 先把 Qt 消息接入日志核心的启动期缓冲，早期 qWarning 不丢
     Logger::InstallMessageHandler();
-    config_cmdline::MigrateLegacyConfigIfNeeded(argc, argv);
     config_cmdline::ApplyBootUiScale(argc, argv);
 
     // 必须在读属性之前注册；名字与 QTabBar 属性里记录的类型名一致
@@ -82,7 +80,6 @@ int main(int argc, char* argv[]) {
     cursor_theme.Install();
 
     InstallTourTheme();
-    theme_style::RegisterStyleSheetProvider([]() { return TourStyle::styleSheet(); });
     ThemeManager::Instance().Install();
     Logger::Log(LogLevel::kDebug, "THEME", QStringLiteral("主题与样式表已应用"));
 

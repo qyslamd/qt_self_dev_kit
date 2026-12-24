@@ -1,5 +1,4 @@
-#include "tour_bubble_placer.h"
-#include "tour_mask_geometry.h"
+#include "tour_geometry.h"
 
 #include <gtest/gtest.h>
 

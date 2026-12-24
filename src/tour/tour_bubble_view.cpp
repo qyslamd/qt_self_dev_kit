@@ -1,7 +1,6 @@
 #include "tour_bubble_view.h"
 
-#include "tour_colors.h"
-#include "tour_countdown.h"
+#include "tour_style.h"
 
 #include <QAbstractAnimation>
 #include <QColor>
@@ -13,9 +12,8 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 
-TourBubbleView::TourBubbleView(const TourCountdown* countdown, QWidget* overlay)
+TourBubbleView::TourBubbleView(QWidget* overlay)
     : QWidget(overlay),
-      countdown_(countdown),
       overlay_(overlay),
       countdown_label_(new QLabel(this)),
       title_label_(new QLabel(this)),
@@ -80,8 +78,6 @@ void TourBubbleView::InitSignals() {
     connect(skip_btn_, &QPushButton::clicked, this, &TourBubbleView::skipClicked);
     connect(prev_btn_, &QPushButton::clicked, this, &TourBubbleView::prevClicked);
     connect(next_btn_, &QPushButton::clicked, this, &TourBubbleView::nextClicked);
-
-    connect(countdown_, &TourCountdown::changed, this, &TourBubbleView::updateCountdownDisplay);
 }
 
 void TourBubbleView::setTitle(const QString& title) {
@@ -114,12 +110,13 @@ void TourBubbleView::setBubbleVisible(bool visible) {
     syncVisibility();
 }
 
-void TourBubbleView::updateCountdownDisplay() {
+void TourBubbleView::setCountdown(qreal elapsed, int remaining, bool visible) {
     // 倒计时的显示**只有这一处决定**：秒数、显隐、进度条画不画都在这儿落地。
-    // paintCountdown 只读下面这个布尔，不再自己问一遍倒计时
-    countdown_shown_ = countdown_->showing();
-    countdown_label_->setText(QString::number(countdown_->remaining()));
-    countdown_label_->setVisible(countdown_shown_);
+    // paintCountdown 只读下面这两个值，不再自己算
+    countdown_shown_ = visible;
+    countdown_elapsed_ = elapsed;
+    countdown_label_->setText(QString::number(remaining));
+    countdown_label_->setVisible(visible);
     update();
 }
 
@@ -152,7 +149,7 @@ void TourBubbleView::attachToOverlay() {
 }
 
 void TourBubbleView::followAnchor(const QRect& anchor, const QSize& viewport) {
-    // 算法在 tour_bubble_placer（纯几何、有单测）；这里换算坐标、交给动画，
+    // 算法在 tour_geometry（纯几何、有单测）；这里换算坐标、交给动画，
     // 并把"有没有靶"落在 has_anchor_ 上
     has_anchor_ = !anchor.isNull();
     const BubblePlacement placement = PlaceBubble(anchor, size(), viewport, kLayoutMargin - 15);
@@ -209,7 +206,7 @@ void TourBubbleView::paintCountdown(QPainter* painter) {
     const int margin = kLayoutMargin - 9;
     QRectF bar_rect = rect().marginsRemoved(QMargins(margin, margin, margin, margin));
 
-    bar_rect.setWidth(bar_rect.width() * (1 - countdown_->elapsed()));
+    bar_rect.setWidth(bar_rect.width() * (1 - countdown_elapsed_));
 
     QPainterPath path;
     path.addRoundedRect(bar_rect, kCornerRadius, kCornerRadius);
