@@ -3,6 +3,7 @@
 #include "config/config_manager.h"
 #include "funq_embed/funq_embed.h"
 #include "mainwindow.h"
+#include "theme/cursor_theme_defs.h"
 #include "theme/cursor_theme_manager.h"
 #include "theme/theme_manager.h"
 #include "theme/theme_style.h"
@@ -81,6 +82,10 @@ int main(int argc, char* argv[]) {
 
     const QStringList arguments = QCoreApplication::arguments();
     ConfigManager& config = ConfigManager::instance(ConfigFileFromArguments(arguments));
+    config.registerDefaults({
+        {QString::fromLatin1(kConfigCursorEnabled), kConfigCursorDefaultEnabled},
+        {QString::fromLatin1(kConfigCursorSize), kConfigCursorDefaultSize},
+    });
     ApplyCommandLineOverrides(arguments);
     ThemeManager::Instance().Install();
 

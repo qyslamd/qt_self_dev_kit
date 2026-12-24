@@ -15,8 +15,6 @@ set(QT_SELF_DEV_KIT_SOURCES
     logging/log_panel.cpp
     logging/log_panel.h
 
-    theme/cursor_theme_manager.cpp
-    theme/cursor_theme_manager.h
     theme/design_tokens.h
     theme/md3_palette.cpp
     theme/md3_palette.h

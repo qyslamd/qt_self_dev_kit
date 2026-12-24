@@ -5,6 +5,7 @@
 #include "funq_embed/funq_embed.h"
 #include "logging/logger.h"
 #include "mainwindow.h"
+#include "theme/cursor_theme_defs.h"
 #include "theme/cursor_theme_manager.h"
 #include "theme/theme_manager.h"
 #include "theme/theme_style.h"
@@ -56,6 +57,8 @@ int main(int argc, char* argv[]) {
     // 配置必须在样式之前就绪：主题/主题色从这里读，--set 覆盖也在这时注入
     ConfigManager& config = ConfigManager::instance(config_cmdline::ConfigFileFromArguments());
     config.registerDefaults({
+        {QString::fromLatin1(kConfigCursorEnabled), kConfigCursorDefaultEnabled},
+        {QString::fromLatin1(kConfigCursorSize), kConfigCursorDefaultSize},
         {QString::fromLatin1(kConfigDocsFontSize), kConfigDocsDefaultFontSize},
         {QString::fromLatin1(kConfigDocsLineHeight), kConfigDocsDefaultLineHeight},
         {QString::fromLatin1(kConfigDocsMeasure), kConfigDocsDefaultMeasure},

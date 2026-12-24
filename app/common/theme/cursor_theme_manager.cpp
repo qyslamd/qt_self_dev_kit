@@ -1,7 +1,7 @@
 #include "theme/cursor_theme_manager.h"
 
-#include "config/config_defs.h"
 #include "config/config_manager.h"
+#include "theme/cursor_theme_defs.h"
 
 #include <QApplication>
 #include <QDebug>

@@ -4,6 +4,7 @@
 #include "config/config_manager.h"
 #include "mainwindow.h"
 #include "pages/settings/accent_color_grid.h"
+#include "theme/cursor_theme_defs.h"
 #include "widgets/md3_color_dialog.h"
 #include "widgets/no_shadow_combobox.h"
 #include "widgets/quick_switch.h"

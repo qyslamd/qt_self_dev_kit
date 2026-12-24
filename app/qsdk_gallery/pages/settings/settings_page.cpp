@@ -9,6 +9,7 @@
 #include "pages/settings/accent_color_grid.h"
 #include "pages/settings/funq_demo_panel.h"
 #include "pages/settings/tab_appearance_picker.h"
+#include "theme/cursor_theme_defs.h"
 #include "theme/theme_style.h"
 #include "widgets/md3_color_dialog.h"
 #include "widgets/no_shadow_combobox.h"

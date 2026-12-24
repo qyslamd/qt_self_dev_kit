@@ -1,6 +1,9 @@
 set(TARGET_NAME "ribbon_gallery")
 
 add_executable(${TARGET_NAME}
+    "${CMAKE_SOURCE_DIR}/app/common/theme/cursor_theme_manager.cpp"
+    "${CMAKE_SOURCE_DIR}/app/common/theme/cursor_theme_manager.h"
+    "${CMAKE_SOURCE_DIR}/app/common/resources/cursors.qrc"
     main.cpp
     mainwindow.cpp
     mainwindow.h
@@ -10,7 +13,8 @@ add_executable(${TARGET_NAME}
     pages/settings/settings_page.h)
 
 target_include_directories(${TARGET_NAME} PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}")
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+    "${CMAKE_SOURCE_DIR}/app/common")
 
 # 只链接 qt_self_dev_kit：SARibbon 公共头与导入库由库的公开接口传递
 target_link_libraries(${TARGET_NAME} PRIVATE qt_self_dev_kit)

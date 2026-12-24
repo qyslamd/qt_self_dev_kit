@@ -116,16 +116,6 @@ constexpr const char* kConfigWindowHeight = "window/height";
 constexpr int kConfigWindowDefaultWidth = 1180;
 constexpr int kConfigWindowDefaultHeight = 760;
 
-// ===== 自定义鼠标指针 =====
-// Naiwa 点阵指针：开关与位图尺寸都即时生效（CursorThemeManager 监听 configChanged），
-// 不需要重启
-constexpr const char* kConfigCursorEnabled = "ui/custom_cursor_enabled";
-constexpr const char* kConfigCursorSize = "ui/custom_cursor_size";
-constexpr bool kConfigCursorDefaultEnabled = true;
-constexpr int kConfigCursorDefaultSize = 48;
-constexpr int kConfigCursorMinSize = 24;
-constexpr int kConfigCursorMaxSize = 128;
-
 // ===== 内嵌 funq 调试服务 =====
 // 外部驱动的点击反馈：funq 点控件时在落点闪一个黄色实心圆，改完即时生效
 constexpr const char* kConfigClickFeedback = "dev/click_feedback";

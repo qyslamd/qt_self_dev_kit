@@ -1,6 +1,9 @@
 set(TARGET_NAME "qsdk_gallery")
 
 add_executable(${TARGET_NAME}
+    "${CMAKE_SOURCE_DIR}/app/common/theme/cursor_theme_manager.cpp"
+    "${CMAKE_SOURCE_DIR}/app/common/theme/cursor_theme_manager.h"
+    "${CMAKE_SOURCE_DIR}/app/common/resources/cursors.qrc"
     main.cpp
     mainwindow.cpp
     mainwindow.h
@@ -84,7 +87,8 @@ add_executable(${TARGET_NAME}
     resources/app.qrc)
 
 target_include_directories(${TARGET_NAME} PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}")
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+    "${CMAKE_SOURCE_DIR}/app/common")
 
 target_link_libraries(${TARGET_NAME} PRIVATE qt_self_dev_kit)
 

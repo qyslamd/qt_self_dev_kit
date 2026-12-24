@@ -59,8 +59,6 @@ public:
                               QString::fromLatin1(kConfigBannerGrowthDefault));
         default_values.insert(QString::fromLatin1(kConfigWindowWidth), kConfigWindowDefaultWidth);
         default_values.insert(QString::fromLatin1(kConfigWindowHeight), kConfigWindowDefaultHeight);
-        default_values.insert(QString::fromLatin1(kConfigCursorEnabled), kConfigCursorDefaultEnabled);
-        default_values.insert(QString::fromLatin1(kConfigCursorSize), kConfigCursorDefaultSize);
         default_values.insert(QString::fromLatin1(kConfigClickFeedback), kConfigClickFeedbackDefault);
         default_values.insert(QString::fromLatin1(kConfigFunqEnabled), kConfigFunqDefaultEnabled);
         default_values.insert(QString::fromLatin1(kConfigFunqPort), kConfigFunqDefaultPort);
