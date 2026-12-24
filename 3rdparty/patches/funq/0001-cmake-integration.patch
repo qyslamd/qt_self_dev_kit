@@ -1,5 +1,5 @@
 diff --git a/server/CMakeLists.txt b/server/CMakeLists.txt
-index 5028c1f..0375167 100644
+index 5028c1f..7413330 100644
 --- a/server/CMakeLists.txt
 +++ b/server/CMakeLists.txt
 @@ -8,7 +8,9 @@ endif()
@@ -25,7 +25,39 @@ index 5028c1f..0375167 100644
    # Set the build type
    message(
      STATUS
-@@ -91,7 +96,7 @@ message(STATUS "QtQuick found: ${WITH_QTQUICK}")
+@@ -39,8 +44,11 @@ set(CMAKE_INCLUDE_CURRENT_DIR ON)
+ 
+ # If Qt version is not explicitly specified, automatically determine it
+ if(NOT QT_MAJOR_VERSION)
+-  find_package(Qt NAMES Qt5 Qt6 REQUIRED COMPONENTS Core)
+-  set(QT_MAJOR_VERSION ${Qt_VERSION_MAJOR})
++  # 本仓只用 Qt5：上游这里做的是版本无关查找（包名 Qt，认 Qt_DIR），
++  # 与本仓 local.cmake 只提供 Qt5_DIR 的写法对不上。直接看 Qt5，
++  # 宿主已经解析过它，Qt5_DIR 就在缓存里
++  find_package(Qt5 REQUIRED COMPONENTS Core)
++  set(QT_MAJOR_VERSION 5)
+ endif()
+ set(QT "Qt${QT_MAJOR_VERSION}")
+ 
+@@ -79,19 +87,23 @@ add_definitions(-DQT_DISABLE_DEPRECATED_BEFORE=0x050000)
+ add_definitions(-DQT_NO_DEPRECATED_WARNINGS)
+ 
+ # Find Qt
++# 本仓只用 Qt Widgets，不要 Quick。上游把它写成 OPTIONAL_COMPONENTS，但 Qt5
++# 的 Qt5Config.cmake 是按包级 REQUIRED 逐个组件去查找的，根本不看 CMake 为
++# 可选组件写下的 Qt5_FIND_REQUIRED_<模块>，于是没装 Qt Quick 开发包时这里
++# 直接报错而不是降级。libFunq 里 Quick 相关的代码全由 QT_QUICK_LIB 保护
++# （该宏由 Qt5::Quick 的 INTERFACE 定义提供），不找这个组件即整体编译掉
+ find_package(
+   ${QT}
+   REQUIRED COMPONENTS Core Gui Network Widgets Test
+-  OPTIONAL_COMPONENTS Quick
+ )
+ set(QT_VERSION "${${QT}_VERSION}")
+-set(WITH_QTQUICK "${${QT}Quick_FOUND}")
++set(WITH_QTQUICK FALSE)
+ message(STATUS "Building with Qt ${QT_VERSION}")
+ message(STATUS "QtQuick found: ${WITH_QTQUICK}")
  
  # Add subprojects
  add_subdirectory(libFunq)

@@ -51,44 +51,27 @@ target_link_libraries(my_app PRIVATE qt_self_dev_kit)
 | 项 | 位置 / 说明 |
 | --- | --- |
 | 归档 | `3rdparty/SARibbon-2.5.7.zip`（解压到 `3rdparty/SARibbon-2.5.7/`） |
-| 补丁 | `3rdparty/patches/SARibbon/0001`–`0012`，由 `cmake/patch_dependencies.cmake` 按序应用 |
+| 补丁 | `3rdparty/patches/SARibbon/0001`–`0003`，由 `cmake/patch_dependencies.cmake` 按序应用 |
 | CMake 顺序 | 顶层 `CMakeLists.txt` 在 `QWindowKit::Widgets` 创建之后 `add_subdirectory(SARibbon-2.5.7)` |
 | 链接 | MSVC 下加 `/WHOLEARCHIVE:$<TARGET_FILE:SARibbonBar>`，保证所有带导出标记的 SARibbon 目标文件都进入 DLL |
 | 构建配置 | `SARIBBON_BUILD_STATIC_LIBS=ON`、`SARIBBON_BUILD_EXAMPLES=OFF`、`SARIBBON_INSTALL_IN_CURRENT_DIR=OFF`、`SARIBBON_ENABLE_SNAPLAYOUT=ON`、`SARIBBON_USE_FRAMELESS_LIB=ON` |
 
-补丁内容：
+补丁内容（2026-12-24 已按功能从原 0001–0012 合并为 3 个）：
 
-1. `0001-qt5-only.patch`：锁定 Qt5（避免版本无关查找选中 Qt6）。
-2. `0002-bump-cmake-minimum-version.patch`：CMake 最低版本 3.5 → 3.15。
-3. `0003-frameless-as-in-tree-target.patch`：把 `find_package(QWindowKit)` 改为
-   检查仓库内已有的 `QWindowKit::Widgets` target。
-4. `0004-drop-install-export.patch`：去掉 install EXPORT，避免 QWK 目标不在
-   export set 里导致安装报错。
-5. `0005-static-export-symbols.patch`：静态构建不再定义 `SA_RIBBON_BAR_NO_EXPORT`
-   / `SA_COLOR_WIDGETS_NO_DLL`，改为按 `MAKE_LIB` 编译，使静态链接进
-   `qt_self_dev_kit.dll` 后 SARibbon 实现符号由 DLL 导出；消费者不定义任何宏，
-   默认按 `Q_DECL_IMPORT` 导入。
-6. `0006-custom-ribbon-theme.patch`：给 `SARibbonMainWindow` 增加
-   `setRibbonThemeStyleSheet(const QString&)`。设置自定义 QSS 后，
-   `setRibbonTheme()` 仍更新标签间距、分类高亮、标签基线等布局行为，但不再
-   加载内建颜色样式表；传空串恢复内建主题。
-7. `0007-static-no-version-rc.patch`：静态构建不再给静态库加 Windows 版本资源，
-   否则 `/WHOLEARCHIVE` 整库链接进 `qt_self_dev_kit.dll` 时会触发 LNK1241。
-8. `0008-skip-upstream-translation.patch`：静态构建跳过上游自带的
-   `lupdate`/`lrelease`，避免构建时回写解压目录里的 `.ts`；翻译改由本库的
-   `src/resources/translations` 维护。
-9. `0009-close-hover-white-icon.patch`：`SARibbonSystemToolButton` 在关闭键上
+1. `0001-in-tree-build.patch`：仓库内子项目与静态链接适配。合并原 Qt5 锁定、
+   CMake 最低版本 3.5 → 3.15、把 `find_package(QWindowKit)` 改为检查仓库内已有
+   `QWindowKit::Widgets` target、去掉 install EXPORT、静态构建符号导出
+   （`MAKE_LIB`，消费者按 `Q_DECL_IMPORT` 导入）、静态构建跳过 Windows 版本资源
+   与上游翻译回写、默认开启 Win11 snap layout。
+2. `0002-custom-theme-and-window-agent.patch`：主题与窗口代理适配。合并
+   `setRibbonThemeStyleSheet(const QString&)` 自定义样式表路径、`framelessWindowAgent()`
+   暴露 QWK 代理（供材质与 dark-mode 复用）、`SARibbonCustomTheme` 与
+   `setRibbonCustomTheme()` 聚合主题入口；后者一次传入展开后的 QSS、分类颜色、
+   标签基线色与明暗标志，内部统一处理窗口/系统按钮条样式表、标签间距、代码绘制
+   颜色与关闭键图标。
+3. `0003-close-button-hover-icon.patch`：`SARibbonSystemToolButton` 在关闭键上
    通过 enter/leave 切换图标（QSS 的 `background-image` 在 `:hover` 换不掉），
    图标路径存到 `normalIconPath`/`hoverIconPath` 属性由宿主主题替换。
-10. `0010-enable-snap-layout.patch`：默认开启 `SARIBBON_ENABLE_SNAPLAYOUT`，
-    Windows 11 系统按钮的 snap layout 走 QWK 原生路径。
-11. `0011-expose-window-agent.patch`：在 `SARIBBON_USE_3RDPARTY_FRAMELESSHELPER`
-    分支暴露 `framelessWindowAgent()`，让 `RibbonMainWindowBase` 复用 SARibbon 已安装的
-    QWK 代理设置 Mica/Acrylic 与 dark-mode，不重复创建代理。
-12. `0012-custom-theme-bundle.patch`：新增 `SARibbonCustomTheme` 与
-    `setRibbonCustomTheme()`，一次传入展开后的 QSS、分类颜色、标签基线色与明暗标志；
-    SARibbon 内部统一处理窗口/系统按钮条样式表、标签间距、代码绘制颜色与关闭键图标，
-    不再由宿主多次 `setStyleSheet` 或按 objectName 查子控件。无自定义主题时仍走内建主题。
 
 ## 主题适配
 
@@ -163,7 +146,7 @@ ctest --test-dir build\msvc2019-ninja-x86-relwithdebinfo --output-on-failure
 
 - 不支持在同一个窗口实例里运行时切换两种壳；需要两种布局时由应用层分别实现
   窗口类并选择创建哪一个。
-- 窗口材质复用 `SARibbonMainWindow` 自己安装的 QWK 代理（已通过补丁 0011
+- 窗口材质复用 `SARibbonMainWindow` 自己安装的 QWK 代理（已通过补丁 0002
   暴露），库不再重复安装第二个 agent；不支持材质的系统会回退 `dwm-blur`。
 - Ribbon 设置页暂不包含界面缩放、界面字体、调试服务与日志项；字号/字体仍可
   通过 `--set` 或配置文件调整。

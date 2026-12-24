@@ -32,10 +32,59 @@ index c40156f..350e4a8 100644
  
  #include "pick.h"
 diff --git a/server/libFunq/player.cpp b/server/libFunq/player.cpp
-index d41f004..fb88ace 100644
+index d41f004..0fbd24a 100644
 --- a/server/libFunq/player.cpp
 +++ b/server/libFunq/player.cpp
-@@ -948,7 +948,9 @@ QtJson::JsonObject Player::headerview_click(
+@@ -57,11 +57,7 @@ knowledge of the CeCILL v2.1 license and that you accept its terms.
+ #include <QWidget>
+ #include <QWindow>
+ 
+-#if QT_VERSION_MAJOR >= 6
+ #include <QScreen>
+-#else
+-#include <QDesktopWidget>
+-#endif
+ 
+ #ifdef QT_QUICK_LIB
+ #include <QQuickItem>
+@@ -139,11 +135,9 @@ QString item_model_path(QAbstractItemModel * model, const QModelIndex & item) {
+     }
+     // reverse list
+     for (int k = 0, s = path.size(), max = (s / 2); k < max; k++) {
+-#if QT_VERSION_MAJOR >= 6
+-        path.swapItemsAt(k, s - (1 + k));
+-#else
+-        path.swap(k, s - (1 + k));
+-#endif
++        const QString temp = path.at(k);
++        path[k] = path.at(s - (1 + k));
++        path[s - (1 + k)] = temp;
+     }
+     return path.join("/");
+ }
+@@ -845,20 +839,12 @@ QtJson::JsonObject Player::grab(const QtJson::JsonObject & command) {
+         if (ctx.hasError()) {
+             return ctx.lastError;
+         }
+-#if QT_VERSION_MAJOR >= 6
+         pixmap = ctx.widget->grab();
+-#else
+-        pixmap = QPixmap::grabWidget(ctx.widget);
+-#endif
+     } else {
+         // grab the whole screen
+-#if QT_VERSION_MAJOR >= 6
+         if (QScreen* screen = QGuiApplication::primaryScreen()) {
+-            pixmap = screen->grabWindow();
++            pixmap = screen->grabWindow(0);
+         }
+-#else
+-        pixmap = QPixmap::grabWindow(QApplication::desktop()->winId());
+-#endif
+     }
+     QString format = command["format"].toString();
+     if (format.isEmpty()) {
+@@ -948,7 +934,9 @@ QtJson::JsonObject Player::headerview_click(
      if (ctx.hasError()) {
          return ctx.lastError;
      }

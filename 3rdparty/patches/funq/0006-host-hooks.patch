@@ -1,0 +1,150 @@
+diff --git a/server/libFunq/dragndropresponse.cpp b/server/libFunq/dragndropresponse.cpp
+index 1767470..8f6c34c 100644
+--- a/server/libFunq/dragndropresponse.cpp
++++ b/server/libFunq/dragndropresponse.cpp
+@@ -34,6 +34,7 @@ knowledge of the CeCILL v2.1 license and that you accept its terms.
+ 
+ #include "dragndropresponse.h"
+ 
++#include "funq.h"
+ #include "player.h"
+ 
+ #include <QApplication>
+@@ -119,6 +120,7 @@ void DragNDropResponse::execute(int call) {
+             m_srcPosGlobal = m_src->mapToGlobal(m_srcPos);
+             m_destPosGlobal = m_dest->mapToGlobal(m_destPos);
+ 
++            Funq::notifyClickFeedback(m_src, m_srcPosGlobal);
+             qApp->postEvent(m_src,
+                             new QMouseEvent(QEvent::MouseButtonPress, m_srcPos,
+                                             m_srcPosGlobal, Qt::LeftButton,
+diff --git a/server/libFunq/funq.cpp b/server/libFunq/funq.cpp
+index 350e4a8..23112b7 100644
+--- a/server/libFunq/funq.cpp
++++ b/server/libFunq/funq.cpp
+@@ -43,6 +43,8 @@ knowledge of the CeCILL v2.1 license and that you accept its terms.
+ #include "pick.h"
+ #include "player.h"
+ 
++#include <utility>
++
+ #include <QCoreApplication>
+ #include <QEvent>
+ #include <QTcpServer>
+@@ -57,6 +59,18 @@ extern Q_GUI_EXPORT bool qt_use_native_dialogs;
+ 
+ /*static*/
+ Funq * Funq::_instance = 0;
++/*static*/
++Funq::ClickFeedbackHook Funq::_clickFeedbackHook;
++
++void Funq::setClickFeedbackHook(ClickFeedbackHook hook) {
++    _clickFeedbackHook = std::move(hook);
++}
++
++void Funq::notifyClickFeedback(QObject * target, const QPoint & global_pos) {
++    if (_clickFeedbackHook && target != nullptr) {
++        _clickFeedbackHook(target, global_pos);
++    }
++}
+ 
+ Funq::Funq(Funq::MODE mode, const QHostAddress & host, int port)
+     : QObject(),
+@@ -64,6 +78,7 @@ Funq::Funq(Funq::MODE mode, const QHostAddress & host, int port)
+       m_port(port),
+       m_host(host),
+       m_server(0),
++      m_clients(0),
+       m_pick(0) {
+     Q_ASSERT(!_instance);
+     _instance = this;
+@@ -99,11 +114,20 @@ void Funq::funqInit() {
+ }
+ 
+ void Funq::onNewConnection() {
++    ++m_clients;
++    emit clientsChanged(m_clients);
+     QTcpSocket * socket = m_server->nextPendingConnection();
+     Player * player = new Player(socket, this);
+ 
+     connect(socket, SIGNAL(disconnected()), socket, SLOT(deleteLater()));
+     connect(socket, SIGNAL(destroyed()), player, SLOT(deleteLater()));
++    // 客户端断开时把计数减回去：应用据此把"正在被控制"的提示收回来
++    connect(socket, &QTcpSocket::disconnected, this, [this]() {
++        if (m_clients > 0) {
++            --m_clients;
++            emit clientsChanged(m_clients);
++        }
++    });
+ }
+ 
+ void Funq::active_hook_player(Funq::MODE mode) {
+diff --git a/server/libFunq/funq.h b/server/libFunq/funq.h
+index 7e22fc2..796cf62 100644
+--- a/server/libFunq/funq.h
++++ b/server/libFunq/funq.h
+@@ -37,6 +37,8 @@ knowledge of the CeCILL v2.1 license and that you accept its terms.
+ 
+ #include <QHostAddress>
+ #include <QObject>
++#include <QPoint>
++#include <functional>
+ 
+ class QTcpServer;
+ class Pick;
+@@ -45,6 +47,15 @@ class Funq : public QObject {
+     Q_OBJECT
+ public:
+     static void activate(bool check_activation = false);
++    // 被测应用要提示"正在被外部控制"时用得到，返回空表示服务端没起来
++    static Funq * instance() { return _instance; }
++
++    // 点击前反馈钩子：投递模拟鼠标事件之前调用，宿主可在这里先展示点击反馈
++    //（比如让涟漪首帧画出来再放行事件），target 是事件目标对象，global_pos 是屏幕坐标
++    using ClickFeedbackHook = std::function<void(QObject *, const QPoint &)>;
++    static void setClickFeedbackHook(ClickFeedbackHook hook);
++    static void notifyClickFeedback(QObject * target,
++                                    const QPoint & global_pos);
+ 
+     enum MODE { PLAYER, PICK };
+ 
+@@ -53,6 +64,8 @@ protected:
+     bool eventFilter(QObject * receiver, QEvent * event);
+ 
+ signals:
++    // 外部客户端数量变化；被测应用拿它挂"正在被控制"的提示条
++    void clientsChanged(int count);
+ 
+ private slots:
+     void onNewConnection();
+@@ -65,7 +78,9 @@ private:
+     static void active_hook_player(MODE mode);
+ 
+     static Funq * _instance;
++    static ClickFeedbackHook _clickFeedbackHook;
+ 
++    int m_clients;
+     MODE m_mode;
+     int m_port;
+     QHostAddress m_host;
+diff --git a/server/libFunq/player.cpp b/server/libFunq/player.cpp
+index 0fbd24a..a671768 100644
+--- a/server/libFunq/player.cpp
++++ b/server/libFunq/player.cpp
+@@ -35,6 +35,7 @@ knowledge of the CeCILL v2.1 license and that you accept its terms.
+ #include "player.h"
+ 
+ #include "dragndropresponse.h"
++#include "funq.h"
+ #include "objectpath.h"
+ #include "shortcutresponse.h"
+ 
+@@ -69,6 +70,8 @@ using namespace ObjectPath;
+ template <class T>
+ void mouse_click(T * w, const QPoint & pos, Qt::MouseButton button) {
+     QPoint global_pos = w->mapToGlobal(pos);
++    // 先给宿主一次展示点击反馈的机会，再投递模拟事件
++    Funq::notifyClickFeedback(w, global_pos);
+     qApp->postEvent(w,
+                     new QMouseEvent(QEvent::MouseButtonPress, pos, global_pos,
+                                     button, Qt::NoButton, Qt::NoModifier));

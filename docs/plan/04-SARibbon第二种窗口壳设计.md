@@ -46,6 +46,7 @@
   QWindowKit in-tree target、去掉 install EXPORT），再补导出、自定义主题、
   静态构建资源/翻译三个补丁（共 0001–0008）；另已纳入关闭键 hover 白叉
   （0009）、Win11 snap layout 默认开启（0010）与暴露 QWK 代理供材质复用（0011）。
+  2026-12-24 已按功能合并为 `0001`–`0003`，见 `docs/guide/ribbon-shell.md`。
 - **应用落点**：新建独立示例 `app/ribbon_gallery`，不改 `app/qsdk_gallery` 的
   默认壳与既有行为。
 - **翻译**：引入上游 `SARibbon_zh_CN.ts`，在构建期编译为 `.qm` 并嵌入资源，
@@ -223,17 +224,17 @@ SARibbon 补丁必须提供可维护的自定义主题路径，使库能够：
 ## 9.1 实施记录（2026-12-23）
 
 - 依赖与补丁：`3rdparty/SARibbon-2.5.7.zip`；`3rdparty/patches/SARibbon/`
-  0001–0011（含静态导出、自定义主题路径、静态构建资源/翻译跳过、关闭键 hover
-  白叉、snap layout 默认开启与 QWK 代理暴露），解压与打补丁流程已登记；MSVC
+  `0001`–`0003`（构建/静态集成、自定义主题与窗口代理、关闭键 hover 外观三组），
+  解压与打补丁流程已登记；MSVC
   `/WHOLEARCHIVE` 保证 SARibbon 公共符号全部导出。
 - 库：`src/shell/ribbon_mainwindow_base.*`、`src/resources/styles/ribbon.qss`、
   `src/resources/translations/SARibbon_zh_CN.ts`；顶层 CMake 在 QWindowKit 之后
   添加 SARibbon，并公开传递 include 与宏，应用只需链接 `qt_self_dev_kit`。
 - 主题：`RibbonMainWindowBase::ApplyRibbonAppearance()` 先套应用级样式表，
   再从 `ThemePalette` 组装 `SARibbonCustomTheme`（展开后的 `ribbon.qss`、分类颜色、
-  标签基线色、明暗标志）并单次调用 `setRibbonCustomTheme()`（补丁 0012）；
+  标签基线色、明暗标志）并单次调用 `setRibbonCustomTheme()`（补丁 0002）；
   由 SARibbon 统一处理窗口/系统按钮条样式、代码绘制颜色与关闭键图标。
-  `@icon-titlebar-*` 令牌按深浅色选择窗口按钮图标。窗口材质复用补丁 0011 暴露的
+  `@icon-titlebar-*` 令牌按深浅色选择窗口按钮图标。窗口材质复用补丁 0002 暴露的
   QWK 代理，支持 off/mica/acrylic 与 `dwm-blur` 回退，`backdrop=true` 时切玻璃令牌。
 - 示例与测试：新增 `app/ribbon_gallery/`（含从 `qsdk_gallery` 复制裁剪的设置页、
   复用 `widgets/banner.*` 与 `ShowToast`、接入 funq）；新增 `ribbon_shell_test`

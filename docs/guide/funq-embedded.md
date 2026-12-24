@@ -19,7 +19,7 @@ funq 的服务端直接编进 `qsdk_gallery.exe`，测试通过 TCP 连上后用
 | `3rdparty/funq-master.tar.gz` | funq 源码（client 是纯 Python，server 是 C++） |
 | `3rdparty/python-3.8.8-embed-amd64.zip` | 随仓库带的 64 位 embed Python，跑客户端用，免装系统 Python |
 | `3rdparty/python-3.8.8-embed-win32.zip` | 同上，32 位。32 位 Windows 只能跑 32 位程序，所以两种都带 |
-| `3rdparty/patches/funq/*.patch` | 14 个补丁：作为子工程构建、锁 Qt5、MSVC 告警、去 nose/QtQuick、修拖拽、连接计数、点击反馈钩子等 |
+| `3rdparty/patches/funq/*.patch` | 6 个补丁（按功能合并）：CMake/Qt5 集成、Qt5/MSVC 兼容、Python 脚本、拾取日志、拖拽修复、宿主钩子 |
 | `3rdparty/googletest-1.17.0.tar.gz` | 单元测试库 |
 
 接法：
@@ -163,7 +163,7 @@ client.widget(alias="tetris_start_button").click()
    `funq_app.py` 会先检查端口再启动。
 4. **funq 自带的拖拽模拟不会设置 `buttons()`。** `QTabBar` 的拖动重排靠
    `event->buttons()` 判断左键是否按住，默认永远不触发。本仓的
-   `patches/funq/0010-drag-mouse-buttons.patch` 把按下/移动事件的 buttons
+   `patches/funq/0005-drag-fixes.patch` 把按下/移动事件的 buttons
    补成 `LeftButton` 后，探针才能用 `drag_n_drop` 覆盖标签重排。改标签移动
    逻辑时记得连带跑这条用例（探针末尾会拖第一个标签到末位并检查页面跟随）。
 5. **拖拽的中间移动事件按窗口堆叠找控件，窗口被挡就全丢。** funq 用
@@ -171,7 +171,7 @@ client.widget(alias="tetris_start_button").click()
    （比如测试机前台开着别的窗口），返回的是别的程序的控件，`QTabBar` 收不到
    移动事件，顺序永远不变，而切页、点按钮这些直接投递给控件的操作都正常。
    症状很迷惑：同一条用例时过时不过。
-   对策：`patches/funq/0011-drag-widget-at.patch` 让同一窗口内的拖动改走
+   对策：`patches/funq/0005-drag-fixes.patch` 让同一窗口内的拖动改走
    `源控件所在窗口->childAt()`，不再依赖窗口堆叠；跨窗口拖动仍走 `widgetAt`。
    验证方法：`start notepad` 让记事本盖住被测窗口，再手动跑 `probe_smoke.py`，
    打补丁前卡在「拖动标签没有改变顺序」，打补丁后输出 `SMOKE OK`。
@@ -265,7 +265,7 @@ $env:QSDK_FUNQ_PORT="9001"; python tests\ui\probe_demo.py --port 9001 --delay-ac
 时用 `RemoveBanner` 摘掉。
 
 funq 自己不发连接事件，这个信号是补出来的：
-`3rdparty/patches/funq/0012-client-connection-signal.patch` 给 `Funq` 加了
+`3rdparty/patches/funq/0006-host-hooks.patch` 给 `Funq` 加了
 `instance()` 和 `clientsChanged(int count)`——连上和断开都发，带着当前客户端数。
 `funq_embed::Server` 把它转成 `ClientCountChanged` / `ServerStarted` 信号，界面
 用 `connect` 订阅。

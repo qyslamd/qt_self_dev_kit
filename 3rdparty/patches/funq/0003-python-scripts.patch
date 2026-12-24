@@ -1,3 +1,19 @@
+diff --git a/client/funq/aliases.py b/client/funq/aliases.py
+index 5494598..65f70fb 100644
+--- a/client/funq/aliases.py
++++ b/client/funq/aliases.py
+@@ -87,7 +87,10 @@ class HooqAliases(dict):
+         self = cls()
+         if gkit_file:
+             set_gkit_aliases(self, gkit_file, gkit)
+-        with open(path) as f:
++        # 别名文件由使用者编写，可能含非 ASCII 字符。不指定编码时 Python
++        # 在 Windows 上按本地代码页解码（中文系统为 GBK），UTF-8 的别名
++        # 文件会直接 UnicodeDecodeError
++        with open(path, encoding='utf-8') as f:
+             num_line = 0
+             for line in f:
+                 line = line.strip()
 diff --git a/client/funq/noseplugin.py b/client/funq/noseplugin.py
 deleted file mode 100644
 index e3690bd..0000000
@@ -331,3 +347,33 @@ index 24c1399..7ad0618 100644
 -        'nose.plugins.0.10': ['funq = funq.noseplugin:FunqPlugin']
 -    },
  )
+diff --git a/server/funq_server/runner.py b/server/funq_server/runner.py
+index 3dcb955..f5c4e3a 100644
+--- a/server/funq_server/runner.py
++++ b/server/funq_server/runner.py
+@@ -76,6 +76,12 @@ class Runner(object):
+         parser.add_argument('--port', type=int,
+                             help="Specify funq port.")
+         parser.add_argument('command', nargs=argparse.REMAINDER)
++        parser.add_argument(
++            '--library', type=str,
++            help="Path of the funq injector library. Defaults to the one "
++                 "staged next to funq_server, which is whichever build "
++                 "configuration was built last - pass this explicitly "
++                 "when the tested program does not come from that same build.")
+         return parser.parse_args(argv)
+ 
+     def _find_library(self):
+@@ -108,7 +114,11 @@ class Runner(object):
+         if opts.host is not None:
+             env['FUNQ_HOST'] = str(opts.host)
+ 
+-        library_path = self._find_library()
++        # --library 优先：库必须与被测程序同一构建配置（Debug 的 Qt 二进制与
++        # Release 互不兼容，混用会让 LoadLibrary 失败或把进程拖住），而暂存
++        # 位置只能放下"最后一次构建"的那一份。构建系统的脚本与本仓的测试都
++        # 显式传这个参数（见 CMakeLists.txt 的 stage_funq_injector）
++        library_path = opts.library or self._find_library()
+         if not os.path.isfile(library_path):
+             raise RuntimeError("Unable to find funq library %r" % library_path)
+ 

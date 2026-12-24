@@ -1,0 +1,188 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 0fcee9d..17cd433 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -2,7 +2,7 @@
+ # Cmake的命令不区分大小写，例如message，set等命令；但Cmake的变量区分大小写
+ # 为统一风格，本项目的Cmake命令全部采用小写，变量全部采用大写加下划线组合。
+ 
+-cmake_minimum_required(VERSION 3.5)
++cmake_minimum_required(VERSION 3.15)
+ 
+ set(SARIBBON_VERSION_MAJOR 2)
+ set(SARIBBON_VERSION_MINOR 5)
+@@ -17,7 +17,7 @@ option(SARIBBON_BUILD_EXAMPLES "build the examples" ON)
+ # frameless能提供windows的窗口特效，如边缘吸附，且对高分屏多屏幕的支持更好,默认开启
+ option(SARIBBON_USE_FRAMELESS_LIB "Using the QWindowKit library as a frameless solution" OFF)
+ # frameless能提供windows的窗口特效，如边缘吸附，且对高分屏多屏幕的支持更好,默认开启
+-option(SARIBBON_ENABLE_SNAPLAYOUT "Whether to enable the Snap Layout effect in Windows 11, this option only takes effect when SARIBBON_USE_FRAMELESS_LIB=ON" OFF)
++option(SARIBBON_ENABLE_SNAPLAYOUT "Whether to enable the Snap Layout effect in Windows 11, this option only takes effect when SARIBBON_USE_FRAMELESS_LIB=ON" ON)
+ # 在当前目录安装，此操作会让库安装在当前目录下，新建类似bin_qt5.14.2_msvc_x64这样的文件夹，否则就安装到默认位置，windows的默认位置一般位于C:\Program Files
+ if(WIN32)
+     option(SARIBBON_INSTALL_IN_CURRENT_DIR "Whether to install in the current directory" ON)
+@@ -28,7 +28,20 @@ endif()
+ # load Qt library, minimum version required is 5.8
+ # cn:Qt库加载,最低版本要求为5.8
+ set(SARIBBON_MIN_QT_VERSION 5.8)
+-find_package(QT NAMES Qt6 Qt5 COMPONENTS Core REQUIRED)
++# 本仓只用 Qt5：上游这里是版本无关查找（包名 QT，认 QT_DIR），与本仓
++# local.cmake 只提供 Qt5_DIR 的写法对不上，机器上装了 Qt6 还会选中它。
++# 下面几句等价于那次查找的产物——SARibbon 后面按 QT_VERSION_MINOR
++# 判断能否使用 frameless，缺了会展开成 if(LESS 14) 直接报错
++string(REPLACE "." ";" _saribbon_qt5_parts "${Qt5_VERSION}")
++list(GET _saribbon_qt5_parts 0 QT_VERSION_MAJOR)
++list(GET _saribbon_qt5_parts 1 QT_VERSION_MINOR)
++list(LENGTH _saribbon_qt5_parts _saribbon_qt5_count)
++if(_saribbon_qt5_count GREATER 2)
++    list(GET _saribbon_qt5_parts 2 QT_VERSION_PATCH)
++else()
++    set(QT_VERSION_PATCH 0)
++endif()
++set(QT_VERSION "${Qt5_VERSION}")
+ find_package(Qt${QT_VERSION_MAJOR} ${SARIBBON_MIN_QT_VERSION} COMPONENTS
+     Core
+     Gui
+@@ -121,47 +134,15 @@ endif()
+ 
+ 
+ # QWindowKit的依赖
+-# QWindowKit的查找顺序：
+-# 1. 用户通过-DQWindowKit_DIR指定的路径
+-# 2. 项目本地安装目录 (bin_qtX.X.X_compiler_platform/lib/cmake/QWindowKit)
+-# 3. 系统默认安装路径
+-# 对于开发者，可以在配置时指定路径：
+-# cmake -DQWindowKit_DIR={path-to-qwindowkit/lib/cmake/QWindowKit}
++# 本仓把 QWindowKit 当子项目源码内嵌（add_subdirectory），不走 find_package：
++# 它的目标在配置期就已存在，直接检查即可。上游那套“依次找 QWindowKit_DIR /
++# 本地安装目录 / 系统路径”的查找在这里没有意义，且会误选中系统里另一份
+ if(_SARIBBON_USE_FRAMELESS_LIB)
+-    # 明确记录尝试查找的路径
+-    set(_qwk_search_paths)
+-
+-    # 如果用户已指定QWindowKit_DIR，优先使用
+-    if(QWindowKit_DIR)
+-        list(APPEND _qwk_search_paths ${QWindowKit_DIR})
+-        message(STATUS "Using user-specified QWindowKit_DIR: ${QWindowKit_DIR}")
+-    endif()
+-
+-    # 添加项目本地安装目录作为备选路径
+-    set(_local_qwk_dir ${SARIBBON_LOCAL_INSTALL_BIN_DIR}/lib/cmake/QWindowKit)
+-    if(EXISTS "${_local_qwk_dir}")
+-        list(APPEND _qwk_search_paths ${_local_qwk_dir})
+-        message(STATUS "Adding local install path for QWindowKit: ${_local_qwk_dir}")
+-    endif()
+-
+-    # 尝试查找QWindowKit包
+-    find_package(QWindowKit QUIET
+-        PATHS ${_qwk_search_paths}
+-        NO_DEFAULT_PATH  # 禁止在系统默认路径查找
+-    )
+-
+-    # 如果未找到，尝试系统路径作为最后手段
+-    if(NOT QWindowKit_FOUND)
+-        message(STATUS "QWindowKit not found in specified paths, trying system default...")
+-        find_package(QWindowKit QUIET)
+-    endif()
+-
+-    # 最终确认是否找到
+-    if(QWindowKit_FOUND)
+-        message(STATUS "QWindowKit found at: ${QWindowKit_DIR}")
++    if(TARGET QWindowKit::Widgets)
++        message(STATUS "QWindowKit found (built in-tree by add_subdirectory)")
+     else()
+         set(_SARIBBON_USE_FRAMELESS_LIB OFF)
+-        message(WARNING "QWindowKit not found - disabling frameless support. Searched paths:\n  ${_qwk_search_paths}")
++        message(WARNING "QWindowKit not found - disabling frameless support.")
+     endif()
+ endif()
+ 
+diff --git a/src/SARibbonBar/CMakeLists.txt b/src/SARibbonBar/CMakeLists.txt
+index 52c922a..14b1e0c 100644
+--- a/src/SARibbonBar/CMakeLists.txt
++++ b/src/SARibbonBar/CMakeLists.txt
+@@ -1,4 +1,4 @@
+-﻿cmake_minimum_required(VERSION 3.5)
++﻿cmake_minimum_required(VERSION 3.15)
+ project(SARibbonBar LANGUAGES CXX VERSION ${SARIBBON_VERSION})
+ set(SARIBBON_LIB_NAME SARibbonBar)
+ message(STATUS "SARIBBON_LIB_NAME=${SARIBBON_LIB_NAME}")
+@@ -150,7 +150,6 @@ message(STATUS "link ${SARIBBON_LIB_NAME} PUBLIC Qt${QT_VERSION_MAJOR}::Core Qt$
+ # Qt X11Extras was first introduced in 5.1 and got removed in 6.0
+ # But it was again brought back as a private feature of QtGui in 6.2
+ if(_SARIBBON_USE_FRAMELESS_LIB)
+-    find_package(QWindowKit REQUIRED)
+     target_link_libraries(${SARIBBON_LIB_NAME} PRIVATE QWindowKit::Widgets)
+     message(STATUS "link ${SARIBBON_LIB_NAME} PRIVATE QWindowKit::Widgets")
+ endif()
+@@ -171,12 +170,12 @@ set_target_properties(${SARIBBON_LIB_NAME} PROPERTIES
+ 
+ # 构建库定义的宏
+ if (SARIBBON_BUILD_STATIC_LIBS)
+-    target_compile_definitions(${SARIBBON_LIB_NAME} PRIVATE SA_RIBBON_BAR_NO_EXPORT)
+-    target_compile_definitions(${SARIBBON_LIB_NAME} INTERFACE SA_RIBBON_BAR_NO_EXPORT)
+-    target_compile_definitions(${SARIBBON_LIB_NAME} PRIVATE SA_COLOR_WIDGETS_NO_DLL)
+-    target_compile_definitions(${SARIBBON_LIB_NAME} INTERFACE SA_COLOR_WIDGETS_NO_DLL)
+-    message(STATUS "macros predefined:#define SA_RIBBON_BAR_NO_EXPORT")
+-        message(STATUS "macros predefined:#define SA_COLOR_WIDGETS_NO_DLL")
++    # 本仓把 SARibbon 静态链进 qt_self_dev_kit 共享库：源码按导出编译，
++    # 链接 DLL 时生成导出符号；消费者不定义任何宏，默认按 Q_DECL_IMPORT 导入。
++    target_compile_definitions(${SARIBBON_LIB_NAME} PRIVATE SA_RIBBON_BAR_MAKE_LIB)
++    target_compile_definitions(${SARIBBON_LIB_NAME} PRIVATE SA_COLOR_WIDGETS_MAKE_LIB)
++    message(STATUS "macros predefined:#define SA_RIBBON_BAR_MAKE_LIB")
++    message(STATUS "macros predefined:#define SA_COLOR_WIDGETS_MAKE_LIB")
+ else()
+     target_compile_definitions(${SARIBBON_LIB_NAME} PRIVATE SA_RIBBON_BAR_MAKE_LIB)
+     message(STATUS "macros predefined:#define SA_RIBBON_BAR_MAKE_LIB")
+@@ -191,6 +190,7 @@ if(_SARIBBON_USE_FRAMELESS_LIB)
+     #使用frameless必须设置SARIBBON_USE_3RDPARTY_FRAMELESSHELPER宏为1,此宏必须为PUBLIC
+     target_compile_definitions(${SARIBBON_LIB_NAME} PUBLIC SARIBBON_USE_3RDPARTY_FRAMELESSHELPER=1)
+     message(STATUS "macros predefined:#define SARIBBON_USE_3RDPARTY_FRAMELESSHELPER 1")
++    option(SARIBBON_ENABLE_SNAPLAYOUT "Win11 系统按钮排布浮窗（注册后 QWK 走 HTZOOM/HTCLOSE 原生路径）；本仓 Qt 5.15.2 x86 实测浮窗、hover 白叉与关窗路径均正常" ON)
+     if(SARIBBON_ENABLE_SNAPLAYOUT)
+         # 是否开启windows11的snap layout效果，目前这个在不同qt版本下有bug
+         target_compile_definitions(${SARIBBON_LIB_NAME} PUBLIC SARIBBON_ENABLE_SNAP_LAYOUT=1)
+@@ -218,8 +218,10 @@ endif()
+ ##################################
+ # 翻译
+ ##################################
++# 静态构建由宿主库自己维护翻译（源文件拷到 src/resources/translations，
++# 用 qt5_add_translation 生成 .qm），这里跳过以免 lupdate 回写解压目录里的 .ts
+ find_package(Qt${QT_VERSION_MAJOR}LinguistTools QUIET)
+-    if(Qt${QT_VERSION_MAJOR}LinguistTools_FOUND)
++    if(Qt${QT_VERSION_MAJOR}LinguistTools_FOUND AND NOT SARIBBON_BUILD_STATIC_LIBS)
+     # 2. 准备 ts 文件列表（可以写多个语言）
+     set(TS_FILES
+         i18n/SARibbon_zh_CN.ts
+@@ -292,19 +294,14 @@ configure_package_config_file(
+     PATH_VARS SARIBBON_LIB_INCLUDE_INSTALL_DIR
+ )
+ 
++# 不登记 EXPORT：本仓把 SARibbon 当子项目源码内嵌，不做 find_package 分发；
++# 且 QWindowKit 的目标不在本 export set 里，留着会在 install 阶段报错
+ install(TARGETS ${SARIBBON_LIB_NAME}
+-    EXPORT ${SARIBBON_LIB_NAME}Targets
+     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+     INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/${SARIBBON_LIB_NAME}
+ )
+-install(EXPORT ${SARIBBON_LIB_NAME}Targets
+-    FILE ${SARIBBON_LIB_NAME}Targets.cmake
+-    NAMESPACE ${SARIBBON_LIB_NAME}::
+-    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${SARIBBON_LIB_NAME}
+-)
+-
+ install(FILES
+     "${CMAKE_CURRENT_BINARY_DIR}/${SARIBBON_LIB_NAME}Config.cmake"
+     "${CMAKE_CURRENT_BINARY_DIR}/${SARIBBON_LIB_NAME}ConfigVersion.cmake"
+@@ -313,7 +310,9 @@ install(FILES
+ 
+ # 资源文件生成
+ 
+-if(WIN32)
++# 静态构建会整体链进 qt_self_dev_kit.dll，版本资源由宿主 DLL 统一管理；
++# 静态库若自带 .rc.res，/WHOLEARCHIVE 归档链接时会和宿主资源冲突 (LNK1241)
++if(WIN32 AND NOT SARIBBON_BUILD_STATIC_LIBS)
+ 	create_win32_resource_version(
+         TARGET ${SARIBBON_LIB_NAME}
+         FILENAME ${SARIBBON_LIB_NAME}
