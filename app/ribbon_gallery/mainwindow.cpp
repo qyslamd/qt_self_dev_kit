@@ -11,6 +11,7 @@
 #include "widgets/banner.h"
 #include "widgets/md3_button.h"
 #include "widgets/md3_checkbox.h"
+#include "widgets/md3_combobox.h"
 #include "widgets/md3_line_edit.h"
 #include "widgets/toast.h"
 
@@ -292,8 +293,8 @@ QWidget* MainWindow::BuildDemoPage() {
     auto* edit = new Md3LineEdit(page_one);
     edit->setPlaceholderText(QStringLiteral("QLineEdit"));
     form->addWidget(edit);
-    auto* combo = new QComboBox(page_one);
-    combo->addItems({QStringLiteral("QComboBox 选项一"), QStringLiteral("选项二"), QStringLiteral("选项三")});
+    auto* combo = new Md3ComboBox(page_one);
+    combo->addItems({QStringLiteral("Md3ComboBox 选项一"), QStringLiteral("选项二"), QStringLiteral("选项三")});
     form->addWidget(combo);
     form->addWidget(new Md3CheckBox(QStringLiteral("QCheckBox"), page_one));
     auto* count_button = new Md3Button(QStringLiteral("点击计数 +1"), page_one);

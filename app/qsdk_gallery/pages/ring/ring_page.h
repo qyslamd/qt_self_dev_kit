@@ -12,7 +12,7 @@ class QLineEdit;
 class QSlider;
 class QTabWidget;
 class QTimer;
-class QToolButton;
+class Md3Button;
 class Md3Switch;
 
 // 环形导航页：用 QTabWidget 并排展示五种环形控件：
@@ -61,7 +61,7 @@ private:
     Md3Switch* context_edit_switch_ = nullptr;
     Md3Switch* sub_ring_switch_ = nullptr;
 
-    QVector<QToolButton*> color_buttons_;
+    QVector<Md3Button*> color_buttons_;
 
     QTimer* progress_timer_ = nullptr;
     double progress_value_ = 0.0;

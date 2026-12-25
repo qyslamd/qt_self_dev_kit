@@ -6,6 +6,7 @@
 #include "pages/ring/radial_navigator_v1.h"
 #include "theme/icon_tint.h"
 #include "widgets/md3_button.h"
+#include "widgets/md3_combobox.h"
 #include "widgets/md3_line_edit.h"
 #include "widgets/md3_slider.h"
 #include "widgets/md3_switch.h"
@@ -25,7 +26,6 @@
 #include <QSlider>
 #include <QTabWidget>
 #include <QTimer>
-#include <QToolButton>
 #include <QVBoxLayout>
 #include <QVariant>
 #include <algorithm>
@@ -130,16 +130,17 @@ QWidget* SwitchRow(QWidget* parent, const QString& title, Md3Switch** toggle) {
 }
 
 // 颜色行：标题在左，色块按钮在右（图标是纯色方块，文字是 #AARRGGBB）
-QWidget* ColorField(QWidget* parent, const QString& title, QToolButton** button) {
+QWidget* ColorField(QWidget* parent, const QString& title, Md3Button** button) {
     auto* row = new QWidget(parent);
     auto* layout = new QHBoxLayout(row);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(8);
     layout->addWidget(MakeFieldLabel(title, row));
     layout->addStretch(1);
-    *button = new QToolButton(row);
-    (*button)->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-    (*button)->setCursor(Qt::PointingHandCursor);
+    *button = new Md3Button(row);
+    (*button)->SetVariant(Md3Button::Variant::Text);
+    (*button)->setFixedHeight(30);
+    (*button)->setIconSize(QSize(16, 16));
     layout->addWidget(*button);
     return row;
 }
@@ -822,7 +823,7 @@ QWidget* RingPage::BuildPanel(QWidget* parent) {
 
     // --- Items：切片数据 ---
     layout->addWidget(MakeSectionTitle(QStringLiteral("切片数据 Items"), panel));
-    preset_combo_ = new QComboBox(panel);
+    preset_combo_ = new Md3ComboBox(panel);
     preset_combo_->setObjectName(QStringLiteral("donut-preset-combo"));
     preset_combo_->addItem(QStringLiteral("6 项（含分组、含禁用）"));
     preset_combo_->addItem(QStringLiteral("3 项"));
@@ -862,12 +863,12 @@ QWidget* RingPage::BuildPanel(QWidget* parent) {
     layout->addWidget(MakeSectionTitle(QStringLiteral("配色（点击取色）"), panel));
     color_buttons_.reserve(kColorCount);
     for (int i = 0; i < kColorCount; ++i) {
-        QToolButton* button = nullptr;
+        Md3Button* button = nullptr;
         layout->addWidget(ColorField(panel, QString::fromUtf8(kColorProperties[i].title), &button));
         button->setMinimumWidth(126);
         color_buttons_.append(button);
         button->setObjectName(QStringLiteral("donut-color-%1").arg(i));
-        connect(button, &QToolButton::clicked, this, [this, i]() { PickColor(i); });
+        connect(button, &QAbstractButton::clicked, this, [this, i]() { PickColor(i); });
     }
 
     // --- 演示动作 ---

@@ -58,6 +58,16 @@ void Md3IconButton::SetVariant(Variant variant) {
     update();
 }
 
+void Md3IconButton::SetContentColor(const QColor& color) {
+    content_color_ = color;
+    update();
+}
+
+void Md3IconButton::SetStateLayerColor(const QColor& color) {
+    state_layer_color_ = color;
+    update();
+}
+
 QSize Md3IconButton::sizeHint() const {
     return QSize(kDefaultSize, kDefaultSize);
 }
@@ -123,6 +133,9 @@ void Md3IconButton::paintEvent(QPaintEvent* event) {
         outline = md3.outline;
         break;
     }
+    if (content_color_.isValid()) {
+        content = content_color_;
+    }
 
     if (container.alpha() > 0) {
         painter.setPen(Qt::NoPen);
@@ -138,6 +151,9 @@ void Md3IconButton::paintEvent(QPaintEvent* event) {
 
     if (isEnabled() && state_opacity_ > 0.001) {
         QColor layer = variant_ == Variant::Standard || variant_ == Variant::Outlined ? md3.on_surface : content;
+        if (state_layer_color_.isValid()) {
+            layer = state_layer_color_;
+        }
         layer.setAlphaF(state_opacity_);
         painter.setPen(Qt::NoPen);
         painter.setBrush(layer);

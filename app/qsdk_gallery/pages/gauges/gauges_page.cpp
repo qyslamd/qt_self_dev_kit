@@ -9,6 +9,7 @@
 #include "widgets/half_gauge.h"
 #include "widgets/hourglass_progress.h"
 #include "widgets/md3_button.h"
+#include "widgets/md3_combobox.h"
 #include "widgets/md3_line_edit.h"
 #include "widgets/md3_slider.h"
 #include "widgets/needle_gauge.h"
@@ -34,7 +35,6 @@
 #include <QSlider>
 #include <QStackedWidget>
 #include <QStyle>
-#include <QToolButton>
 #include <QVBoxLayout>
 #include <QVariant>
 #include <QVector>
@@ -75,7 +75,7 @@ QIcon SwatchIcon(const QColor& color) {
     return QIcon(pixmap);
 }
 
-void RefreshColorButton(QToolButton* button, const QColor& color) {
+void RefreshColorButton(Md3Button* button, const QColor& color) {
     button->setText(HexText(color));
     button->setIcon(SwatchIcon(color));
 }
@@ -181,7 +181,7 @@ QWidget* ComboField(QWidget* parent, const QString& title, const QStringList& it
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(4);
     layout->addWidget(MakeFieldLabel(title, field));
-    auto* combo = new QComboBox(field);
+    auto* combo = new Md3ComboBox(field);
     combo->setObjectName(object_name);
     combo->addItems(items);
     combo->setCurrentIndex(qBound(0, current_index, qMax(0, items.size() - 1)));
@@ -197,11 +197,12 @@ QWidget* ColorField(QWidget* parent, const QString& title, const QColor& color, 
     layout->setSpacing(8);
     layout->addWidget(MakeFieldLabel(title, row));
     layout->addStretch(1);
-    auto* button = new QToolButton(row);
+    auto* button = new Md3Button(row);
     button->setObjectName(object_name);
     button->setProperty("gaugeRole", QStringLiteral("color"));
-    button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-    button->setCursor(Qt::PointingHandCursor);
+    button->SetVariant(Md3Button::Variant::Text);
+    button->setFixedHeight(30);
+    button->setIconSize(QSize(16, 16));
     RefreshColorButton(button, color);
     layout->addWidget(button);
     return row;
@@ -255,7 +256,7 @@ struct ColorBinding {
 
 void RefreshColorButtons(QWidget* context, const QVector<ColorBinding>& bindings) {
     for (const ColorBinding& binding : bindings) {
-        auto* button = context->findChild<QToolButton*>(binding.button_name);
+        auto* button = context->findChild<Md3Button*>(binding.button_name);
         if (button != nullptr) {
             RefreshColorButton(button, binding.get());
         }
@@ -309,12 +310,12 @@ void WireCombo(QWidget* context, const QString& name, std::function<void(int)> s
 void WireColorButtons(QWidget* context, const QString& reset_name, const QVector<ColorBinding>& bindings,
                       std::function<void()> reset_action = {}) {
     for (const ColorBinding& binding : bindings) {
-        auto* button = context->findChild<QToolButton*>(binding.button_name);
+        auto* button = context->findChild<Md3Button*>(binding.button_name);
         if (button == nullptr) {
             continue;
         }
         RefreshColorButton(button, binding.get());
-        QObject::connect(button, &QToolButton::clicked, context, [context, button, binding]() {
+        QObject::connect(button, &QAbstractButton::clicked, context, [context, button, binding]() {
             const QColor picked =
                 QColorDialog::getColor(binding.get(), context, button->objectName(), QColorDialog::ShowAlphaChannel);
             if (!picked.isValid()) {

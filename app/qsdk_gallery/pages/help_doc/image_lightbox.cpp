@@ -1,5 +1,9 @@
 #include "pages/help_doc/image_lightbox.h"
 
+#include "theme/theme_style.h"
+#include "widgets/md3_button.h"
+#include "widgets/md3_icon_button.h"
+
 #include <QFrame>
 #include <QGraphicsPixmapItem>
 #include <QGraphicsScene>
@@ -11,7 +15,6 @@
 #include <QPainter>
 #include <QResizeEvent>
 #include <QShowEvent>
-#include <QToolButton>
 #include <QVBoxLayout>
 #include <QWheelEvent>
 #include <functional>
@@ -79,23 +82,30 @@ ImageLightbox::ImageLightbox(const QPixmap& pixmap, const QString& title, QWidge
     scale_label_ = new QLabel(bar);
     scale_label_->setObjectName(QStringLiteral("lightboxScale"));
 
-    auto* fit_button = new QToolButton(bar);
+    const theme_style::Md3Palette& md3 = theme_style::CurrentThemePalette().md3;
+    auto* fit_button = new Md3Button(QStringLiteral("适应窗口"), bar);
     fit_button->setObjectName(QStringLiteral("lightboxFitButton"));
-    fit_button->setText(QStringLiteral("适应窗口"));
+    fit_button->SetVariant(Md3Button::Variant::Text);
+    fit_button->SetContentColor(md3.media_on_surface);
+    fit_button->SetStateLayerColor(md3.media_on_surface);
+    fit_button->setFixedHeight(30);
     fit_button->setToolTip(QStringLiteral("适应窗口"));
-    fit_button->setCursor(Qt::PointingHandCursor);
 
-    auto* actual_button = new QToolButton(bar);
+    auto* actual_button = new Md3Button(QStringLiteral("1:1"), bar);
     actual_button->setObjectName(QStringLiteral("lightboxActualButton"));
-    actual_button->setText(QStringLiteral("1:1"));
+    actual_button->SetVariant(Md3Button::Variant::Text);
+    actual_button->SetContentColor(md3.media_on_surface);
+    actual_button->SetStateLayerColor(md3.media_on_surface);
+    actual_button->setFixedHeight(30);
     actual_button->setToolTip(QStringLiteral("原始大小"));
-    actual_button->setCursor(Qt::PointingHandCursor);
 
-    auto* close_button = new QToolButton(bar);
+    auto* close_button = new Md3IconButton(QIcon(QStringLiteral(":/resources/icons/svg/close.svg")), bar);
     close_button->setObjectName(QStringLiteral("lightboxCloseButton"));
-    close_button->setIcon(QIcon(QStringLiteral(":/resources/icons/svg/close.svg")));
+    close_button->SetContentColor(md3.media_on_surface);
+    close_button->SetStateLayerColor(md3.media_on_surface);
+    close_button->setIconSize(QSize(16, 16));
+    close_button->setFixedSize(30, 30);
     close_button->setToolTip(QStringLiteral("关闭"));
-    close_button->setCursor(Qt::PointingHandCursor);
 
     bar_layout->addWidget(title_label);
     bar_layout->addStretch();
@@ -120,9 +130,9 @@ ImageLightbox::ImageLightbox(const QPixmap& pixmap, const QString& title, QWidge
         }
     };
 
-    connect(fit_button, &QToolButton::clicked, this, &ImageLightbox::FitToWindow);
-    connect(actual_button, &QToolButton::clicked, this, &ImageLightbox::ActualSize);
-    connect(close_button, &QToolButton::clicked, this, &QDialog::reject);
+    connect(fit_button, &QAbstractButton::clicked, this, &ImageLightbox::FitToWindow);
+    connect(actual_button, &QAbstractButton::clicked, this, &ImageLightbox::ActualSize);
+    connect(close_button, &QAbstractButton::clicked, this, &QDialog::reject);
 
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);

@@ -1,8 +1,7 @@
 #include "widgets/picker_panel.h"
 
 #include "theme/design_tokens.h"
-#include "theme/svg_icon.h"
-#include "theme/theme_style.h"
+#include "widgets/md3_icon_button.h"
 #include "widgets/picker_column.h"
 
 #include <QEvent>
@@ -11,7 +10,6 @@
 #include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QScreen>
-#include <QToolButton>
 #include <QVBoxLayout>
 
 PickerPanel::PickerPanel(QWidget* parent)
@@ -57,17 +55,16 @@ void PickerPanel::InitUi() {
     button_row->addStretch(1);
 
     const auto make_button = [this](const QString& object_name) {
-        auto* button = new QToolButton(frame_);
+        auto* button = new Md3IconButton(frame_);
         button->setObjectName(object_name);
-        button->setCursor(Qt::PointingHandCursor);
         button->setFixedSize(36, 30);
         button->setIconSize(QSize(16, 16));
-        button->setAutoRaise(true);
         return button;
     };
     confirm_button_ = make_button(QStringLiteral("picker-confirm-button"));
     reset_button_ = make_button(QStringLiteral("picker-reset-button"));
     cancel_button_ = make_button(QStringLiteral("picker-cancel-button"));
+    confirm_button_->SetVariant(Md3IconButton::Variant::Filled);
     confirm_button_->setToolTip(QStringLiteral("确定"));
     reset_button_->setToolTip(QStringLiteral("重置"));
     cancel_button_->setToolTip(QStringLiteral("取消"));
@@ -81,16 +78,15 @@ void PickerPanel::InitUi() {
 }
 
 void PickerPanel::InitSignals() {
-    connect(confirm_button_, &QToolButton::clicked, this, &PickerPanel::Confirm);
-    connect(reset_button_, &QToolButton::clicked, this, &PickerPanel::ResetSelection);
-    connect(cancel_button_, &QToolButton::clicked, this, &PickerPanel::Cancel);
+    connect(confirm_button_, &QAbstractButton::clicked, this, &PickerPanel::Confirm);
+    connect(reset_button_, &QAbstractButton::clicked, this, &PickerPanel::ResetSelection);
+    connect(cancel_button_, &QAbstractButton::clicked, this, &PickerPanel::Cancel);
 }
 
 void PickerPanel::RefreshButtonIcons() {
-    const QColor ink = theme_style::CurrentThemePalette().ink;
-    confirm_button_->setIcon(MakeSvgIcon(QStringLiteral(":/resources/icons/svg/check.svg"), ink));
-    reset_button_->setIcon(MakeSvgIcon(QStringLiteral(":/icons/picker_reset.svg"), ink));
-    cancel_button_->setIcon(MakeSvgIcon(QStringLiteral(":/window-bar/close.svg"), ink));
+    confirm_button_->setIcon(QIcon(QStringLiteral(":/resources/icons/svg/check.svg")));
+    reset_button_->setIcon(QIcon(QStringLiteral(":/icons/picker_reset.svg")));
+    cancel_button_->setIcon(QIcon(QStringLiteral(":/window-bar/close.svg")));
 }
 
 void PickerPanel::AddColumn(const QStringList& items, int width) {

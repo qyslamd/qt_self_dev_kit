@@ -12,7 +12,7 @@
 class QGridLayout;
 class QLabel;
 class QStackedWidget;
-class QToolButton;
+class Md3IconButton;
 class QVBoxLayout;
 
 // 日历面板：日 / 月 / 年三级视图，点标题逐级切换，上下箭头或滚轮翻页。
@@ -60,7 +60,7 @@ private:
     void BuildMonthPage();
     void BuildYearPage();
     QPushButton* MakeGridButton(QWidget* parent, const QString& object_name);
-    QToolButton* MakeNavButton(const QString& object_name, const QString& icon_path, const QString& tooltip);
+    Md3IconButton* MakeNavButton(const QString& object_name, const QString& icon_path, const QString& tooltip);
     void Refresh();
     void RefreshDayPage();
     void RefreshMonthPage();
@@ -87,9 +87,9 @@ private:
     QVBoxLayout* outer_layout_ = nullptr;
     QFrame* panel_ = nullptr;
     QPushButton* title_button_ = nullptr;
-    QToolButton* reset_button_ = nullptr;
-    QToolButton* up_button_ = nullptr;
-    QToolButton* down_button_ = nullptr;
+    Md3IconButton* reset_button_ = nullptr;
+    Md3IconButton* up_button_ = nullptr;
+    Md3IconButton* down_button_ = nullptr;
     QStackedWidget* stack_ = nullptr;
     QWidget* day_page_ = nullptr;
     QWidget* month_page_ = nullptr;

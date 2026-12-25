@@ -4,6 +4,7 @@
 #include "qt_self_dev_kit_export.h"
 
 #include <QAbstractButton>
+#include <QColor>
 #include <QIcon>
 
 class QEvent;
@@ -29,6 +30,10 @@ public:
     void SetVariant(Variant variant);
     Variant GetVariant() const { return variant_; }
 
+    // 不设置（或传无效颜色）时按变体取主题令牌
+    void SetContentColor(const QColor& color);
+    void SetStateLayerColor(const QColor& color);
+
     QSize sizeHint() const override;
     QSize minimumSizeHint() const override;
 
@@ -45,6 +50,8 @@ private:
     bool FocusVisible() const;
 
     Variant variant_ = Variant::Standard;
+    QColor content_color_;
+    QColor state_layer_color_;
     QVariantAnimation* state_animation_ = nullptr;
     qreal state_opacity_ = 0.0;
     qreal state_target_ = 0.0;

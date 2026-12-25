@@ -30,6 +30,8 @@
 #include "logging/log_store.h"
 #include "logging/logger.h"
 #include "theme/theme_style.h"
+#include "widgets/md3_button.h"
+#include "widgets/md3_combobox.h"
 #include "widgets/md3_line_edit.h"
 
 namespace {
@@ -395,7 +397,7 @@ void LogPanel::BuildUi() {
         toolbar->addWidget(button);
     }
 
-    module_combo_ = new QComboBox(this);
+    module_combo_ = new Md3ComboBox(this);
     module_combo_->setObjectName(QStringLiteral("log-module-filter"));
     module_combo_->setMinimumWidth(110);
     module_combo_->addItem(QStringLiteral("全部模块"), QString());
@@ -423,23 +425,31 @@ void LogPanel::BuildUi() {
     follow_btn_->setChecked(true);
     toolbar->addWidget(follow_btn_);
 
-    auto* copy_btn = MakeToolButton(QStringLiteral("复制"), QStringLiteral("log-copy-button"), this);
+    auto* copy_btn = new Md3Button(QStringLiteral("复制"), this);
+    copy_btn->setObjectName(QStringLiteral("log-copy-button"));
+    copy_btn->SetVariant(Md3Button::Variant::Text);
+    copy_btn->setFixedHeight(30);
     toolbar->addWidget(copy_btn);
-    connect(copy_btn, &QToolButton::clicked, this, &LogPanel::CopyVisible);
+    connect(copy_btn, &QAbstractButton::clicked, this, [this]() { CopyVisible(); });
 
-    auto* clear_btn = MakeToolButton(QStringLiteral("清空"), QStringLiteral("log-clear-button"), this);
+    auto* clear_btn = new Md3Button(QStringLiteral("清空"), this);
+    clear_btn->setObjectName(QStringLiteral("log-clear-button"));
+    clear_btn->SetVariant(Md3Button::Variant::Text);
+    clear_btn->setFixedHeight(30);
     toolbar->addWidget(clear_btn);
-    connect(clear_btn, &QToolButton::clicked, this, [this]() {
+    connect(clear_btn, &QAbstractButton::clicked, this, [this]() {
         if (model_ != nullptr) {
             model_->Clear();
             UpdateCount();
         }
     });
 
-    auto* open_dir_btn =
-        MakeToolButton(QStringLiteral("打开目录"), QStringLiteral("log-open-dir-button"), this);
+    auto* open_dir_btn = new Md3Button(QStringLiteral("打开目录"), this);
+    open_dir_btn->setObjectName(QStringLiteral("log-open-dir-button"));
+    open_dir_btn->SetVariant(Md3Button::Variant::Text);
+    open_dir_btn->setFixedHeight(30);
     toolbar->addWidget(open_dir_btn);
-    connect(open_dir_btn, &QToolButton::clicked, this, []() {
+    connect(open_dir_btn, &QAbstractButton::clicked, this, []() {
         const QString dir = Logger::LogDirectory();
         if (!dir.isEmpty()) {
             QDesktopServices::openUrl(QUrl::fromLocalFile(dir));

@@ -2,6 +2,7 @@
 
 #include "pages/grid/tile_card.h"
 #include "pages/grid/tile_grid_widget.h"
+#include "widgets/md3_combobox.h"
 #include "widgets/md3_switch.h"
 
 #include <QComboBox>
@@ -160,7 +161,7 @@ TileGridPage::TileGridPage(QWidget* parent) : QWidget(parent) {
     style_layout->setSpacing(8);
     style_layout->addWidget(MakeFieldLabel(QStringLiteral("落点样式 DropStyle"), style_row));
     style_layout->addStretch(1);
-    auto* style_combo = new QComboBox(style_row);
+    auto* style_combo = new Md3ComboBox(style_row);
     style_combo->setObjectName(QStringLiteral("tile-grid-drop-style"));
     style_combo->addItem(QStringLiteral("填充色块"), static_cast<int>(TileGridWidget::DropStyle::Fill));
     style_combo->addItem(QStringLiteral("虚线描边"), static_cast<int>(TileGridWidget::DropStyle::Outline));

@@ -11,6 +11,7 @@
 #include "theme/cursor_theme_defs.h"
 #include "theme/theme_style.h"
 #include "widgets/md3_badge.h"
+#include "widgets/md3_button.h"
 #include "widgets/md3_checkbox.h"
 #include "widgets/md3_color_dialog.h"
 #include "widgets/md3_combobox.h"
@@ -645,10 +646,10 @@ QWidget* SettingsPage::BuildLogCard() {
     dir_label->setObjectName(QStringLiteral("settings-log-dir"));
     dir_label->setTextInteractionFlags(Qt::TextSelectableByMouse);
     dir_row->addWidget(dir_label);
-    auto* open_dir = new QToolButton(basic_card);
+    auto* open_dir = new Md3Button(QStringLiteral("打开日志目录"), basic_card);
     open_dir->setObjectName(QStringLiteral("settings-log-open-dir"));
-    open_dir->setText(QStringLiteral("打开日志目录"));
-    open_dir->setCursor(Qt::PointingHandCursor);
+    open_dir->SetVariant(Md3Button::Variant::Outlined);
+    open_dir->setFixedHeight(32);
     dir_row->addWidget(open_dir);
     basic_layout->addLayout(dir_row);
     basic_layout->addWidget(MakeNote(QStringLiteral("目录可通过配置项 log/dir 或 --set log/dir=... 修改，重启生效。"), basic_card));
@@ -656,10 +657,10 @@ QWidget* SettingsPage::BuildLogCard() {
     auto* panel_row = new QHBoxLayout();
     panel_row->addWidget(MakeRowLabel(QStringLiteral("界面日志面板"), basic_card));
     panel_row->addStretch(1);
-    auto* open_panel = new QToolButton(basic_card);
+    auto* open_panel = new Md3Button(QStringLiteral("打开日志面板"), basic_card);
     open_panel->setObjectName(QStringLiteral("settings-log-open-panel"));
-    open_panel->setText(QStringLiteral("打开日志面板"));
-    open_panel->setCursor(Qt::PointingHandCursor);
+    open_panel->SetVariant(Md3Button::Variant::Outlined);
+    open_panel->setFixedHeight(32);
     panel_row->addWidget(open_panel);
     basic_layout->addLayout(panel_row);
 
@@ -676,12 +677,12 @@ QWidget* SettingsPage::BuildLogCard() {
     sample_row->addWidget(MakeRowLabel(QStringLiteral("等级示例日志"), basic_card));
     sample_row->addStretch(1);
     for (const LogSampleDef& def : kLogSampleDefs) {
-        auto* button = new QToolButton(basic_card);
+        auto* button = new Md3Button(QString::fromLatin1(def.label), basic_card);
         button->setObjectName(QString::fromLatin1(def.object_name));
-        button->setText(QString::fromLatin1(def.label));
+        button->SetVariant(Md3Button::Variant::Text);
+        button->setFixedHeight(32);
         button->setToolTip(QStringLiteral("输出一条 %1 级别示例日志到日志面板；受当前日志级别过滤")
                                .arg(QString::fromLatin1(def.label)));
-        button->setCursor(Qt::PointingHandCursor);
         sample_row->addWidget(button);
     }
     basic_layout->addLayout(sample_row);
@@ -723,10 +724,10 @@ QWidget* SettingsPage::BuildLogCard() {
     }
     auto* reset_row = new QHBoxLayout();
     reset_row->addStretch(1);
-    auto* reset = new QToolButton(format_card);
+    auto* reset = new Md3Button(QStringLiteral("恢复默认"), format_card);
     reset->setObjectName(QStringLiteral("settings-log-format-reset"));
-    reset->setText(QStringLiteral("恢复默认"));
-    reset->setCursor(Qt::PointingHandCursor);
+    reset->SetVariant(Md3Button::Variant::Text);
+    reset->setFixedHeight(32);
     reset_row->addWidget(reset);
     format_layout->addLayout(reset_row);
     root_layout->addWidget(format_card);

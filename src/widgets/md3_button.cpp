@@ -17,6 +17,8 @@ constexpr int kHeight = 40;
 constexpr int kPaddingH = 24;
 constexpr int kPaddingHText = 12;
 constexpr int kRippleDurationMs = 400;
+constexpr int kIconSize = 18;
+constexpr int kIconTextGap = 8;
 constexpr qreal kStateHover = 0.08;
 constexpr qreal kStateFocus = 0.10;
 constexpr qreal kStatePressed = 0.10;
@@ -242,7 +244,7 @@ void Md3Button::paintEvent(QPaintEvent* event) {
         painter.drawRoundedRect(rect, radius, radius);
     }
 
-    // ⑥ 文字
+    // ⑥ 图标与文字：可选前置图标（如色块） + 文字，作为一组居中
     QFont font = this->font();
     font.setPixelSize(14);
     font.setWeight(QFont::Medium);
@@ -250,8 +252,22 @@ void Md3Button::paintEvent(QPaintEvent* event) {
     painter.setPen(colors.content);
     const int padding = (variant_ == Variant::Text) ? kPaddingHText : kPaddingH;
     const QFontMetrics metrics(font);
-    const QString elided = metrics.elidedText(text(), Qt::ElideRight, qMax(0, width() - padding * 2));
-    painter.drawText(rect, Qt::AlignCenter, elided);
+    const QPixmap icon_pixmap = icon().isNull() ? QPixmap() : icon().pixmap(kIconSize, kIconSize);
+    const int icon_width = icon_pixmap.isNull() ? 0 : kIconSize;
+    const int gap = (!icon_pixmap.isNull() && !text().isEmpty()) ? kIconTextGap : 0;
+    const int text_available = qMax(0, width() - padding * 2 - icon_width - gap);
+    const QString elided = metrics.elidedText(text(), Qt::ElideRight, text_available);
+    const int text_width = metrics.horizontalAdvance(elided);
+    const int content_width = icon_width + gap + text_width;
+    const qreal content_left = (width() - content_width) / 2.0;
+    if (!icon_pixmap.isNull()) {
+        const qreal icon_y = (height() - kIconSize) / 2.0;
+        painter.drawPixmap(QPointF(content_left, icon_y), icon_pixmap);
+    }
+    if (!elided.isEmpty()) {
+        const QRectF text_rect(content_left + icon_width + gap, 0.0, text_width + 1.0, height());
+        painter.drawText(text_rect, Qt::AlignLeft | Qt::AlignVCenter, elided);
+    }
 
     // ⑦ 键盘焦点环：鼠标点击得到焦点时不显示
     if (FocusVisible()) {
@@ -326,7 +342,8 @@ QSize Md3Button::sizeHint() const {
     font.setWeight(QFont::Medium);
     const QFontMetrics metrics(font);
     const int padding = (variant_ == Variant::Text) ? kPaddingHText : kPaddingH;
-    const int width = metrics.horizontalAdvance(text()) + padding * 2;
+    const int icon_extra = icon().isNull() ? 0 : (kIconSize + (text().isEmpty() ? 0 : kIconTextGap));
+    const int width = metrics.horizontalAdvance(text()) + padding * 2 + icon_extra;
     return QSize(qMax(width, 64), kHeight);
 }
 

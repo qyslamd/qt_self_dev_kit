@@ -3,6 +3,7 @@
 #include "theme/design_tokens.h"
 #include "theme/svg_icon.h"
 #include "theme/theme_style.h"
+#include "widgets/md3_icon_button.h"
 
 #include <QEvent>
 #include <QGraphicsDropShadowEffect>
@@ -14,7 +15,6 @@
 #include <QScreen>
 #include <QStackedWidget>
 #include <QStyle>
-#include <QToolButton>
 #include <QVBoxLayout>
 #include <QWheelEvent>
 #include <QtMath>
@@ -123,29 +123,25 @@ void CalendarView::InitSignals() {
             SwitchToYearView();
         }
     });
-    connect(reset_button_, &QToolButton::clicked, this, [this]() {
+    connect(reset_button_, &QAbstractButton::clicked, this, [this]() {
         Reset();
         emit Resetted();
         if (popup_) {
             close();
         }
     });
-    connect(up_button_, &QToolButton::clicked, this, &CalendarView::ScrollUp);
-    connect(down_button_, &QToolButton::clicked, this, &CalendarView::ScrollDown);
+    connect(up_button_, &QAbstractButton::clicked, this, &CalendarView::ScrollUp);
+    connect(down_button_, &QAbstractButton::clicked, this, &CalendarView::ScrollDown);
 }
 
-QToolButton* CalendarView::MakeNavButton(const QString& object_name, const QString& icon_path, const QString& tooltip) {
-    auto* button = new QToolButton(panel_);
+Md3IconButton* CalendarView::MakeNavButton(const QString& object_name, const QString& icon_path,
+                                           const QString& tooltip) {
+    auto* button = new Md3IconButton(panel_);
     button->setObjectName(object_name);
-    button->setProperty("calendarNav", true);
-    button->setCursor(Qt::PointingHandCursor);
     button->setFixedSize(32, 32);
     button->setIconSize(QSize(14, 14));
-    button->setAutoRaise(true);
     button->setToolTip(tooltip);
-    button->setProperty("iconPath", icon_path);
-    const QColor ink = theme_style::CurrentThemePalette().ink;
-    button->setIcon(MakeSvgIcon(icon_path, ink));
+    button->setIcon(QIcon(icon_path));
     return button;
 }
 
@@ -398,16 +394,6 @@ void CalendarView::Refresh() {
     RefreshMonthPage();
     RefreshYearPage();
     UpdateTitle();
-    const QColor ink = theme_style::CurrentThemePalette().ink;
-    if (reset_button_ != nullptr) {
-        reset_button_->setIcon(MakeSvgIcon(reset_button_->property("iconPath").toString(), ink));
-    }
-    if (up_button_ != nullptr) {
-        up_button_->setIcon(MakeSvgIcon(up_button_->property("iconPath").toString(), ink));
-    }
-    if (down_button_ != nullptr) {
-        down_button_->setIcon(MakeSvgIcon(down_button_->property("iconPath").toString(), ink));
-    }
 }
 
 void CalendarView::RefreshDayPage() {

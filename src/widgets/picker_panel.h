@@ -9,7 +9,7 @@
 
 class QFrame;
 class QHBoxLayout;
-class QToolButton;
+class Md3IconButton;
 class PickerColumn;
 
 // 选择器弹层：若干滚轮列 + 分隔线 + 确定/重置/取消按钮。
@@ -52,9 +52,9 @@ private:
 
     QFrame* frame_ = nullptr;
     QHBoxLayout* columns_layout_ = nullptr;
-    QToolButton* confirm_button_ = nullptr;
-    QToolButton* reset_button_ = nullptr;
-    QToolButton* cancel_button_ = nullptr;
+    Md3IconButton* confirm_button_ = nullptr;
+    Md3IconButton* reset_button_ = nullptr;
+    Md3IconButton* cancel_button_ = nullptr;
     struct ColumnEntry {
         PickerColumn* column = nullptr;
         QWidget* separator = nullptr;

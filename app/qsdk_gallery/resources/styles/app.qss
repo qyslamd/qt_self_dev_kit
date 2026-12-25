@@ -1425,19 +1425,6 @@ QTreeWidget#docsOutline::item:selected {
     font-size: 12px;
 }
 
-#lightboxFitButton,
-#lightboxActualButton,
-#lightboxCloseButton {
-    color: @md-media-on-surface;
-    border-radius: 4px;
-}
-
-#lightboxFitButton:hover,
-#lightboxActualButton:hover,
-#lightboxCloseButton:hover {
-    background: @md-media-hover;
-}
-
 QGraphicsView#lightboxView {
     background: @md-media-background;
     border: none;
