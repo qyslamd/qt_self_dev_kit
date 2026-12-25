@@ -1,5 +1,7 @@
 #include "tab_scroll_frame.h"
 
+#include "theme/icon_tint.h"
+
 #include <QIcon>
 #include <QPainter>
 #include <QPixmap>
@@ -19,16 +21,7 @@ constexpr int kScrollStep = 240;
 QIcon MakeChevronIcon(const QString& path, const QColor& tint) {
     QIcon icon;
     icon.addFile(path, QSize(12, 12), QIcon::Normal);
-    QPixmap source = icon.pixmap(12, 12);
-    if (tint.isValid() && !source.isNull()) {
-        QPixmap tinted(source.size());
-        tinted.fill(Qt::transparent);
-        QPainter tint_painter(&tinted);
-        tint_painter.drawPixmap(0, 0, source);
-        tint_painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
-        tint_painter.fillRect(tinted.rect(), tint);
-        source = tinted;
-    }
+    const QPixmap source = TintPixmap(icon.pixmap(12, 12), tint);
     QIcon result;
     result.addPixmap(source, QIcon::Normal);
     QPixmap dimmed(source.size());

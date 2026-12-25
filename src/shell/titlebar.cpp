@@ -2,6 +2,7 @@
 
 #include "config/config_defs.h"
 #include "systembutton.h"
+#include "theme/icon_tint.h"
 #include "theme/theme_style.h"
 #include "widgets/md3_segmented_button.h"
 
@@ -11,7 +12,6 @@
 #include <QIcon>
 #include <QLabel>
 #include <QMouseEvent>
-#include <QPainter>
 #include <QPalette>
 #include <QSignalBlocker>
 #include <QSizePolicy>
@@ -62,20 +62,6 @@ QString LayoutPositionFromIndex(int index) {
 }
 
 // 白色线稿按给定颜色重染：标题栏底色是主色，图标要跟标题文字同色
-QPixmap TintedPixmap(const QString& path, const QColor& color, int size) {
-    const QPixmap source = QIcon(path).pixmap(size, size);
-    if (source.isNull()) {
-        return source;
-    }
-    QPixmap result(source.size());
-    result.fill(Qt::transparent);
-    QPainter painter(&result);
-    painter.drawPixmap(0, 0, source);
-    painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
-    painter.fillRect(result.rect(), color);
-    return result;
-}
-
 void ConfigureSystemButtonIcons(QToolButton* button_ptr, const QColor& color) {
     if (button_ptr == nullptr) {
         return;
@@ -97,13 +83,15 @@ void ConfigureSystemButtonIcons(QToolButton* button_ptr, const QColor& color) {
     } else if (object_name == QLatin1String("close-button")) {
         normal = QStringLiteral("close");
     }
+    const qreal dpr = button->devicePixelRatioF();
     button->setIconSize(QSize(icon_size, icon_size));
     if (!normal.isEmpty()) {
-        button->SetIconNormal(QIcon(TintedPixmap(QStringLiteral(":/window-bar/%1.svg").arg(normal), color, icon_size)));
+        button->SetIconNormal(QIcon(TintedIconPixmap(QIcon(QStringLiteral(":/window-bar/%1.svg").arg(normal)), color,
+                                                     QSize(icon_size, icon_size), dpr)));
     }
     if (!checked.isEmpty()) {
-        button->SetIconChecked(
-            QIcon(TintedPixmap(QStringLiteral(":/window-bar/%1.svg").arg(checked), color, icon_size)));
+        button->SetIconChecked(QIcon(TintedIconPixmap(QIcon(QStringLiteral(":/window-bar/%1.svg").arg(checked)), color,
+                                                      QSize(icon_size, icon_size), dpr)));
     }
 }
 

@@ -1,5 +1,6 @@
 #include "pages/ring/radial_navigator.h"
 
+#include "theme/icon_tint.h"
 #include "theme/theme_style.h"
 
 #include <QEvent>
@@ -23,20 +24,6 @@ qreal degToRad(qreal deg) {
 QColor WithAlpha(const QColor& color, int alpha) {
     QColor result = color;
     result.setAlpha(alpha);
-    return result;
-}
-
-// 沿用经典控件自带的 expand/collapse 图标，按强调色上的文字色染色
-QPixmap TintedPixmap(const QPixmap& source, const QColor& color) {
-    if (source.isNull()) {
-        return source;
-    }
-    QPixmap result(source.size());
-    result.fill(Qt::transparent);
-    QPainter painter(&result);
-    painter.drawPixmap(0, 0, source);
-    painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
-    painter.fillRect(result.rect(), color);
     return result;
 }
 
@@ -335,7 +322,7 @@ void RadialNavigator::drawSwitchButton(QPainter* painter) {
 
     const QPixmap source =
         menuOpen_ ? QPixmap(":/resources/icons/svg/collapse.svg") : QPixmap(":/resources/icons/svg/expand.svg");
-    const QPixmap icon = TintedPixmap(source, theme.accent.text);
+    const QPixmap icon = TintPixmap(source, theme.accent.text);
     QRectF rect = path.boundingRect();
     rect = rect.marginsRemoved(QMarginsF(rect.width() / 4, rect.height() / 4, rect.width() / 4, rect.height() / 4));
     painter->drawPixmap(rect, icon, icon.rect());

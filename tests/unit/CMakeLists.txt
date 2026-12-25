@@ -121,6 +121,19 @@ add_unit_test(NAME tab_palette_test
         "${LIB_SOURCE_DIR}"
     QT_MODULES Gui)
 
+# 图标染色公共入口：保留源图 alpha 与 DPR，QIcon 按逻辑尺寸乘 DPR 出图
+add_unit_test(NAME icon_tint_test
+    NO_GTEST_MAIN
+    SOURCES
+        icon_tint_test.cpp
+    LIBS
+        qt_self_dev_kit
+    INCLUDES
+        "${LIB_SOURCE_DIR}"
+    QT_MODULES
+        Widgets
+    ENV "QT_QPA_PLATFORM=offscreen")
+
 # 文档中心：文档清单、导航历史、阅读样式与大纲控件
 add_unit_test(NAME docs_catalog_test
     SOURCES

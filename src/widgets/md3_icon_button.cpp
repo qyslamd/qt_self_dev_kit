@@ -1,6 +1,7 @@
 #include "widgets/md3_icon_button.h"
 
 #include "theme/design_tokens.h"
+#include "theme/icon_tint.h"
 #include "theme/theme_style.h"
 
 #include <QEvent>
@@ -90,29 +91,6 @@ void Md3IconButton::UpdateStateLayer() {
     state_animation_->start();
 }
 
-QPixmap Md3IconButton::TintedPixmap(const QColor& color, int pixel_size) const {
-    const QIcon source = icon();
-    if (source.isNull() || pixel_size <= 0) {
-        return QPixmap();
-    }
-    const qreal dpr = devicePixelRatioF();
-    const int scaled = qMax(1, qRound(pixel_size * dpr));
-    const QPixmap pixmap = source.pixmap(QSize(scaled, scaled));
-    if (pixmap.isNull()) {
-        return QPixmap();
-    }
-    QPixmap tinted(pixmap.size());
-    tinted.fill(Qt::transparent);
-    QPainter painter(&tinted);
-    painter.setRenderHint(QPainter::Antialiasing, true);
-    painter.drawPixmap(0, 0, pixmap);
-    painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
-    painter.fillRect(tinted.rect(), color);
-    painter.end();
-    tinted.setDevicePixelRatio(dpr);
-    return tinted;
-}
-
 void Md3IconButton::paintEvent(QPaintEvent* event) {
     Q_UNUSED(event);
     QPainter painter(this);
@@ -168,7 +146,7 @@ void Md3IconButton::paintEvent(QPaintEvent* event) {
 
     const QSize icon_extent = iconSize().isValid() ? iconSize() : QSize(kDefaultIconSize, kDefaultIconSize);
     const int pixel_size = qMax(1, qMin(icon_extent.width(), icon_extent.height()));
-    const QPixmap pixmap = TintedPixmap(content, pixel_size);
+    const QPixmap pixmap = TintedIconPixmap(icon(), content, QSize(pixel_size, pixel_size), devicePixelRatioF());
     if (!pixmap.isNull()) {
         const qreal dpr = pixmap.devicePixelRatio();
         const QSizeF logical(pixmap.width() / dpr, pixmap.height() / dpr);

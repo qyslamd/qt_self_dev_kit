@@ -16,6 +16,8 @@ set(QT_SELF_DEV_KIT_SOURCES
     logging/log_panel.h
 
     theme/design_tokens.h
+    theme/icon_tint.cpp
+    theme/icon_tint.h
     theme/md3_palette.cpp
     theme/md3_palette.h
     theme/svg_icon.cpp

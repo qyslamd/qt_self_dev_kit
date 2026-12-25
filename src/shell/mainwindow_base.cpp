@@ -6,6 +6,7 @@
 #include "shell/tabbar_style.h"
 #include "shell/titlebar.h"
 #include "theme/design_tokens.h"
+#include "theme/icon_tint.h"
 #include "theme/theme_manager.h"
 #include "theme/theme_style.h"
 #include "widgets/tooltip_bubble.h"
@@ -20,7 +21,6 @@
 #include <QHBoxLayout>
 #include <QHoverEvent>
 #include <QIcon>
-#include <QImage>
 #include <QKeySequence>
 #include <QLabel>
 #include <QMessageBox>
@@ -133,21 +133,6 @@ void EmulateLeaveEvent(QWidget* widget) {
             QCoreApplication::postEvent(widget, new QHoverEvent(QEvent::HoverLeave, local_pos, old_pos, modifiers));
         }
     });
-}
-
-// 把白色描边图标染成指定颜色（选中/未选中用不同色）。
-// 在设备像素层面染色，染完还原缩放比，避免高 DPI 下图标被二次缩放挤到角落
-QPixmap TintPixmap(const QPixmap& source, const QColor& color) {
-    const qreal dpr = source.devicePixelRatio();
-    QImage image = source.toImage().convertToFormat(QImage::Format_ARGB32_Premultiplied);
-    image.setDevicePixelRatio(1.0);
-    QPainter painter(&image);
-    painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
-    painter.fillRect(image.rect(), color);
-    painter.end();
-    QPixmap result = QPixmap::fromImage(image);
-    result.setDevicePixelRatio(dpr);
-    return result;
 }
 
 // 标签上的小叉：QTabBar 自带的关闭按钮是原生外观，压在自绘标签上很突兀，

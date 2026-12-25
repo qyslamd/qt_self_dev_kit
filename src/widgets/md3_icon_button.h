@@ -8,7 +8,6 @@
 
 class QEvent;
 class QFocusEvent;
-class QPixmap;
 class QVariantAnimation;
 
 // Material Design 3 图标按钮：Standard / Filled / FilledTonal / Outlined 四种变体。
@@ -44,7 +43,6 @@ protected:
 private:
     void UpdateStateLayer();
     bool FocusVisible() const;
-    QPixmap TintedPixmap(const QColor& color, int pixel_size) const;
 
     Variant variant_ = Variant::Standard;
     QVariantAnimation* state_animation_ = nullptr;

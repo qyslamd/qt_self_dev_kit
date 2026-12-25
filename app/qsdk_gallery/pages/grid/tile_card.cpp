@@ -1,6 +1,7 @@
 #include "pages/grid/tile_card.h"
 
 #include "theme/design_tokens.h"
+#include "theme/icon_tint.h"
 #include "theme/theme_style.h"
 
 #include <QEvent>
@@ -14,20 +15,6 @@ namespace {
 QColor WithAlpha(const QColor& color, int alpha) {
     QColor result = color;
     result.setAlpha(alpha);
-    return result;
-}
-
-QPixmap TintedIcon(const QIcon& icon, const QColor& color, int size) {
-    const QPixmap source = icon.pixmap(size, size);
-    if (source.isNull()) {
-        return source;
-    }
-    QPixmap result(source.size());
-    result.fill(Qt::transparent);
-    QPainter painter(&result);
-    painter.drawPixmap(0, 0, source);
-    painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
-    painter.fillRect(result.rect(), color);
     return result;
 }
 
@@ -147,7 +134,8 @@ void TileCard::paintEvent(QPaintEvent* event) {
     if (compact) {
         const qreal icon_size = qBound(20.0, qMin(width(), height()) * 0.30, 36.0);
         const QRectF icon_rect((width() - icon_size) / 2.0, height() * 0.21, icon_size, icon_size);
-        const QPixmap pixmap = TintedIcon(icon_, foreground, qRound(icon_size));
+        const int icon_px = qRound(icon_size);
+        const QPixmap pixmap = TintedIconPixmap(icon_, foreground, QSize(icon_px, icon_px), devicePixelRatioF());
         if (!pixmap.isNull()) {
             painter.drawPixmap(icon_rect, pixmap, QRectF(pixmap.rect()));
         }
@@ -161,7 +149,8 @@ void TileCard::paintEvent(QPaintEvent* event) {
 
     const bool wide = width() >= qRound(height() * 1.5);
     const qreal icon_size = qBound(22.0, qMin(width(), height()) * 0.19, 36.0);
-    const QPixmap pixmap = TintedIcon(icon_, foreground, qRound(icon_size));
+    const int icon_px = qRound(icon_size);
+    const QPixmap pixmap = TintedIconPixmap(icon_, foreground, QSize(icon_px, icon_px), devicePixelRatioF());
 
     QFont title_font = font();
     title_font.setPixelSize(qBound(13, qRound(qMin(width(), height()) * 0.13), 18));

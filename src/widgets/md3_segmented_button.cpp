@@ -1,5 +1,6 @@
 #include "md3_segmented_button.h"
 
+#include "theme/icon_tint.h"
 #include "theme/theme_style.h"
 
 #include <QEvent>
@@ -18,28 +19,21 @@ namespace {
 constexpr int kAnimationMs = 220;
 
 // 线稿图标按前景色重染，选中与未选中保持与文字一致的对比度
-QPixmap TintedIconPixmap(const QString& path, const QColor& color, int size) {
+QPixmap CachedTintedIcon(const QString& path, const QColor& color, int size, qreal dpr) {
     if (path.isEmpty()) {
         return QPixmap();
     }
-    const QString key =
-        path + QLatin1Char('|') + color.name(QColor::HexArgb) + QLatin1Char('|') + QString::number(size);
+    const QString key = path + QLatin1Char('|') + color.name(QColor::HexArgb) + QLatin1Char('|') +
+                        QString::number(size) + QLatin1Char('|') + QString::number(qRound(dpr * 1000.0));
     static QHash<QString, QPixmap> cache;
     const auto hit = cache.constFind(key);
     if (hit != cache.constEnd()) {
         return hit.value();
     }
-    const QPixmap source = QIcon(path).pixmap(QSize(size, size));
-    if (source.isNull()) {
-        return QPixmap();
+    const QPixmap result = TintedIconPixmap(QIcon(path), color, QSize(size, size), dpr);
+    if (!result.isNull()) {
+        cache.insert(key, result);
     }
-    QPixmap result(source.size());
-    result.fill(Qt::transparent);
-    QPainter painter(&result);
-    painter.drawPixmap(0, 0, source);
-    painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
-    painter.fillRect(result.rect(), color);
-    cache.insert(key, result);
     return result;
 }
 
@@ -417,7 +411,7 @@ void Md3SegmentedButton::paintEvent(QPaintEvent* event) {
         const qreal left = segment.center().x() - content_width / 2.0;
         const QRectF icon_rect(left, segment.center().y() - metrics.icon_size / 2.0, metrics.icon_size,
                                metrics.icon_size);
-        const QPixmap pixmap = TintedIconPixmap(icon_path, foreground, metrics.icon_size);
+        const QPixmap pixmap = CachedTintedIcon(icon_path, foreground, metrics.icon_size, devicePixelRatioF());
         if (!pixmap.isNull()) {
             painter.drawPixmap(icon_rect.topLeft(), pixmap);
         }

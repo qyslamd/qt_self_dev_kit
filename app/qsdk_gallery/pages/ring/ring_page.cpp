@@ -4,6 +4,7 @@
 #include "pages/ring/multi_ring_menu.h"
 #include "pages/ring/radial_navigator.h"
 #include "pages/ring/radial_navigator_v1.h"
+#include "theme/icon_tint.h"
 #include "widgets/md3_button.h"
 #include "widgets/md3_line_edit.h"
 #include "widgets/md3_slider.h"
@@ -288,20 +289,6 @@ const DemoButton kDemoButtons[] = {
 
 constexpr int kDemoButtonCount = int(sizeof(kDemoButtons) / sizeof(kDemoButtons[0]));
 
-QPixmap TintedIcon(const QString& path, const QColor& color, int size) {
-    const QPixmap source = QIcon(path).pixmap(size, size);
-    if (source.isNull()) {
-        return source;
-    }
-    QPixmap result(source.size());
-    result.fill(Qt::transparent);
-    QPainter painter(&result);
-    painter.drawPixmap(0, 0, source);
-    painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
-    painter.fillRect(result.rect(), color);
-    return result;
-}
-
 QString DemoTitle(int index) {
     if (index < 0 || index >= kDemoButtonCount) {
         return QStringLiteral("越界");
@@ -529,7 +516,8 @@ QWidget* RingPage::BuildRadialV1Tab() {
     for (int i = 0; i < kDemoButtonCount; ++i) {
         const DemoButton& item = kDemoButtons[i];
         const QString title = QString::fromUtf8(item.title);
-        const QPixmap icon = TintedIcon(QString::fromLatin1(item.icon), icon_color, 28);
+        const QPixmap icon =
+            TintedIconPixmap(QIcon(QString::fromLatin1(item.icon)), icon_color, QSize(28, 28), devicePixelRatioF());
         navigator->addButton(
             icon, title,
             [status, i, title]() { status->setText(QStringLiteral("onClicked(%1)：%2").arg(i).arg(title)); },
@@ -685,7 +673,8 @@ QWidget* RingPage::BuildMultiRingTab() {
     for (int i = 0; i < kDemoButtonCount; ++i) {
         const DemoButton& item = kDemoButtons[i];
         const QString title = QString::fromUtf8(item.title);
-        const QPixmap icon = TintedIcon(QString::fromLatin1(item.icon), icon_color, 26);
+        const QPixmap icon =
+            TintedIconPixmap(QIcon(QString::fromLatin1(item.icon)), icon_color, QSize(26, 26), devicePixelRatioF());
         menu->AddButton(icon, title, QString::fromUtf8(item.tooltip), QVariant(title));
     }
 

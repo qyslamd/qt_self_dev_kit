@@ -10,3 +10,9 @@
 - [x] `ribbon_gallery` 接入日志：`Logger::InstallMessageHandler()`（`QApplication` 前）、`Logger::Init()`（配置就绪后）、退出 `Logger::Shutdown()` 与启动日志，和 `qsdk_gallery` 对齐
 - [x] 去掉重复的 `theme_style::EnsureStyleResources()`：两个 `main.cpp` 在设置窗口图标前调用一次，`ThemeManager::Install()` 内部又调用一次；把窗口图标设置挪到 `ThemeManager::Install()` 之后，main 不再显式调用
 - [x] 启动生命周期顺序目前靠 `main()` 局部声明顺序维持（`CursorThemeManager` 需在窗口之前声明、`Logger::Shutdown()` 在末尾手工调用），补注释固定顺序；改完跑 `build.bat x86 relwithdebinfo`、`x64 debug` 与完整单元测试/相关 funq 探针
+- [x] 函数`TintedPixmap`是不是被复制了多份？是不是应该归到`src\theme`下的某个文件中去？除此之外:`TintedIcon`是不是也在干同样的事儿？，我把他们列出来：
+  - `MakeChevronIcon`
+  - `TintedPixmap`
+  - `TintedIcon`
+  - `TintedIconPixmap`
+  但是肯定不止这些，你需要找出所有的在干这个事的函数，然后统一处理。

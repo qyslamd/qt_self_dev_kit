@@ -12,6 +12,7 @@ FluentQtWidgets 采用 GPLv3，本仓不直接复制其代码；这里只参考�
 | 控件 | 文件 | 说明 |
 | --- | --- | --- |
 | SVG 图标引擎 | `theme/svg_icon.*` | 用 QSvgRenderer 渲染资源，按 DPR 缓存、可染色，`MakeThemedSvgIcon` 按当前主题在亮/暗图间切换 |
+| 图标染色 | `theme/icon_tint.*` | `TintPixmap` / `TintedIconPixmap` 统一按 alpha 染色并保留源图 DPR，供控件与示例复用 |
 | 平滑滚动 | `widgets/smooth_scroll_delegate.*` | 挂在 QAbstractScrollArea 的 viewport 上，把整格滚轮拆成多帧小步长直接驱动原生滚动条；支持 5 种曲线，替换滚动条和改 QSS 都不需要 |
 | 进度条族 | `widgets/progress_bar.*` | `ProgressBar`、`IndeterminateProgressBar`、`ProgressRing`、`IndeterminateProgressRing`，数值补间与循环动画，隐藏时暂停不确定态 |
 | 滚轮列与弹层 | `widgets/picker_column.*`、`widgets/picker_panel.*` | `PickerColumn` 是固定行数的居中滚轮列（滚轮/方向键/点击）；`PickerPanel` 是带确定/重置/取消的 Qt::Popup 弹层 |
