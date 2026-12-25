@@ -15,7 +15,8 @@ set(PATCH_TARGETS
     "QWindowKit=qwindowkit-1.5.0"
     # funq：作为子工程构建、锁 Qt5、去 nose/QtQuick、修别名字符集等
     "funq=funq-master"
-    # qlitehtml：Qt5 兼容、打印、选择、查找标记等本仓行为补丁
+    # qlitehtml：按功能合并为 6 个补丁——Qt5 兼容、打印、布局与锚点、
+    # 资源与图片、选择与图片点击、搜索高亮与标记
     "qlitehtml=qlitehtml-180e3eb"
     # material-color-utilities：MSVC C++17 复合字面量、M_PI、optional 与窄化转换
     "material-color-utilities=material-color-utilities-e7dd2e6"

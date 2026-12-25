@@ -1,13 +1,5 @@
-qlitehtml: skip the full re-layout when only the viewport height changes.
-
-Adds layoutCount()/documentHeight()/setZoomFactorWithoutRender() and splits
-resizeEvent: when the layout width is unchanged and the document does not
-depend on the viewport height (percentage heights, percentage top/bottom,
-CSS variables, fixed positioning), only scroll bar ranges are refreshed.
-setHtml() rescans the document every time, so the guard cannot go stale.
-
 diff --git a/src/qlitehtmlwidget.cpp b/src/qlitehtmlwidget.cpp
-index 90aadfd..f8af12c 100644
+index 3e6799b..11b5ce8 100644
 --- a/src/qlitehtmlwidget.cpp
 +++ b/src/qlitehtmlwidget.cpp
 @@ -9,6 +9,7 @@
@@ -129,7 +121,21 @@ index 90aadfd..f8af12c 100644
  qreal QLiteHtmlWidget::zoomFactor() const
  {
      return d->zoomFactor;
-@@ -629,6 +713,21 @@ void QLiteHtmlWidget::paintEvent(QPaintEvent *event)
+@@ -557,6 +641,13 @@ void QLiteHtmlWidget::scrollToAnchor(const QString &name)
+         verticalScrollBar()->setValue(std::min(y, verticalScrollBar()->maximum()));
+ }
+ 
++int QLiteHtmlWidget::anchorY(const QString &name) const
++{
++    if (!d->documentContainer.hasDocument())
++        return -1;
++    return d->documentContainer.anchorY(name);
++}
++
+ void QLiteHtmlWidget::setResourceHandler(const QLiteHtmlWidget::ResourceHandler &handler)
+ {
+     d->documentContainer.setDataCallback(handler);
+@@ -633,6 +724,21 @@ void QLiteHtmlWidget::paintEvent(QPaintEvent *event)
  
  void QLiteHtmlWidget::resizeEvent(QResizeEvent *event)
  {
@@ -151,7 +157,7 @@ index 90aadfd..f8af12c 100644
      withFixedTextPosition([this, event] {
          QAbstractScrollArea::resizeEvent(event);
          render();
-@@ -767,15 +866,19 @@ void QLiteHtmlWidget::withFixedTextPosition(const std::function<void()> &action)
+@@ -771,15 +877,19 @@ void QLiteHtmlWidget::withFixedTextPosition(const std::function<void()> &action)
          verticalScrollBar()->setValue(std::min(y, verticalScrollBar()->maximum()));
  }
  
@@ -176,7 +182,7 @@ index 90aadfd..f8af12c 100644
      // scroll bars reflect virtual/scaled size of html document
      horizontalScrollBar()->setPageStep(vViewportSize.width());
      horizontalScrollBar()->setRange(0, std::max(0, d->documentContainer.documentWidth() - w));
-@@ -785,6 +888,20 @@ void QLiteHtmlWidget::render()
+@@ -789,6 +899,20 @@ void QLiteHtmlWidget::render()
      viewport()->update();
  }
  
@@ -198,7 +204,7 @@ index 90aadfd..f8af12c 100644
  {
      return {horizontalScrollBar()->value(), verticalScrollBar()->value()};
 diff --git a/src/qlitehtmlwidget.h b/src/qlitehtmlwidget.h
-index 569cfa4..579e987 100644
+index 2c9f112..d255567 100644
 --- a/src/qlitehtmlwidget.h
 +++ b/src/qlitehtmlwidget.h
 @@ -32,6 +32,16 @@ public:
@@ -218,7 +224,17 @@ index 569cfa4..579e987 100644
  
      bool findText(const QString &text,
                    QTextDocument::FindFlags flags,
-@@ -78,6 +88,8 @@ private:
+@@ -43,6 +53,9 @@ public:
+     void setAntialias(bool on);
+ 
+     void scrollToAnchor(const QString &name);
++    // Document Y coordinate of the named anchor, or -1 if not found.
++    // Same semantics as DocumentContainer::anchorY().
++    int anchorY(const QString &name) const;
+ 
+     using ResourceHandler = std::function<QByteArray(QUrl)>;
+     void setResourceHandler(const ResourceHandler &handler);
+@@ -75,6 +88,8 @@ private:
      void setHightlightedLink(const QUrl &url);
      void withFixedTextPosition(const std::function<void()> &action);
      void render();

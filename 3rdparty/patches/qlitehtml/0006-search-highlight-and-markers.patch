@@ -1,5 +1,5 @@
 diff --git a/src/container_qpainter.cpp b/src/container_qpainter.cpp
-index 2026c41..d130570 100644
+index ee62bcf..6c48ea5 100644
 --- a/src/container_qpainter.cpp
 +++ b/src/container_qpainter.cpp
 @@ -505,6 +505,16 @@ bool Selection::isValid() const
@@ -31,7 +31,7 @@ index 2026c41..d130570 100644
  }
  
  QRectF Selection::boundingRect() const
-@@ -884,10 +889,36 @@ void DocumentContainerPrivate::get_image_size(const char *src,
+@@ -884,14 +889,44 @@ void DocumentContainerPrivate::get_image_size(const char *src,
      sz.height = pm.height();
  }
  
@@ -68,7 +68,16 @@ index 2026c41..d130570 100644
      for (const QRectF &r : m_selection.selection) {
          const QRectF clientRect = r.translated(-m_scrollPosition.x(), -m_scrollPosition.y());
          const QPalette palette = m_paletteCallback();
-@@ -910,6 +941,7 @@ static bool isInBody(const litehtml::element::ptr &e)
+-        painter->fillRect(clientRect, palette.brush(QPalette::Highlight));
++        const QBrush highlight =
++            m_selection.search && m_searchHighlightColor.isValid()
++                ? QBrush(m_searchHighlightColor)
++                : palette.brush(QPalette::Highlight);
++        painter->fillRect(clientRect, highlight);
+     }
+     painter->restore();
+ }
+@@ -906,6 +941,7 @@ static bool isInBody(const litehtml::element::ptr &e)
  
  void DocumentContainerPrivate::buildIndex()
  {
@@ -76,7 +85,7 @@ index 2026c41..d130570 100644
      m_index.elementToIndex.clear();
      m_index.indexToElement.clear();
      m_index.text.clear();
-@@ -1295,11 +1327,13 @@ void DocumentContainer::render(int width, int height)
+@@ -1291,11 +1327,13 @@ void DocumentContainer::render(int width, int height)
      if (!d->m_document)
          return;
      d->m_document->render(width);
@@ -90,7 +99,7 @@ index 2026c41..d130570 100644
      d->drawSelection(painter, clip);
      const QPoint pos = -d->m_scrollPosition;
      const litehtml::position clipRect(clip.x(), clip.y(), clip.width(), clip.height());
-@@ -1582,6 +1616,9 @@ QString DocumentContainer::selectedText() const
+@@ -1578,107 +1616,288 @@ QString DocumentContainer::selectedText() const
  void DocumentContainer::clearSelection()
  {
      d->clearSelection();
@@ -99,11 +108,21 @@ index 2026c41..d130570 100644
 +    d->m_search.current = -1;
  }
  
- void DocumentContainer::setSearchHighlightColor(const QColor &color)
-@@ -1599,106 +1636,268 @@ bool DocumentContainer::isSearchSelection() const
-     return d->m_selection.search;
- }
- 
++void DocumentContainer::setSearchHighlightColor(const QColor &color)
++{
++    d->m_searchHighlightColor = color;
++}
++
++QColor DocumentContainer::searchHighlightColor() const
++{
++    return d->m_searchHighlightColor;
++}
++
++bool DocumentContainer::isSearchSelection() const
++{
++    return d->m_selection.search;
++}
++
 +static QRegularExpression searchExpression(const QString &text,
 +                                          QTextDocument::FindFlags flags)
 +{
@@ -375,7 +394,6 @@ index 2026c41..d130570 100644
 -        d->m_selection.startElem = fillXPos({startEntry.second, foundIndex - startEntry.first, -1});
 -        d->m_selection.endElem = fillXPos(
 -            {endEntry.second, int(foundIndex + text.size() - endEntry.first), -1});
--        d->m_selection.search = true;
 -        d->updateSelection();
 -        if (newSelection) {
 -            for (const QRectF &r : std::as_const(d->m_selection.selection))
@@ -447,10 +465,18 @@ index 2026c41..d130570 100644
  
  void DocumentContainer::setDefaultFont(const QFont &font)
 diff --git a/src/container_qpainter.h b/src/container_qpainter.h
-index b8301e4..f2a5e47 100644
+index 2660dae..4732e32 100644
 --- a/src/container_qpainter.h
 +++ b/src/container_qpainter.h
-@@ -40,6 +40,14 @@ private:
+@@ -6,6 +6,7 @@
+ #include "qlitehtml_global.h"
+ 
+ #include <QByteArray>
++#include <QColor>
+ #include <QPaintDevice>
+ #include <QPainter>
+ #include <QPixmap>
+@@ -39,6 +40,14 @@ private:
      friend class DocumentContainerPrivate;
  };
  
@@ -465,10 +491,13 @@ index b8301e4..f2a5e47 100644
  class QLITEHTML_EXPORT DocumentContainer
  {
  public:
-@@ -101,6 +109,10 @@ public: // outside API
-     void setSearchHighlightColor(const QColor &color);
-     QColor searchHighlightColor() const;
-     bool isSearchSelection() const;
+@@ -97,6 +106,13 @@ public: // outside API
+     QString caption() const;
+     QString selectedText() const;
+     void clearSelection();
++    void setSearchHighlightColor(const QColor &color);
++    QColor searchHighlightColor() const;
++    bool isSearchSelection() const;
 +    QVector<SearchMatch> searchMatches();
 +    QVector<QRect> searchMatchRects();
 +    int currentSearchMatch() const;
@@ -476,7 +505,7 @@ index b8301e4..f2a5e47 100644
  
      void findText(const QString &text,
                    QTextDocument::FindFlags flags,
-@@ -108,7 +120,9 @@ public: // outside API
+@@ -104,7 +120,9 @@ public: // outside API
                    bool *wrapped,
                    bool *success,
                    QVector<QRect> *oldSelection,
@@ -488,10 +517,18 @@ index b8301e4..f2a5e47 100644
      void setDefaultFont(const QFont &font);
      QFont defaultFont() const;
 diff --git a/src/container_qpainter_p.h b/src/container_qpainter_p.h
-index eaa8220..1a99f3a 100644
+index 737b058..8f67f90 100644
 --- a/src/container_qpainter_p.h
 +++ b/src/container_qpainter_p.h
-@@ -40,6 +40,8 @@ public:
+@@ -9,6 +9,7 @@
+ 
+ #include <QBuffer>
+ #include <QByteArray>
++#include <QColor>
+ #include <QElapsedTimer>
+ #include <QMovie>
+ #include <QObject>
+@@ -39,6 +40,8 @@ public:
  
      bool isValid() const;
  
@@ -500,7 +537,17 @@ index eaa8220..1a99f3a 100644
      void update();
      QRectF boundingRect() const;
  
-@@ -94,6 +96,23 @@ struct Index
+@@ -50,6 +53,9 @@ public:
+     QPoint selectionStartDocumentPos;
+     Mode mode = Mode::Free;
+     bool isSelecting = false;
++    // True when findText() owns the selection. Search matches use a separate
++    // highlight color and must not be mistaken for a user selection.
++    bool search = false;
+ };
+ 
+ // An image that has more than one frame, e.g. an animated GIF or WebP.
+@@ -90,6 +96,23 @@ struct Index
      Entry findElement(int index) const;
  };
  
@@ -524,7 +571,7 @@ index eaa8220..1a99f3a 100644
  class DocumentContainerPrivate final : public litehtml::document_container
  {
  public: // document_container API
-@@ -170,8 +189,12 @@ public: // document_container API
+@@ -166,8 +189,12 @@ public: // document_container API
      QString sansSerifFont() const;
      QString monospaceFont() const;
      QUrl resolveUrl(const QString &url, const QString &baseUrl) const;
@@ -537,7 +584,7 @@ index eaa8220..1a99f3a 100644
      void updateSelection();
      void clearSelection();
  
-@@ -179,6 +202,7 @@ public: // document_container API
+@@ -175,6 +202,7 @@ public: // document_container API
      litehtml::document::ptr m_document;
      litehtml::media_type mediaType = litehtml::media_type_screen;
      Index m_index;
@@ -545,8 +592,16 @@ index eaa8220..1a99f3a 100644
      QString m_baseUrl;
      QRect m_clientRect;
      QPoint m_scrollPosition;
+@@ -194,6 +222,7 @@ public: // document_container API
+     DocumentContainer::PaletteCallback m_paletteCallback;
+     DocumentContainer::ClipboardCallback m_clipboardCallback;
+     DocumentContainer::RepaintCallback m_repaintCallback;
++    QColor m_searchHighlightColor;
+     bool m_blockLinks = false;
+     bool m_linkActivated = false;
+ };
 diff --git a/src/qlitehtmlwidget.cpp b/src/qlitehtmlwidget.cpp
-index 8caa0fb..eb58beb 100644
+index aedcd23..99a712f 100644
 --- a/src/qlitehtmlwidget.cpp
 +++ b/src/qlitehtmlwidget.cpp
 @@ -6,13 +6,15 @@
@@ -566,7 +621,7 @@ index 8caa0fb..eb58beb 100644
  #include <QToolTip>
  
  #if QLITEHTML_HAS_QPRINTER
-@@ -442,6 +444,149 @@ figcaption {
+@@ -450,6 +452,149 @@ figcaption {
  
  )##";
  
@@ -716,7 +771,7 @@ index 8caa0fb..eb58beb 100644
  class QLiteHtmlWidgetPrivate
  {
  public:
-@@ -458,6 +603,7 @@ public:
+@@ -466,6 +611,7 @@ public:
      // percentage top/bottom, CSS variables, fixed positioning).
      bool heightAffectsLayout = false;
      int layoutCount = 0;
@@ -724,7 +779,7 @@ index 8caa0fb..eb58beb 100644
  };
  
  QLiteHtmlWidget::QLiteHtmlWidget(QWidget *parent)
-@@ -570,13 +716,24 @@ qreal QLiteHtmlWidget::zoomFactor() const
+@@ -580,13 +726,24 @@ qreal QLiteHtmlWidget::zoomFactor() const
  bool QLiteHtmlWidget::findText(const QString &text,
                                 QTextDocument::FindFlags flags,
                                 bool incremental,
@@ -751,25 +806,30 @@ index 8caa0fb..eb58beb 100644
      // scroll to search result position and/or redraw as necessary
      QRect newSelectionCombined;
      for (const QRect &r : std::as_const(newSelection))
-@@ -658,12 +815,14 @@ void QLiteHtmlWidget::clearSelection()
+@@ -668,6 +825,99 @@ void QLiteHtmlWidget::clearSelection()
  {
      d->documentContainer.clearSelection();
      viewport()->update();
 +    updateSearchMarks();
- }
- 
- void QLiteHtmlWidget::setSearchHighlightColor(const QColor &color)
- {
-     d->documentContainer.setSearchHighlightColor(color);
-     viewport()->update();
++}
++
++void QLiteHtmlWidget::setSearchHighlightColor(const QColor &color)
++{
++    d->documentContainer.setSearchHighlightColor(color);
++    viewport()->update();
 +    updateSearchMarks();
- }
- 
- QColor QLiteHtmlWidget::searchHighlightColor() const
-@@ -676,6 +835,81 @@ bool QLiteHtmlWidget::isSearchSelection() const
-     return d->documentContainer.isSearchSelection();
- }
- 
++}
++
++QColor QLiteHtmlWidget::searchHighlightColor() const
++{
++    return d->documentContainer.searchHighlightColor();
++}
++
++bool QLiteHtmlWidget::isSearchSelection() const
++{
++    return d->documentContainer.isSearchSelection();
++}
++
 +QVector<SearchMatch> QLiteHtmlWidget::searchMatches()
 +{
 +    return d->documentContainer.searchMatches();
@@ -843,12 +903,10 @@ index 8caa0fb..eb58beb 100644
 +    d->searchOverlay->setMarks(fractions,
 +                               d->documentContainer.currentSearchMatch(),
 +                               color);
-+}
-+
+ }
+ 
  QUrl QLiteHtmlWidget::imageAt(const QPoint &viewportPos) const
- {
-     if (!d->documentContainer.hasDocument())
-@@ -762,6 +996,7 @@ void QLiteHtmlWidget::resizeEvent(QResizeEvent *event)
+@@ -759,6 +1009,7 @@ void QLiteHtmlWidget::resizeEvent(QResizeEvent *event)
          // laid out again.
          QAbstractScrollArea::resizeEvent(event);
          updateScrollBars();
@@ -856,7 +914,7 @@ index 8caa0fb..eb58beb 100644
          return;
      }
      // Full path: identical to the original behavior, including position
-@@ -803,6 +1038,7 @@ void QLiteHtmlWidget::mousePressEvent(QMouseEvent *event)
+@@ -800,6 +1051,7 @@ void QLiteHtmlWidget::mousePressEvent(QMouseEvent *event)
                                                                        event->button());
      for (const QRect &r : areas)
          viewport()->update(fromVirtual(r.translated(-scrollPosition())));
@@ -864,7 +922,7 @@ index 8caa0fb..eb58beb 100644
  }
  
  void QLiteHtmlWidget::mouseReleaseEvent(QMouseEvent *event)
-@@ -849,6 +1085,7 @@ void QLiteHtmlWidget::mouseDoubleClickEvent(QMouseEvent *event)
+@@ -844,6 +1096,7 @@ void QLiteHtmlWidget::mouseDoubleClickEvent(QMouseEvent *event)
      for (const QRect &r : areas) {
          viewport()->update(fromVirtual(r.translated(-scrollPosition())));
      }
@@ -872,7 +930,7 @@ index 8caa0fb..eb58beb 100644
  }
  
  bool QLiteHtmlWidget::viewportEvent(QEvent *event)
-@@ -982,6 +1219,7 @@ void QLiteHtmlWidget::render()
+@@ -975,6 +1228,7 @@ void QLiteHtmlWidget::render()
      // trigger a nested resize, and that resize must see the fresh value.
      d->lastLayoutWidth = w;
      updateScrollBars();
@@ -881,18 +939,21 @@ index 8caa0fb..eb58beb 100644
  
  QPoint QLiteHtmlWidget::scrollPosition() const
 diff --git a/src/qlitehtmlwidget.h b/src/qlitehtmlwidget.h
-index da278c8..4c00c12 100644
+index 47d7326..1bb27a4 100644
 --- a/src/qlitehtmlwidget.h
 +++ b/src/qlitehtmlwidget.h
-@@ -4,6 +4,7 @@
+@@ -4,8 +4,10 @@
  #pragma once
  
  #include "qlitehtml_global.h"
 +#include "container_qpainter.h"
  
  #include <QAbstractScrollArea>
- #include <QColor>
-@@ -51,7 +52,9 @@ public:
++#include <QColor>
+ #include <QElapsedTimer>
+ #include <QPoint>
+ #include <QPixmap>
+@@ -50,7 +52,9 @@ public:
      bool findText(const QString &text,
                    QTextDocument::FindFlags flags,
                    bool incremental,
@@ -903,10 +964,15 @@ index da278c8..4c00c12 100644
  
      void setDefaultFont(const QFont &font);
      QFont defaultFont() const;
-@@ -76,6 +79,10 @@ public:
-     void setSearchHighlightColor(const QColor &color);
-     QColor searchHighlightColor() const;
-     bool isSearchSelection() const;
+@@ -70,6 +74,15 @@ public:
+     // declaring this Q_INVOKABLE to make it Squish-testable
+     Q_INVOKABLE QString selectedText() const;
+     void clearSelection();
++    // Configure the search match background. An invalid color falls back to
++    // QPalette::Highlight.
++    void setSearchHighlightColor(const QColor &color);
++    QColor searchHighlightColor() const;
++    bool isSearchSelection() const;
 +    QVector<SearchMatch> searchMatches();
 +    QVector<QRect> searchMatchRects();
 +    int currentSearchMatch() const;
@@ -914,7 +980,7 @@ index da278c8..4c00c12 100644
  
      // Hit test in viewport coordinates. Returns an empty QUrl when the point
      // does not land on an image.
-@@ -90,6 +97,7 @@ signals:
+@@ -84,6 +97,7 @@ signals:
      void contextMenuRequested(const QPoint &pos, const QUrl &url);
      void imageClicked(const QUrl &url);
      void imageContextMenuRequested(const QPoint &globalPos, const QUrl &url);
@@ -922,7 +988,7 @@ index da278c8..4c00c12 100644
  
  protected:
      void paintEvent(QPaintEvent *event) override;
-@@ -110,6 +118,7 @@ private:
+@@ -104,6 +118,7 @@ private:
      void render();
      int layoutWidth() const;
      void updateScrollBars();

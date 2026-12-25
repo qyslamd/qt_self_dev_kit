@@ -1,9 +1,8 @@
-Qt 5.12 compatibility: upstream calls Qt 5.14's Qt::SkipEmptyParts and
-Qt 5.13's QFont::setFamilies without a version guard. Ubuntu 20.04 ships
-Qt 5.12.8, which is exactly what the Linux build guide tells people to use.
+diff --git a/src/container_qpainter.cpp b/src/container_qpainter.cpp
+index 3a337a3..a71f87b 100644
 --- a/src/container_qpainter.cpp
 +++ b/src/container_qpainter.cpp
-@@ -496,7 +496,11 @@
+@@ -496,7 +496,11 @@ litehtml::uint_ptr DocumentContainerPrivate::create_font(const litehtml::font_de
                                                           litehtml::font_metrics *fm)
  {
      Q_UNUSED(doc)
@@ -15,7 +14,7 @@ Qt 5.12.8, which is exactly what the Linux build guide tells people to use.
      QStringList familyNames;
      std::transform(splitNames.cbegin(),
                     splitNames.cend(),
-@@ -518,7 +522,12 @@
+@@ -518,7 +522,12 @@ litehtml::uint_ptr DocumentContainerPrivate::create_font(const litehtml::font_de
                         return name;
                     });
      auto font = new QFont();

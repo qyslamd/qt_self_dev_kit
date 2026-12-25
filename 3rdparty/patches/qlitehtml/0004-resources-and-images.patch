@@ -1,0 +1,126 @@
+diff --git a/src/container_qpainter.cpp b/src/container_qpainter.cpp
+index a71f87b..2d86bcd 100644
+--- a/src/container_qpainter.cpp
++++ b/src/container_qpainter.cpp
+@@ -637,6 +637,14 @@ void DocumentContainerPrivate::load_image(const char *src, const char *baseurl,
+     if (m_pixmaps.contains(url))
+         return;
+ 
++    if (pixmap_callback_) {
++        const QPixmap pixmap = pixmap_callback_(url);
++        if (!pixmap.isNull()) {
++            m_pixmaps.insert(url, pixmap);
++            return;
++        }
++    }
++
+     const QByteArray data = m_dataCallback(url);
+     QPixmap pixmap;
+     pixmap.loadFromData(data);
+@@ -1568,6 +1576,16 @@ DocumentContainer::DataCallback DocumentContainer::dataCallback() const
+     return d->m_dataCallback;
+ }
+ 
++void DocumentContainer::setPixmapCallBack(const DocumentContainer::PixmapCallBack &callback)
++{
++    d->pixmap_callback_ = callback;
++}
++
++DocumentContainer::PixmapCallBack DocumentContainer::pixmapCallBack() const
++{
++    return d->pixmap_callback_;
++}
++
+ void DocumentContainer::setCursorCallback(const DocumentContainer::CursorCallback &callback)
+ {
+     d->m_cursorCallback = callback;
+diff --git a/src/container_qpainter.h b/src/container_qpainter.h
+index f851deb..73407d5 100644
+--- a/src/container_qpainter.h
++++ b/src/container_qpainter.h
+@@ -8,6 +8,7 @@
+ #include <QByteArray>
+ #include <QPaintDevice>
+ #include <QPainter>
++#include <QPixmap>
+ #include <QPoint>
+ #include <QRect>
+ #include <QString>
+@@ -111,6 +112,10 @@ public: // outside API
+     void setDataCallback(const DataCallback &callback);
+     DataCallback dataCallback() const;
+ 
++    using PixmapCallBack = std::function<QPixmap(const QUrl &)>;
++    void setPixmapCallBack(const PixmapCallBack &callback);
++    PixmapCallBack pixmapCallBack() const;
++
+     using CursorCallback = std::function<void(QCursor)>;
+     void setCursorCallback(const CursorCallback &callback);
+ 
+diff --git a/src/container_qpainter_p.h b/src/container_qpainter_p.h
+index 8402aca..737b058 100644
+--- a/src/container_qpainter_p.h
++++ b/src/container_qpainter_p.h
+@@ -188,6 +188,7 @@ public: // document_container API
+     QObject m_animationContext;
+     Selection m_selection;
+     DocumentContainer::DataCallback m_dataCallback;
++    DocumentContainer::PixmapCallBack pixmap_callback_;
+     DocumentContainer::CursorCallback m_cursorCallback;
+     DocumentContainer::LinkCallback m_linkCallback;
+     DocumentContainer::PaletteCallback m_paletteCallback;
+diff --git a/src/qlitehtmlwidget.cpp b/src/qlitehtmlwidget.cpp
+index 11b5ce8..76622cc 100644
+--- a/src/qlitehtmlwidget.cpp
++++ b/src/qlitehtmlwidget.cpp
+@@ -506,7 +506,7 @@ void QLiteHtmlWidget::setUrl(const QUrl &url)
+     d->url = url;
+     QUrl baseUrl = url;
+     baseUrl.setFragment({});
+-    const QString path = baseUrl.path(QUrl::FullyEncoded);
++    const QString path = baseUrl.path(QUrl::FullyDecoded);
+     const int lastSlash = path.lastIndexOf('/');
+     const QString basePath = lastSlash >= 0 ? path.left(lastSlash) : QString();
+     baseUrl.setPath(basePath);
+@@ -653,6 +653,11 @@ void QLiteHtmlWidget::setResourceHandler(const QLiteHtmlWidget::ResourceHandler
+     d->documentContainer.setDataCallback(handler);
+ }
+ 
++void QLiteHtmlWidget::setPixmapCallBack(const QLiteHtmlWidget::PixmapCallBack &callback)
++{
++    d->documentContainer.setPixmapCallBack(callback);
++}
++
+ QString QLiteHtmlWidget::selectedText() const
+ {
+     return d->documentContainer.selectedText();
+@@ -668,6 +673,7 @@ void QLiteHtmlWidget::print(QPrinter *printer)
+     DocumentContainer dc;
+     dc.setDataCallback(d->documentContainer.dataCallback());
+     dc.setPaletteCallback(d->documentContainer.paletteCallback());
++    dc.setPixmapCallBack(d->documentContainer.pixmapCallBack());
+     dc.setDefaultFont(d->documentContainer.defaultFont());
+     dc.setPaintDevice(printer);
+     dc.setBaseUrl(d->documentContainer.baseUrl());
+diff --git a/src/qlitehtmlwidget.h b/src/qlitehtmlwidget.h
+index d255567..204cfca 100644
+--- a/src/qlitehtmlwidget.h
++++ b/src/qlitehtmlwidget.h
+@@ -6,6 +6,7 @@
+ #include "qlitehtml_global.h"
+ 
+ #include <QAbstractScrollArea>
++#include <QPixmap>
+ #include <QTextDocument>
+ 
+ QT_FORWARD_DECLARE_CLASS(QPrinter)
+@@ -60,6 +61,9 @@ public:
+     using ResourceHandler = std::function<QByteArray(QUrl)>;
+     void setResourceHandler(const ResourceHandler &handler);
+ 
++    using PixmapCallBack = std::function<QPixmap(const QUrl &)>;
++    void setPixmapCallBack(const PixmapCallBack &callback);
++
+     // declaring this Q_INVOKABLE to make it Squish-testable
+     Q_INVOKABLE QString selectedText() const;
+ 

@@ -1,0 +1,49 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 8051073..ee408a3 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -99,7 +99,12 @@ if(TARGET litehtml)
+   else()
+     target_compile_definitions(qlitehtml PUBLIC QLITEHTML_STATIC_LIBRARY)
+   endif()
+-  if(TARGET Qt${QT_VERSION_MAJOR}::PrintSupport AND QT_FEATURE_printer)
++  # 本仓改动：去掉原条件里的 AND QT_FEATURE_printer。那个变量只有"自己
++  # configure 出来的 Qt"才有，官方二进制包不带它——整条判据于是恒假，
++  # QLITEHTML_HAS_QPRINTER 永远是 0，QLiteHtmlWidget::print() 被编成空操作
++  # 且不报任何错（本仓就这么静默废掉过打印）。Qt5::PrintSupport 目标在，
++  # 打印支持就该编上
++  if(TARGET Qt${QT_VERSION_MAJOR}::PrintSupport)
+     target_link_libraries(qlitehtml PRIVATE Qt${QT_VERSION_MAJOR}::PrintSupport)
+     target_compile_definitions(qlitehtml PRIVATE QLITEHTML_HAS_QPRINTER=1)
+   else()
+diff --git a/src/qlitehtmlwidget.cpp b/src/qlitehtmlwidget.cpp
+index 806298b..3e6799b 100644
+--- a/src/qlitehtmlwidget.cpp
++++ b/src/qlitehtmlwidget.cpp
+@@ -584,11 +584,22 @@ void QLiteHtmlWidget::print(QPrinter *printer)
+     dc.setDocument(d->html.toUtf8(), &d->context);
+ 
+     const QRect pageRect = printer->pageRect(QPrinter::DevicePixel).toRect();
+-    dc.render(pageRect.width(), pageRect.height());
+-
+-    QRect drawRect = pageRect;
+-    drawRect.moveTo(0, 0);
++    // qlitehtml lays out in CSS pixels (96 dpi), while the printer's device
++    // pixels can be much finer (HighResolution uses 1200 dpi). Lay out using
++    // the logical page size and scale the painter by device/logical pixels;
++    // passing device pixels to render() would make text microscopic and break
++    // pagination (device page height vs logical document height).
++    const qreal deviceToLogical =
++        printer->resolution() > 0 ? 96.0 / printer->resolution() : 1.0;
++    const QSize logicalPage(
++        qMax(1, qRound(pageRect.width() * deviceToLogical)),
++        qMax(1, qRound(pageRect.height() * deviceToLogical)));
++    dc.render(logicalPage.width(), logicalPage.height());
++
++    QRect drawRect(QPoint(0, 0), logicalPage);
+     painter.setClipping(true);
++    painter.scale(printer->resolution() / 96.0,
++                  printer->resolution() / 96.0);
+     painter.setClipRect(drawRect);
+ 
+     QPoint scrollPosition(0, 0);
