@@ -104,7 +104,13 @@
 
 - 原 `SegmentedSwitch` 改名并按 MD3 分段按钮重画：透明容器 + 1px `outline`、
   选中段 `secondary-container` / `on-secondary-container`、悬停 8% 状态层、
-  键盘焦点 `primary` 圈；仍保持 32px 高度以适配标题栏
+  键盘焦点 `primary` 圈
+- 尺寸两档：`Size::Normal` 为 MD3 标准（40px 轨道，默认）；`Size::Compact` 为
+  标题栏压扁版（32px 控件高度，字号/图标/内边距同步收紧，外壳标题栏使用这一档）
+- 内容三档：`Content::IconAndText` / `TextOnly` / `IconOnly`，由 `SetContent` 切换；
+  某分段缺少图标或文字时自动回退到可用的那项
+- 尺寸或内容变化后重新按 `QFontMetrics` 计算分段宽度并更新固定尺寸，
+  `compact` / `contentMode` 也暴露为 funq 可读写属性
 
 ## Toast（MD3 Snackbar 风格，`widgets/toast.*`）
 

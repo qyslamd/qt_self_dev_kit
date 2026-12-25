@@ -148,6 +148,7 @@ TitleBar::TitleBar(QWidget* host, QWidget* parent) : QFrame(parent), d_ptr(new T
                     QStringLiteral(":/icons/layout-right.svg")},
         this);
     d_func()->layout_switch_->setObjectName(QStringLiteral("layout-button"));
+    d_func()->layout_switch_->SetCompact(true);
     d_func()->layout_switch_->setAccessibleName(QStringLiteral("标签位置"));
     d_func()->layout_switch_->setToolTip(QStringLiteral("标签位置：顶部 / 左侧 / 右侧"));
     d_func()->layout_switch_->setFocusPolicy(Qt::NoFocus);

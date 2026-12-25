@@ -15,15 +15,6 @@
 
 namespace {
 
-constexpr int kMinSegmentWidth = 60;
-constexpr int kHeight = 32;
-constexpr int kLabelPixelSize = 12;
-constexpr int kLabelPadding = 20;
-constexpr int kIconSize = 16;
-constexpr int kIconTextGap = 6;
-constexpr int kIconOnlySegmentWidth = 30;
-// 轨道与控件边缘之间的留白（留焦点圈）
-constexpr qreal kInset = 3.0;
 constexpr int kAnimationMs = 220;
 
 // 线稿图标按前景色重染，选中与未选中保持与文字一致的对比度
@@ -63,34 +54,7 @@ Md3SegmentedButton::Md3SegmentedButton(const QStringList& labels, const QStringL
     setFocusPolicy(Qt::StrongFocus);
     setMouseTracking(true);
 
-    QFont label_font = font();
-    label_font.setPixelSize(kLabelPixelSize);
-    const QFontMetrics metrics(label_font);
-    int total_width = int(kInset * 2);
-    for (int i = 0; i < labels_.size(); ++i) {
-        const QString& label = labels_.at(i);
-        const bool has_icon = i < icons_.size() && !icons_.at(i).isEmpty();
-        const bool has_label = !label.isEmpty();
-        int width = 0;
-        if (!has_label && has_icon) {
-            width = kIconOnlySegmentWidth;
-        } else {
-            int content_width = 0;
-            if (has_icon) {
-                content_width += kIconSize;
-                if (has_label) {
-                    content_width += kIconTextGap;
-                }
-            }
-            if (has_label) {
-                content_width += metrics.horizontalAdvance(label);
-            }
-            width = qMax(kMinSegmentWidth, content_width + kLabelPadding);
-        }
-        segment_widths_.append(width);
-        total_width += width;
-    }
-    setFixedSize(total_width, kHeight);
+    UpdateGeometry();
 
     animation_.setDuration(kAnimationMs);
     animation_.setEasingCurve(QEasingCurve::OutCubic);
@@ -98,6 +62,95 @@ Md3SegmentedButton::Md3SegmentedButton(const QStringList& labels, const QStringL
         indicator_ = value.toReal();
         update();
     });
+}
+
+Md3SegmentedButton::Metrics Md3SegmentedButton::CurrentMetrics() const {
+    if (size_ == Size::Compact) {
+        // 标题栏压扁版：32px 控件高度，轨道 26px，字号/图标/内边距同步收紧
+        return Metrics{32, 12, 20, 60, 16, 6, 30, 6, 3.0};
+    }
+    return Metrics{};
+}
+
+void Md3SegmentedButton::EffectiveContent(int index, bool* show_icon, bool* show_label) const {
+    const bool has_icon = index < icons_.size() && !icons_.at(index).isEmpty();
+    const bool has_label = index < labels_.size() && !labels_.at(index).isEmpty();
+    *show_icon = content_ != Content::TextOnly && has_icon;
+    *show_label = content_ != Content::IconOnly && has_label;
+    // 选了仅图标/仅文字但源数据缺项时，回退到可用的那项，避免画出空分段
+    if (!*show_icon && !*show_label) {
+        *show_icon = has_icon;
+        *show_label = has_label;
+    }
+}
+
+void Md3SegmentedButton::UpdateGeometry() {
+    const Metrics metrics = CurrentMetrics();
+    QFont label_font = font();
+    label_font.setPixelSize(metrics.label_px);
+    const QFontMetrics font_metrics(label_font);
+    segment_widths_.clear();
+    int total_width = int(metrics.inset * 2);
+    for (int i = 0; i < labels_.size(); ++i) {
+        bool show_icon = false;
+        bool show_label = false;
+        EffectiveContent(i, &show_icon, &show_label);
+        int width = 0;
+        if (!show_label && show_icon) {
+            width = metrics.icon_only_width;
+        } else {
+            int content_width = 0;
+            if (show_icon) {
+                content_width += metrics.icon_size;
+                if (show_label) {
+                    content_width += metrics.icon_text_gap;
+                }
+            }
+            if (show_label) {
+                content_width += font_metrics.horizontalAdvance(labels_.at(i));
+            }
+            width = qMax(metrics.min_segment_width, content_width + metrics.label_padding);
+        }
+        segment_widths_.append(width);
+        total_width += width;
+    }
+    animation_.stop();
+    indicator_ = current_;
+    hovered_ = -1;
+    pressed_ = false;
+    pressed_index_ = -1;
+    setFixedSize(total_width, metrics.height);
+}
+
+void Md3SegmentedButton::SetSize(Size size) {
+    if (size_ == size) {
+        return;
+    }
+    size_ = size;
+    UpdateGeometry();
+    update();
+    emit SizeChanged();
+}
+
+void Md3SegmentedButton::SetCompact(bool compact) {
+    SetSize(compact ? Size::Compact : Size::Normal);
+}
+
+void Md3SegmentedButton::SetContent(Content content) {
+    if (content_ == content) {
+        return;
+    }
+    content_ = content;
+    UpdateGeometry();
+    update();
+    emit ContentChanged();
+}
+
+void Md3SegmentedButton::SetContentModeIndex(int mode) {
+    if (mode < static_cast<int>(Content::IconAndText) || mode > static_cast<int>(Content::IconOnly)) {
+        return;
+    }
+    SetContent(static_cast<Content>(mode));
 }
 
 void Md3SegmentedButton::SetCurrentIndex(int index, bool animate) {
@@ -119,15 +172,17 @@ void Md3SegmentedButton::SetCurrentIndex(int index, bool animate) {
 }
 
 QSize Md3SegmentedButton::sizeHint() const {
-    int total_width = int(kInset * 2);
+    const Metrics metrics = CurrentMetrics();
+    int total_width = int(metrics.inset * 2);
     for (const int width : segment_widths_) {
         total_width += width;
     }
-    return QSize(total_width, kHeight);
+    return QSize(total_width, metrics.height);
 }
 
 QRectF Md3SegmentedButton::TrackRect() const {
-    return QRectF(rect()).adjusted(kInset, kInset, -kInset, -kInset);
+    const qreal inset = CurrentMetrics().inset;
+    return QRectF(rect()).adjusted(inset, inset, -inset, -inset);
 }
 
 QRectF Md3SegmentedButton::SegmentRect(int index) const {
@@ -302,6 +357,7 @@ void Md3SegmentedButton::paintEvent(QPaintEvent* event) {
     }
 
     const theme_style::Md3Palette& md3 = theme_style::CurrentThemePalette().md3;
+    const Metrics metrics = CurrentMetrics();
     const QRectF track = TrackRect();
     const qreal radius = track.height() / 2.0;
     const qreal inner_radius = qMax(0.0, radius - 1.0 - 2.0);
@@ -319,7 +375,8 @@ void Md3SegmentedButton::paintEvent(QPaintEvent* event) {
     qreal separator_x = track.left();
     for (int i = 0; i < count - 1; ++i) {
         separator_x += segment_widths_.at(i);
-        painter.drawLine(QPointF(separator_x, track.top() + 7.0), QPointF(separator_x, track.bottom() - 7.0));
+        painter.drawLine(QPointF(separator_x, track.top() + metrics.separator_inset),
+                         QPointF(separator_x, track.bottom() - metrics.separator_inset));
     }
 
     // 悬停分段：on-surface 8% 状态层
@@ -338,31 +395,33 @@ void Md3SegmentedButton::paintEvent(QPaintEvent* event) {
 
     // 分段内容：可选图标 + 文字；只有图标时居中，有文字时图标与文字作为一组居中
     QFont label_font = font();
-    label_font.setPixelSize(kLabelPixelSize);
+    label_font.setPixelSize(metrics.label_px);
     painter.setFont(label_font);
-    const QFontMetrics metrics(label_font);
+    const QFontMetrics font_metrics(label_font);
     for (int i = 0; i < count; ++i) {
+        bool show_icon = false;
+        bool show_label = false;
+        EffectiveContent(i, &show_icon, &show_label);
         const QString label = labels_.at(i);
         const QString icon_path = i < icons_.size() ? icons_.at(i) : QString();
-        const bool has_icon = !icon_path.isEmpty();
-        const bool has_label = !label.isEmpty();
         const QColor foreground = i == current_ ? selected_text : text;
         const QRectF segment = SegmentRect(i);
-        if (!has_icon) {
+        if (!show_icon) {
             painter.setPen(foreground);
-            painter.drawText(segment, Qt::AlignCenter, label);
+            painter.drawText(segment, Qt::AlignCenter, show_label ? label : QString());
             continue;
         }
-        const int text_width = has_label ? metrics.horizontalAdvance(label) : 0;
-        const int gap = has_label ? kIconTextGap : 0;
-        const int content_width = kIconSize + gap + text_width;
+        const int text_width = show_label ? font_metrics.horizontalAdvance(label) : 0;
+        const int gap = show_label ? metrics.icon_text_gap : 0;
+        const int content_width = metrics.icon_size + gap + text_width;
         const qreal left = segment.center().x() - content_width / 2.0;
-        const QRectF icon_rect(left, segment.center().y() - kIconSize / 2.0, kIconSize, kIconSize);
-        const QPixmap pixmap = TintedIconPixmap(icon_path, foreground, kIconSize);
+        const QRectF icon_rect(left, segment.center().y() - metrics.icon_size / 2.0, metrics.icon_size,
+                               metrics.icon_size);
+        const QPixmap pixmap = TintedIconPixmap(icon_path, foreground, metrics.icon_size);
         if (!pixmap.isNull()) {
             painter.drawPixmap(icon_rect.topLeft(), pixmap);
         }
-        if (has_label) {
+        if (show_label) {
             painter.setPen(foreground);
             const QRectF text_rect(icon_rect.right() + gap, segment.top(), text_width + 1.0, segment.height());
             painter.drawText(text_rect, Qt::AlignLeft | Qt::AlignVCenter, label);
@@ -373,6 +432,8 @@ void Md3SegmentedButton::paintEvent(QPaintEvent* event) {
     if (focus_visible_ && hasFocus()) {
         painter.setBrush(Qt::NoBrush);
         painter.setPen(QPen(md3.primary, 1.5));
-        painter.drawRoundedRect(QRectF(rect()).adjusted(0.75, 0.75, -0.75, -0.75), radius + 2.0, radius + 2.0);
+        const QRectF focus_rect = QRectF(rect()).adjusted(0.75, 0.75, -0.75, -0.75);
+        const qreal focus_radius = qMin(radius + 2.0, focus_rect.height() / 2.0);
+        painter.drawRoundedRect(focus_rect, focus_radius, focus_radius);
     }
 }

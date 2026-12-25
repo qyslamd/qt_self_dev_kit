@@ -689,13 +689,27 @@ void ControlsPage::BuildMd3InputEntries() {
                             {QStringLiteral("顶部"), QStringLiteral("左侧"), QStringLiteral("右侧")},
                             [segmented]() { return segmented->CurrentIndex(); },
                             [segmented](int index) { segmented->SetCurrentIndex(index); }, 0)
+              << ChoiceProp(
+                     QStringLiteral("size"), QStringLiteral("尺寸"),
+                     {QStringLiteral("正常（40px）"), QStringLiteral("紧凑（标题栏）")},
+                     [segmented]() { return segmented->IsCompact() ? 1 : 0; },
+                     [segmented](int index) {
+                         segmented->SetSize(index == 1 ? Md3SegmentedButton::Size::Compact
+                                                       : Md3SegmentedButton::Size::Normal);
+                     },
+                     0)
+              << ChoiceProp(QStringLiteral("content"), QStringLiteral("内容"),
+                            {QStringLiteral("图标和文字"), QStringLiteral("仅文字"), QStringLiteral("仅图标")},
+                            [segmented]() { return segmented->ContentModeIndex(); },
+                            [segmented](int index) { segmented->SetContentModeIndex(index); }, 0)
               << BoolProp(QStringLiteral("disabled"), QStringLiteral("禁用"),
                           [segmented]() { return !segmented->isEnabled(); },
                           [segmented](bool disabled) { segmented->setEnabled(!disabled); }, false);
         AddEntry(QStringLiteral("md3-segmented"), QStringLiteral("Md3SegmentedButton"), badge, group,
                  QStringLiteral("widgets/md3_segmented_button.*"),
-                 QStringLiteral("透明容器加 outline 描边，选中段使用 secondary-container；保持 32px 紧凑高度。"), page,
-                 props);
+                 QStringLiteral("透明容器加 outline 描边，选中段使用 secondary-container；支持正常 40px 轨道与紧凑尺寸，"
+                                "内容可在图标和文字 / 仅文字 / 仅图标间切换。"),
+                 page, props);
     }
 
     // Md3ColorDialog
