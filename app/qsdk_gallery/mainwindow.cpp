@@ -15,7 +15,6 @@
 #include "pages/ring/ring_page.h"
 #include "pages/settings/settings_page.h"
 #include "pages/tetris/tetris_page.h"
-#include "pages/toolbox/toolbox_page.h"
 #include "shell/mainwindow_base.h"
 #include "tour/tour_bridge.h"
 #include "tour/tour_controller.h"
@@ -119,9 +118,7 @@ void MainWindow::InitHomePage() {
              page->setHeading(QStringLiteral("功能引导"), QStringLiteral("选择一个主题，直接操作当前界面"));
              return page;
          }},
-        {QStringLiteral("toolbox"), QStringLiteral("控件工具箱"),
-         QStringLiteral("自绘开关、悬停按钮、无阴影下拉，配色全部取自 QPalette。"),
-         QIcon(QStringLiteral(":/icons/toolbox.svg")), [this]() { return new ToolboxPage(this); }},
+
         {QStringLiteral("tetris"), QStringLiteral("俄罗斯方块"),
          QStringLiteral("纯模型加自绘棋盘；固定种子时可以用 funq 自动对局。"),
          QIcon(QStringLiteral(":/icons/tetris.svg")), [this]() { return new TetrisPage(this); }},
@@ -132,9 +129,15 @@ void MainWindow::InitHomePage() {
         {QStringLiteral("tilegrid"), QStringLiteral("磁贴网格"),
          QStringLiteral("多尺寸磁贴网格：自动排列、自由布局、拖拽重排与调试覆盖层。"),
          QIcon(QStringLiteral(":/icons/layout-top.svg")), [this]() { return new TileGridPage(this); }},
-        {QStringLiteral("controls"), QStringLiteral("Fluent 控件"),
-         QStringLiteral("进度条、日期时间选择器、图表与平滑滚动的本仓移植演示。"),
-         QIcon(QStringLiteral(":/icons/toolbox.svg")), [this]() { return new ControlsPage(this); }},
+        {QStringLiteral("controls"), QStringLiteral("控件库"),
+         QStringLiteral("按钮、输入、进度、日期时间、图表与反馈控件；左侧选控件，右侧实时调属性。"),
+         QIcon(QStringLiteral(":/icons/toolbox.svg")),
+         [this]() {
+             auto* page = new ControlsPage(this);
+             connect(page, &ControlsPage::PageRequested, this, [this](const QString& id) { OpenPage(id); });
+             return page;
+         },
+         false},
         {QStringLiteral("gauges"), QStringLiteral("仪表盘"),
          QStringLiteral("仪表盘族与自绘进度条：圆弧、圆环、半圆、指针、姿态仪等主题适配控件。"),
          QIcon(QStringLiteral(":/icons/gauge.svg")), [this]() { return new GaugesPage(this); }},
@@ -326,7 +329,6 @@ void MainWindow::OpenPage(const QString& id) {
         if (!kPagesAdded) {
             for (auto const& pageId : QStringList{
                      "guide",
-                     "toolbox",
                      "tetris",
                      "donut",
                      "tilegrid",

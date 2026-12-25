@@ -1,9 +1,16 @@
-# 控件工具箱（含 Toast 浮层演示）
+# 控件库（含 Toast 浮层演示）
 
 ## 结论
 
-`控件工具箱` 一页把可复用的自绘控件和临时提示集中展示，Toast 浮层直接放在控件工具箱页的卡片里，不再单独占一个页面：
+首页只保留一个「控件库」页面（`app/qsdk_gallery/pages/controls/controls_page.*`），
+原「Fluent 控件」与「控件工具箱」合并到这里；Toast 浮层、输入控件、进度、日期时间、
+图表与反馈控件都通过同一套“目录 + 预览 + 属性面板”呈现：
 
+- 左侧目录按类别列出有演示价值的控件，顶部搜索框可按名称或路径过滤
+- 中间预览区直接操作真实控件；预览交互会回写到右侧属性
+- 右侧属性面板根据当前控件动态生成，修改实时生效，但不写入用户配置
+- 仪表盘族（ArcGauge / RingGauge / HalfGauge / NeedleGauge / AttitudeIndicator 等）
+  保留独立「仪表盘」页，控件库里只提供入口与数值预览
 - 开关与 Material 3 按钮是自绘控件：动画、水波纹、状态层与手绘元素
   QSS 表达不了，所以继承 `QAbstractButton` 自己画；原 `HoverButton` 已收敛到 `Md3Button`
 - 下拉使用 `Md3ComboBox`：继承 `QComboBox`，字段自绘 MD3 Outlined 样式，弹出菜单项由 delegate 绘制，并处理系统弹窗阴影
@@ -11,10 +18,11 @@
 
 验证过的内容：
 
-- `funq_toolbox`：点亮开关、点两个基础 Md3Button（计数到 2）、点五个 Md3Button（计数到 5）、
-  切换下拉，状态同步
-- `funq_toast`：在控件工具箱里点信息提示出现浮层且文案正确，2.8 秒后自动消失；错误提示
-  文案切换正常
+- `funq_toolbox`：在控件库里切换 Md3Switch、Md3Button、Md3ComboBox 与 Md3Slider，
+  操作预览并通过属性面板改值，状态同步
+- `funq_controls`：进度条、日期时间、图表、实时曲线与平滑滚动参数
+- `funq_toast`：在控件库的 Toast 预览里点信息提示出现浮层且文案正确，自动消失；
+  成功/警告/错误提示文案切换正常
 
 ## Md3Switch（`widgets/md3_switch.*`）
 
@@ -32,8 +40,8 @@
 ## 已收敛：HoverButton
 
 原自绘 `HoverButton` 的滑动/覆盖层演示已淘汰，工具栏与示例页统一改用
-`Md3Button`（Filled / FilledTonal / Elevated / Outlined / Text）。`toolbox-primary` /
-`toolbox-secondary` 别名保留，分别对应 Filled 与 Outlined 变体。
+`Md3Button`（Filled / FilledTonal / Elevated / Outlined / Text）。控件库通过
+`controls_md3_button_preview` / `controls-md3-button-preview` 展示点击计数与属性回写。
 
 ## Md3IconButton（`widgets/md3_icon_button.*`）
 
@@ -57,7 +65,7 @@
   可用 `SetContainerColor` / `SetContentColor` / `SetStateLayerColor` / `SetOutlineColor` 覆盖，
   切换变体会清空覆盖恢复主题默认
 - 固定高度 40，圆角默认全圆角（高度/2），可用 `SetCornerRadius` 改半径
-- 工具箱卡片 `toolbox-md3-card` 展示五种变体、禁用态和点击计数
+- 控件库的 Md3Button 预览页展示变体、圆角、禁用与点击计数，属性由右侧面板实时修改
 
 ## Md3ComboBox（`widgets/md3_combobox.*`）
 
@@ -140,15 +148,18 @@ void ShowToast(QWidget* host, const QString& text, ToastKind kind = ToastKind::k
 
 ## 外部驱动
 
-别名表里已登记：
+控件库页面的关键别名与定位方式：
 
 ```
-toolbox_page / toolbox_switch / toolbox_primary / toolbox_secondary / toolbox_combo
-toolbox_md3_filled / toolbox_md3_tonal / toolbox_md3_elevated / toolbox_md3_outlined /
-toolbox_md3_text / toolbox_md3_disabled / toolbox_md3_value
-toolbox_toast_info / toolbox_toast_success / toolbox_toast_warning / toolbox_toast_error
+controls_page / controls_md3_button_preview / controls_md3_button_count
+controls_md3_switch_preview / controls_md3_combo_preview / controls_md3_slider_preview
+controls_md3_checkbox_preview
+controls_toast_info / controls_toast_success / controls_toast_warning / controls_toast_error
 toast_overlay
 ```
 
-`funq_toolbox`（端口 9024）与 `funq_toast`（端口 9025）两个用例覆盖了
-“控件状态变化”和“浮层出现/自动消失”两类断言，后续加控件照这个写法补。
+控件目录项 objectName 为 `controls-catalog-<id>`，探针通过
+`funq_common.select_control(client, id)` 先滚动目录并点击切换控件，
+再操作别名表里的预览控件或属性面板控件（`controls-prop-<key>`）。
+`funq_toolbox`（端口 9024）与 `funq_toast`（端口 9025）覆盖“控件状态变化 + 属性回写”
+和“浮层出现/自动消失”两类断言，后续加控件照这个写法补。

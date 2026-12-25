@@ -1,8 +1,8 @@
-# Fluent 控件移植说明
+# 控件库移植控件说明
 
 本仓从 FluentQtWidgets 的交互与功能中挑选了第一梯队控件，按本仓的主题接口、
 QSS token 与目录规范重新实现，放在 `src/widgets/` 下，演示页是
-`app/qsdk_gallery/pages/controls/controls_page.cpp`（标签名「Fluent 控件」）。
+`app/qsdk_gallery/pages/controls/controls_page.cpp`（标签名「控件库」）。
 
 FluentQtWidgets 采用 GPLv3，本仓不直接复制其代码；这里只参考控件能力与交互，
 实现全部重写，颜色统一从 `theme_style::CurrentThemePalette()` 与 QSS token 取。

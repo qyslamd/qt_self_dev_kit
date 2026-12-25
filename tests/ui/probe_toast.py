@@ -1,4 +1,4 @@
-"""Toast 探针：在控件工具箱里点按钮，看浮层出现、文案正确、到时自动消失。"""
+"""Toast 探针：在控件库的 Toast 预览里点按钮，看浮层出现、文案正确、到时自动消失。"""
 
 import os
 import sys
@@ -7,31 +7,19 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import funq_common  # noqa: E402
-from funq_kit.widgets import scroll_into_view as kit_scroll_into_view  # noqa: E402
 
 
 client = funq_common.connect()
-funq_common.ensure_page(client, "控件工具箱")
+funq_common.ensure_page(client, "控件库")
 time.sleep(0.4)
-
-# 页面在滚动区域里：点 Toast 按钮前先把它滚进视口
-_paths = funq_common.flatten(client.widgets_list())
-scroll_viewport = client.widget(
-    path=next(p for p in _paths if p.endswith("::toolbox-page-scroll::qt_scrollarea_viewport")),
-    wait_active=False)
-scroll_vbar = client.widget(
-    path=next(p for p in _paths
-              if p.endswith("::toolbox-page-scroll::qt_scrollarea_vcontainer::QScrollBar")),
-    wait_active=False)
+funq_common.select_control(client, "toast")
 
 
 def click_toast(alias):
-    button = client.widget(alias=alias, wait_active=False)
-    kit_scroll_into_view(button, scroll_vbar, scroll_viewport)
-    button.click()
+    client.widget(alias=alias, wait_active=False).click()
 
 
-click_toast("toolbox_toast_info")
+click_toast("controls_toast_info")
 time.sleep(0.4)
 toast = client.widget(alias="toast_overlay", wait_active=False)
 if not toast.properties().get("visible"):
@@ -44,19 +32,19 @@ time.sleep(2.8)
 if client.widget(alias="toast_overlay", wait_active=False).properties().get("visible"):
     raise SystemExit("浮层没有自动消失")
 
-click_toast("toolbox_toast_success")
+click_toast("controls_toast_success")
 time.sleep(0.4)
 toast = client.widget(alias="toast_overlay", wait_active=False)
 if not toast.properties().get("visible") or "操作已完成" not in toast.properties().get("text"):
     raise SystemExit("成功提示文案不对: %s" % toast.properties().get("text"))
 
-click_toast("toolbox_toast_warning")
+click_toast("controls_toast_warning")
 time.sleep(0.4)
 toast = client.widget(alias="toast_overlay", wait_active=False)
 if not toast.properties().get("visible") or "请注意" not in toast.properties().get("text"):
     raise SystemExit("警告提示文案不对: %s" % toast.properties().get("text"))
 
-click_toast("toolbox_toast_error")
+click_toast("controls_toast_error")
 time.sleep(0.4)
 text = client.widget(alias="toast_overlay", wait_active=False).properties().get("text")
 if "保存失败" not in text:

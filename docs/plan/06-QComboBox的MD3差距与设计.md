@@ -52,7 +52,7 @@ MD3 没有独立的“下拉选择框（Select）”组件：
   - `::down-arrow`：16×8 SVG 箭头，展开时切到向上箭头。
   - `QComboBox QAbstractItemView`：`surface-container-high` 底、`outline` 1px 边框、8px 圆角、4px padding；item 内边距 10×14、圆角 6px、selected 为 `secondary-container` + `on-secondary-container` + 1px `primary` 边框。
 - 应用中使用点：
-  - `NoShadowQComboBox`：`settings_page.cpp`（界面字体、界面缩放、窗口大小、日志级别）、`toolbox_page.cpp`、`ribbon_gallery/pages/settings/settings_page.cpp`。
+  - `NoShadowQComboBox`：`settings_page.cpp`（界面字体、界面缩放、窗口大小、日志级别）、`controls_page.cpp`、`ribbon_gallery/pages/settings/settings_page.cpp`。
   - 原生 `QComboBox`：`gauges_page.cpp`、`tile_grid_page.cpp`、`ring_page.cpp`、`ribbon_gallery/mainwindow.cpp`、`log_panel.cpp`。
 
 ### 3.2 现状快速评估（按 material-3 skill 审计维度）
@@ -279,9 +279,9 @@ flowchart TB
    - `NoShadowQComboBox` 删除（内部无兼容包袱，直接改调用点），或保留一个空的兼容别名用于过渡（不推荐长期保留两个名字）。
 2. **迁移调用点**
    - `app/qsdk_gallery/pages/settings/settings_page.cpp`（4 处）
-   - `app/qsdk_gallery/pages/toolbox/toolbox_page.cpp`
+   - `app/qsdk_gallery/pages/controls/controls_page.cpp`
    - `app/ribbon_gallery/pages/settings/settings_page.cpp`
-   - 保持所有 `objectName`（`settings-ui-font`、`settings-ui-scale`、`settings-window-size`、`settings-log-level`、`toolbox-combo` 等）不变，funq 别名不失效；
+   - 保持所有 `objectName`（`settings-ui-font`、`settings-ui-scale`、`settings-window-size`、`settings-log-level` 等）与控件库预览路径同步，funq 别名不失效；
    - 后续可把 `gauges_page`、`tile_grid_page`、`ring_page`、`log_panel`、`ribbon_gallery/mainwindow` 的原生 `QComboBox` 一并迁移；在此之前由 5.5 的 QSS 兜底。
 3. **收敛 `input.qss`**
    - 按 5.5 修改全局规则；
@@ -290,7 +290,7 @@ flowchart TB
 4. **测试与验收**
    - 单元/探针：
      - `funq_settings`（字体/缩放/窗口大小/日志级别下拉，`select_combo_row` 路径不变）；
-     - `funq_toolbox`（`toolbox-combo`）；
+     - `funq_toolbox`（控件库的 Md3ComboBox 预览）；
      - `funq_ribbon`（ribbon 设置页窗口大小下拉）；
      - 运行 `ctest` 现有单测；
    - 人工/截图检查：亮/暗色、Mica/Acrylic/关闭材质、hover、键盘 Tab 焦点、鼠标点击焦点、展开/收起箭头、长文本省略、禁用态、菜单靠近窗口边缘/滚动、100%/150% DPI。

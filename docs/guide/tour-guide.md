@@ -110,7 +110,7 @@ QVariant hideHighlight(const QVariant& params);
 | 主题 | 页面 | 高亮的真实控件 |
 | --- | --- | --- |
 | 窗口导航 | 首页 | 首页卡片、`main-tabs`、标题栏布局图标 |
-| 控件工具箱 | 控件工具箱 | `toolbox-switch`、`toolbox-primary`、`toolbox-combo` |
+| 控件库 | 控件库 | `controls-catalog-panel`、`controls-stage-panel`、`controls-inspector-panel` |
 | 设置与主题 | 设置 | 主题三态控件、主题色、标签位置 |
 | 环形菜单 | 环形菜单 | `donut-menu`、`donut-status`、`donut-preset-combo` |
 

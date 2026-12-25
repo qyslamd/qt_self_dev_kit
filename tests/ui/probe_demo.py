@@ -107,7 +107,7 @@ class Demo:
     def run(self):
         # 页面是按需创建的：先从首页打开演示要切到的页，标签条里才会有这些标签；
         # 正常用户点首页卡片也是这个路径。最后回到设置页作为演示起点
-        for title in ("控件工具箱", "俄罗斯方块"):
+        for title in ("控件库", "俄罗斯方块"):
             funq_common.ensure_page(self.client, title)
         funq_common.ensure_page(self.client, "设置")
 
@@ -121,10 +121,11 @@ class Demo:
         self.report("连上应用，开始驱动")
         self.pause()
 
-        self.click_tab("控件工具箱", "点「控件工具箱」标签")
+        self.click_tab("控件库", "点「控件库」标签")
+        funq_common.select_control(self.client, "md3-switch")
 
         # 需要读回来校验的动作不能交给 act()：手写 click -> 校验 -> 报一行 -> 停一拍
-        switch = self.client.widget(alias="toolbox_switch")
+        switch = self.client.widget(alias="controls_md3_switch_preview")
         before = switch.properties().get("checked")
         switch.click()
         after = switch.properties().get("checked")
@@ -135,18 +136,20 @@ class Demo:
         self.act(switch)
 
         # 计数是页面里的内存状态，第二次演示时已经不是 0 了，只能比增量
-        value = self.client.widget(alias="toolbox_value")
+        funq_common.select_control(self.client, "md3-button")
+        value = self.client.widget(alias="controls_md3_button_count")
         before_count = self.click_count(value)
-        self.client.widget(alias="toolbox_primary").click()
+        self.client.widget(alias="controls_md3_button_preview").click()
         after_count = self.click_count(value)
         if after_count != before_count + 1:
             raise SystemExit("点「主要操作」后计数没有加一：%s -> %s" % (before_count, after_count))
         self.report("点「主要操作」：点击次数 %s -> %s" % (before_count, after_count))
         self.pause()
 
-        # Toast 浮层演示也在控件工具箱里，直接点卡片里的信息提示按钮
+        # Toast 浮层演示也在控件库里，切到 Toast 预览后点信息提示按钮
         # 0.5 是等浮层出现再读 visible，属于状态等待，不跟着 --delay-action 走
-        self.client.widget(alias="toolbox_toast_info").click()
+        funq_common.select_control(self.client, "toast")
+        self.client.widget(alias="controls_toast_info").click()
         time.sleep(0.5)
         overlay = self.client.widget(alias="toast_overlay", wait_active=False)
         if not overlay.properties().get("visible"):

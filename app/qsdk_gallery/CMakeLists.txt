@@ -68,8 +68,7 @@ add_executable(${TARGET_NAME}
     pages/tetris/tetris_model.h
     pages/tetris/tetris_page.cpp
     pages/tetris/tetris_page.h
-    pages/toolbox/toolbox_page.cpp
-    pages/toolbox/toolbox_page.h
+
     pages/help_doc/docs_catalog.cpp
     pages/help_doc/docs_catalog.h
     pages/help_doc/docs_navigation_history.h

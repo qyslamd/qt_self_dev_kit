@@ -125,7 +125,7 @@ QWK 原生材质铺在窗口背后；样式表只要不画不透明底色，材�
 | --- | --- |
 | 窗口壳 | 主窗口、标题栏、侧栏透明；侧栏悬停抽屉例外，仍用 `@md-surface` 实色，避免下面的文字透出来 |
 | 页面容器 | `QScrollArea[pageScroll="true"]` 用 `@glass-canvas`，配 1px 描边 |
-| 页面卡片 | `#settings-card`、`#about-card`、`#toolbox-card`、`#controls-*-card`、`#tetris-side-card`、`#donut-panel`、各 `*-stage` 等用 `@glass-card` + 1px 描边；`#guide-target-card` 用 `@glass-soft` |
+| 页面卡片 | `#settings-card`、`#about-card`、`#controls-catalog-panel`、`#controls-stage-panel`、`#controls-inspector-panel`、`#tetris-side-card`、`#donut-panel`、各 `*-stage` 等用 `@glass-card` + 1px 描边；`#guide-target-card` 用 `@glass-soft` |
 | 控件与弹层 | 输入框、按钮、下拉列表、日期/时间/日历弹层、Toast、tooltip 保持实色；它们是独立顶层窗口或需要稳定对比度的操作件 |
 
 实现要点：
@@ -156,7 +156,7 @@ QWK 原生材质铺在窗口背后；样式表只要不画不透明底色，材�
 
 验证方法：系统截图（`ImageGrab.grab`）抓不到 QWidget 背后的原生材质，必须用
 `SetWindowPos(HWND_TOPMOST)` 把主窗口置顶后抓屏幕区域；在云母/亚克力与亮/暗
-主题下各截一次设置页、控件工具箱、首页磁贴、磁贴网格、俄罗斯方块和环形菜单
+主题下各截一次设置页、控件库、首页磁贴、磁贴网格、俄罗斯方块和环形菜单
 各标签，确认云母比亚克力更透、材质能从页面容器和卡片里透出、自绘磁贴与面板
 跟着换肤色且文字控件仍清楚。`funq_settings`、`funq_controls`、`funq_toolbox`、
 `funq_ring`、`funq_tilegrid`、`funq_pages`、`funq_shell`、`funq_home`、

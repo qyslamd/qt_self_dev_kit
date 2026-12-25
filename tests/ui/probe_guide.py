@@ -58,7 +58,7 @@ def current_tab():
 
 EXPECTED_TOPICS = {
     "窗口导航": ("首页", 3),
-    "控件工具箱": ("控件工具箱", 3),
+    "控件库": ("控件库", 3),
     "设置与主题": ("设置", 3),
     "环形菜单": ("环形菜单", 3),
 }
@@ -129,9 +129,9 @@ auto_check.click()
 time.sleep(0.2)
 if not auto_check.properties().get("checked"):
     raise SystemExit("自动演示复选框没有勾上")
-card = find_card("控件工具箱")
+card = find_card("控件库")
 if card is None:
-    raise SystemExit("自动演示：找不到控件工具箱卡片")
+    raise SystemExit("自动演示：找不到控件库卡片")
 client.widget(path=card).click()
 time.sleep(0.8)
 bubble = find_bubble()

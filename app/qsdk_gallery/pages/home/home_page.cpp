@@ -22,7 +22,7 @@ TilePreset PresetFor(const QString& id) {
     if (id == QLatin1String("tilegrid")) {
         return TilePreset{2, 2, TileTone::Soft};
     }
-    if (id == QLatin1String("toolbox")) {
+    if (id == QLatin1String("controls")) {
         return TilePreset{2, 1, TileTone::Surface};
     }
     if (id == QLatin1String("donut")) {

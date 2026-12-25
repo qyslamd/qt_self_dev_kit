@@ -13,6 +13,7 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 from funq_kit.session import check, flatten, wait_for  # noqa: E402,F401
+from funq_kit.widgets import scroll_into_view as _scroll_into_view  # noqa: E402
 import funq_kit.session as _session  # noqa: E402
 
 # 默认别名表：随源码维护，新增页面/控件时同步补一条
@@ -28,21 +29,38 @@ def connect(port=None, aliases=None, pace=True):
 # 页面是按需创建的：先在标签条里找，找不到就去首页点对应卡片
 PAGE_IDS = {
     "引导演示": "guide",
-    "控件工具箱": "toolbox",
     "俄罗斯方块": "tetris",
     "环形菜单": "donut",
     "磁贴网格": "tilegrid",
-    "Fluent 控件": "controls",
+    "控件库": "controls",
     "仪表盘": "gauges",
     "文档中心": "docs",
     "关于": "about",
     "日志": "logs",
     "设置": "settings",
 }
-PAGE_ORDER = ["引导演示", "控件工具箱", "俄罗斯方块", "Fluent 控件", "仪表盘", "文档中心", "日志", "关于", "设置"]
+PAGE_ORDER = ["引导演示", "俄罗斯方块", "环形菜单", "磁贴网格", "控件库", "仪表盘", "文档中心", "日志", "关于", "设置"]
 
 TAB_POSITION_INDEX = {"top": 0, "left": 1, "right": 2}
 TAB_POSITION_NAMES = {0: "top", 1: "left", 2: "right"}
+
+
+def select_control(client, control_id):
+    """在控件库里切换到指定控件；control_id 是目录项 objectName 的后缀。"""
+    paths = flatten(client.widgets_list())
+    suffix = "::controls-catalog-" + control_id
+    path = next((p for p in paths if p.endswith(suffix)), None)
+    if path is None:
+        raise SystemExit("找不到控件目录项: %s" % control_id)
+    widget = client.widget(path=path, wait_active=False)
+    viewport = next((p for p in paths if p.endswith("::controls-catalog-scroll::qt_scrollarea_viewport")), None)
+    vbar = next((p for p in paths
+                 if p.endswith("::controls-catalog-scroll::qt_scrollarea_vcontainer::QScrollBar")), None)
+    if viewport is not None and vbar is not None:
+        _scroll_into_view(widget, client.widget(path=vbar, wait_active=False),
+                          client.widget(path=viewport, wait_active=False))
+    widget.click()
+    time.sleep(0.15)
 
 
 def click_segmented(client, alias, index):

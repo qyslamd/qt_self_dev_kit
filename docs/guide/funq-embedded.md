@@ -81,7 +81,7 @@ funq_tooltip / funq_shell / funq_home / funq_demo / funq_close。
 | `probe_donut.py` / `probe_donut_capability.py` | 环形菜单属性面板与像素级自绘能力 |
 | `probe_ring.py` | 环形导航页五个页签切换、RadialNavigator 属性面板、MultiRingMenu 与先后天八卦切换交互回显 |
 | `probe_tilegrid.py` | 多尺寸磁贴网格：自动排列/自由布局、拖拽重排与回滚、调试覆盖层和落点样式 |
-| `probe_controls.py` | Fluent 控件页：进度条族、日期/时间/日历选择器与弹层、图表切换、实时曲线与平滑滚动参数 |
+| `probe_controls.py` | 控件库：进度条族、日期/时间/日历选择器与弹层、图表切换、实时曲线与平滑滚动参数 |
 
 为方便外部断言，外壳与共享组件补了少量只读属性或带参槽：
 

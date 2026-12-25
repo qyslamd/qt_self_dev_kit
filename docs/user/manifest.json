@@ -36,12 +36,12 @@
       "category": "配置与主题"
     },
     {
-      "title": "控件工具箱（含 Toast 浮层演示）",
+      "title": "控件库（控件目录与属性调试）",
       "file": "guide/controls-toolbox.md",
       "category": "控件指南"
     },
     {
-      "title": "Fluent 控件移植说明",
+      "title": "控件库移植控件说明",
       "file": "guide/ported-controls.md",
       "category": "控件指南"
     },

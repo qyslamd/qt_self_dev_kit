@@ -1,4 +1,4 @@
-"""Fluent 控件移植页探针：进度条、日期时间、图表与实时曲线、平滑滚动参数。"""
+"""控件库探针：进度条、日期时间、图表与实时曲线、平滑滚动参数。"""
 
 import os
 import sys
@@ -12,24 +12,15 @@ from funq_kit.widgets import scroll_into_view as kit_scroll_into_view  # noqa: E
 
 
 client = funq_common.connect()
-funq_common.ensure_page(client, "Fluent 控件")
+funq_common.ensure_page(client, "控件库")
 time.sleep(0.6)
 
 page = client.widget(alias="controls_page", wait_active=False)
 
-# 页面本身在滚动区域里：点任何控件前先像用户那样拖滚动条把它带进视口
-_startup_paths = funq_common.flatten(client.widgets_list())
-scroll_viewport = client.widget(
-    path=next(p for p in _startup_paths if p.endswith("::controls-page-scroll::qt_scrollarea_viewport")),
-    wait_active=False)
-scroll_vbar = client.widget(
-    path=next(p for p in _startup_paths
-              if p.endswith("::controls-page-scroll::qt_scrollarea_vcontainer::QScrollBar")),
-    wait_active=False)
-
 
 def scroll_to(widget):
-    kit_scroll_into_view(widget, scroll_vbar, scroll_viewport)
+    # 控件库是固定三栏布局，目录切换即可让目标可见，不再需要拖页面滚动条
+    return widget
 
 
 def widget_at(path):
@@ -43,6 +34,7 @@ def click_scrolled(path):
     return widget
 
 # --- 1. 进度条族 -------------------------------------------------------------
+funq_common.select_control(client, "progress-bar")
 bar = client.widget(alias="controls_progress_bar", wait_active=False)
 ring = client.widget(alias="controls_progress_ring", wait_active=False)
 indeterminate = client.widget(alias="controls_progress_indeterminate", wait_active=False)
@@ -63,9 +55,14 @@ time.sleep(0.35)
 first = bar.grab()
 time.sleep(0.25)
 check(first == bar.grab(), "确定进度条稳定后不应自己变化")
+funq_common.select_control(client, "indeterminate-progress-bar")
 busy_first = indeterminate.grab()
 time.sleep(0.25)
 check(busy_first != indeterminate.grab(), "不确定进度条动画没有推进")
+funq_common.select_control(client, "indeterminate-progress-ring")
+ring_first = busy_ring.grab()
+time.sleep(0.25)
+check(ring_first != busy_ring.grab(), "不确定环形进度动画没有推进")
 print("进度条族正常")
 
 # --- 2. 日期与时间选择器 -----------------------------------------------------
@@ -154,6 +151,7 @@ check(wait_for(lambda: extended_time.properties().get("timeText") == "08:07:06",
 # print("滚轮面板打开与关闭正常")
 
 # --- 3. 图表 -----------------------------------------------------------------
+funq_common.select_control(client, "chart-widget")
 chart = client.widget(alias="controls_chart", wait_active=False)
 option = chart.properties().get("optionJson", "")
 check('"line"' in option and '"areaStyle"' in option and "120" in option,
@@ -179,6 +177,7 @@ check(bar_grab != chart.grab(), "柱状图与饼图位图不应相同")
 print("图表正常")
 
 # --- 4. 实时曲线 -------------------------------------------------------------
+funq_common.select_control(client, "realtime-plot")
 plot = client.widget(alias="controls_realtime_plot", wait_active=False)
 check(int(plot.properties().get("seriesCount")) == 2, "实时曲线应有两个序列")
 check(wait_for(lambda: int(plot.properties().get("sampleCount") or 0) > 3, timeout=4.0),
@@ -199,6 +198,7 @@ check(frame_a != plot.grab(), "实时曲线位图没有随新样本变化")
 print("实时曲线正常")
 
 # --- 5. 平滑滚动参数代理 -----------------------------------------------------
+funq_common.select_control(client, "smooth-scroll")
 check(int(page.properties().get("smoothScrollMode")) == 2, "平滑滚动默认模式不对: %r" % page.properties().get("smoothScrollMode"))
 page.set_property("smoothScrollMode", 4)
 check(wait_for(lambda: int(page.properties().get("smoothScrollMode")) == 4, timeout=3.0), "平滑滚动模式没有更新")

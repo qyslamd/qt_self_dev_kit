@@ -698,6 +698,142 @@ QScrollArea[pageScroll="true"] QScrollBar:horizontal {
     font-size: @font-body;
 }
 
+/* ---------- 控件库 ---------- */
+#controls-page {
+    background-color: transparent;
+}
+#controls-title {
+    color: @md-on-surface;
+    font-size: @font-heading;
+    font-weight: 600;
+}
+#controls-desc {
+    color: @md-on-surface-variant;
+    font-size: @font-body;
+}
+#controls-hint {
+    color: @md-on-surface-variant;
+    font-size: @font-caption;
+    background-color: @md-surface-container;
+    border: 1px solid @md-outline-variant;
+    border-radius: 999px;
+    padding: 4px 10px;
+}
+#controls-catalog-panel, #controls-stage-panel, #controls-inspector-panel {
+    background-color: @md-surface-container-low;
+    border: 1px solid @md-outline-variant;
+    border-radius: @radius-lg;
+}
+#controls-catalog-scroll, #controls-inspector-scroll {
+    background: transparent;
+    border: none;
+}
+#controls-catalog-content, #controls-inspector-content {
+    background: transparent;
+}
+#controls-catalog-group {
+    color: @md-on-surface-variant;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 6px 2px 6px;
+}
+#controls-stage-head {
+    background: transparent;
+    border-bottom: 1px solid @md-outline-variant;
+}
+#controls-stage-name {
+    color: @md-on-surface;
+    font-size: 16px;
+    font-weight: 600;
+}
+#controls-stage-badge {
+    color: @md-on-surface-variant;
+    border: 1px solid @md-outline-variant;
+    border-radius: 5px;
+    padding: 2px 6px;
+    font-size: 10px;
+}
+#controls-stage-badge[badgeKind="md3"] {
+    color: @md-primary;
+    border-color: @md-primary;
+}
+#controls-stage-path {
+    color: @md-on-surface-variant;
+    font-size: 11px;
+    background-color: @md-surface-container;
+    border: 1px solid @md-outline-variant;
+    border-radius: 6px;
+    padding: 2px 7px;
+}
+#controls-stage-desc {
+    color: @md-on-surface-variant;
+    font-size: @font-caption;
+}
+#controls-preview-stack {
+    background: transparent;
+    border: none;
+}
+QWidget[controlsPreview="true"] {
+    background-color: @md-surface;
+    border: 1px solid @md-outline-variant;
+    border-radius: @radius-lg;
+}
+#controls-inspector-head {
+    border-bottom: 1px solid @md-outline-variant;
+}
+#controls-inspector-title {
+    color: @md-on-surface;
+    font-size: 13px;
+    font-weight: 600;
+}
+#controls-inspector-sub {
+    color: @md-on-surface-variant;
+    font-size: 11px;
+}
+#controls-prop-section {
+    color: @md-on-surface-variant;
+    font-size: 11px;
+    font-weight: 600;
+    padding-top: 4px;
+}
+#controls-prop-label {
+    color: @md-on-surface-variant;
+    font-size: @font-caption;
+}
+#controls-prop-value {
+    color: @md-on-surface-variant;
+    font-size: @font-caption;
+}
+#controls-inspector-note {
+    color: @md-on-surface-variant;
+    font-size: 11px;
+    background-color: @md-surface-container;
+    border: 1px solid @md-outline-variant;
+    border-radius: @radius-md;
+    padding: 8px 10px;
+}
+#controls-inspector-path {
+    color: @md-on-surface-variant;
+    font-size: 11px;
+}
+#controls-note {
+    color: @md-on-surface-variant;
+    font-size: @font-caption;
+}
+#controls-datetime-label {
+    color: @md-on-surface-variant;
+    font-size: @font-caption;
+}
+#controls-scroll-area {
+    background-color: @md-surface;
+    border: 1px solid @md-outline-variant;
+    border-radius: @radius-md;
+}
+#controls-scroll-row {
+    color: @md-on-surface;
+    font-size: @font-body;
+}
+
 /* ---------- 仪表盘页 ---------- */
 #gauges-page {
     background-color: transparent;

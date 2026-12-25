@@ -277,8 +277,8 @@ struct DemoButton {
 
 const DemoButton kDemoButtons[] = {
     {":/icons/guide.svg", "引导", "打开引导演示", QColor(0x4F, 0x46, 0xE5)},
-    {":/icons/toolbox.svg", "工具箱", "打开控件工具箱", QColor(0x0E, 0xA5, 0xE9)},
-    {":/icons/toast.svg", "Toast", "在控件工具箱演示 Toast 浮层", QColor(0x14, 0xB8, 0xA6)},
+    {":/icons/toolbox.svg", "控件库", "打开控件库", QColor(0x0E, 0xA5, 0xE9)},
+    {":/icons/toast.svg", "Toast", "在控件库演示 Toast 浮层", QColor(0x14, 0xB8, 0xA6)},
     {":/icons/tetris.svg", "方块", "打开俄罗斯方块页", QColor(0x10, 0xB9, 0x81)},
     {":/icons/donut.svg", "环形", "当前环形导航页", QColor(0xF5, 0x9E, 0x0B)},
     {":/icons/home.svg", "首页", "返回首页", QColor(0xF9, 0x73, 0x16)},

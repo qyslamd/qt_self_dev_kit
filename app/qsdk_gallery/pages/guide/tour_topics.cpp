@@ -58,14 +58,14 @@ void RegisterAppTourTopics(MainWindow* window, TourController* controller) {
         }));
 
     controller->addTopic(
-        MakeTopic(QStringLiteral("控件工具箱"), QStringLiteral("自绘开关、按钮与下拉框的实际操作"), true,
+        MakeTopic(QStringLiteral("控件库"), QStringLiteral("控件目录、交互预览与属性调试"), true,
                   {
-                      MakeStep(window, controller, QStringLiteral("toolbox"), QStringLiteral("toolbox-switch"),
-                               QStringLiteral("自绘开关：点一下即可切换，开/关状态和配色跟随当前主题与调色板。")),
-                      MakeStep(window, controller, QStringLiteral("toolbox"), QStringLiteral("toolbox-primary"),
-                               QStringLiteral("主要操作按钮：点一下，右侧的点击次数会加一。")),
-                      MakeStep(window, controller, QStringLiteral("toolbox"), QStringLiteral("toolbox-combo"),
-                               QStringLiteral("无阴影下拉框：点开可以选择条目，下拉列表样式取自底座 QSS。")),
+                      MakeStep(window, controller, QStringLiteral("controls"), QStringLiteral("controls-catalog-panel"),
+                               QStringLiteral("控件目录：按类别列出有演示价值的控件，搜索框可以快速过滤。")),
+                      MakeStep(window, controller, QStringLiteral("controls"), QStringLiteral("controls-stage-panel"),
+                               QStringLiteral("中间预览区：直接操作真实控件，状态变化会回写到右侧属性。")),
+                      MakeStep(window, controller, QStringLiteral("controls"), QStringLiteral("controls-inspector-panel"),
+                               QStringLiteral("右侧属性面板：修改属性实时生效，演示参数不写入用户配置。")),
                   }));
 
     controller->addTopic(MakeTopic(

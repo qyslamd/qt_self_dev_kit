@@ -11,11 +11,11 @@ import funq_common  # noqa: E402
 client = funq_common.connect()
 paths = funq_common.flatten(client.widgets_list())
 tabs = funq_common.main_tabs(client)
-funq_common.ensure_page(client, "控件工具箱")
+funq_common.ensure_page(client, "控件库")
 time.sleep(0.4)
 
-target_path = client.aliases["toolbox_primary"]
-target = client.widget(alias="toolbox_primary")
+target_path = client.aliases["controls_md3_button_preview"]
+target = client.widget(alias="controls_md3_button_preview")
 target_size = (target.properties().get("width"), target.properties().get("height"))
 
 bridge = client.widget(alias="tour_bridge")
@@ -42,7 +42,7 @@ if "外部高亮" not in (title.properties().get("text") or ""):
     raise SystemExit("气泡标题不对: %s" % title.properties().get("text"))
 
 # 按 objectName 也支持
-result = bridge.call_slot("showHighlight", {"name": "toolbox-secondary", "title": "按名字", "text": "name 方式"})
+result = bridge.call_slot("showHighlight", {"name": "controls-md3-button-preview", "title": "按名字", "text": "name 方式"})
 if not result.get("ok"):
     raise SystemExit("按 objectName 高亮失败: %s" % result.get("message"))
 
