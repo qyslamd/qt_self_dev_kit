@@ -50,7 +50,7 @@ target_link_libraries(my_app PRIVATE qt_self_dev_kit)
 
 | 项 | 位置 / 说明 |
 | --- | --- |
-| 归档 | `3rdparty/SARibbon-2.11.0.zip`（解压到 `3rdparty/SARibbon-2.11.0/`） |
+| 归档 | `3rdparty/SARibbon-2.11.0.tar.gz`（解压到 `3rdparty/SARibbon-2.11.0/`） |
 | 补丁 | `3rdparty/patches/SARibbon/0001`–`0002`，由 `cmake/patch_dependencies.cmake` 按序应用 |
 | CMake 顺序 | 顶层 `CMakeLists.txt` 在 `QWindowKit::Widgets` 创建之后 `add_subdirectory(SARibbon-2.11.0)` |
 | 链接 | MSVC 下加 `/WHOLEARCHIVE:$<TARGET_FILE:SARibbonBar>`，保证所有带导出标记的 SARibbon 目标文件都进入 DLL |

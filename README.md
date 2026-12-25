@@ -112,7 +112,7 @@ QWK 主题兜底），不代表已完成适配。
 
 ## SARibbon 依赖
 
-- 归档：`3rdparty/SARibbon-2.11.0.zip`，configure 时解压；
+- 归档：`3rdparty/SARibbon-2.11.0.tar.gz`，configure 时解压；
 - 补丁：`3rdparty/patches/SARibbon/0001`–`0002`，按功能合并：
   - `0001-in-tree-build.patch`：Qt5 锁定、CMake 最低版本、QWindowKit in-tree
     target、去掉 install EXPORT、静态库符号导出、静态构建跳过版本资源与上游翻译、

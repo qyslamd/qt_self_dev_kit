@@ -223,7 +223,7 @@ SARibbon 补丁必须提供可维护的自定义主题路径，使库能够：
 
 ## 9.1 实施记录（2026-12-25，SARibbon 2.11.0）
 
-- 依赖与补丁：`3rdparty/SARibbon-2.11.0.zip`；`3rdparty/patches/SARibbon/`
+- 依赖与补丁：`3rdparty/SARibbon-2.11.0.tar.gz`；`3rdparty/patches/SARibbon/`
   `0001`–`0002`（构建/静态集成、自定义主题入口与 QWK 窗口代理暴露），
   解压与打补丁流程已登记；MSVC
   `/WHOLEARCHIVE` 保证 SARibbon 公共符号全部导出。2.11.0 已集成系统按钮
