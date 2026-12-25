@@ -1,4 +1,4 @@
-"""仪表盘与自绘进度条探针：数值读写、忙碌态动画与主题适配。"""
+"""仪表盘与自绘进度条探针：目录切换、数值读写、忙碌态动画与主题适配。"""
 
 import os
 import sys
@@ -8,7 +8,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import funq_common  # noqa: E402
 from funq_kit.session import check, wait_for  # noqa: E402
-from funq_kit.widgets import scroll_into_view as kit_scroll_into_view  # noqa: E402
 
 
 client = funq_common.connect()
@@ -28,19 +27,15 @@ hourglass = client.widget(alias="gauges_progress_hourglass", wait_active=False)
 water = client.widget(alias="gauges_progress_water", wait_active=False)
 win10 = client.widget(alias="gauges_progress_win10", wait_active=False)
 busy_switch = client.widget(alias="gauges_busy_switch", wait_active=False)
-
-_startup_paths = funq_common.flatten(client.widgets_list())
-scroll_viewport = client.widget(
-    path=next(p for p in _startup_paths if p.endswith("::gauges-page-scroll::qt_scrollarea_viewport")),
-    wait_active=False)
-scroll_vbar = client.widget(
-    path=next(p for p in _startup_paths
-              if p.endswith("::gauges-page-scroll::qt_scrollarea_vcontainer::QScrollBar")),
-    wait_active=False)
+preview_stack = client.widget(alias="gauges_preview_stack", wait_active=False)
+inspector_stack = client.widget(alias="gauges_inspector_stack", wait_active=False)
+stage_name = client.widget(alias="gauges_stage_name", wait_active=False)
 
 
-def scroll_to(widget):
-    kit_scroll_into_view(widget, scroll_vbar, scroll_viewport)
+def select_gauge(control_id):
+    """点左侧目录切换到指定控件。"""
+    client.widget(alias="gauges_catalog_" + control_id, wait_active=False).click()
+    time.sleep(0.2)
 
 
 # --- 1. 初值与属性 -----------------------------------------------------------
@@ -59,7 +54,16 @@ check(int(water.properties().get("value")) == 72, "WaterProgress 初值不对")
 check(int(win10.properties().get("value")) == 80, "Win10Progress 初值不对")
 check(not bool(circle.properties().get("busy")), "CircleProgress 初始不应是忙碌态")
 
-# --- 2. 数值变化后位图跟随 ---------------------------------------------------
+# --- 2. 目录切换与堆栈联动 ----------------------------------------------------
+check(int(preview_stack.properties().get("count")) == 10, "预览堆栈页数不对")
+check(int(inspector_stack.properties().get("count")) == 10, "属性堆栈页数不对")
+check(int(preview_stack.properties().get("currentIndex")) == 0, "默认预览页不对")
+check(int(inspector_stack.properties().get("currentIndex")) == 0, "默认属性页不对")
+check(stage_name.properties().get("text") == "ArcGauge", "默认预览标题不对")
+print("目录与预览正常")
+
+# --- 3. 数值变化后位图跟随 ----------------------------------------------------
+select_gauge("arc")
 arc_before = arc.grab()
 arc.set_property("value", 30)
 check(wait_for(lambda: abs(float(arc.properties().get("value")) - 30.0) < 0.1, timeout=3.0),
@@ -67,8 +71,7 @@ check(wait_for(lambda: abs(float(arc.properties().get("value")) - 30.0) < 0.1, t
 time.sleep(0.25)
 check(arc_before != arc.grab(), "ArcGauge 数值变化后位图没有变化")
 
-scroll_to(circle)
-time.sleep(0.2)
+select_gauge("circle")
 circle_before = circle.grab()
 circle.set_property("value", 80)
 check(wait_for(lambda: int(circle.properties().get("value")) == 80, timeout=3.0),
@@ -77,16 +80,14 @@ time.sleep(0.25)
 check(circle_before != circle.grab(), "CircleProgress 数值变化后位图没有变化")
 print("仪表盘与进度条数值正常")
 
-# --- 2.5 属性面板 -----------------------------------------------------------
-gauge_selector = client.widget(alias="gauges_inspector_selector", wait_active=False)
-gauge_stack = client.widget(alias="gauges_inspector_stack", wait_active=False)
-check(int(gauge_selector.properties().get("count")) == 5, "仪表盘属性选择器选项数不对")
-check(int(gauge_stack.properties().get("currentIndex")) == 0, "仪表盘属性面板默认页不对")
-gauge_selector.set_property("currentIndex", 1)
-check(wait_for(lambda: int(gauge_stack.properties().get("currentIndex")) == 1, timeout=3.0),
-      "仪表盘属性面板切换失败")
-gauge_selector.set_property("currentIndex", 0)
+# --- 4. 目录切换驱动属性面板与属性修改 ---------------------------------------
+select_gauge("ring")
+check(wait_for(lambda: int(preview_stack.properties().get("currentIndex")) == 1, timeout=3.0),
+      "选择 RingGauge 后预览页没有切到 1")
+check(int(inspector_stack.properties().get("currentIndex")) == 1, "选择 RingGauge 后属性页没有切到 1")
+check(stage_name.properties().get("text") == "RingGauge", "切换后预览标题不对")
 
+select_gauge("arc")
 scale_slider = client.widget(alias="gauges_arc_scale_major", wait_active=False)
 arc_inspector_before = arc.grab()
 scale_slider.set_property("value", 3)
@@ -95,13 +96,9 @@ check(wait_for(lambda: int(scale_slider.properties().get("value")) == 3, timeout
 time.sleep(0.3)
 check(arc_inspector_before != arc.grab(), "调整 ScaleMajor 后 ArcGauge 位图没有变化")
 
-progress_selector = client.widget(alias="gauges_progress_selector", wait_active=False)
-progress_stack = client.widget(alias="gauges_progress_stack", wait_active=False)
-check(int(progress_selector.properties().get("count")) == 5, "进度属性选择器选项数不对")
-progress_selector.set_property("currentIndex", 1)
-check(wait_for(lambda: int(progress_stack.properties().get("currentIndex")) == 1, timeout=3.0),
-      "进度属性面板切换失败")
-progress_selector.set_property("currentIndex", 0)
+select_gauge("circle")
+check(int(preview_stack.properties().get("currentIndex")) == 5, "选择 CircleProgress 后预览页不对")
+check(int(inspector_stack.properties().get("currentIndex")) == 5, "选择 CircleProgress 后属性页不对")
 circle_width = client.widget(alias="gauges_circle_line_width", wait_active=False)
 circle_inspector_before = circle.grab()
 circle_width.set_property("value", 18)
@@ -111,23 +108,22 @@ time.sleep(0.3)
 check(circle_inspector_before != circle.grab(), "调整 LineWidth 后 CircleProgress 位图没有变化")
 print("属性面板正常")
 
-# --- 3. 水波常态动画 ---------------------------------------------------------
+# --- 5. 水波常态动画 ---------------------------------------------------------
+select_gauge("water")
 water_before = water.grab()
 time.sleep(0.25)
 check(water_before != water.grab(), "WaterProgress 的波浪动画没有推进")
 
-# --- 4. 忙碌态切换 -----------------------------------------------------------
-scroll_to(busy_switch)
-time.sleep(0.2)
+# --- 6. 忙碌态切换 -----------------------------------------------------------
 busy_switch.click()
 check(wait_for(lambda: all(bool(w.properties().get("busy")) for w in
                            (circle, dot, hourglass, water, win10)), timeout=4.0),
       "打开忙碌态后进度控件 busy 应为 true")
+select_gauge("circle")
 circle_busy_before = circle.grab()
 time.sleep(0.25)
 check(circle_busy_before != circle.grab(), "CircleProgress 忙碌态动画没有推进")
 
-scroll_to(busy_switch)
 busy_switch.click()
 check(wait_for(lambda: not any(bool(w.properties().get("busy")) for w in
                                (circle, dot, hourglass, water, win10)), timeout=4.0),
@@ -138,10 +134,10 @@ check(wait_for(lambda: int(water.properties().get("value")) == 72, timeout=3.0),
       "退出忙碌态后 WaterProgress 原值没有恢复")
 print("忙碌态切换正常")
 
-# --- 5. 主题适配：切亮/暗后静态仪表位图应变化 ---------------------------------
+# --- 7. 主题适配：切亮/暗后静态仪表位图应变化 ---------------------------------
 theme_orig = None
 try:
-    scroll_to(arc)
+    select_gauge("arc")
     time.sleep(0.3)
     before_theme = arc.grab()
     funq_common.ensure_page(client, "设置")
@@ -156,7 +152,7 @@ try:
           "切换主题后 darkTheme 没有跟随")
     funq_common.ensure_page(client, "仪表盘")
     time.sleep(0.4)
-    scroll_to(arc)
+    select_gauge("arc")
     time.sleep(0.4)
     after_theme = arc.grab()
     check(before_theme != after_theme, "切换亮/暗主题后 ArcGauge 位图没有变化")

@@ -22,6 +22,7 @@ add_executable(${TARGET_NAME}
     pages/about/about_page.h
     pages/about/big_text.cpp
     pages/about/big_text.h
+    pages/common/catalog_button.h
     pages/controls/controls_page.cpp
     pages/controls/controls_page.h
     pages/grid/tile_card.cpp

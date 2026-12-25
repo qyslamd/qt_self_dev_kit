@@ -856,6 +856,105 @@ QWidget[controlsPreview="true"] {
     border-radius: @radius-lg;
 }
 
+#gauges-hint {
+    color: @md-on-surface-variant;
+    font-size: @font-caption;
+    background-color: @md-surface-container;
+    border: 1px solid @md-outline-variant;
+    border-radius: 999px;
+    padding: 4px 10px;
+}
+
+#gauges-catalog-panel, #gauges-stage-panel {
+    background-color: @md-surface-container-low;
+    border: 1px solid @md-outline-variant;
+    border-radius: @radius-lg;
+}
+
+#gauges-catalog-scroll, #gauges-inspector-scroll {
+    background: transparent;
+    border: none;
+}
+
+#gauges-catalog-content, #gauges-inspector-content {
+    background: transparent;
+}
+
+#gauges-catalog-group {
+    color: @md-on-surface-variant;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 6px 2px 6px;
+}
+
+#gauges-catalog-busy {
+    border-top: 1px solid @md-outline-variant;
+}
+
+#gauges-stage-head {
+    background: transparent;
+    border-bottom: 1px solid @md-outline-variant;
+}
+
+#gauges-stage-name {
+    color: @md-on-surface;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+#gauges-stage-badge {
+    color: @md-on-surface-variant;
+    border: 1px solid @md-outline-variant;
+    border-radius: 5px;
+    padding: 2px 6px;
+    font-size: 10px;
+}
+
+#gauges-stage-badge[badgeKind="gauge"] {
+    color: @md-primary;
+    border-color: @md-primary;
+}
+
+#gauges-stage-path {
+    color: @md-on-surface-variant;
+    font-size: 11px;
+    background-color: @md-surface-container;
+    border: 1px solid @md-outline-variant;
+    border-radius: 6px;
+    padding: 2px 7px;
+}
+
+#gauges-stage-desc {
+    color: @md-on-surface-variant;
+    font-size: @font-caption;
+}
+
+#gauges-preview-stack {
+    background: transparent;
+    border: none;
+}
+
+QWidget[gaugesPreview="true"] {
+    background-color: @md-surface;
+    border: 1px solid @md-outline-variant;
+    border-radius: @radius-lg;
+}
+
+#gauges-inspector-head {
+    border-bottom: 1px solid @md-outline-variant;
+}
+
+#gauges-inspector-title {
+    color: @md-on-surface;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#gauges-inspector-sub {
+    color: @md-on-surface-variant;
+    font-size: 11px;
+}
+
 #gauges-section-title {
     color: @md-on-surface;
     font-size: 14px;
@@ -1134,17 +1233,16 @@ QMainWindow[backdrop="true"] #radial-inspector-panel,
 QMainWindow[backdrop="true"] #radial-v1-inspector-panel,
 QMainWindow[backdrop="true"] #bagua-inspector-panel,
 QMainWindow[backdrop="true"] #tile-grid-inspector-panel,
+QMainWindow[backdrop="true"] #gauges-catalog-panel,
+QMainWindow[backdrop="true"] #gauges-stage-panel,
 QMainWindow[backdrop="true"] #gauges-inspector-panel,
-QMainWindow[backdrop="true"] #gauges-progress-inspector-panel,
 QMainWindow[backdrop="true"] #guide-card,
 QMainWindow[backdrop="true"] #toolbox-card,
 QMainWindow[backdrop="true"] #toolbox-toast-card,
 QMainWindow[backdrop="true"] #controls-progress-card,
 QMainWindow[backdrop="true"] #controls-datetime-card,
 QMainWindow[backdrop="true"] #controls-chart-card,
-QMainWindow[backdrop="true"] #controls-scroll-card,
-QMainWindow[backdrop="true"] #gauges-card,
-QMainWindow[backdrop="true"] #gauges-progress-card {
+QMainWindow[backdrop="true"] #controls-scroll-card {
     background-color: @glass-card;
 }
 

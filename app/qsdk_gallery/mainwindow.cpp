@@ -136,10 +136,9 @@ void MainWindow::InitHomePage() {
              auto* page = new ControlsPage(this);
              connect(page, &ControlsPage::PageRequested, this, [this](const QString& id) { OpenPage(id); });
              return page;
-         },
-         false},
+         }},
         {QStringLiteral("gauges"), QStringLiteral("仪表盘"),
-         QStringLiteral("仪表盘族与自绘进度条：圆弧、圆环、半圆、指针、姿态仪等主题适配控件。"),
+         QStringLiteral("仪表盘族与自绘进度条：圆弧、圆环、半圆、指针、姿态仪与进度变体；左侧选控件，右侧实时调属性。"),
          QIcon(QStringLiteral(":/icons/gauge.svg")), [this]() { return new GaugesPage(this); }},
         {QStringLiteral("docs"), QStringLiteral("文档中心"),
          QStringLiteral("应用内 Markdown 文档阅读器：文档树、大纲、查找、缩放与阅读外观。"),

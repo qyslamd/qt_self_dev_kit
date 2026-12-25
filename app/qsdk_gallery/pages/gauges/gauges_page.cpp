@@ -1,5 +1,6 @@
 #include "pages/gauges/gauges_page.h"
 
+#include "pages/common/catalog_button.h"
 #include "widgets/arc_gauge.h"
 #include "widgets/attitude_indicator.h"
 #include "widgets/circle_progress.h"
@@ -18,6 +19,7 @@
 #include "widgets/win10_progress.h"
 
 #include <QAbstractButton>
+#include <QButtonGroup>
 #include <QColorDialog>
 #include <QComboBox>
 #include <QFrame>
@@ -28,8 +30,10 @@
 #include <QPainter>
 #include <QPixmap>
 #include <QScrollArea>
+#include <QScrollBar>
 #include <QSlider>
 #include <QStackedWidget>
+#include <QStyle>
 #include <QToolButton>
 #include <QVBoxLayout>
 #include <QVariant>
@@ -39,12 +43,13 @@
 
 namespace {
 
-constexpr int kGaugeSize = 170;
-constexpr int kHalfWidth = 190;
-constexpr int kHalfHeight = 95;
-constexpr int kProgressSize = 110;
+constexpr int kGaugeSize = 210;
+constexpr int kHalfWidth = 240;
+constexpr int kHalfHeight = 120;
+constexpr int kProgressSize = 150;
 constexpr int kProgressValue = 100;
-constexpr int kInspectorWidth = 300;
+constexpr int kCatalogWidth = 260;
+constexpr int kInspectorWidth = 304;
 
 const QStringList& GaugePresetNames() {
     static const QStringList names = {
@@ -96,49 +101,6 @@ QLabel* MakeValueLabel(QWidget* parent) {
     label->setProperty("gaugeRole", QStringLiteral("value"));
     label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
     return label;
-}
-
-QFrame* MakeCard(const QString& object_name, QWidget* parent) {
-    auto* card = new QFrame(parent);
-    card->setObjectName(object_name);
-    return card;
-}
-
-QVBoxLayout* MakeCell(const QString& caption, QWidget* widget, QWidget* parent) {
-    auto* layout = new QVBoxLayout();
-    layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(6);
-    layout->addWidget(widget, 0, Qt::AlignHCenter);
-    auto* label = MakeLabel(caption, QStringLiteral("gauges-caption"), parent);
-    label->setAlignment(Qt::AlignCenter);
-    layout->addWidget(label, 0, Qt::AlignHCenter);
-    return layout;
-}
-
-struct Inspector {
-    QScrollArea* scroll = nullptr;
-    QWidget* panel = nullptr;
-    QVBoxLayout* layout = nullptr;
-};
-
-Inspector MakeInspector(QWidget* parent, const QString& object_name) {
-    Inspector inspector;
-    inspector.scroll = new QScrollArea(parent);
-    inspector.scroll->setObjectName(object_name);
-    inspector.scroll->setWidgetResizable(true);
-    inspector.scroll->setFrameShape(QFrame::NoFrame);
-    inspector.scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    inspector.scroll->setFixedWidth(kInspectorWidth);
-    inspector.scroll->setMinimumHeight(260);
-    inspector.scroll->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
-
-    inspector.panel = new QWidget(inspector.scroll);
-    inspector.panel->setObjectName(object_name + QStringLiteral("-panel"));
-    inspector.layout = new QVBoxLayout(inspector.panel);
-    inspector.layout->setContentsMargins(16, 16, 16, 16);
-    inspector.layout->setSpacing(10);
-    inspector.scroll->setWidget(inspector.panel);
-    return inspector;
 }
 
 QWidget* MakeFormPage(QWidget* parent, const QString& object_name, QVBoxLayout** form) {
@@ -414,22 +376,143 @@ GaugesPage::GaugesPage(QWidget* parent) : QWidget(parent) {
 void GaugesPage::InitUi() {
     setObjectName(QStringLiteral("gauges-page"));
     setAttribute(Qt::WA_StyledBackground, true);
+    setMinimumHeight(640);
 
     auto* root = new QVBoxLayout(this);
-    root->setContentsMargins(24, 24, 24, 24);
-    root->setSpacing(14);
+    root->setContentsMargins(20, 16, 20, 18);
+    root->setSpacing(12);
 
-    root->addWidget(MakeLabel(QStringLiteral("仪表盘"), QStringLiteral("gauges-title"), this));
-    auto* desc =
-        MakeLabel(QStringLiteral("仪表盘族与自绘进度条：圆弧、圆环、半圆、指针、姿态仪，以及圆环、圆点、沙漏、水波与 "
-                                 "Win10 加载环。右侧属性面板可实时调整控件属性，配色跟随当前主题与主题色。"),
-                  QStringLiteral("gauges-desc"), this);
+    auto* header = new QHBoxLayout();
+    header->setContentsMargins(0, 0, 0, 0);
+    header->setSpacing(12);
+    auto* title = MakeLabel(QStringLiteral("仪表盘"), QStringLiteral("gauges-title"), this);
+    header->addWidget(title);
+    auto* desc = MakeLabel(
+        QStringLiteral("仪表盘族与自绘进度条：左侧选择控件，中间预览，右侧实时调整属性。"
+                       "圆弧、圆环、半圆、指针、姿态仪，以及圆环、圆点、沙漏、水波与 Win10 加载环。"),
+        QStringLiteral("gauges-desc"), this);
     desc->setWordWrap(true);
-    root->addWidget(desc);
+    header->addWidget(desc, 1);
+    auto* hint = MakeLabel(QStringLiteral("属性仅作用于演示实例"), QStringLiteral("gauges-hint"), this);
+    header->addWidget(hint, 0, Qt::AlignTop);
+    root->addLayout(header);
 
-    root->addWidget(MakeGaugeCard());
-    root->addWidget(MakeProgressCard());
-    root->addStretch(1);
+    auto* workspace = new QHBoxLayout();
+    workspace->setContentsMargins(0, 0, 0, 0);
+    workspace->setSpacing(12);
+
+    auto* catalog_panel = new QFrame(this);
+    catalog_panel->setObjectName(QStringLiteral("gauges-catalog-panel"));
+    catalog_panel->setFixedWidth(kCatalogWidth);
+    auto* catalog_panel_layout = new QVBoxLayout(catalog_panel);
+    catalog_panel_layout->setContentsMargins(10, 10, 10, 10);
+    catalog_panel_layout->setSpacing(8);
+    auto* catalog_scroll = new QScrollArea(catalog_panel);
+    catalog_scroll->setObjectName(QStringLiteral("gauges-catalog-scroll"));
+    catalog_scroll->setWidgetResizable(true);
+    catalog_scroll->setFrameShape(QFrame::NoFrame);
+    catalog_scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    auto* catalog_content = new QWidget(catalog_scroll);
+    catalog_content->setObjectName(QStringLiteral("gauges-catalog-content"));
+    catalog_content_layout_ = new QVBoxLayout(catalog_content);
+    catalog_content_layout_->setContentsMargins(0, 0, 0, 8);
+    catalog_content_layout_->setSpacing(2);
+    catalog_scroll->setWidget(catalog_content);
+    catalog_panel_layout->addWidget(catalog_scroll, 1);
+
+    auto* busy_row = new QWidget(catalog_panel);
+    busy_row->setObjectName(QStringLiteral("gauges-catalog-busy"));
+    busy_row->setAttribute(Qt::WA_StyledBackground, true);
+    auto* busy_layout = new QHBoxLayout(busy_row);
+    busy_layout->setContentsMargins(4, 8, 4, 4);
+    busy_layout->setSpacing(8);
+    busy_layout->addWidget(MakeLabel(QStringLiteral("忙碌态"), QStringLiteral("gauges-row-label"), busy_row));
+    busy_layout->addStretch(1);
+    auto* busy = new Md3Switch(busy_row);
+    busy->setObjectName(QStringLiteral("gauges-busy-switch"));
+    busy->setToolTip(QStringLiteral("切到不确定进度：SetRange(0, 0)"));
+    busy_layout->addWidget(busy);
+    catalog_panel_layout->addWidget(busy_row);
+    workspace->addWidget(catalog_panel);
+
+    auto* stage = new QFrame(this);
+    stage->setObjectName(QStringLiteral("gauges-stage-panel"));
+    auto* stage_layout = new QVBoxLayout(stage);
+    stage_layout->setContentsMargins(0, 0, 0, 0);
+    stage_layout->setSpacing(0);
+    auto* stage_head = new QWidget(stage);
+    stage_head->setObjectName(QStringLiteral("gauges-stage-head"));
+    auto* stage_head_layout = new QVBoxLayout(stage_head);
+    stage_head_layout->setContentsMargins(16, 12, 16, 10);
+    stage_head_layout->setSpacing(4);
+    auto* name_row = new QHBoxLayout();
+    name_row->setContentsMargins(0, 0, 0, 0);
+    name_row->setSpacing(8);
+    stage_name_ = MakeLabel(QString(), QStringLiteral("gauges-stage-name"), stage_head);
+    stage_badge_ = MakeLabel(QString(), QStringLiteral("gauges-stage-badge"), stage_head);
+    stage_path_ = MakeLabel(QString(), QStringLiteral("gauges-stage-path"), stage_head);
+    name_row->addWidget(stage_name_);
+    name_row->addWidget(stage_badge_);
+    name_row->addWidget(stage_path_);
+    name_row->addStretch(1);
+    stage_head_layout->addLayout(name_row);
+    stage_desc_ = MakeLabel(QString(), QStringLiteral("gauges-stage-desc"), stage_head);
+    stage_desc_->setWordWrap(true);
+    stage_head_layout->addWidget(stage_desc_);
+    stage_layout->addWidget(stage_head);
+
+    auto* stage_body = new QWidget(stage);
+    stage_body->setObjectName(QStringLiteral("gauges-stage-body"));
+    auto* stage_body_layout = new QVBoxLayout(stage_body);
+    stage_body_layout->setContentsMargins(14, 14, 14, 14);
+    stage_body_layout->setSpacing(0);
+    preview_stack_ = new QStackedWidget(stage_body);
+    preview_stack_->setObjectName(QStringLiteral("gauges-preview-stack"));
+    stage_body_layout->addWidget(preview_stack_);
+    stage_layout->addWidget(stage_body, 1);
+    workspace->addWidget(stage, 1);
+
+    auto* inspector_panel = new QFrame(this);
+    inspector_panel->setObjectName(QStringLiteral("gauges-inspector-panel"));
+    inspector_panel->setFixedWidth(kInspectorWidth);
+    auto* inspector_panel_layout = new QVBoxLayout(inspector_panel);
+    inspector_panel_layout->setContentsMargins(0, 0, 0, 0);
+    inspector_panel_layout->setSpacing(0);
+    auto* inspector_head = new QWidget(inspector_panel);
+    inspector_head->setObjectName(QStringLiteral("gauges-inspector-head"));
+    auto* inspector_head_layout = new QVBoxLayout(inspector_head);
+    inspector_head_layout->setContentsMargins(14, 12, 12, 10);
+    inspector_head_layout->setSpacing(0);
+    inspector_head_layout->addWidget(
+        MakeLabel(QStringLiteral("属性"), QStringLiteral("gauges-inspector-title"), inspector_head));
+    inspector_head_layout->addWidget(
+        MakeLabel(QStringLiteral("实时应用到预览"), QStringLiteral("gauges-inspector-sub"), inspector_head));
+    inspector_panel_layout->addWidget(inspector_head);
+
+    inspector_scroll_ = new QScrollArea(inspector_panel);
+    inspector_scroll_->setObjectName(QStringLiteral("gauges-inspector-scroll"));
+    inspector_scroll_->setWidgetResizable(true);
+    inspector_scroll_->setFrameShape(QFrame::NoFrame);
+    inspector_scroll_->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    auto* inspector_content = new QWidget(inspector_scroll_);
+    inspector_content->setObjectName(QStringLiteral("gauges-inspector-content"));
+    auto* inspector_layout = new QVBoxLayout(inspector_content);
+    inspector_layout->setContentsMargins(14, 10, 14, 16);
+    inspector_layout->setSpacing(10);
+    inspector_stack_ = new QStackedWidget(inspector_content);
+    inspector_stack_->setObjectName(QStringLiteral("gauges-inspector-stack"));
+    inspector_layout->addWidget(inspector_stack_);
+    inspector_scroll_->setWidget(inspector_content);
+    inspector_panel_layout->addWidget(inspector_scroll_, 1);
+    workspace->addWidget(inspector_panel);
+
+    root->addLayout(workspace, 1);
+
+    BuildEntries();
+    BuildCatalog();
+    BuildPreviewPages();
+    BuildInspectorPages();
+    ShowEntry(0);
 }
 
 void GaugesPage::InitSignals() {
@@ -441,178 +524,198 @@ void GaugesPage::InitSignals() {
     WireProgressInspector();
 }
 
-QWidget* GaugesPage::MakeGaugeCard() {
-    auto* card = MakeCard(QStringLiteral("gauges-card"), this);
-    auto* card_layout = new QVBoxLayout(card);
-    card_layout->setContentsMargins(18, 16, 18, 16);
-    card_layout->setSpacing(12);
-    card_layout->addWidget(MakeSectionTitle(QStringLiteral("仪表盘族"), card));
-
-    auto* body = new QHBoxLayout();
-    body->setContentsMargins(0, 0, 0, 0);
-    body->setSpacing(18);
-
-    auto* stage = new QVBoxLayout();
-    stage->setContentsMargins(0, 0, 0, 0);
-    stage->setSpacing(12);
-
-    auto* row = new QHBoxLayout();
-    row->setContentsMargins(0, 0, 0, 0);
-    row->setSpacing(14);
-
-    auto* arc = new ArcGauge(card);
-    arc->setObjectName(QStringLiteral("gauges-arc"));
-    arc->setFixedSize(kGaugeSize, kGaugeSize);
-    arc->SetScaleMajor(5);
-    arc->SetScaleMinor(10);
-    arc->SetValue(72);
-    arc->SetSuffix(QStringLiteral("%"));
-    row->addLayout(MakeCell(QStringLiteral("ArcGauge"), arc, card));
-
-    auto* ring = new RingGauge(card);
-    ring->setObjectName(QStringLiteral("gauges-ring"));
-    ring->setFixedSize(kGaugeSize, kGaugeSize);
-    ring->SetCaption(QStringLiteral("LOAD"));
-    ring->SetValue(68);
-    ring->SetSuffix(QStringLiteral("%"));
-    row->addLayout(MakeCell(QStringLiteral("RingGauge"), ring, card));
-
-    auto* half = new HalfGauge(card);
-    half->setObjectName(QStringLiteral("gauges-half"));
-    half->setFixedSize(kHalfWidth, kHalfHeight);
-    half->SetValue(58);
-    half->SetSuffix(QStringLiteral("%"));
-    row->addLayout(MakeCell(QStringLiteral("HalfGauge"), half, card));
-
-    auto* needle = new NeedleGauge(card);
-    needle->setObjectName(QStringLiteral("gauges-needle"));
-    needle->setFixedSize(kGaugeSize, kGaugeSize);
-    needle->SetValue(62);
-    needle->SetSuffix(QStringLiteral("%"));
-    needle->SetWarnFrom(80.0);
-    row->addLayout(MakeCell(QStringLiteral("NeedleGauge"), needle, card));
-
-    row->addStretch(1);
-    stage->addLayout(row);
-
-    auto* attitude_row = new QHBoxLayout();
-    attitude_row->setContentsMargins(0, 0, 0, 0);
-    attitude_row->setSpacing(14);
-
-    auto* attitude = new AttitudeIndicator(card);
-    attitude->setObjectName(QStringLiteral("gauges-attitude"));
-    attitude->setFixedSize(kGaugeSize, kGaugeSize);
-    attitude->SetAttitude(8.0, -18.0);
-    attitude_row->addWidget(attitude);
-
-    auto* note = MakeLabel(
-        QStringLiteral(
-            "姿态仪：俯仰 8°，横滚 -18°。仪表默认预设（Default）从主题令牌取色，切换亮/暗主题或主题色即时跟随。"),
-        QStringLiteral("gauges-note"), card);
-    note->setWordWrap(true);
-    note->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-    attitude_row->addWidget(note, 1);
-    stage->addLayout(attitude_row);
-    stage->addStretch(1);
-
-    body->addLayout(stage, 1);
-    body->addWidget(BuildGaugeInspector(card), 0);
-    card_layout->addLayout(body);
-    return card;
+void GaugesPage::BuildEntries() {
+    entries_ = {
+        {QStringLiteral("arc"), QStringLiteral("ArcGauge"), QStringLiteral("仪表"), QStringLiteral("仪表盘族"),
+         QStringLiteral("widgets/arc_gauge.h"),
+         QStringLiteral("圆弧表盘：刻度大/小格、起止角、指针样式与弧带配色。")},
+        {QStringLiteral("ring"), QStringLiteral("RingGauge"), QStringLiteral("仪表"), QStringLiteral("仪表盘族"),
+         QStringLiteral("widgets/ring_gauge.h"),
+         QStringLiteral("圆环仪表：环半径、线宽、数值字号与说明文字。")},
+        {QStringLiteral("half"), QStringLiteral("HalfGauge"), QStringLiteral("仪表"), QStringLiteral("仪表盘族"),
+         QStringLiteral("widgets/half_gauge.h"),
+         QStringLiteral("半圆仪表：弧半径、刻度密度、发光与指示点。")},
+        {QStringLiteral("needle"), QStringLiteral("NeedleGauge"), QStringLiteral("仪表"),
+         QStringLiteral("仪表盘族"), QStringLiteral("widgets/needle_gauge.h"),
+         QStringLiteral("指针仪表：刻度、扫掠角与警戒区。")},
+        {QStringLiteral("attitude"), QStringLiteral("AttitudeIndicator"), QStringLiteral("仪表"),
+         QStringLiteral("仪表盘族"), QStringLiteral("widgets/attitude_indicator.h"),
+         QStringLiteral("姿态仪：俯仰与横滚，天空/地面配色。")},
+        {QStringLiteral("circle"), QStringLiteral("CircleProgress"), QStringLiteral("进度"),
+         QStringLiteral("自绘进度"), QStringLiteral("widgets/circle_progress.h"),
+         QStringLiteral("圆环进度：线宽与配色。")},
+        {QStringLiteral("dot"), QStringLiteral("DotCircleProgress"), QStringLiteral("进度"),
+         QStringLiteral("自绘进度"), QStringLiteral("widgets/dot_circle_progress.h"),
+         QStringLiteral("圆点进度：圆点半径与拖尾数量。")},
+        {QStringLiteral("hourglass"), QStringLiteral("HourglassProgress"), QStringLiteral("进度"),
+         QStringLiteral("自绘进度"), QStringLiteral("widgets/hourglass_progress.h"),
+         QStringLiteral("沙漏进度：外框宽度与沙子配色。")},
+        {QStringLiteral("water"), QStringLiteral("WaterProgress"), QStringLiteral("进度"),
+         QStringLiteral("自绘进度"), QStringLiteral("widgets/water_progress.h"),
+         QStringLiteral("水波进度：波浪高度与边框。")},
+        {QStringLiteral("win10"), QStringLiteral("Win10Progress"), QStringLiteral("进度"),
+         QStringLiteral("自绘进度"), QStringLiteral("widgets/win10_progress.h"),
+         QStringLiteral("Win10 加载环：线宽与拖尾数量。")},
+    };
 }
 
-QWidget* GaugesPage::MakeProgressCard() {
-    auto* card = MakeCard(QStringLiteral("gauges-progress-card"), this);
-    auto* card_layout = new QVBoxLayout(card);
-    card_layout->setContentsMargins(18, 16, 18, 16);
-    card_layout->setSpacing(12);
-    card_layout->addWidget(MakeSectionTitle(QStringLiteral("自绘进度条"), card));
-
-    auto* body = new QHBoxLayout();
-    body->setContentsMargins(0, 0, 0, 0);
-    body->setSpacing(18);
-
-    auto* stage = new QVBoxLayout();
-    stage->setContentsMargins(0, 0, 0, 0);
-    stage->setSpacing(12);
-
-    auto* row = new QHBoxLayout();
-    row->setContentsMargins(0, 0, 0, 0);
-    row->setSpacing(14);
-
-    auto* circle = new CircleProgress(card);
-    circle->setObjectName(QStringLiteral("gauges-progress-circle"));
-    circle->setFixedSize(kProgressSize, kProgressSize);
-    circle->SetRange(0, kProgressValue);
-    circle->SetValue(68);
-    row->addLayout(MakeCell(QStringLiteral("CircleProgress"), circle, card));
-
-    auto* dot = new DotCircleProgress(card);
-    dot->setObjectName(QStringLiteral("gauges-progress-dot"));
-    dot->setFixedSize(kProgressSize, kProgressSize);
-    dot->SetRange(0, kProgressValue);
-    dot->SetValue(55);
-    row->addLayout(MakeCell(QStringLiteral("DotCircleProgress"), dot, card));
-
-    auto* hourglass = new HourglassProgress(card);
-    hourglass->setObjectName(QStringLiteral("gauges-progress-hourglass"));
-    hourglass->setFixedSize(kProgressSize, kProgressSize);
-    hourglass->SetRange(0, kProgressValue);
-    hourglass->SetValue(42);
-    row->addLayout(MakeCell(QStringLiteral("HourglassProgress"), hourglass, card));
-
-    auto* water = new WaterProgress(card);
-    water->setObjectName(QStringLiteral("gauges-progress-water"));
-    water->setFixedSize(kProgressSize, kProgressSize);
-    water->SetRange(0, kProgressValue);
-    water->SetValue(72);
-    row->addLayout(MakeCell(QStringLiteral("WaterProgress"), water, card));
-
-    auto* win10 = new Win10Progress(card);
-    win10->setObjectName(QStringLiteral("gauges-progress-win10"));
-    win10->setFixedSize(kProgressSize, kProgressSize);
-    win10->SetRange(0, kProgressValue);
-    win10->SetValue(80);
-    row->addLayout(MakeCell(QStringLiteral("Win10Progress"), win10, card));
-
-    row->addStretch(1);
-    stage->addLayout(row);
-
-    auto* busy_row = new QHBoxLayout();
-    busy_row->setContentsMargins(0, 0, 0, 0);
-    busy_row->setSpacing(10);
-    busy_row->addWidget(MakeLabel(QStringLiteral("忙碌态"), QStringLiteral("gauges-row-label"), card));
-    auto* busy = new Md3Switch(card);
-    busy->setObjectName(QStringLiteral("gauges-busy-switch"));
-    busy->setToolTip(QStringLiteral("切到不确定进度：SetRange(0, 0)"));
-    busy_row->addWidget(busy);
-    auto* busy_note = MakeLabel(QStringLiteral("打开后所有进度控件进入忙碌态动画，关闭恢复原进度值。"),
-                                QStringLiteral("gauges-note"), card);
-    busy_row->addWidget(busy_note);
-    busy_row->addStretch(1);
-    stage->addLayout(busy_row);
-    stage->addStretch(1);
-
-    body->addLayout(stage, 1);
-    body->addWidget(BuildProgressInspector(card), 0);
-    card_layout->addLayout(body);
-    return card;
+void GaugesPage::BuildCatalog() {
+    auto* group = new QButtonGroup(this);
+    group->setExclusive(true);
+    QString last_group;
+    for (int i = 0; i < entries_.size(); ++i) {
+        const GaugeEntry& entry = entries_.at(i);
+        if (entry.group != last_group) {
+            last_group = entry.group;
+            auto* label = MakeLabel(entry.group, QStringLiteral("gauges-catalog-group"),
+                                    catalog_content_layout_->parentWidget());
+            catalog_content_layout_->addSpacing(6);
+            catalog_content_layout_->addWidget(label);
+        }
+        auto* button = new CatalogButton(entry.name, entry.badge, catalog_content_layout_->parentWidget());
+        button->setObjectName(QStringLiteral("gauges-catalog-") + entry.id);
+        button->setToolTip(entry.path);
+        group->addButton(button, i);
+        catalog_content_layout_->addWidget(button);
+        catalog_buttons_.insert(entry.id, button);
+        connect(button, &QAbstractButton::clicked, this, [this, i]() { ShowEntry(i); });
+    }
+    catalog_content_layout_->addStretch(1);
 }
 
-QWidget* GaugesPage::BuildGaugeInspector(QWidget* parent) {
-    Inspector inspector = MakeInspector(parent, QStringLiteral("gauges-inspector"));
-    inspector.layout->addWidget(MakeSectionTitle(QStringLiteral("属性编辑"), inspector.panel));
+QWidget* GaugesPage::CreatePreviewPage(const QString& id) {
+    auto* page = new QWidget;
+    page->setObjectName(QStringLiteral("gauges-preview-") + id);
+    page->setProperty("gaugesPreview", true);
+    page->setAttribute(Qt::WA_StyledBackground, true);
+    auto* layout = new QVBoxLayout(page);
+    layout->setContentsMargins(28, 28, 28, 28);
+    layout->setSpacing(14);
+    layout->setAlignment(Qt::AlignCenter);
+    preview_stack_->addWidget(page);
+    return page;
+}
 
-    auto* selector = new QComboBox(inspector.panel);
-    selector->setObjectName(QStringLiteral("gauges-inspector-selector"));
-    selector->addItems({QStringLiteral("ArcGauge"), QStringLiteral("RingGauge"), QStringLiteral("HalfGauge"),
-                        QStringLiteral("NeedleGauge"), QStringLiteral("AttitudeIndicator")});
-    inspector.layout->addWidget(selector);
+void GaugesPage::BuildPreviewPages() {
+    for (const GaugeEntry& entry : entries_) {
+        QWidget* page = CreatePreviewPage(entry.id);
+        auto* layout = qobject_cast<QVBoxLayout*>(page->layout());
+        if (layout == nullptr) {
+            continue;
+        }
+        if (entry.id == QLatin1String("arc")) {
+            auto* arc = new ArcGauge(page);
+            arc->setObjectName(QStringLiteral("gauges-arc"));
+            arc->setFixedSize(kGaugeSize, kGaugeSize);
+            arc->SetScaleMajor(5);
+            arc->SetScaleMinor(10);
+            arc->SetValue(72);
+            arc->SetSuffix(QStringLiteral("%"));
+            layout->addWidget(arc, 0, Qt::AlignCenter);
+        } else if (entry.id == QLatin1String("ring")) {
+            auto* ring = new RingGauge(page);
+            ring->setObjectName(QStringLiteral("gauges-ring"));
+            ring->setFixedSize(kGaugeSize, kGaugeSize);
+            ring->SetCaption(QStringLiteral("LOAD"));
+            ring->SetValue(68);
+            ring->SetSuffix(QStringLiteral("%"));
+            layout->addWidget(ring, 0, Qt::AlignCenter);
+        } else if (entry.id == QLatin1String("half")) {
+            auto* half = new HalfGauge(page);
+            half->setObjectName(QStringLiteral("gauges-half"));
+            half->setFixedSize(kHalfWidth, kHalfHeight);
+            half->SetValue(58);
+            half->SetSuffix(QStringLiteral("%"));
+            layout->addWidget(half, 0, Qt::AlignCenter);
+        } else if (entry.id == QLatin1String("needle")) {
+            auto* needle = new NeedleGauge(page);
+            needle->setObjectName(QStringLiteral("gauges-needle"));
+            needle->setFixedSize(kGaugeSize, kGaugeSize);
+            needle->SetValue(62);
+            needle->SetSuffix(QStringLiteral("%"));
+            needle->SetWarnFrom(80.0);
+            layout->addWidget(needle, 0, Qt::AlignCenter);
+        } else if (entry.id == QLatin1String("attitude")) {
+            auto* attitude = new AttitudeIndicator(page);
+            attitude->setObjectName(QStringLiteral("gauges-attitude"));
+            attitude->setFixedSize(kGaugeSize, kGaugeSize);
+            attitude->SetAttitude(8.0, -18.0);
+            layout->addWidget(attitude, 0, Qt::AlignCenter);
+            auto* note = MakeLabel(QStringLiteral("俯仰 8°，横滚 -18°。默认预设跟随主题令牌。"),
+                                   QStringLiteral("gauges-note"), page);
+            note->setAlignment(Qt::AlignCenter);
+            layout->addWidget(note, 0, Qt::AlignCenter);
+        } else if (entry.id == QLatin1String("circle")) {
+            auto* circle = new CircleProgress(page);
+            circle->setObjectName(QStringLiteral("gauges-progress-circle"));
+            circle->setFixedSize(kProgressSize, kProgressSize);
+            circle->SetRange(0, kProgressValue);
+            circle->SetValue(68);
+            layout->addWidget(circle, 0, Qt::AlignCenter);
+        } else if (entry.id == QLatin1String("dot")) {
+            auto* dot = new DotCircleProgress(page);
+            dot->setObjectName(QStringLiteral("gauges-progress-dot"));
+            dot->setFixedSize(kProgressSize, kProgressSize);
+            dot->SetRange(0, kProgressValue);
+            dot->SetValue(55);
+            layout->addWidget(dot, 0, Qt::AlignCenter);
+        } else if (entry.id == QLatin1String("hourglass")) {
+            auto* hourglass = new HourglassProgress(page);
+            hourglass->setObjectName(QStringLiteral("gauges-progress-hourglass"));
+            hourglass->setFixedSize(kProgressSize, kProgressSize);
+            hourglass->SetRange(0, kProgressValue);
+            hourglass->SetValue(42);
+            layout->addWidget(hourglass, 0, Qt::AlignCenter);
+        } else if (entry.id == QLatin1String("water")) {
+            auto* water = new WaterProgress(page);
+            water->setObjectName(QStringLiteral("gauges-progress-water"));
+            water->setFixedSize(kProgressSize, kProgressSize);
+            water->SetRange(0, kProgressValue);
+            water->SetValue(72);
+            layout->addWidget(water, 0, Qt::AlignCenter);
+        } else if (entry.id == QLatin1String("win10")) {
+            auto* win10 = new Win10Progress(page);
+            win10->setObjectName(QStringLiteral("gauges-progress-win10"));
+            win10->setFixedSize(kProgressSize, kProgressSize);
+            win10->SetRange(0, kProgressValue);
+            win10->SetValue(80);
+            layout->addWidget(win10, 0, Qt::AlignCenter);
+        }
+    }
+}
 
-    auto* stack = new QStackedWidget(inspector.panel);
-    stack->setObjectName(QStringLiteral("gauges-inspector-stack"));
-    inspector.layout->addWidget(stack, 1);
+void GaugesPage::BuildInspectorPages() {
+    BuildGaugeInspectorPages(inspector_stack_);
+    BuildProgressInspectorPages(inspector_stack_);
+}
 
+void GaugesPage::ShowEntry(int index) {
+    if (index < 0 || index >= entries_.size()) {
+        return;
+    }
+    current_entry_ = index;
+    const GaugeEntry& entry = entries_.at(index);
+    preview_stack_->setCurrentIndex(index);
+    if (inspector_stack_ != nullptr) {
+        inspector_stack_->setCurrentIndex(index);
+    }
+    stage_name_->setText(entry.name);
+    stage_badge_->setText(entry.badge);
+    stage_badge_->setProperty("badgeKind", entry.badge == QLatin1String("仪表") ? QStringLiteral("gauge")
+                                                                                   : QStringLiteral("progress"));
+    stage_badge_->style()->unpolish(stage_badge_);
+    stage_badge_->style()->polish(stage_badge_);
+    stage_path_->setText(entry.path);
+    stage_desc_->setText(entry.description);
+    if (auto* button = catalog_buttons_.value(entry.id, nullptr)) {
+        button->setChecked(true);
+    }
+    if (inspector_scroll_ != nullptr) {
+        inspector_scroll_->verticalScrollBar()->setValue(0);
+    }
+}
+
+void GaugesPage::BuildGaugeInspectorPages(QStackedWidget* stack) {
     auto* arc = findChild<ArcGauge*>(QStringLiteral("gauges-arc"));
     auto* ring = findChild<RingGauge*>(QStringLiteral("gauges-ring"));
     auto* half = findChild<HalfGauge*>(QStringLiteral("gauges-half"));
@@ -828,25 +931,9 @@ QWidget* GaugesPage::BuildGaugeInspector(QWidget* parent) {
         form->addStretch(1);
         stack->addWidget(page);
     }
-
-    return inspector.scroll;
 }
 
-QWidget* GaugesPage::BuildProgressInspector(QWidget* parent) {
-    Inspector inspector = MakeInspector(parent, QStringLiteral("gauges-progress-inspector"));
-    inspector.layout->addWidget(MakeSectionTitle(QStringLiteral("属性编辑"), inspector.panel));
-
-    auto* selector = new QComboBox(inspector.panel);
-    selector->setObjectName(QStringLiteral("gauges-progress-selector"));
-    selector->addItems({QStringLiteral("CircleProgress"), QStringLiteral("DotCircleProgress"),
-                        QStringLiteral("HourglassProgress"), QStringLiteral("WaterProgress"),
-                        QStringLiteral("Win10Progress")});
-    inspector.layout->addWidget(selector);
-
-    auto* stack = new QStackedWidget(inspector.panel);
-    stack->setObjectName(QStringLiteral("gauges-progress-stack"));
-    inspector.layout->addWidget(stack, 1);
-
+void GaugesPage::BuildProgressInspectorPages(QStackedWidget* stack) {
     auto* circle = findChild<CircleProgress*>(QStringLiteral("gauges-progress-circle"));
     auto* dot = findChild<DotCircleProgress*>(QStringLiteral("gauges-progress-dot"));
     auto* hourglass = findChild<HourglassProgress*>(QStringLiteral("gauges-progress-hourglass"));
@@ -964,17 +1051,9 @@ QWidget* GaugesPage::BuildProgressInspector(QWidget* parent) {
         form->addStretch(1);
         stack->addWidget(page);
     }
-
-    return inspector.scroll;
 }
 
 void GaugesPage::WireGaugeInspector() {
-    auto* selector = findChild<QComboBox*>(QStringLiteral("gauges-inspector-selector"));
-    auto* stack = findChild<QStackedWidget*>(QStringLiteral("gauges-inspector-stack"));
-    if (selector != nullptr && stack != nullptr) {
-        connect(selector, QOverload<int>::of(&QComboBox::currentIndexChanged), stack, &QStackedWidget::setCurrentIndex);
-    }
-
     auto wire_panel_colors = [this](const QString& prefix, GaugeBase* gauge, const QVector<ColorBinding>& colors) {
         auto* preset = findChild<QComboBox*>(prefix + QStringLiteral("-preset"));
         if (preset != nullptr) {
@@ -1198,12 +1277,6 @@ void GaugesPage::WireGaugeInspector() {
 }
 
 void GaugesPage::WireProgressInspector() {
-    auto* selector = findChild<QComboBox*>(QStringLiteral("gauges-progress-selector"));
-    auto* stack = findChild<QStackedWidget*>(QStringLiteral("gauges-progress-stack"));
-    if (selector != nullptr && stack != nullptr) {
-        connect(selector, QOverload<int>::of(&QComboBox::currentIndexChanged), stack, &QStackedWidget::setCurrentIndex);
-    }
-
     auto bind_color = [](const QString& prefix, const QString& suffix, std::function<QColor()> get,
                          std::function<void(const QColor&)> set) {
         const QString name =
