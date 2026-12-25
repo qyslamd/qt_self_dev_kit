@@ -10,6 +10,7 @@
 #include "pages/settings/tab_appearance_picker.h"
 #include "theme/cursor_theme_defs.h"
 #include "theme/theme_style.h"
+#include "widgets/md3_badge.h"
 #include "widgets/md3_checkbox.h"
 #include "widgets/md3_color_dialog.h"
 #include "widgets/md3_combobox.h"
@@ -84,12 +85,14 @@ QLabel* MakeCardTitle(const QString& text, QWidget* parent) {
     return label;
 }
 
-// 与 eph205 同一套徽章：重启生效的项在标题旁挂橙色徽章
-QLabel* MakeRestartBadge(QWidget* parent) {
-    auto* badge = new QLabel(QStringLiteral("重启生效"), parent);
+// 重启生效的项在标题旁挂 MD3 Badge（大号标签 + warning 语义色）
+Md3Badge* MakeRestartBadge(QWidget* parent) {
+    auto* badge = new Md3Badge(QStringLiteral("重启生效"), parent);
     badge->setObjectName(QStringLiteral("settingsRowBadge"));
     badge->setProperty("badgeKind", QStringLiteral("restart"));
-    badge->setAlignment(Qt::AlignCenter);
+    badge->SetTone(Md3Badge::Tone::Warning);
+    badge->setToolTip(QStringLiteral("修改后需要重启应用才能生效"));
+    badge->setAccessibleName(QStringLiteral("重启生效"));
     return badge;
 }
 

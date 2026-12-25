@@ -54,6 +54,8 @@ set(QT_SELF_DEV_KIT_SOURCES
     widgets/half_gauge.h
     widgets/hourglass_progress.cpp
     widgets/hourglass_progress.h
+    widgets/md3_badge.cpp
+    widgets/md3_badge.h
     widgets/md3_button.cpp
     widgets/md3_button.h
     widgets/md3_checkbox.cpp

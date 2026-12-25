@@ -112,6 +112,16 @@
 - 尺寸或内容变化后重新按 `QFontMetrics` 计算分段宽度并更新固定尺寸，
   `compact` / `contentMode` 也暴露为 funq 可读写属性
 
+## Md3Badge（`widgets/md3_badge.*`）
+
+- 按 MD3 Badge 规格自绘：`Variant::Dot` 为 6px 小圆点，`Variant::Label` 为 16px 高、
+  最小 16px 宽、左右 4px 内边距、全圆角、label-small（11px Medium）的大号标签
+- 默认 `Tone::Error` 走 `error` / `on-error`（通知计数）；`Tone::Warning` 用
+  `warning-container` / `on-warning-container`，`Tone::Neutral` 用
+  `secondary-container` / `on-secondary-container`
+- 字号/宽度变化后按 `QFontMetrics` 重算固定尺寸；`text`、`variant`、`tone` 暴露为
+  funq 可读写属性；设置页「重启生效」徽章即此控件（`objectName=settingsRowBadge`）
+
 ## Toast（MD3 Snackbar 风格，`widgets/toast.*`）
 
 接口只有两个：

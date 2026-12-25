@@ -4,6 +4,7 @@
 #include "theme/design_tokens.h"
 #include "theme/theme_style.h"
 #include "widgets/banner.h"
+#include "widgets/md3_badge.h"
 #include "widgets/calendar_picker.h"
 #include "widgets/chart_widget.h"
 #include "widgets/date_picker.h"
@@ -1052,6 +1053,54 @@ void ControlsPage::BuildDataEntries() {
 void ControlsPage::BuildFeedbackEntries() {
     const QString group = QStringLiteral("反馈与浮层");
     const QString badge = QStringLiteral("自绘");
+
+    // Md3Badge
+    {
+        QVBoxLayout* layout = nullptr;
+        QWidget* page = CreatePreviewPage(QStringLiteral("md3-badge"), &layout);
+        auto* row = new QWidget(page);
+        auto* row_layout = new QHBoxLayout(row);
+        row_layout->setContentsMargins(0, 0, 0, 0);
+        row_layout->setSpacing(10);
+        auto* label = new QLabel(QStringLiteral("界面缩放"), row);
+        label->setObjectName(QStringLiteral("controls-badge-label"));
+        auto* badge_widget = new Md3Badge(QStringLiteral("重启生效"), row);
+        badge_widget->setObjectName(QStringLiteral("controls-md3-badge-preview"));
+        badge_widget->SetTone(Md3Badge::Tone::Warning);
+        connect(badge_widget, &Md3Badge::BadgeChanged, this, [this]() { RefreshInspector(); });
+        row_layout->addWidget(label);
+        row_layout->addWidget(badge_widget);
+        layout->addWidget(row, 0, Qt::AlignHCenter);
+        auto* dot = new Md3Badge(Md3Badge::Variant::Dot, page);
+        dot->setObjectName(QStringLiteral("controls-md3-badge-dot"));
+        layout->addWidget(dot, 0, Qt::AlignHCenter);
+        auto* note = new QLabel(
+            QStringLiteral("MD3 Badge：小圆点 6px；大号标签 16px 高、label-small、全圆角。"
+                           "默认 error/on-error，可切 warning/neutral 语义色。"),
+            page);
+        note->setObjectName(QStringLiteral("controls-note"));
+        note->setWordWrap(true);
+        note->setAlignment(Qt::AlignCenter);
+        layout->addWidget(note, 0, Qt::AlignHCenter);
+        QVector<PropertyDef> props;
+        props << TextProp(QStringLiteral("text"), QStringLiteral("文案"),
+                          [badge_widget]() { return badge_widget->Text(); },
+                          [badge_widget](const QString& text) { badge_widget->SetText(text); },
+                          QStringLiteral("重启生效"))
+              << ChoiceProp(QStringLiteral("variant"), QStringLiteral("形态"),
+                            {QStringLiteral("小圆点"), QStringLiteral("大号标签")},
+                            [badge_widget]() { return badge_widget->VariantIndex(); },
+                            [badge_widget](int index) { badge_widget->SetVariantIndex(index); }, 1)
+              << ChoiceProp(QStringLiteral("tone"), QStringLiteral("语义色"),
+                            {QStringLiteral("Error"), QStringLiteral("Warning"), QStringLiteral("Neutral")},
+                            [badge_widget]() { return badge_widget->ToneIndex(); },
+                            [badge_widget](int index) { badge_widget->SetToneIndex(index); }, 1);
+        AddEntry(QStringLiteral("md3-badge"), QStringLiteral("Md3Badge"), QStringLiteral("MD3"), group,
+                 QStringLiteral("widgets/md3_badge.*"),
+                 QStringLiteral("通知计数与状态徽章：小圆点 / 大号标签两种形态，默认 error/on-error，"
+                                "warning 用于重启生效等语义。"),
+                 page, props);
+    }
 
     // Toast
     {

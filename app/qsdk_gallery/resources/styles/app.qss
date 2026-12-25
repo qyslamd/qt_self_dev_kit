@@ -277,18 +277,7 @@ QDialog#md3-color-dialog {
     font-size: @font-caption;
 }
 
-/* 标题后的语义徽章：重启生效 */
-#settingsRowBadge {
-    font-size: 10px;
-    font-weight: 600;
-    padding: 1px 7px;
-    border-radius: 8px;
-}
-#settingsRowBadge[badgeKind="restart"] {
-    color: @md-on-warning-container;
-    background: @md-warning-container;
-    border: 1px solid @md-warning;
-}
+/* 设置页重启生效徽章由 Md3Badge 自绘（warning 语义色），不再使用 QSS 胶囊 */
 
 /* 横幅样式在库底座 container.qss 里（widgets/banner.* 两种壳共用） */
 
@@ -815,6 +804,10 @@ QWidget[controlsPreview="true"] {
 #controls-inspector-path {
     color: @md-on-surface-variant;
     font-size: 11px;
+}
+#controls-badge-label {
+    color: @md-on-surface;
+    font-size: @font-body;
 }
 #controls-note {
     color: @md-on-surface-variant;

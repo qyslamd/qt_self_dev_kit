@@ -29,6 +29,7 @@
 #include <QResizeEvent>
 #include <QScreen>
 #include <QVBoxLayout>
+#include <qtimer.h>
 
 namespace {
 
@@ -102,7 +103,7 @@ void MainWindow::InitUi() {
     tour_controller_->setViewport(this);
     RegisterAppTourTopics(this, tour_controller_);
     tour_bridge_ = std::make_unique<TourBridge>(this, tour_controller_->overlay());
-
+    QTimer::singleShot(0, this, [this]{tour_bridge_->hide();});
     InitHomePage();
 }
 
