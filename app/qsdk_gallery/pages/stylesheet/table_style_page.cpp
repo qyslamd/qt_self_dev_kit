@@ -31,7 +31,9 @@ void TableStylePage::InitUi() {
 
     auto* widget_card = MakeStyleSheetCard(
         QStringLiteral("QTableWidget"),
-        QStringLiteral("直接填充单元格的表格控件：斑马纹、选中态、网格线与表头沿用底座 itemview.qss。"), this);
+        QStringLiteral("直接填充单元格的表格控件：斑马纹、选中态、网格线与表头沿用底座 itemview.qss；"
+                       "双击单元格可进入编辑态。"),
+        this);
     table_widget_ = new QTableWidget(0, 4, widget_card);
     table_widget_->setObjectName(QStringLiteral("stylesheet-table-widget"));
     table_widget_->setHorizontalHeaderLabels(
@@ -39,7 +41,6 @@ void TableStylePage::InitUi() {
     table_widget_->setAlternatingRowColors(true);
     table_widget_->setSelectionBehavior(QAbstractItemView::SelectRows);
     table_widget_->setSelectionMode(QAbstractItemView::SingleSelection);
-    table_widget_->setEditTriggers(QAbstractItemView::NoEditTriggers);
     table_widget_->setMinimumHeight(kTableMinHeight);
     PopulateTableWidget();
     table_widget_->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
@@ -48,15 +49,16 @@ void TableStylePage::InitUi() {
     table_widget_->horizontalHeader()->setSectionResizeMode(3, QHeaderView::Stretch);
     widget_card->layout()->addWidget(table_widget_);
 
-    auto* view_card = MakeStyleSheetCard(
-        QStringLiteral("QTableView"),
-        QStringLiteral("基于 QStandardItemModel 的表格视图，复用同一套背景、表头与选中态样式。"), this);
+    auto* view_card =
+        MakeStyleSheetCard(QStringLiteral("QTableView"),
+                           QStringLiteral("基于 QStandardItemModel 的表格视图，复用同一套背景、表头与选中态样式；"
+                                          "双击单元格可进入编辑态。"),
+                           this);
     table_view_ = new QTableView(view_card);
     table_view_->setObjectName(QStringLiteral("stylesheet-table-view"));
     table_view_->setAlternatingRowColors(true);
     table_view_->setSelectionBehavior(QAbstractItemView::SelectRows);
     table_view_->setSelectionMode(QAbstractItemView::SingleSelection);
-    table_view_->setEditTriggers(QAbstractItemView::NoEditTriggers);
     table_view_->setMinimumHeight(kTableMinHeight);
     PopulateTableView();
     table_view_->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);

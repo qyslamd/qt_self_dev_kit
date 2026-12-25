@@ -5,6 +5,7 @@
 #include <QHBoxLayout>
 #include <QListView>
 #include <QListWidget>
+#include <QListWidgetItem>
 #include <QStandardItemModel>
 #include <QVBoxLayout>
 
@@ -24,7 +25,7 @@ void ListStylePage::InitUi() {
     auto* view_card = MakeStyleSheetSection(
         QStringLiteral("QListView"),
         QStringLiteral("基于 QStandardItemModel 的列表视图：透明感底色、紧凑内边距、斑马纹与选中态沿用 "
-                       "QAbstractItemView 与 QListView 规则。"),
+                       "QAbstractItemView 与 QListView 规则；双击条目可进入编辑态。"),
         this, &view_body);
     auto* view_layout = new QVBoxLayout(view_body);
     view_layout->setContentsMargins(0, 0, 0, 0);
@@ -58,6 +59,10 @@ void ListStylePage::InitUi() {
     list_widget->setMinimumHeight(300);
     list_widget->addItems({QStringLiteral("树控件"), QStringLiteral("表格"), QStringLiteral("列表"),
                            QStringLiteral("按钮"), QStringLiteral("输入"), QStringLiteral("滚动条")});
+    for (int i = 0; i < list_widget->count(); ++i) {
+        QListWidgetItem* item = list_widget->item(i);
+        item->setFlags(item->flags() | Qt::ItemIsEditable);
+    }
     list_widget->setCurrentRow(2);
     widget_layout->addWidget(list_widget);
 

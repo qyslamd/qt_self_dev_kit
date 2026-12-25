@@ -34,6 +34,16 @@ QLineEdit[role="cellEditor"] {
   padding: 2px 6px;
   border-radius: 6px;
 }
+/* 项视图委托创建的 QLineEdit 编辑器（QListView/QListWidget/QTreeView/QTableView）：
+   编辑器几何由视图行高决定，默认的 4px 垂直内边距 + 12px 左右内边距在固定行高里会把文字
+   裁掉。这里按行高收紧内边距并改用不透明底，避免底层条目文字透出形成重影 */
+QAbstractItemView QLineEdit {
+  background-color: @md-surface;
+  border: 1px solid @md-primary;
+  border-radius: 4px;
+  padding: 0 2px;
+  min-height: 0px;
+}
 QLineEdit[role="form"] {
   background: @md-surface-container;
   border: 1px solid @md-outline;

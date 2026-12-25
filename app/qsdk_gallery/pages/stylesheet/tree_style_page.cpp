@@ -9,6 +9,7 @@
 #include <QTreeView>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
+#include <QTreeWidgetItemIterator>
 #include <QVBoxLayout>
 
 namespace {
@@ -29,9 +30,10 @@ void TreeStylePage::InitUi() {
     root->setContentsMargins(0, 0, 0, 0);
     root->setSpacing(16);
 
-    auto* widget_card =
-        MakeStyleSheetCard(QStringLiteral("QTreeWidget"),
-                           QStringLiteral("带表头、层级与勾选框的树形列表，由 QAbstractItemView 规则统一绘制。"), this);
+    auto* widget_card = MakeStyleSheetCard(
+        QStringLiteral("QTreeWidget"),
+        QStringLiteral("带表头、层级与勾选框的树形列表，由 QAbstractItemView 规则统一绘制；双击节点可进入编辑态。"),
+        this);
     tree_widget_ = new QTreeWidget(widget_card);
     tree_widget_->setObjectName(QStringLiteral("stylesheet-tree-widget"));
     tree_widget_->setColumnCount(2);
@@ -47,13 +49,13 @@ void TreeStylePage::InitUi() {
 
     auto* view_card = MakeStyleSheetCard(
         QStringLiteral("QTreeView"),
-        QStringLiteral("基于 QStandardItemModel 的树视图，复用同一套背景、选中态与表头样式。"), this);
+        QStringLiteral("基于 QStandardItemModel 的树视图，复用同一套背景、选中态与表头样式；双击节点可进入编辑态。"),
+        this);
     tree_view_ = new QTreeView(view_card);
     tree_view_->setObjectName(QStringLiteral("stylesheet-tree-view"));
     tree_view_->setAlternatingRowColors(true);
     tree_view_->setSelectionMode(QAbstractItemView::SingleSelection);
     tree_view_->setUniformRowHeights(true);
-    tree_view_->setEditTriggers(QAbstractItemView::NoEditTriggers);
     tree_view_->setMinimumHeight(kTreeMinHeight);
     PopulateTreeView();
     tree_view_->header()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
@@ -84,6 +86,9 @@ void TreeStylePage::PopulateTreeWidget() {
     controls->setExpanded(true);
     data->setExpanded(true);
     feedback->setExpanded(true);
+    for (QTreeWidgetItemIterator it(tree_widget_); *it != nullptr; ++it) {
+        (*it)->setFlags((*it)->flags() | Qt::ItemIsEditable);
+    }
     tree_widget_->setCurrentItem(button);
 }
 
