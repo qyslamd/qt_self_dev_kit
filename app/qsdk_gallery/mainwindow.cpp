@@ -23,12 +23,15 @@
 #include "tour/tour_overlay.h"
 #include "widgets/toast.h"
 
+#include <QFrame>
 #include <QGuiApplication>
 #include <QLabel>
 #include <QList>
+#include <QPalette>
 #include <QPointer>
 #include <QResizeEvent>
 #include <QScreen>
+#include <QScrollArea>
 #include <QVBoxLayout>
 
 namespace {
@@ -45,6 +48,25 @@ QSize LoadWindowSize() {
         size = size.boundedTo(screen->availableGeometry().size());
     }
     return size;
+}
+
+// 页面滚动容器：页面的最小高度只影响滚动内容，不再顶住整个窗口的最小高度，
+// 窗口才能被拖小。容器名字与 pageScroll 属性供 QSS 与 funq 别名表定位。
+QWidget* WrapPageScroll(QWidget* page) {
+    auto* scroll_area = new QScrollArea();
+    scroll_area->setObjectName(page->objectName().isEmpty() ? QStringLiteral("page-scroll")
+                                                             : page->objectName() + QStringLiteral("-scroll"));
+    scroll_area->setFrameShape(QFrame::NoFrame);
+    scroll_area->setWidgetResizable(true);
+    scroll_area->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    scroll_area->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    // 用动态属性把页面滚动容器和业务自己用的 QScrollArea 区分开，
+    // 底座给 QScrollArea 配了边框与圆角，靠这个属性覆盖成无边框无底色
+    scroll_area->setProperty("pageScroll", true);
+    scroll_area->setBackgroundRole(QPalette::NoRole);
+    scroll_area->viewport()->setAutoFillBackground(false);
+    scroll_area->setWidget(page);
+    return scroll_area;
 }
 
 // 退出前把窗口尺寸写回配置，下次启动按它恢复
@@ -76,7 +98,8 @@ QWidget* MainWindow::EnsurePageForTour(const QString& id) {
     if (id == QLatin1String("home")) {
         QWidget* home = findChild<QWidget*>(QStringLiteral("home-page"));
         for (int i = 0; home != nullptr && i < PageCount(); ++i) {
-            if (PageAt(i) == home) {
+            QWidget* root = PageAt(i);
+            if (root == home || (root != nullptr && root->isAncestorOf(home))) {
                 SetCurrentPage(i);
                 return home;
             }
@@ -177,7 +200,7 @@ void MainWindow::InitHomePage() {
     }
     Logger::Log(LogLevel::kDebug, "UI", QStringLiteral("主页注册卡片: %1 个").arg(entries.size()));
     auto* home = new HomePage(entries, this);
-    AddPage(QStringLiteral("首页"), home, QIcon(QStringLiteral(":/icons/home.svg")));
+    AddPage(QStringLiteral("首页"), WrapPageScroll(home), QIcon(QStringLiteral(":/icons/home.svg")));
     // 用 lambda 转一层：OpenPage 有 QString 和 QVariant 两个重载，直接取函数指针会歧义
     connect(home, &HomePage::PageRequested, this, [this](const QString& id) { OpenPage(id); });
 
@@ -258,8 +281,9 @@ QVariant MainWindow::AddTestPages(const QVariant& count) {
         auto* page = new QWidget(this);
         const QString name = QStringLiteral("test-page-%1-%2").arg(serial).arg(i);
         page->setObjectName(name);
-        AddPage(QStringLiteral("测试 %1").arg(i + 1), page);
-        names.append(name);
+        QWidget* root = WrapPageScroll(page);
+        AddPage(QStringLiteral("测试 %1").arg(i + 1), root);
+        names.append(root->objectName());
     }
     return QVariant(names);
 }
@@ -321,7 +345,7 @@ void MainWindow::OpenPage(const QString& id) {
                 if (page == nullptr) {
                     continue;
                 }
-                AddPage(name, page, QIcon(), false);
+                AddPage(name, page);
             }
             kPagesAdded = true;
         } else {
@@ -377,8 +401,9 @@ void MainWindow::OpenPage(const QString& id) {
                         QStringLiteral("页面创建失败: %1").arg(spec.title));
             return;
         }
-        AddPage(spec.title, page, spec.icon, spec.wrap_scroll);
-        open_pages_.insert(id, page);
+        QWidget* root = spec.wrap_scroll ? WrapPageScroll(page) : page;
+        AddPage(spec.title, root, spec.icon);
+        open_pages_.insert(id, root);
         SetCurrentPage(PageCount() - 1);
         Logger::Log(LogLevel::kInfo, "UI", QStringLiteral("打开页面: %1").arg(spec.title));
         return;

@@ -230,10 +230,12 @@ print("重新打开「关于」成功")
 # 旧实现不刷新按钮：被删页的叉还留在原位（正好压在下一个标签上），真实鼠标
 # 点它只会再次提交那页，剩下的页就关不掉了；同时最后那页的叉因下标越界被隐藏
 def close_button_visible(paths, page_name):
-    hit = next((p for p in paths if p.endswith("tab-close-" + page_name)), None)
-    if hit is None:
+    hits = [p for p in paths
+            if p.endswith("tab-close-" + page_name)
+            or p.endswith("tab-close-" + page_name + "-scroll")]
+    if not hits:
         return False
-    return bool(client.widget(path=hit, wait_active=False).properties().get("visible"))
+    return bool(client.widget(path=hits[0], wait_active=False).properties().get("visible"))
 
 
 # 让「关于」「设置」成为最后两个标签，且「关于」在前——关掉中间那页才会暴露问题
@@ -267,7 +269,7 @@ if not window.call_slot("OpenPage", "about"):
 time.sleep(0.4)
 if "关于" not in funq_common.main_tabs(client).tab_texts():
     raise SystemExit("OpenPage 后没有「关于」标签")
-if not window.call_slot("RemovePage", "about-page"):
+if not window.call_slot("RemovePage", "about-page-scroll"):
     raise SystemExit("按 objectName 关页返回失败")
 time.sleep(0.4)
 if "关于" in funq_common.main_tabs(client).tab_texts():

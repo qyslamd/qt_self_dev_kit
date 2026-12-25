@@ -126,9 +126,11 @@ def preserved_combo(client, alias):
 
 
 def close_page(client, page_object_name):
-    """点标签上的小叉关掉某一页。页面名形如 guide-page。"""
+    """点标签上的小叉关掉某一页。页面名形如 guide-page，带滚动容器时叉名为 <页名>-scroll。"""
     paths = flatten(client.widgets_list())
-    hits = [p for p in paths if p.endswith("tab-close-" + page_object_name)]
+    hits = [p for p in paths
+            if p.endswith("tab-close-" + page_object_name)
+            or p.endswith("tab-close-" + page_object_name + "-scroll")]
     if not hits:
         raise SystemExit("找不到关闭按钮: %s" % page_object_name)
     client.widget(path=hits[0]).click()

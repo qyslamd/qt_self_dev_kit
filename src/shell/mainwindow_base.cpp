@@ -16,7 +16,6 @@
 #include <QCursor>
 #include <QEasingCurve>
 #include <QEvent>
-#include <QFrame>
 #include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QHoverEvent>
@@ -33,7 +32,6 @@
 #include <QProcessEnvironment>
 #include <QRect>
 #include <QScreen>
-#include <QScrollArea>
 #include <QShortcut>
 #include <QSpacerItem>
 #include <QStackedWidget>
@@ -54,8 +52,6 @@ struct PageEntry {
     QString title;
     QIcon icon;
     QWidget* widget = nullptr;
-    // 页面外面套的滚动容器：页面最小高度不再撑住整个窗口
-    QWidget* scroll = nullptr;
 };
 
 class MainWindowBasePrivate {
@@ -305,7 +301,7 @@ bool MainWindowBase::TabRipple() const {
     return TabRippleEnabled();
 }
 
-void MainWindowBase::AddPage(const QString& title, QWidget* page, const QIcon& icon, bool wrap_scroll) {
+void MainWindowBase::AddPage(const QString& title, QWidget* page, const QIcon& icon) {
     if (page == nullptr) {
         return;
     }
@@ -313,31 +309,10 @@ void MainWindowBase::AddPage(const QString& title, QWidget* page, const QIcon& i
     if (d_func()->home_page_ == nullptr) {
         d_func()->home_page_ = page;
     }
-    QWidget* scroll = page;
-    if (wrap_scroll) {
-        // 每个页面各自套一层滚动区：页面的最小高度只影响滚动内容，不再顶住
-        // 整个窗口的最小高度，窗口才能被拖小
-        auto* scroll_area = new QScrollArea();
-        scroll_area->setObjectName(page->objectName().isEmpty() ? QStringLiteral("page-scroll")
-                                                                : page->objectName() + QStringLiteral("-scroll"));
-        scroll_area->setFrameShape(QFrame::NoFrame);
-        scroll_area->setWidgetResizable(true);
-        scroll_area->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-        scroll_area->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-        // 用动态属性把"页面滚动容器"和业务自己用的 QScrollArea 区分开：
-        // 底座给 QScrollArea 配了边框和圆角，套在页面外面会在选中标签下方
-        // 多出一条横线。QSS 侧按这个属性覆盖成无边框无底色
-        scroll_area->setProperty("pageScroll", true);
-        // 容器自己不上底色：页面的背景（或内容区的背景）该透出来
-        scroll_area->setBackgroundRole(QPalette::NoRole);
-        scroll_area->viewport()->setAutoFillBackground(false);
-        scroll_area->setWidget(page);
-        scroll = scroll_area;
-    }
 
-    d_func()->pages_.append(PageEntry{title, icon, page, scroll});
+    d_func()->pages_.append(PageEntry{title, icon, page});
     if (d_func()->stack_ != nullptr) {
-        d_func()->stack_->addWidget(scroll);
+        d_func()->stack_->addWidget(page);
     }
     if (d_func()->tabs_ != nullptr) {
         d_func()->tabs_->addTab(title);
@@ -985,12 +960,12 @@ void MainWindowBase::RemovePage(QWidget* page) {
     if (index < 0) {
         return;
     }
-    const QWidget* scroll = d_func()->pages_.at(index).scroll;
-    const bool was_current = d_func()->stack_ != nullptr && d_func()->stack_->currentWidget() == scroll;
+    const QWidget* widget = d_func()->pages_.at(index).widget;
+    const bool was_current = d_func()->stack_ != nullptr && d_func()->stack_->currentWidget() == widget;
 
     d_func()->pages_.removeAt(index);
-    if (d_func()->stack_ != nullptr && scroll != nullptr) {
-        d_func()->stack_->removeWidget(const_cast<QWidget*>(scroll));
+    if (d_func()->stack_ != nullptr && widget != nullptr) {
+        d_func()->stack_->removeWidget(const_cast<QWidget*>(widget));
     }
     if (d_func()->tabs_ != nullptr) {
         d_func()->tabs_->removeTab(index);
@@ -998,9 +973,9 @@ void MainWindowBase::RemovePage(QWidget* page) {
         // 不刷新的话旧按钮留在原位置，点它按的是刚删掉的那页，剩下的页就关不掉
         UpdateCloseButtons(d_func()->tabs_);
     }
-    // 页面连同它的滚动容器一起销毁；先断关系再延后删，避免当前信号栈里用悬空指针
-    if (scroll != nullptr) {
-        const_cast<QWidget*>(scroll)->deleteLater();
+    // 页面连同它的子控件一起销毁；先断关系再延后删，避免当前信号栈里用悬空指针
+    if (widget != nullptr) {
+        const_cast<QWidget*>(widget)->deleteLater();
     }
     emit PageRemoved(page);
     if (was_current) {

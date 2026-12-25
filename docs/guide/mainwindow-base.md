@@ -36,8 +36,7 @@
 ## 公开接口
 
 ```cpp
-void AddPage(const QString& title, QWidget* page, const QIcon& icon = QIcon(),
-             bool wrap_scroll = true);
+void AddPage(const QString& title, QWidget* page, const QIcon& icon = QIcon());
 int PageCount() const;
 QWidget* PageAt(int index) const;
 int CurrentPage() const;
@@ -108,18 +107,20 @@ flowchart LR
    布局占位就停在中断时的中间宽度，面板与内容之间露出一条默认底色的竖条
    （浅色下像 `#f7f7f9` 的缝）。现在 `Enter`/`Leave` 都会先把占位钉回窄栏宽度。
 
-## 页面外面套了滚动区
+## 页面要不要滚动容器由业务决定
 
-`AddPage` 默认会给每个页面套一层 `QScrollArea`（`widgetResizable`、无边框、
-滚动条按需出现），页面放进栈里的是这层容器而不是页面本身。传
-`wrap_scroll = false` 时不套滚动区，页面直接进页面栈；适合自带滚动或
-需要铺满内容区的页面（例如文档中心）。
+`AddPage` 只负责把传入的控件放进页面栈并建标签，不默认套 `QScrollArea`。
+需要可滚动时由业务自己包一层再登记；示例应用在
+`app/qsdk_gallery/mainwindow.cpp` 的 `WrapPageScroll()` 里做这件事：
+`widgetResizable`、无边框、滚动条按需出现，`objectName` 取 `<页面名>-scroll`，
+并设 `pageScroll = true`。自带滚动或需要铺满内容区的页面（例如文档中心）
+直接把页面传给 `AddPage`，不再包。
 
 为什么：页面的最小高度会撑住整个窗口的最小高度，内容一多窗口就再也拖不小。
 套上滚动区之后，页面的最小尺寸只影响滚动内容，窗口本身的最小值降到
 254×129 这种量级，用户想拖多小都行，装不下就滚动。
 
-两个副作用值得知道：
+三个副作用值得知道：
 
 1. **funq 路径多一层**：页面成了滚动区 viewport 的子控件，路径从
    `content-stack::settings-page` 变成
