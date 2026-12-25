@@ -33,16 +33,22 @@ QLineEdit[role="cellEditor"] {
   background-color: @md-surface;
   padding: 2px 6px;
   border-radius: 6px;
+  selection-background-color: @md-primary;
+  selection-color: @md-on-primary;
 }
-/* 项视图委托创建的 QLineEdit 编辑器（QListView/QListWidget/QTreeView/QTableView）：
+/* 项视图内嵌编辑器（QListView/QListWidget/QTreeView/QTableView）：
    编辑器几何由视图行高决定，默认的 4px 垂直内边距 + 12px 左右内边距在固定行高里会把文字
-   裁掉。这里按行高收紧内边距并改用不透明底，避免底层条目文字透出形成重影 */
+   裁掉。这里按行高收紧内边距；选中行本身已是 secondary-container，编辑器选区改用 primary
+   才能看出高亮。Qt 5.15 默认委托的 QExpandingLineEdit 不绘制 QSS 背景色，不透明白底
+   需由委托自绘，见 pages/stylesheet/item_view_editor_delegate.h */
 QAbstractItemView QLineEdit {
   background-color: @md-surface;
   border: 1px solid @md-primary;
   border-radius: 4px;
   padding: 0 2px;
   min-height: 0px;
+  selection-background-color: @md-primary;
+  selection-color: @md-on-primary;
 }
 QLineEdit[role="form"] {
   background: @md-surface-container;

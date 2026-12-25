@@ -1,5 +1,6 @@
 #include "pages/stylesheet/list_style_page.h"
 
+#include "pages/stylesheet/item_view_editor_delegate.h"
 #include "pages/stylesheet/stylesheet_section.h"
 
 #include <QHBoxLayout>
@@ -43,6 +44,7 @@ void ListStylePage::InitUi() {
     }
     view->setModel(model);
     view->setCurrentIndex(model->index(2, 0));
+    view->setItemDelegate(new ItemViewEditorDelegate(view));
     view_layout->addWidget(view);
 
     QWidget* widget_body = nullptr;
@@ -64,6 +66,7 @@ void ListStylePage::InitUi() {
         item->setFlags(item->flags() | Qt::ItemIsEditable);
     }
     list_widget->setCurrentRow(2);
+    list_widget->setItemDelegate(new ItemViewEditorDelegate(list_widget));
     widget_layout->addWidget(list_widget);
 
     root->addWidget(view_card, 1);

@@ -1,5 +1,6 @@
 #include "pages/stylesheet/tree_style_page.h"
 
+#include "pages/stylesheet/item_view_editor_delegate.h"
 #include "pages/stylesheet/stylesheet_section.h"
 
 #include <QHBoxLayout>
@@ -42,6 +43,7 @@ void TreeStylePage::InitUi() {
     tree_widget_->setSelectionMode(QAbstractItemView::SingleSelection);
     tree_widget_->setUniformRowHeights(true);
     tree_widget_->setMinimumHeight(kTreeMinHeight);
+    tree_widget_->setItemDelegate(new ItemViewEditorDelegate(tree_widget_));
     PopulateTreeWidget();
     tree_widget_->header()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     tree_widget_->header()->setSectionResizeMode(1, QHeaderView::Stretch);
@@ -57,6 +59,7 @@ void TreeStylePage::InitUi() {
     tree_view_->setSelectionMode(QAbstractItemView::SingleSelection);
     tree_view_->setUniformRowHeights(true);
     tree_view_->setMinimumHeight(kTreeMinHeight);
+    tree_view_->setItemDelegate(new ItemViewEditorDelegate(tree_view_));
     PopulateTreeView();
     tree_view_->header()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     tree_view_->header()->setSectionResizeMode(1, QHeaderView::Stretch);

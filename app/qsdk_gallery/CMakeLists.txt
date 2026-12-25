@@ -71,6 +71,7 @@ add_executable(${TARGET_NAME}
     pages/stylesheet/container_style_page.h
     pages/stylesheet/input_style_page.cpp
     pages/stylesheet/input_style_page.h
+    pages/stylesheet/item_view_editor_delegate.h
     pages/stylesheet/label_style_page.cpp
     pages/stylesheet/label_style_page.h
     pages/stylesheet/list_style_page.cpp

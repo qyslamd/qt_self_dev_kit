@@ -1,5 +1,6 @@
 #include "pages/stylesheet/table_style_page.h"
 
+#include "pages/stylesheet/item_view_editor_delegate.h"
 #include "pages/stylesheet/stylesheet_section.h"
 
 #include <QHBoxLayout>
@@ -42,6 +43,7 @@ void TableStylePage::InitUi() {
     table_widget_->setSelectionBehavior(QAbstractItemView::SelectRows);
     table_widget_->setSelectionMode(QAbstractItemView::SingleSelection);
     table_widget_->setMinimumHeight(kTableMinHeight);
+    table_widget_->setItemDelegate(new ItemViewEditorDelegate(table_widget_));
     PopulateTableWidget();
     table_widget_->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     table_widget_->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
@@ -60,6 +62,7 @@ void TableStylePage::InitUi() {
     table_view_->setSelectionBehavior(QAbstractItemView::SelectRows);
     table_view_->setSelectionMode(QAbstractItemView::SingleSelection);
     table_view_->setMinimumHeight(kTableMinHeight);
+    table_view_->setItemDelegate(new ItemViewEditorDelegate(table_view_));
     PopulateTableView();
     table_view_->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     table_view_->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
