@@ -605,6 +605,71 @@ QDialog#md3-color-dialog {
     font-size: @font-caption;
 }
 
+/* ---------- 样式表外观 ---------- */
+
+#stylesheet-page,
+#tree-style-page,
+#table-style-page,
+#list-style-page,
+#button-style-page,
+#check-style-page,
+#input-style-page,
+#container-style-page,
+#label-style-page,
+#menu-style-page,
+#progress-style-page,
+#scrollbar-style-page,
+#tab-style-page,
+#widget-style-page {
+    background-color: transparent;
+}
+
+#stylesheet-nav-panel {
+    background-color: @md-surface-container-low;
+    border: 1px solid @md-outline-variant;
+    border-radius: @radius-lg;
+}
+
+#stylesheet-nav-title {
+    color: @md-on-surface-variant;
+    font-size: @font-caption;
+    font-weight: 600;
+    padding: 4px 6px;
+}
+
+#stylesheet-nav-list {
+    background: transparent;
+    border: none;
+}
+
+#stylesheet-title {
+    color: @md-on-surface;
+    font-size: @font-heading;
+    font-weight: 600;
+}
+
+#stylesheet-desc {
+    color: @md-on-surface-variant;
+    font-size: @font-body;
+}
+
+#stylesheet-card {
+    background-color: @md-surface-container-low;
+    border: 1px solid @md-outline-variant;
+    border-radius: @radius-lg;
+}
+
+#stylesheet-section-title {
+    color: @md-on-surface;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#stylesheet-note {
+    color: @md-on-surface-variant;
+    font-size: @font-caption;
+}
+
 /* ---------- 页面滚动容器 ---------- */
 /* 页面滚动容器就是那张浮起来的卡片：底色和圆角画在这里，页面自己保持透明。
    底座 QScrollArea 默认中性透明，卡片外观由页面滚动容器显式声明。 */
@@ -1235,7 +1300,9 @@ QMainWindow[backdrop="true"] #toolbox-toast-card,
 QMainWindow[backdrop="true"] #controls-progress-card,
 QMainWindow[backdrop="true"] #controls-datetime-card,
 QMainWindow[backdrop="true"] #controls-chart-card,
-QMainWindow[backdrop="true"] #controls-scroll-card {
+QMainWindow[backdrop="true"] #controls-scroll-card,
+QMainWindow[backdrop="true"] #stylesheet-card,
+QMainWindow[backdrop="true"] #stylesheet-nav-panel {
     background-color: @glass-card;
 }
 

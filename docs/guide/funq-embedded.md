@@ -82,6 +82,7 @@ funq_tooltip / funq_shell / funq_home / funq_demo / funq_close。
 | `probe_ring.py` | 环形导航页五个页签切换、RadialNavigator 属性面板、MultiRingMenu 与先后天八卦切换交互回显 |
 | `probe_tilegrid.py` | 多尺寸磁贴网格：自动排列/自由布局、拖拽重排与回滚、调试覆盖层和落点样式 |
 | `probe_controls.py` | 控件库：进度条族、日期/时间/日历选择器与弹层、图表切换、实时曲线与平滑滚动参数 |
+| `probe_stylesheet.py` | 样式表外观：左侧 QListView 十三个分类与右侧 QStackedWidget 切换，逐页校验树/表格/列表/按钮/勾选/输入/容器/文本/菜单/进度/滚动条/选项卡/窗口展示页的内容与交互 |
 
 为方便外部断言，外壳与共享组件补了少量只读属性或带参槽：
 

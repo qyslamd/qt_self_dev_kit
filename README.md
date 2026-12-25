@@ -92,9 +92,9 @@ QWK 主题兜底），不代表已完成适配。
 首页是一排卡片：点卡片按需创建对应页面，标签上的叉可以把页面关掉（首页常驻，
 不可关闭）。
 
-`样式墙` 页把底座样式表覆盖到的控件按类别摆了一遍，右侧同步显示对应 QSS 原文，
-见 `docs/guide/style-gallery.md`。源码面板是只读 `QTextEdit`，配一个轻量的
-`QSyntaxHighlighter` 做 CSS 高亮，不引入第三方编辑器。exe 的图标、版本信息与清单由生成的
+`样式表外观` 页把 `src/resources/styles/base` 下的样式表按分类展示：左侧 `QListView`
+列出列表、树、表格、按钮、勾选、输入、容器、文本、菜单、进度、滚动条、选项卡与窗口，
+右侧 `QStackedWidget` 切换对应的交互展示页。exe 的图标、版本信息与清单由生成的
 `app.rc` 携带，见 `docs/guide/windows-rc-icon.md`。
 
 ## 配置与命令行

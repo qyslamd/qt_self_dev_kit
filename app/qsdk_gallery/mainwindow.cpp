@@ -14,6 +14,7 @@
 #include "pages/home/home_page.h"
 #include "pages/ring/ring_page.h"
 #include "pages/settings/settings_page.h"
+#include "pages/stylesheet/stylesheet_gallery_page.h"
 #include "pages/tetris/tetris_page.h"
 #include "shell/mainwindow_base.h"
 #include "tour/tour_bridge.h"
@@ -29,7 +30,6 @@
 #include <QResizeEvent>
 #include <QScreen>
 #include <QVBoxLayout>
-#include <qtimer.h>
 
 namespace {
 
@@ -103,7 +103,6 @@ void MainWindow::InitUi() {
     tour_controller_->setViewport(this);
     RegisterAppTourTopics(this, tour_controller_);
     tour_bridge_ = std::make_unique<TourBridge>(this, tour_controller_->overlay());
-    QTimer::singleShot(0, this, [this]{tour_bridge_->hide();});
     InitHomePage();
 }
 
@@ -141,6 +140,11 @@ void MainWindow::InitHomePage() {
         {QStringLiteral("gauges"), QStringLiteral("仪表盘"),
          QStringLiteral("仪表盘族与自绘进度条：圆弧、圆环、半圆、指针、姿态仪与进度变体；左侧选控件，右侧实时调属性。"),
          QIcon(QStringLiteral(":/icons/gauge.svg")), [this]() { return new GaugesPage(this); }},
+        {QStringLiteral("stylesheet"), QStringLiteral("样式表外观"),
+         QStringLiteral("base 样式表覆盖到的控件按分类展示：列表、树、表格、按钮、勾选、输入、容器、文本、"
+                        "菜单与栏、进度、滚动条、选项卡与窗口。"),
+         QIcon(QStringLiteral(":/icons/toolbox.svg")),
+         [this]() { return new StyleSheetGalleryPage(this); }},
         {QStringLiteral("docs"), QStringLiteral("文档中心"),
          QStringLiteral("应用内 Markdown 文档阅读器：文档树、大纲、查找、缩放与阅读外观。"),
          QIcon(QStringLiteral(":/icons/markdown.svg")), [this]() { return new DocsViewerPage(this); }, false},
@@ -334,6 +338,7 @@ void MainWindow::OpenPage(const QString& id) {
                      "tilegrid",
                      "controls",
                      "gauges",
+                     "stylesheet",
                      "docs",
                      "about",
                      "logs",

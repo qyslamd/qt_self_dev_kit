@@ -63,6 +63,35 @@ add_executable(${TARGET_NAME}
     pages/settings/settings_page.h
     pages/settings/tab_appearance_picker.cpp
     pages/settings/tab_appearance_picker.h
+    pages/stylesheet/button_style_page.cpp
+    pages/stylesheet/button_style_page.h
+    pages/stylesheet/check_style_page.cpp
+    pages/stylesheet/check_style_page.h
+    pages/stylesheet/container_style_page.cpp
+    pages/stylesheet/container_style_page.h
+    pages/stylesheet/input_style_page.cpp
+    pages/stylesheet/input_style_page.h
+    pages/stylesheet/label_style_page.cpp
+    pages/stylesheet/label_style_page.h
+    pages/stylesheet/list_style_page.cpp
+    pages/stylesheet/list_style_page.h
+    pages/stylesheet/menu_style_page.cpp
+    pages/stylesheet/menu_style_page.h
+    pages/stylesheet/progress_style_page.cpp
+    pages/stylesheet/progress_style_page.h
+    pages/stylesheet/scrollbar_style_page.cpp
+    pages/stylesheet/scrollbar_style_page.h
+    pages/stylesheet/stylesheet_gallery_page.cpp
+    pages/stylesheet/stylesheet_gallery_page.h
+    pages/stylesheet/stylesheet_section.h
+    pages/stylesheet/tab_style_page.cpp
+    pages/stylesheet/tab_style_page.h
+    pages/stylesheet/table_style_page.cpp
+    pages/stylesheet/table_style_page.h
+    pages/stylesheet/tree_style_page.cpp
+    pages/stylesheet/tree_style_page.h
+    pages/stylesheet/widget_style_page.cpp
+    pages/stylesheet/widget_style_page.h
     pages/tetris/tetris_board.cpp
     pages/tetris/tetris_board.h
     pages/tetris/tetris_model.cpp

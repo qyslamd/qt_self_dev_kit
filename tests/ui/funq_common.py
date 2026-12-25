@@ -34,12 +34,16 @@ PAGE_IDS = {
     "磁贴网格": "tilegrid",
     "控件库": "controls",
     "仪表盘": "gauges",
+    "样式表外观": "stylesheet",
     "文档中心": "docs",
     "关于": "about",
     "日志": "logs",
     "设置": "settings",
 }
-PAGE_ORDER = ["引导演示", "俄罗斯方块", "环形菜单", "磁贴网格", "控件库", "仪表盘", "文档中心", "日志", "关于", "设置"]
+PAGE_ORDER = [
+    "引导演示", "俄罗斯方块", "环形菜单", "磁贴网格", "控件库", "仪表盘",
+    "样式表外观", "文档中心", "日志", "关于", "设置",
+]
 
 TAB_POSITION_INDEX = {"top": 0, "left": 1, "right": 2}
 TAB_POSITION_NAMES = {0: "top", 1: "left", 2: "right"}
