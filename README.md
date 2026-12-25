@@ -85,7 +85,7 @@ QWK 主题兜底），不代表已完成适配。
 - `MainWindowBase` 管窗口框架（标题栏、标签条、侧栏、重启提示），
   `MainWindow` 只登记本应用的页面；派生基类、用 `AddPage` 换页面即可，
   见 `docs/guide/mainwindow-base.md`。
-- `RibbonMainWindowBase` 基于随仓库提供的 SARibbon 2.5.7（静态链接进共享库），
+- `RibbonMainWindowBase` 基于随仓库提供的 SARibbon 2.11.0（静态链接进共享库），
   应用直接 include SARibbon 公共头并建立分类/面板/动作与中央内容；主题、样式与
   中文翻译由库适配，见 `docs/guide/ribbon-shell.md`。
 
@@ -112,14 +112,12 @@ QWK 主题兜底），不代表已完成适配。
 
 ## SARibbon 依赖
 
-- 归档：`3rdparty/SARibbon-2.5.7.zip`，configure 时解压；
-- 补丁：`3rdparty/patches/SARibbon/0001`–`0003`，按功能合并：
+- 归档：`3rdparty/SARibbon-2.11.0.zip`，configure 时解压；
+- 补丁：`3rdparty/patches/SARibbon/0001`–`0002`，按功能合并：
   - `0001-in-tree-build.patch`：Qt5 锁定、CMake 最低版本、QWindowKit in-tree
     target、去掉 install EXPORT、静态库符号导出、静态构建跳过版本资源与上游翻译、
     默认开启 Win11 snap layout；
-  - `0002-custom-theme-and-window-agent.patch`：自定义主题入口、QWK 窗口代理暴露、
-    `SARibbonCustomTheme` 聚合主题；
-  - `0003-close-button-hover-icon.patch`：关闭键 hover 白叉与两态图标属性；
+  - `0002-custom-theme-and-window-agent.patch`：宿主自定义样式表入口与 QWK 窗口代理暴露；
 - 静态链接进 `qt_self_dev_kit.dll`，应用只链接 `qt_self_dev_kit` 即可使用 SARibbon
   公共 API；默认启用 QWindowKit 无边框集成与 Win11 snap layout；
 - `BannerBar`/`BannerHost` 与 `ShowToast` 都在 `widgets/`，两种窗口壳和示例页共用；

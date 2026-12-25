@@ -365,19 +365,17 @@ SARibbonCategoryScrollButton:hover {
 }
 
 /* ---------- 系统窗口按钮 ---------- */
+/* 2.11.0 由 SARibbonSystemToolButton::paintEvent 自绘图元，颜色走 glyphColor；
+   关闭键悬停/按下固定绘制白叉，这里只保留按钮底色 */
 SARibbonSystemToolButton {
   background-color: transparent;
   border: none;
   border-radius: 0;
   padding: 0;
+  qproperty-glyphColor: @chrome-text;
 }
 SARibbonSystemToolButton:focus {
   outline: none;
-}
-SARibbonSystemToolButton#SAMinimizeWindowButton {
-  background-position: center;
-  background-repeat: no-repeat;
-  background-image: url(@icon-titlebar-min);
 }
 SARibbonSystemToolButton#SAMinimizeWindowButton:hover {
   background-color: @md-surface-hover;
@@ -385,22 +383,12 @@ SARibbonSystemToolButton#SAMinimizeWindowButton:hover {
 SARibbonSystemToolButton#SAMinimizeWindowButton:pressed {
   background-color: @md-surface-pressed;
 }
-SARibbonSystemToolButton#SAMaximizeWindowButton {
-  background-position: center;
-  background-repeat: no-repeat;
-  background-image: url(@icon-titlebar-max);
-}
 SARibbonSystemToolButton#SAMaximizeWindowButton:hover {
   background-color: @md-surface-hover;
 }
 SARibbonSystemToolButton#SAMaximizeWindowButton:pressed {
   background-color: @md-surface-pressed;
 }
-SARibbonSystemToolButton#SAMaximizeWindowButton:checked {
-  background-image: url(@icon-titlebar-restore);
-}
-/* 关闭键图标由 SARibbonSystemToolButton 的 enter/leave 事件切换（setIcon），
-   这里不设 background-image；悬停时按钮底色变红、图标切白叉 */
 SARibbonSystemToolButton#SACloseWindowButton {
   background-color: transparent;
 }

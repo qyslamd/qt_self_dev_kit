@@ -50,43 +50,40 @@ target_link_libraries(my_app PRIVATE qt_self_dev_kit)
 
 | 项 | 位置 / 说明 |
 | --- | --- |
-| 归档 | `3rdparty/SARibbon-2.5.7.zip`（解压到 `3rdparty/SARibbon-2.5.7/`） |
-| 补丁 | `3rdparty/patches/SARibbon/0001`–`0003`，由 `cmake/patch_dependencies.cmake` 按序应用 |
-| CMake 顺序 | 顶层 `CMakeLists.txt` 在 `QWindowKit::Widgets` 创建之后 `add_subdirectory(SARibbon-2.5.7)` |
+| 归档 | `3rdparty/SARibbon-2.11.0.zip`（解压到 `3rdparty/SARibbon-2.11.0/`） |
+| 补丁 | `3rdparty/patches/SARibbon/0001`–`0002`，由 `cmake/patch_dependencies.cmake` 按序应用 |
+| CMake 顺序 | 顶层 `CMakeLists.txt` 在 `QWindowKit::Widgets` 创建之后 `add_subdirectory(SARibbon-2.11.0)` |
 | 链接 | MSVC 下加 `/WHOLEARCHIVE:$<TARGET_FILE:SARibbonBar>`，保证所有带导出标记的 SARibbon 目标文件都进入 DLL |
 | 构建配置 | `SARIBBON_BUILD_STATIC_LIBS=ON`、`SARIBBON_BUILD_EXAMPLES=OFF`、`SARIBBON_INSTALL_IN_CURRENT_DIR=OFF`、`SARIBBON_ENABLE_SNAPLAYOUT=ON`、`SARIBBON_USE_FRAMELESS_LIB=ON` |
 
-补丁内容（2026-12-24 已按功能从原 0001–0012 合并为 3 个）：
+补丁内容（2026-12-25 升级到 2.11.0）：
 
-1. `0001-in-tree-build.patch`：仓库内子项目与静态链接适配。合并原 Qt5 锁定、
-   CMake 最低版本 3.5 → 3.15、把 `find_package(QWindowKit)` 改为检查仓库内已有
-   `QWindowKit::Widgets` target、去掉 install EXPORT、静态构建符号导出
-   （`MAKE_LIB`，消费者按 `Q_DECL_IMPORT` 导入）、静态构建跳过 Windows 版本资源
-   与上游翻译回写、默认开启 Win11 snap layout。
+1. `0001-in-tree-build.patch`：仓库内子项目与静态链接适配。合并 Qt5 锁定、
+   把 `find_package(QWindowKit)` 改为检查仓库内已有 `QWindowKit::Widgets` target、
+   去掉 install EXPORT、静态构建符号导出（`MAKE_LIB`/`SA_COLOR_WIDGETS_MAKE_LIB`，
+   消费者按 `Q_DECL_IMPORT` 导入）、静态构建跳过 Windows 版本资源与上游翻译回写、
+   默认开启 Win11 snap layout。
 2. `0002-custom-theme-and-window-agent.patch`：主题与窗口代理适配。合并
-   `setRibbonThemeStyleSheet(const QString&)` 自定义样式表路径、`framelessWindowAgent()`
-   暴露 QWK 代理（供材质与 dark-mode 复用）、`SARibbonCustomTheme` 与
-   `setRibbonCustomTheme()` 聚合主题入口；后者一次传入展开后的 QSS、分类颜色、
-   标签基线色与明暗标志，内部统一处理窗口/系统按钮条样式表、标签间距、代码绘制
-   颜色与关闭键图标。
-3. `0003-close-button-hover-icon.patch`：`SARibbonSystemToolButton` 在关闭键上
-   通过 enter/leave 切换图标（QSS 的 `background-image` 在 `:hover` 换不掉），
-   图标路径存到 `normalIconPath`/`hoverIconPath` 属性由宿主主题替换。
+   `setRibbonThemeStyleSheet(const QString&)` 自定义样式表路径（2.11.0 构造末尾的
+   延迟主题应用会跳过自定义 QSS，主题切换后重新覆盖）、`framelessWindowAgent()`
+   暴露 QWK 代理（供材质与 dark-mode 复用）。2.11.0 已吸收旧版边框色与窗口材质逻辑，
+   系统按钮改由 `SARibbonSystemToolButton::paintEvent` 自绘，旧关闭键图标补丁已移除。
 
 ## 主题适配
 
 - 配色事实来源仍是 `theme_style::ThemePalette` / MD3；不新增平行调色板。
 - 功能区专属样式在库资源 `src/resources/styles/ribbon.qss`（通过
   `theme_style::ApplyStyleTokens` 展开），未新增无法展开的 token；
-  窗口按钮图标使用按深浅色解析的 `@icon-titlebar-*` 令牌。
+  系统按钮由 `SARibbonSystemToolButton::paintEvent` 自绘图元，颜色通过
+  `qproperty-glyphColor: @chrome-text` 配置，关闭键 hover/pressed 固定白叉。
 - 全局主题由 `ThemeManager` 合并后调用 `theme_style::ApplyStyleSheet(...)` 应用；
   `RibbonMainWindowBase::ApplyRibbonAppearance()` 只刷新本窗口（不再调用
   `ApplyStyleSheet`）：
-  1. 从当前 `ThemePalette` 组装 `SARibbonCustomTheme`：展开后的 `ribbon.qss`、
-     分类颜色、标签基线色与明暗标志；
-  2. 单次调用 `setRibbonCustomTheme()`，由 SARibbon 统一套窗口与系统按钮条样式、
-     标签间距、分类高亮/标题颜色、标签基线与关闭键两态图标；
-  3. `update()` 触发重绘。
+  1. 从当前 `ThemePalette` 展开 `ribbon.qss`，按明暗设置内置主题
+     （`RibbonThemeDark` / `RibbonThemeOffice2013`）；
+  2. 显式设置 MD3 分类颜色、分类高亮函数、标题文字色、标签基线与页签边距/指示器；
+  3. 调用 `setRibbonThemeStyleSheet()` 把展开后的 QSS 套到窗口与系统按钮条；
+  4. `update()` 触发重绘。
 - `ribbon.qss` 用 SARibbon 类型选择器限定范围，并显式覆盖会级联进功能区
   标准控件子类的底座规则（`QMenuBar`、`QTabBar`、`QToolButton`、`QListView`
   等）；普通页面控件仍由 `qss/base/*.qss` 与 `app.qss` 控制。
@@ -109,7 +106,7 @@ target_link_libraries(my_app PRIVATE qt_self_dev_kit)
 
 - SARibbon 的图标和内建 QSS 编在静态库里；`RibbonMainWindowBase` 通过
   `Q_INIT_RESOURCE(SARibbonResource)` 确保链接进 DLL 后资源仍被注册。
-- 中文翻译源为 `src/resources/translations/SARibbon_zh_CN.ts`（拷自上游 2.5.7，
+- 中文翻译源为 `src/resources/translations/SARibbon_zh_CN.ts`（拷自上游 2.11.0，
   可自行维护），构建期用 `qt5_add_translation` 生成 `.qm` 并嵌入库资源
   `:/translations/SARibbon_zh_CN.qm`；`RibbonMainWindowBase` 首次构造时安装
   `QTranslator`。
@@ -139,10 +136,11 @@ ctest --test-dir build\msvc2019-ninja-x86-relwithdebinfo -R "ribbon_shell_test|f
 ctest --test-dir build\msvc2019-ninja-x86-relwithdebinfo --output-on-failure
 ```
 
-- `ribbon_shell_test`：验证功能区存在、主题样式无未展开 token、深浅切换会刷新样式。
+- `ribbon_shell_test`：验证功能区构建与 QSS 展开、深浅主题切换刷新样式与多窗口同步、
+  宿主 QSS 不被延迟主题应用覆盖、系统按钮 glyph 颜色随主题变化。
 - `funq_ribbon`：通过内嵌 funq 驱动 `ribbon_gallery` 的示例页、Banner/Toast、
   设置页分类、主题/主题色、窗口材质（云母/亚克力/关闭）、横幅位置与增长方向。
-- 现有 `qsdk_gallery` 与原功能测试保持通过（共 39 项）。
+- 现有 `qsdk_gallery` 与原功能测试保持通过（共 40 项 ctest 用例）。
 
 ## 已知边界
 

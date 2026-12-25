@@ -15,7 +15,7 @@ set(DEPENDENCY_ARCHIVES
     "qwindowkit-1.5.0.tar.gz"
     "qmsetup-4a3ff82.tar.gz"
     # 第二种窗口壳：SARibbon 功能区（静态链接进 qt_self_dev_kit）
-    "SARibbon-2.5.7.zip"
+    "SARibbon-2.11.0.zip"
     # Markdown 渲染：qlitemd core SDK 与 Qt 侧依赖
     "qlitemd-0.9.2-core-sdk.tar.gz"
     "litehtml-0.10.tar.gz"

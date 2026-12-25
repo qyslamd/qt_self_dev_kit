@@ -213,8 +213,8 @@ else()
     message(WARNING "QWindowKit::Widgets 不存在，SARibbon 无边框集成关闭")
 endif()
 add_subdirectory(
-    "${CMAKE_SOURCE_DIR}/3rdparty/SARibbon-2.5.7"
-    "${CMAKE_BINARY_DIR}/3rdparty/SARibbon-2.5.7")
+    "${CMAKE_SOURCE_DIR}/3rdparty/SARibbon-2.11.0"
+    "${CMAKE_BINARY_DIR}/3rdparty/SARibbon-2.11.0")
 
 #===============================================================================
 # 单元测试库与内嵌 UI 测试服务端

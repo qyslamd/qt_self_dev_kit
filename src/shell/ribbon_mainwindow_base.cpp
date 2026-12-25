@@ -1,6 +1,7 @@
 #include "ribbon_mainwindow_base.h"
 
 #include "SARibbonBar.h"
+#include "SARibbonTabBar.h"
 #include "config/config_defs.h"
 #include "config/config_manager.h"
 #include "theme/theme_manager.h"
@@ -22,9 +23,7 @@ static void EnsureRibbonResources() {
     Q_INIT_RESOURCE(SARibbonResource);
 }
 
-// SARibbonMainWindow 的属性 ribbonTheme 用了 SARibbonTheme，但 SARibbon 自己没声明
-// 元类型；funq 等通过 QVariant 读属性时会报 unregistered datatype，这里补上注册
-Q_DECLARE_METATYPE(SARibbonTheme)
+// 2.11.0 已在 SARibbonGlobal.h 中声明 SARibbonTheme 元类型，这里只负责注册
 
 namespace {
 
@@ -191,14 +190,22 @@ void RibbonMainWindowBase::ApplyRibbonAppearance() {
     }
 #endif
     const theme_style::ThemePalette palette = theme_style::CurrentThemePalette();
-    SARibbonCustomTheme ribbon_theme;
-    ribbon_theme.dark = palette.dark;
-    ribbon_theme.style_sheet = theme_style::ApplyStyleTokens(ReadRibbonStyleSheet(), palette);
-    ribbon_theme.context_category_color = palette.md3.secondary_container;
-    ribbon_theme.context_category_highlight = palette.md3.primary;
-    ribbon_theme.context_title_text_color = palette.md3.on_secondary_container;
-    ribbon_theme.tab_bar_base_line_color = palette.md3.outline_variant;
-    // 一次交给 SARibbon 统一套到窗口、系统按钮条与代码绘制颜色
-    setRibbonCustomTheme(ribbon_theme);
+    const QString style_sheet = theme_style::ApplyStyleTokens(ReadRibbonStyleSheet(), palette);
+    // 先用内置主题驱动 2.11.0 的结构化主题数据，再覆盖为项目展开后的 MD3 样式表
+    setRibbonTheme(palette.dark ? SARibbonTheme::RibbonThemeDark : SARibbonTheme::RibbonThemeOffice2013);
+    if (SARibbonBar* bar = ribbonBar()) {
+        const QColor highlight = palette.md3.primary;
+        bar->setContextCategoryColorList({ palette.md3.secondary_container });
+        bar->setContextCategoryColorHighLight([highlight](const QColor&) { return highlight; });
+        bar->setContextCategoryTitleTextColor(palette.md3.on_secondary_container);
+        bar->setTabBarBaseLineColor(palette.md3.outline_variant);
+        if (SARibbonTabBar* tab_bar = bar->ribbonTabBar()) {
+            // 保持 2.5.7 的页签边距，不启用 2.11.0 的选中下划线指示器
+            tab_bar->setTabMargin(QMargins(5, 0, 0, 0));
+            tab_bar->setTabIndicatorStyle(SARibbonTabIndicator::None);
+            tab_bar->setTabUnderlineColor(QColor());
+        }
+    }
+    setRibbonThemeStyleSheet(style_sheet);
     update();
 }

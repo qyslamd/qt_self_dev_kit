@@ -242,8 +242,8 @@ target_include_directories(qt_self_dev_kit
         "${CMAKE_CURRENT_SOURCE_DIR}"
         "${CMAKE_CURRENT_SOURCE_DIR}/qt_markdown_view"
         # SARibbon 公共头：应用可直接 include 并调用分类/面板/动作 API
-        "${CMAKE_SOURCE_DIR}/3rdparty/SARibbon-2.5.7/src/SARibbonBar"
-        "${CMAKE_SOURCE_DIR}/3rdparty/SARibbon-2.5.7/src/SARibbonBar/colorWidgets"
+        "${CMAKE_SOURCE_DIR}/3rdparty/SARibbon-2.11.0/src/SARibbonBar"
+        "${CMAKE_SOURCE_DIR}/3rdparty/SARibbon-2.11.0/src/SARibbonBar/colorWidgets"
     PRIVATE
         "${FUNQ_SERVER_DIR}"
         "${CMAKE_CURRENT_SOURCE_DIR}/tour"
