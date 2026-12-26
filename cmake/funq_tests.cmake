@@ -46,8 +46,12 @@ endfunction()
 # --stop-after-probe/--isolated-config，已运行实例以 77 退出由 ctest 记为 SKIP；
 # 每次探针使用 temp/funq-config 下的独立 INI，不改用户真实配置
 function(funq_tests_add_probe)
+    # SLOW：额外打上 slow 标签，PR CI 用 -LE slow 跳过，nightly/手动工作流跑全量
+    # KEEP_CLICK_FEEDBACK：保留外部点击反馈（仅测点击节奏的探针需要）；
+    # 其它探针默认 QSDK_CLICK_FEEDBACK=0，避免每次点击等待约 100ms
+    # ENV：额外传给测试进程的环境变量列表
     cmake_parse_arguments(FP
-    "" "NAME;PORT;PROBE;LAUNCHER;TIMEOUT;BUILD_DIR" "" ${ARGN})
+    "SLOW;KEEP_CLICK_FEEDBACK" "NAME;PORT;PROBE;LAUNCHER;TIMEOUT;BUILD_DIR" "ENV" ${ARGN})
     if(NOT FP_NAME OR NOT FP_PORT OR NOT FP_PROBE OR NOT FP_LAUNCHER)
         message(FATAL_ERROR "funq_tests_add_probe 需要 NAME、PORT、PROBE、LAUNCHER")
     endif()
@@ -73,10 +77,24 @@ function(funq_tests_add_probe)
                 --isolated-config
                 --probe "${FP_PROBE}"
         WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    if(FP_SLOW)
+        set(_labels "funq;slow")
+    else()
+        set(_labels "funq")
+    endif()
+    if(FP_KEEP_CLICK_FEEDBACK)
+        set(_test_env "QSDK_CLICK_FEEDBACK=1")
+    else()
+        set(_test_env "QSDK_CLICK_FEEDBACK=0")
+    endif()
+    if(FP_ENV)
+        list(APPEND _test_env ${FP_ENV})
+    endif()
     set_tests_properties(${FP_NAME} PROPERTIES
         SKIP_RETURN_CODE 77
         TIMEOUT ${FP_TIMEOUT}
-        LABELS "funq")
+        LABELS "${_labels}"
+        ENVIRONMENT "${_test_env}")
 endfunction()
 
 # 把探针运行需要的脚本、funq_kit、别名表（都在 PROBE_SCRIPTS_DIR 里）

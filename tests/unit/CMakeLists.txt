@@ -214,7 +214,7 @@ set(_funq_launcher "${CMAKE_SOURCE_DIR}/tests/ui/funq_app.py")
 
 funq_tests_add_probe(NAME funq_smoke PORT 9021 TIMEOUT 180
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_smoke.py")
-funq_tests_add_probe(NAME funq_click_pacing PORT 9031 TIMEOUT 30
+funq_tests_add_probe(NAME funq_click_pacing PORT 9031 TIMEOUT 30 KEEP_CLICK_FEEDBACK
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_click_pacing.py")
 funq_tests_add_probe(NAME funq_fullscreen PORT 9029 TIMEOUT 60
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_fullscreen.py")
@@ -222,9 +222,9 @@ funq_tests_add_probe(NAME funq_banner PORT 9027 TIMEOUT 60
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_banner.py")
 funq_tests_add_probe(NAME funq_pages PORT 9028 TIMEOUT 120
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_pages.py")
-# 俄罗斯方块自动对局耗时较长，默认不注册到 ctest；需要时取消注释
-# funq_tests_add_probe(NAME funq_tetris PORT 9038 TIMEOUT 240
-#     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_tetris.py")
+# 俄罗斯方块自动对局耗时较长，标 slow 只在 nightly/手动工作流或 ctest -L slow 时跑
+funq_tests_add_probe(NAME funq_tetris PORT 9038 TIMEOUT 240 SLOW
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_tetris.py")
 funq_tests_add_probe(NAME funq_guide PORT 9023 TIMEOUT 120
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_guide.py")
 funq_tests_add_probe(NAME funq_guide_bridge PORT 9026 TIMEOUT 60
@@ -233,16 +233,16 @@ funq_tests_add_probe(NAME funq_toolbox PORT 9024 TIMEOUT 60
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_toolbox.py")
 funq_tests_add_probe(NAME funq_toast PORT 9025 TIMEOUT 60
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_toast.py")
-# 环形菜单稳定后改动很少，耗时又长，默认不注册到 ctest；需要时取消注释
-# funq_tests_add_probe(NAME funq_donut PORT 9022 TIMEOUT 150
-#     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_donut.py")
+# 环形菜单稳定后改动很少，耗时又长，标 slow 按需运行
+funq_tests_add_probe(NAME funq_donut PORT 9022 TIMEOUT 150 SLOW
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_donut.py")
 funq_tests_add_probe(NAME funq_ring PORT 9041 TIMEOUT 90
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_ring.py")
 funq_tests_add_probe(NAME funq_tilegrid PORT 9042 TIMEOUT 90
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_tilegrid.py")
-# 能力探针：grab 成位图后按像素断言（自绘、悬停弹出、扇出子环、进度环），同 funq_donut 默认不注册
-# funq_tests_add_probe(NAME funq_donut_capability PORT 9030 TIMEOUT 180
-#     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_donut_capability.py")
+# 能力探针：grab 成位图后按像素断言（自绘、悬停弹出、扇出子环、进度环），耗时较长标 slow
+funq_tests_add_probe(NAME funq_donut_capability PORT 9030 TIMEOUT 180 SLOW
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_donut_capability.py")
 funq_tests_add_probe(NAME funq_settings PORT 9032 TIMEOUT 150
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_settings.py")
 funq_tests_add_probe(NAME funq_logs PORT 9046 TIMEOUT 120
@@ -255,6 +255,17 @@ funq_tests_add_probe(NAME funq_docs PORT 9044 TIMEOUT 120
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_docs.py")
 funq_tests_add_probe(NAME funq_stylesheet PORT 9047 TIMEOUT 90
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_stylesheet.py")
+# 视觉回归：grab MD3 控件预览页并与 tests/ui/golden/visual 基准比较；
+# 基准更新：FUNQ_UPDATE_GOLDEN=1 运行 tests/ui/funq_app.py --probe tests/ui/probe_visual.py
+funq_tests_add_probe(NAME funq_visual PORT 9048 TIMEOUT 120
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_visual.py"
+    ENV "QT_SCALE_FACTOR=1")
+# 别名表健康检查：打开全部页面后逐个解析 funq_target.alias
+funq_tests_add_probe(NAME funq_alias PORT 9049 TIMEOUT 90
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_alias_health.py")
+# MD3 控件真实点击/拖拽/键盘交互
+funq_tests_add_probe(NAME funq_md3 PORT 9050 TIMEOUT 90
+    LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_md3_interaction.py")
 funq_tests_add_probe(NAME funq_tooltip PORT 9034 TIMEOUT 60
     LAUNCHER "${_funq_launcher}" PROBE "${CMAKE_SOURCE_DIR}/tests/ui/probe_tooltip.py")
 funq_tests_add_probe(NAME funq_shell PORT 9036 TIMEOUT 90

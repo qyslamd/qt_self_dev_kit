@@ -36,7 +36,12 @@ cmake -S . -B build -G Ninja \
 
 cmake --build build --parallel
 
-# click_feedback_test 等窗口测试依赖真实 X11 raise/绘制事件，用 Xvfb 提供虚拟屏；
-# funq 探针需要额外 Python 客户端环境，不在 Linux CI 里跑。
+# click_feedback_test 等窗口测试依赖真实 X11 raise/绘制事件，用 Xvfb 提供虚拟屏。
 xvfb-run -a ctest --test-dir build \
-  --output-on-failure -E '^funq_'
+  --output-on-failure -LE funq
+
+# Linux 也跑快速 funq 探针：排除 Windows 视觉基准（funq_visual）以及依赖
+# 平台反馈节奏/顶层窗口时序的 click_pacing、guide_bridge，避免环境差异造成红 CI。
+xvfb-run -a ctest --test-dir build \
+  --output-on-failure -L funq -LE slow -j 2 \
+  -E '^funq_(visual|click_pacing|guide_bridge)$'

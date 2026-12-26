@@ -56,9 +56,11 @@ funq 的服务端直接编进 `qsdk_gallery.exe`，测试通过 TCP 连上后用
 ctest 里已注册（找到 Python 时）：funq_smoke / funq_click_pacing / funq_fullscreen /
 funq_banner / funq_pages / funq_guide / funq_guide_bridge /
 funq_toolbox / funq_toast / funq_ring / funq_tilegrid / funq_settings / funq_controls /
-funq_tooltip / funq_shell / funq_home / funq_demo / funq_close。
-`funq_tetris` 以及稳定的环形菜单探针 `funq_donut` / `funq_donut_capability` 耗时较长，
-默认在 `tests/unit/CMakeLists.txt` 中注释关闭；需要时取消注释即可。
+funq_logs / funq_gauges / funq_docs / funq_stylesheet / funq_visual / funq_tooltip /
+funq_shell / funq_home / funq_demo / funq_close / funq_ribbon /
+funq_alias / funq_md3。
+`funq_tetris` / `funq_donut` / `funq_donut_capability` 耗时较长，带 `slow` 标签：
+PR CI 用 `-LE slow` 跳过，nightly/手动工作流或 `ctest -L slow` 时运行。
 
 各探针覆盖的能力：
 
@@ -83,6 +85,11 @@ funq_tooltip / funq_shell / funq_home / funq_demo / funq_close。
 | `probe_tilegrid.py` | 多尺寸磁贴网格：自动排列/自由布局、拖拽重排与回滚、调试覆盖层和落点样式 |
 | `probe_controls.py` | 控件库：进度条族、日期/时间/日历选择器与弹层、图表切换、实时曲线与平滑滚动参数 |
 | `probe_stylesheet.py` | 样式表外观：左侧 QListView 十三个分类与右侧 QStackedWidget 切换，逐页校验树/表格/列表/按钮/勾选/输入/容器/文本/菜单/进度/滚动条/选项卡/窗口展示页的内容与交互 |
+| `probe_logs.py` / `probe_gauges.py` / `probe_docs.py` | 日志面板、仪表盘页、文档中心页的交互检查 |
+| `probe_ribbon.py` | SARibbon 窗口壳（`ribbon_gallery`）页面/主题/横幅/设置页驱动 |
+| `probe_visual.py` | 视觉回归：抓取 MD3 控件预览在亮/暗主题下的位图并与 `tests/ui/golden/visual/` 基准比较 |
+| `probe_alias_health.py` | 别名表健康检查：语法/重复检查，打开所有页面后逐个验证 `funq_target.alias` 路径可解析（条件别名列入可选清单） |
+| `probe_md3_interaction.py` | MD3 控件真实交互：点击按钮/复选/单选/开关、拖拽滑块、键盘输入、弹出菜单点选、分段按钮点击 |
 
 为方便外部断言，外壳与共享组件补了少量只读属性或带参槽：
 
@@ -94,8 +101,11 @@ funq_tooltip / funq_shell / funq_home / funq_demo / funq_close。
 - `TooltipBubble::TriggerFor`：向指定 objectName 的控件投递真实 ToolTip 事件
 
 ```bat
-ctest --test-dir build/msvc2019-ninja-x86-debug --output-on-failure
-ctest --test-dir build/msvc2019-ninja-x86-debug -R funq_smoke --output-on-failure
+ctest --test-dir build/msvc2019-ninja-x86-relwithdebinfo --output-on-failure
+ctest --test-dir build/msvc2019-ninja-x86-relwithdebinfo -R funq_smoke --output-on-failure
+
+:: 快速探针集（与 Windows CI 一致，可并行）
+ctest --test-dir build/msvc2019-ninja-x86-relwithdebinfo -L funq -LE slow -j 4 --output-on-failure
 
 :: 手动起程序并跑冒烟探针（不抢鼠标；程序留在后台）
 python tests/ui/funq_app.py --probe tests/ui/probe_smoke.py
@@ -105,14 +115,37 @@ python tests/ui/funq_app.py --probe tests/ui/probe_tetris.py
 
 :: 换端口 / 先杀掉旧实例
 python tests/ui/funq_app.py --port 9002 --kill
+
+:: 更新视觉基准图（只改基准，不比较）
+set FUNQ_UPDATE_GOLDEN=1 && set QT_SCALE_FACTOR=1
+python tests/ui/funq_app.py --isolated-config --stop-after-probe --probe tests/ui/probe_visual.py
 ```
 
-ctest 用例用 `--skip-if-running --stop-after-probe --isolated-config`：已有实例在跑时以 77
-退出记为 SKIP；测试结束会停掉自己拉起的实例，不会留下后台进程。`--isolated-config`
+ctest 用例用 `--skip-if-running --stop-after-probe --isolated-config`：端口已被占用时以 77
+退出记为 SKIP（按端口判断，不再因为别的端口有实例就跳过，因此 `ctest -j` 可以并行）；
+测试结束按端口定位并停掉自己拉起的实例，不会误杀其它并行探针。`--isolated-config`
 会让 launcher 在 `temp/funq-config/port-<端口>/qsdk_gallery.ini` 建一份空的临时配置，
 通过 `--config` 传给被测程序，探针改写主题、主题色、窗口尺寸等都落在临时 INI，不再
 碰用户的真实配置；测试结束后临时文件删除。手动跑 `funq_app.py --probe ...` 时也可以
 加这个参数。
+
+### 失败留证与视觉回归
+
+- **失败留证**：探针抛异常/断言失败时，launcher 在停掉被测程序前会重新连接并保存现场到
+  `temp/funq-failures/<探针名>-port<端口>/`：`error.txt`（异常堆栈）、`config.ini`、
+  `app.log`（被测程序 stdout/stderr）、`widgets.json`（控件树与属性）、所有可见顶层
+  窗口的截图（如 `MainWindow.png`）。被测程序运行期输出同时保存在
+  `temp/funq-logs/<探针名>-port<端口>.log`。`actions/upload-artifact` 会在 CI 失败时
+  上传这些目录，配合 `LastTest.log` 排查。
+- **视觉回归**：`probe_visual.py` 用 `widget.grab()` 抓取 MD3 控件预览页，比较基准图
+  `tests/ui/golden/visual/*.png`；固定窗口尺寸 `1180x760` 与 `QT_SCALE_FACTOR=1`。
+  基准缺失时失败并提示用 `FUNQ_UPDATE_GOLDEN=1` 生成；差异超过阈值（默认通道容差 16、
+  差异像素比例 2%，可用 `FUNQ_VISUAL_TOLERANCE` / `FUNQ_VISUAL_MAX_DIFF_RATIO` 调整）
+  时把 `actual.png` / `expected.png` / `diff.png` 写到 `temp/funq-visual-failures/<name>/`。
+- CI：`.github/workflows/windows-ci.yml` 跑快速集合并上传失败现场；
+  `.github/workflows/funq-full.yml` 每天定时（及手动触发）跑含 slow 的全量探针；
+  Linux CI 在 Xvfb 下跑快速集合，排除 `funq_visual`（Windows 视觉基准）以及
+  `funq_click_pacing`、`funq_guide_bridge`（平台反馈节奏/顶层窗口时序敏感）。
 
 写自己的探针：
 
@@ -318,6 +351,7 @@ Shift+Ctrl 会触发拾取输出、输出里包含完整控件路径和属性、
 
 - `funq_embed::Server::Start()` 自动安装 `ClickFeedback`；应用端暴露只读属性 `feedbackEnabled`、`activeCount` 和 `preClickWait`，funq 别名是 `click_feedback`
 - 外部点击反馈默认固定启用；仅 `QSDK_CLICK_FEEDBACK=0/false/off` 可关闭（给追求测试速度的开发者用），不再通过配置/设置页开关
+- `cmake/funq_tests.cmake` 给所有 ctest 探针默认注入 `QSDK_CLICK_FEEDBACK=0`（仅 `funq_click_pacing` 用 `KEEP_CLICK_FEEDBACK` 设回 1）；GUI 设置页的「运行自动化演示」不传该变量，保持默认开启
 - `funq_kit.session.connect(..., pace=True)` 会检查 `preClickWait`：为 true 说明被测程序已经在服务端等完反馈，客户端不再重复等待；老程序没有该属性时仍走 `activeCount` 轮询兼容路径
 
 ### 点击前反馈钩子

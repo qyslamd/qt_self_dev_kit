@@ -53,6 +53,18 @@ jobs:
         shell: cmd
         run: ctest --test-dir %BUILD_DIR% -R "_test$" --output-on-failure
 
-      - name: UI smoke test
+      - name: UI probes (fast)
         shell: cmd
-        run: ctest --test-dir %BUILD_DIR% -R "^funq_smoke$" --output-on-failure
+        run: ctest --test-dir %BUILD_DIR% -L funq -LE slow -j 4 --output-on-failure
+
+      - name: Upload funq failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: funq-failure-artifacts
+          path: |
+            temp/funq-failures/**
+            temp/funq-logs/**
+            temp/funq-visual-failures/**
+            ${{ env.BUILD_DIR }}/Testing/Temporary/LastTest.log
+          if-no-files-found: ignore

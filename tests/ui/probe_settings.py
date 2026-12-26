@@ -375,7 +375,11 @@ if env_port > 0:
           "端口框没有显示环境变量端口: %r != %d" % (port_spin.properties().get("value"), env_port))
 
 feedback = client.widget(alias="click_feedback", wait_active=False)
-check(bool(feedback.properties().get("feedbackEnabled", True)), "点击反馈应固定启用")
+feedback_env = os.environ.get("QSDK_CLICK_FEEDBACK", "").strip().lower()
+feedback_expected = feedback_env not in ("0", "false", "off")
+check(bool(feedback.properties().get("feedbackEnabled", True)) == feedback_expected,
+      "点击反馈开关与环境变量不一致: env=%r property=%r" % (
+          feedback_env, feedback.properties().get("feedbackEnabled")))
 
 pick_switch = client.widget(alias="settings_pick_enabled", wait_active=False)
 pick_orig = bool(pick_switch.properties().get("checked"))

@@ -30,3 +30,14 @@ jobs:
             -w /work \
             ubuntu:20.04 \
             bash /work/.github/scripts/linux_focal.sh
+
+      - name: Upload funq failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-funq-failure-artifacts
+          path: |
+            temp/funq-failures/**
+            temp/funq-logs/**
+            build/Testing/Temporary/LastTest.log
+          if-no-files-found: ignore
