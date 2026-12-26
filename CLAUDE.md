@@ -2,108 +2,37 @@
 
 本仓库对 agent 的约定，优先于默认行为。
 
-这是一个 C++ 项目骨架：`app` 是产品
-入口（exe），`tests/unit` 是 C++ 单元测试，`tests/ui` 是 UI 探针。下面按"做事时会碰到什么"分段，跳读即可。
+这是一个 C++ 项目骨架：`app` 是产品入口（exe），`tests/unit` 是 C++ 单元测试，`tests/ui` 是 UI 探针。
 
 ## 1. 工作方式
 
-- 默认使用`build.bat`编译`x86 relwithdebinfo`。除非特别说明，不然不验证x64 和wsl中的ubuntu。
-- 测试与验证用的临时文件统一放仓库根目录的 `temp/`，**禁止放在系统的TEMP目录中**（已被 git 忽略）。
-- 改动先留在工作区；**经我同意后**才能 commit 或 push。不自动提交、不自动推送、
-  不发邮件。
+- 默认用 `.\build.bat -a x86 -t relwithdebinfo` 编译；改完代码先编译，再到 `build\msvc2019-ninja-x86-relwithdebinfo` 跑 `ctest --output-on-failure`。除非明确要求，不验证 x64 与 WSL Ubuntu；`build.bat x64 debug` 只在需要调试符号或排查 x64 专有问题时临时加跑。
+- C++ 用 C++17 全部特性；C 代码用 C11。
+- 临时文件统一放仓库根目录的 `temp/`，**禁止放系统 TEMP 目录**（已被 git 忽略）。
+- 改动先留在工作区；**经我同意后**才能 commit 或 push。不自动提交、不自动推送、不发邮件。
 - 每次代码改动完成后，**单独一行**说一句 `我超威😁`。
-- 没有最优的方案，只有合理的取舍。不必面面俱到，做方案时**牢记第一性原理**。
-- **禁止 emoji**：代码、注释、提交信息、文档都不许出现，包括 `\xF0\x9F...`
-  这类字节转义和直接粘贴的字符。
-- 在开发过程中，遇到模棱两可或不确定的东西可以**写 demo 来确认验证**，demo 写到工作区的 temp 目录下，验证成功后可以往 `docs/guide/` 目录下记录下经验，文档需描述清楚验证了什么，怎么做的，效果如何，如何避坑。
-- Agent在跑某个任务过程中遇到了反复尝试的问题，值得记录到文档中，行成经验，记录到 `docs/guide/` 目录下。比如：bat脚本中最好不要写中文，会造成脚本截断，比如如果你是在`bash`环境下，那么就要用 `cmd //c`去跑
-- 用 `codegraph` 看代码：本机已经安装好了`codegraph`工具，并且本仓库也初始化好了`codegraph`，你可以直接使用。
-- 改动完代码，提交之前，`codegraph sync` 同步下更改。
+- 禁止 emoji：代码、注释、提交信息、文档都不许出现，包括 `\xF0\x9F...` 这类字节转义和直接粘贴的字符。
+- 没有最优的方案，只有合理的取舍；做方案时牢记第一性原理，避免过度设计、过早 SOLID。
+- 遇到不确定或需要反复尝试的问题，写 demo 到 `temp/` 验证；有价值的经验记录到 `docs/guide/`，写清验证了什么、怎么做、效果如何、如何避坑。
+- 查代码优先用 `codegraph`（见第 6 节）；提交前执行 `codegraph sync`。
 
-## 2. C/C++ 代码规范
+## 2. C/C++ 约定
 
-### 代码风格 
-遵循 Google C++ Style Guide 的核心规则：
-
-| 类别                           | 规则                                                                                                     |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| **命名 — 类型/类/结构体/枚举** | `PascalCase`                                                                                             |
-| **命名 — 函数**                | `PascalCase`                                                                                             |
-| **命名 — 变量**                | `snake_case`                                                                                             |
-| **命名 — 成员变量**            | `snake_case_`（尾下划线）                                                                                |
-| **命名 — 常量**                | `kPascalCase`                                                                                            |
-| **命名 — 宏**                  | `ALL_CAPS`                                                                                               |
-| **文件命名**                   | `.h` / `.cpp`，`snake_case`，如 `config_manager.h`                                                       |
-| **头文件保护**                 | `#define` 宏，格式 `PROJECT_PATH_FILE_H_`（禁止 `#pragma once`）                                         |
-| **包含顺序**                   | 1) 关联头文件 2) C 标准库 3) C++ 标准库 4) 项目内头文件，每组空行分隔                                    |
-| **行长度**                     | 以仓库 `.clang-format` 为准                                                                              |
-| **缩进**                       | 以仓库 `.clang-format` 为准，禁止 Tab                                                                    |
-| **指针/引用**                  | `*` / `&` 跟在类型后：`int* p`、`const std::string& s`                                                   |
-| **智能指针**                   | 优先 `std::unique_ptr`，共享所有权用 `std::shared_ptr`，禁止裸 `new/delete`                              |
-| **禁用特性**                   | 禁止 `#pragma once`、`using namespace std`、RTTI（`dynamic_cast`）；避免 C 风格转型，用 `static_cast` 等 |
-| **注释**                       | 类/函数用 `//`，声明处写注释，实现处不重复；写"为什么"而不是"做了什么"                                   |
-| **constexpr/const**            | 编译期常量用 `constexpr`，运行期只读用 `const`                                                           |
-
-### 设计原则
-
-遵循设计模式7个基本原则：
-
-| 原则                                            | 缩写    | 单字母 | 定义                                                                                                                     |
-| ----------------------------------------------- | ------- | ------ | ------------------------------------------------------------------------------------------------------------------------ |
-| **开闭原则 Open-Closed Principle**              | **CRP** | O      | 软件实体应**对扩展开放，对修改关闭**。新增功能时，应该加新代码，而不是改老代码。                                         |  |
-| **里氏替换原则 Liskov Substitution Principle**  | **LSP** | L      | 子类对象必须能替换父类对象，且不破坏程序正确性，子类不能比父类“要求更多，承诺更少”                                       |
-| **依赖倒置原则 Dependency Inversion Principle** | **DIP** | D      | 高层模块不应依赖低层模块，两者都应依赖抽象；抽象不应依赖细节，细节应依赖抽象。                                           |
-| **单一职责 Single Responsibility Principle**    | **SRP** | S      | 一个类应该只有一个引起它变化的原因。注意：是"一个变化原因"，不是"只做一件事"                                             |
-| **接口隔离 Interface Segregation Principle**    | **ISP** | I      | 客户端不应被迫依赖它不用的方法。接口要小而专，不要大而全。                                                               |
-| **迪米特法则 Law of Demeter**                   | **LoD** |        | 一个对象应尽可能少地了解其他对象。只和"直接朋友"通信：自身、参数、成员、创建的对象。不要 `a.getB().getC().doSomething()` |
-| **合成复用原则 Composite Reuse Principle**      | **CRP** |        | 优先使用组合/聚合（`has`），而不是继承(`is`)来达到复用目的。                                                             |
-**7 条之间的关系**：
-- `SOLID`(1~5)是**骨架**，`OCP`是**目标**，`LSP/DIP/ISP` 是**支撑手段**，`SRP` 是**粒度基础**。
-- **迪米特（6）** 管**对象间通信的边界**，和 `ISP` 互补：`ISP` 管接口宽度，`LoD` 管调用深度。
-- **合成复用（7）** 管**复用方式的选择**，是 LSP 的实践延伸——滥用继承是 LSP 违反的高发区
-一句话串起来：**用 SRP 切职责，用 DIP 定依赖方向，用 ISP 收窄接口，用 LSP 保证替换安全，最终达成 OCP；通信上守 LoD，复用上守 CRP**。
-- **但是！过早的SOLID设计就会造成过度设计！**
-
-### 实现细节
-
-- 写代码和设计模块必须遵循 **KISS**——`Keep it simple Stupid!`，大道至简。
-- C++ 用 C++17 的全部特性；C 代码用 C11。
-- `for` 和 `if` 即使只有一行，也要加 `{}`。
-- **注释必须言简意赅**：只写意图，不引用 `docs/` 下的文档，不为了写注释而注释。
-  需要写一大段注释来解释，说明代码本身没写好。
-- Qt 界面样式禁止在 C++ 代码中通过 `setStyleSheet` 硬编码，除非实在需要或者临时测试代码。
-- Qt 界面代码需将UI初始化和信号槽连接分离到`InitUi()`和`InitSignals()`函数中，同时也可以再拆函数实现初始化工作（目的是避免初始化函数太长）
+- 代码风格遵循 Google C++ Style Guide 的核心规则，项目细节以仓库 `.clang-format` 为准。
+- 尽量遵循 SOLID：用 SRP 切职责、DIP 定依赖方向、ISP 收窄接口、LSP 保证替换安全，最终达成 OCP；通信守 LoD，复用守 CRP。但过早的 SOLID 会造成过度设计。
+- Qt 界面样式禁止在 C++ 代码中用 `setStyleSheet` 硬编码，除非确实需要或临时测试代码。
+- Qt 界面代码把 UI 初始化与信号槽连接分离到 `InitUi()`、`InitSignals()`，可再拆小函数避免初始化函数过长。
 
 ### 工具链
 
-- **提交前，改动的 C/C++ 文件必须先过 clang-format**：优先用 PATH 里的，没有就
-  用本机 `D:\Qt22\Tools\QtCreator\bin\clang\bin\clang-format.exe`。风格以仓库
-  `.clang-format` 为准（Google C++ 基础上的项目配置）。
-- **对头文件顺序有要求的地方，在被包含处用 `// clang-format off` / `on` 包住**，
-  尤其是 `windows.h` 相关；否则 clang-format 重排顺序会改坏。
-- **默认不跑 clang-tidy**：开发机上太慢，除非我明确要求。PATH 里没有时用本机
-  `D:\Qt22\Tools\QtCreator\bin\clang\bin\clang-tidy.exe`。
-- **编译与回归默认用 `.\build.bat -a x86 -t relwithdebinfo`**：改完代码先跑这条
-  编译，再到 `build\msvc2019-ninja-x86-relwithdebinfo` 下跑
-  `ctest --output-on-failure` 过一遍单元测试与 funq 探针。`build.bat x64 debug`
-  只在需要调试符号、或排查 x64 专有问题时临时加跑。
+- **提交前，改动的 C/C++ 文件必须先过 clang-format**：优先用 PATH 里的，没有就用 `D:\Qt22\Tools\QtCreator\bin\clang\bin\clang-format.exe`。
+- 对头文件顺序敏感处（尤其是 `windows.h`）用 `// clang-format off` / `on` 包住。
+- **默认不跑 clang-tidy**（开发机上太慢），除非我明确要求；PATH 里没有时用 `D:\Qt22\Tools\QtCreator\bin\clang\bin\clang-tidy.exe`。
 
 ## 3. 脚本与换行符
 
-- **`.bat` / `.bat.in` 必须是 CRLF，`*.sh` 必须是 LF**（`.gitattributes` 定的）。
-  LF 的 bat 在 cmd 下会散架：`'enabledelayedexpansion' is not recognized`、参数错位、
-  vcvars 退化成 x64。两个来源：Write 工具写出来是 LF；`sed -i` 会把 CRLF 剥成 LF。
-  新建或整体重写脚本后补一次检查，修正按字节归一化，别用 sed：
-
-  ```bash
-  git ls-files --eol | grep "eol=crlf" | grep "w/lf"     # 该 CRLF 却是 LF
-  git ls-files --eol | grep "eol=lf"   | grep "w/crlf"   # 该 LF 却是 CRLF
-  ```
-
-- **启动 `.bat` 用绝对路径。** shell 设了 `NoDefaultCurrentDirectoryInExePath` 时，
-  `cd` 过去再 `cmd /c xxx.bat` 报 "not recognized"——文件是在的，是 cmd 被禁止在
-  当前目录找可执行文件。Bash（MSYS）还会把 `cmd /c` 的 `/c` 转成 `C:\`，要写
-  `cmd //c`。两种表现都是"命令跑完了但什么也没干"。
+- `.bat` / `.bat.in` 必须 CRLF，`*.sh` 必须 LF（`.gitattributes` 约定）。LF 的 bat 在 cmd 下会散架；Write 工具写出的文件是 LF，`sed -i` 也会把 CRLF 剥成 LF。重写脚本后用 `git ls-files --eol` 检查并修正；bat 脚本中最好不要写中文（会造成截断）。
+- 启动 `.bat` 用绝对路径；MSYS Bash 下写 `cmd //c`（`cmd /c` 的 `/c` 会被转成 `C:\`），否则会出现命令“跑完但什么也没干”。
 
 ## 4. Git 提交信息规范
 
@@ -115,104 +44,22 @@
 [footer]
 ```
 
-**type（必选其一）**
-
-| type       | 含义                   |
-| ---------- | ---------------------- |
-| `feat`     | 新功能                 |
-| `fix`      | 修复 bug               |
-| `docs`     | 文档                   |
-| `style`    | 代码格式（不影响运行） |
-| `refactor` | 重构                   |
-| `perf`     | 性能优化               |
-| `test`     | 测试                   |
-| `build`    | 构建/依赖              |
-| `ci`       | CI 配置                |
-| `chore`    | 杂项                   |
-| `revert`   | 回滚                   |
-
-**规则**
-
-1. `subject`：祈使句、现在时，不超过 50 字，**中文描述**，结尾不加句号。
-2. `scope`（可选）：模块名，如 `auth`、`api`。
-3. `body`（可选）：解释为什么，每行不超过 72 字符。
-4. `footer`（可选）：`Closes #123` 或 `BREAKING CHANGE: 说明`。
+- `type`：feat / fix / docs / style / refactor / perf / test / build / ci / chore / revert。
+- `subject`：祈使句、现在时、中文描述、不超过 50 字，结尾不加句号；`scope` 可选，如 `auth`、`api`。
+- `body` 可选，解释为什么，每行不超过 72 字符；`footer` 可选，如 `Closes #123` 或 `BREAKING CHANGE: 说明`。
 
 ## 5. 文档与方案
 
-- 文档统一放 `docs/`，按意图分目录（`spec/` 规范、`guide/` 指南、`lesson/` 踩坑记录、`plan/` 方案）。
-
-### 写作规范：禁止黑话
-
-默认读者是"会编程、但完全不懂本项目领域"的工程师（比如让前端工程师读工控
-协议）。写方案、设计文档、README 时遵守：
-
-1. **自造词即定义**：第一次使用自己发明的术语，当场用括号定义。
-   ❌"通讯层负责流控" ✅"通讯层（指协议自带的通用框架层，管会话/路由/流控，
-   不含业务逻辑）负责流控"。
-2. **缩写必展开**：缩写首次出现 = 全称 + 一句人话解释，否则禁用。
-   ❌"块采用 TLV 编码" ✅"块采用 TLV（Type-Length-Value，一种通用二进制格式：
-   1 字节类型 + 4 字节长度 + 数据）编码"。
-3. **模式必点名**：借鉴现有方案时直接说出原型和出处，禁止换皮造新词让读者猜。
-   ✅"流控机制类似 HTTP/2 的滑动窗口（RFC 7540）"。
-4. **行业黑话加翻译**：跨领域术语首次出现时给圈外人的说法。
-   ❌"WS 断开即触发安全联锁" ✅"WS 断开后立即停机并把输出置为安全值（即工控的
-   fail-safe 惯例）"。
-5. **先问题，后方案**：每个机制按"要解决什么问题 → 怎么解决"来讲，只描述机制
-   不说明动机的段落视为不合格。
-6. **优先用日常词**：用"绑定"不用"锚定"，用"丢弃旧数据"不用"按整帧淘汰"（除非
-   该短语是领域标准术语且已按第 4 条解释）。
-7. **一句一义**：一句话只说一件事；规则超过 3 条必须拆成列表，每条独立成句，
-   禁止用分号塞多个条件的超长句。
-8. **写完自检**：通读全文，凡是让自己也要停下来想的句子就重写；首次出现的名词
-   必须已有定义，或属于通用编程常识；编号与"见 §7.6"这类交叉引用必须真实存在。
-   交付前朗读一遍，需要深呼吸才能读完的句子拆掉。
-
-### 流程与架构用图，不用文字
-
-描述流程或架构时**不要用大段文字**，用 mermaid：
-
-| 图表类型   | 关键字                | 典型用途                         |
-| :--------- | :-------------------- | :------------------------------- |
-| 流程图     | `flowchart` / `graph` | 业务流程、逻辑分支、算法步骤     |
-| 时序图     | `sequenceDiagram`     | 系统交互、API 调用顺序、消息传递 |
-| 类图       | `classDiagram`        | 面向对象设计、类结构与继承关系   |
-| 状态机图   | `stateDiagram-v2`     | 状态转换、生命周期、状态机建模   |
-| 甘特图     | `gantt`               | 项目进度、任务时间线、依赖关系   |
-| ER 图      | `erDiagram`           | 数据库实体关系、表结构设计       |
-| 用户旅程图 | `journey`             | 用户体验流程、服务触点分析       |
-| 饼图       | `pie`                 | 占比分析、数据分布               |
-| Git 图     | `gitGraph`            | 分支管理、提交历史可视化         |
-| 象限图     | `quadrantChart`       | 优先级评估、四象限分析           |
-| XY 图表    | `xyChart-beta`        | 折线图、柱状图等笛卡尔坐标系图表 |
-| 思维导图   | `mindmap`             | 知识结构、创意发散、层级梳理     |
-| 时间线     | `timeline`            | 历史事件、里程碑、时序记录       |
-| C4 架构图  | `C4Context` 等        | 软件架构分层可视化（C4 模型）    |
-| 需求图     | `requirementDiagram`  | 需求追溯、依赖关系               |
-| Sankey 图  | `sankey-beta`         | 流量/能量/信息流向与转化         |
-| 块图       | `block-beta`          | 系统组件、模块拓扑               |
-| 数据包图   | `packet-beta`         | 网络协议字段、二进制数据结构     |
-| 看板图     | `kanban`              | 敏捷任务管理、工作流状态         |
-| 用例图     | `useCaseDiagram`      | UML 用例建模、角色与功能关系     |
-| ZenUML     | `zenuml`              | UML 序列图/状态图的另一种语法    |
+- 文档统一放 `docs/`：`spec/` 规范、`guide/` 指南、`lesson/` 踩坑记录、`plan/` 方案。
+- 写作规范（默认读者是懂编程、但完全不懂本领域的人）：
+  1. 自造词首次出现当场定义；缩写首次出现 = 全称 + 一句人话解释。
+  2. 借鉴现有方案时直接点名原型和出处，不换皮造新词。
+  3. 先问题、后方案；只描述机制不说明动机的段落不合格。
+  4. 优先使用日常词，一句一义；规则超过 3 条拆成列表。
+  5. 写完通读自检：让自己也要停下来想的句子重写，交叉引用必须真实存在。
+- 描述流程或架构时用 mermaid（如 `flowchart`、`sequenceDiagram`、`stateDiagram-v2`、`classDiagram`、`C4Context`），不要用大段文字。
 
 ## 6. 常用工具
 
-### CodeGraph：查代码
-
-仓库根有 `.codegraph/` 索引时（没有就忽略本节）。定位代码、理解调用关系时先用它，不要上手 grep：
-
-- MCP 工具 `codegraph_explore`：一次调用拿到相关符号的原文和调用链，包括 grep
-  追不到的回调跳转。命令行等价物是 `codegraph explore "<符号名或问题>"`。
-- 它返回的源码等同于已经读过，不要再用 grep 复核。
-- 配置、文档这类它不索引的东西，直接 Read。
-
-### agent-desktop：操作桌面窗口
-
-做真实窗口的冒烟测试时用它，走 Windows 无障碍树，不做截图匹配：
-
-- 用法：`agent-desktop snapshot --app <进程名> -i` 拿到 ref，再 `click @ref` 或
-  `set-value @ref 值`，操作后重新 snapshot 确认结果。
-- 适用：原生窗口、对话框、需要在真实窗口里点登录或按钮。
-- 不适用：canvas、三维视图、曲线——画布在无障碍树里是黑盒，只能截图或走浏览器
-  驱动。
+- **codegraph**：仓库有 `.codegraph/` 时，定位代码、理解调用关系优先用它。MCP 工具 `codegraph_explore`，命令行 `codegraph explore "<符号名或问题>"`；它返回的源码等同已读，不再用 grep 复核。配置、文档等未索引内容直接读。
+- **agent-desktop**：真实窗口冒烟测试用它（走 Windows 无障碍树，不做截图匹配）。`agent-desktop snapshot --app <进程名> -i` 拿到 ref，再 `click @ref` 或 `set-value @ref 值`，操作后重新 snapshot 确认结果。不适用于 canvas、三维视图、曲线等黑盒画布。
