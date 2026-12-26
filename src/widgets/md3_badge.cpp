@@ -13,7 +13,7 @@ constexpr int kDotSize = 6;
 constexpr int kLabelHeight = 16;
 constexpr int kLabelMinWidth = 16;
 constexpr int kLabelPadding = design_tokens::kSpaceXs;
-constexpr int kLabelPixelSize = 11;
+constexpr int kLabelPixelSize = design_tokens::kFontLabelSmall;
 
 }  // namespace
 

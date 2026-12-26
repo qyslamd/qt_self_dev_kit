@@ -2,6 +2,7 @@
 #define QWIDGET_NEW_UI_WIDGETS_MD3_SEGMENTED_BUTTON_H_
 
 #include "qt_self_dev_kit_export.h"
+#include "theme/theme_style.h"
 
 #include <QStringList>
 #include <QVariantAnimation>
@@ -71,10 +72,10 @@ protected:
 private:
     struct Metrics {
         int height = 44;
-        int label_px = 14;
+        int label_px = design_tokens::kFontBodyLarge;
         int label_padding = 24;
         int min_segment_width = 64;
-        int icon_size = 18;
+        int icon_size = design_tokens::kIconSizeMd;
         int icon_text_gap = 8;
         int icon_only_width = 42;
         int separator_inset = 8;

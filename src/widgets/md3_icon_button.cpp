@@ -13,7 +13,7 @@
 namespace {
 
 constexpr int kDefaultSize = design_tokens::kControlHeight;
-constexpr int kDefaultIconSize = 20;
+constexpr int kDefaultIconSize = design_tokens::kIconSizeLg;
 constexpr int kMinSize = 24;
 
 QColor WithAlpha(QColor color, qreal alpha) {

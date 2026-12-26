@@ -337,7 +337,7 @@ void ProgressRing::paintEvent(QPaintEvent* event) {
     if (show_text_) {
         painter.setPen(palette.ink);
         QFont text_font = font();
-        text_font.setPixelSize(14);
+        text_font.setPixelSize(design_tokens::kFontBodyLarge);
         painter.setFont(text_font);
         const int total = maximum() - minimum();
         const int percent = total <= 0 ? 0 : qRound((animated_value_ - minimum()) * 100.0 / total);

@@ -18,18 +18,18 @@
 namespace {
 
 constexpr int kFieldHeight = design_tokens::kControlHeight;
-constexpr int kFieldFontPx = 14;
-constexpr int kPaddingLeft = 16;
-constexpr int kPaddingRight = 12;
+constexpr int kFieldFontPx = design_tokens::kFontBodyLarge;
+constexpr int kPaddingLeft = design_tokens::field::kPaddingLeft;
+constexpr int kPaddingRight = design_tokens::field::kPaddingRight;
 constexpr int kArrowBox = 24;
 constexpr int kArrowGap = design_tokens::kSpaceSm;
-constexpr int kLeadingIconSize = 16;
-constexpr int kMenuFontPx = 14;
-constexpr int kMenuItemHeight = 48;
-constexpr int kMenuItemPaddingH = 16;
-constexpr int kMenuItemInset = design_tokens::kSpaceXs;
-constexpr int kMenuItemIconSize = 18;
-constexpr int kMenuItemCheckSize = 16;
+constexpr int kLeadingIconSize = design_tokens::kIconSizeSm;
+constexpr int kMenuFontPx = design_tokens::kFontBodyLarge;
+constexpr int kMenuItemHeight = design_tokens::menu::kItemHeight;
+constexpr int kMenuItemPaddingH = design_tokens::menu::kItemPaddingH;
+constexpr int kMenuItemInset = design_tokens::menu::kItemInset;
+constexpr int kMenuItemIconSize = design_tokens::kIconSizeMd;
+constexpr int kMenuItemCheckSize = design_tokens::kIconSizeSm;
 constexpr int kStateDurationMs = design_tokens::kDurationFast;
 constexpr int kArrowDurationMs = design_tokens::kDurationNormal;
 
@@ -54,7 +54,7 @@ qreal DevicePixelRatioOf(const QPainter* painter) {
     return painter != nullptr && painter->device() != nullptr ? painter->device()->devicePixelRatioF() : 1.0;
 }
 
-// MD3 菜单项：48px 行高、hover/focus 状态层、选中项尾部 check，不再画色块 + 边框
+// MD3 菜单项：桌面紧凑行高（32px）、hover/focus 状态层、选中项尾部 check，不再画色块 + 边框
 class Md3MenuItemDelegate : public QStyledItemDelegate {
 public:
     explicit Md3MenuItemDelegate(QObject* parent) : QStyledItemDelegate(parent) {}

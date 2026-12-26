@@ -61,7 +61,7 @@ Md3SegmentedButton::Md3SegmentedButton(const QStringList& labels, const QStringL
 Md3SegmentedButton::Metrics Md3SegmentedButton::CurrentMetrics() const {
     if (size_ == Size::Compact) {
         // 标题栏压扁版：32px 控件高度，轨道 26px，字号/图标/内边距同步收紧
-        return Metrics{32, 12, 20, 60, 16, 6, 30, 6, 3.0};
+        return Metrics{32, design_tokens::kFontCaption, 20, 60, design_tokens::kIconSizeSm, 6, 30, 6, 3.0};
     }
     return Metrics{};
 }

@@ -12,8 +12,8 @@
 namespace {
 
 constexpr int kFieldHeight = design_tokens::kControlHeight;
-constexpr int kPaddingLeft = 16;
-constexpr int kPaddingRight = 12;
+constexpr int kPaddingLeft = design_tokens::field::kPaddingLeft;
+constexpr int kPaddingRight = design_tokens::field::kPaddingRight;
 
 QColor WithAlpha(QColor color, qreal alpha) {
     color.setAlphaF(alpha);

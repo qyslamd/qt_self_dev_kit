@@ -36,10 +36,17 @@ constexpr int kRadiusMd = 8;  // Windows 11 的窗口圆角半径在 100% 显示
 constexpr int kRadiusLg = 12;
 
 // ---------- 字号（像素）----------
+constexpr int kFontLabelSmall = 11;  // MD3 label-small，徽章等紧凑标签
 constexpr int kFontCaption = 12;
 constexpr int kFontBody = 13;
+constexpr int kFontBodyLarge = 14;  // MD3 body-large，按钮、输入框、菜单项
 constexpr int kFontTitle = 16;
 constexpr int kFontHeading = 20;
+
+// ---------- 图标尺寸 ----------
+constexpr int kIconSizeSm = 16;  // 下拉前置图标、菜单选中勾
+constexpr int kIconSizeMd = 18;  // 按钮图标、菜单项图标、分段按钮图标
+constexpr int kIconSizeLg = 20;  // 独立图标按钮
 
 // ---------- 动效时长（毫秒）----------
 constexpr int kDurationFast = 120;          // 悬停、按下这类即时反馈
@@ -63,6 +70,20 @@ constexpr qreal kDisabledContentOpacity = 0.38;
 // MD3 桌面紧凑控件统一高度：按钮、图标按钮、复选框、单选框、文本域、下拉框、滑块、开关；
 // 分段按钮的 44px（紧凑 32px）高度由 Md3SegmentedButton::Metrics 自行管理，不套用此值
 constexpr int kControlHeight = 40;
+
+// ---------- 组件族令牌 ----------
+// 文本域族（Md3LineEdit / Md3ComboBox）共用左右内边距
+namespace field {
+constexpr int kPaddingLeft = 16;
+constexpr int kPaddingRight = 12;
+}  // namespace field
+
+// 下拉菜单项度量；桌面高密度界面按产品要求压到 32px（MD3 默认 48px 偏高）
+namespace menu {
+constexpr int kItemHeight = 32;
+constexpr int kItemPaddingH = 16;
+constexpr int kItemInset = kSpaceXs;
+}  // namespace menu
 
 // ---------- 其它 ----------
 constexpr int kMinTabWidth = 160;                 // 竖向标签的最小尺寸

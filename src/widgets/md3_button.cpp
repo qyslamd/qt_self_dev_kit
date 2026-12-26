@@ -17,7 +17,7 @@ constexpr int kHeight = design_tokens::kControlHeight;
 constexpr int kPaddingH = design_tokens::kSpaceXl;
 constexpr int kPaddingHText = design_tokens::kSpaceMd;
 constexpr int kRippleDurationMs = 400;
-constexpr int kIconSize = 18;
+constexpr int kIconSize = design_tokens::kIconSizeMd;
 constexpr int kIconTextGap = design_tokens::kSpaceSm;
 
 }  // namespace
@@ -243,7 +243,7 @@ void Md3Button::paintEvent(QPaintEvent* event) {
 
     // ⑥ 图标与文字：可选前置图标（如色块） + 文字，作为一组居中
     QFont font = this->font();
-    font.setPixelSize(14);
+    font.setPixelSize(design_tokens::kFontBodyLarge);
     font.setWeight(QFont::Medium);
     painter.setFont(font);
     painter.setPen(colors.content);
@@ -335,7 +335,7 @@ void Md3Button::focusOutEvent(QFocusEvent* event) {
 
 QSize Md3Button::sizeHint() const {
     QFont font = this->font();
-    font.setPixelSize(14);
+    font.setPixelSize(design_tokens::kFontBodyLarge);
     font.setWeight(QFont::Medium);
     const QFontMetrics metrics(font);
     const int padding = (variant_ == Variant::Text) ? kPaddingHText : kPaddingH;
