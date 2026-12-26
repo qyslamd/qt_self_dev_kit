@@ -1,7 +1,7 @@
 #include "widgets/gauge_base.h"
 
-#include "theme/design_tokens.h"
 #include "theme/theme_paint.h"
+#include "theme/theme_style.h"
 
 #include <QEvent>
 #include <QPainter>

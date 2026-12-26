@@ -1,7 +1,6 @@
 #include "pages/controls/controls_page.h"
 
 #include "pages/common/catalog_button.h"
-#include "theme/design_tokens.h"
 #include "theme/theme_style.h"
 #include "widgets/banner.h"
 #include "widgets/md3_badge.h"

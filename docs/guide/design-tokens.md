@@ -23,7 +23,7 @@
 
 ## 表在哪
 
-`src/theme/design_tokens.h`，命名空间 `design_tokens`：
+`src/theme/theme_style.h` 中的 `design_tokens` 命名空间，与颜色主题共用同一份头文件：
 
 | 类别 | 取值 |
 | --- | --- |

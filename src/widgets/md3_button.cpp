@@ -13,15 +13,12 @@
 
 namespace {
 
-constexpr int kHeight = 40;
-constexpr int kPaddingH = 24;
-constexpr int kPaddingHText = 12;
+constexpr int kHeight = design_tokens::kControlHeight;
+constexpr int kPaddingH = design_tokens::kSpaceXl;
+constexpr int kPaddingHText = design_tokens::kSpaceMd;
 constexpr int kRippleDurationMs = 400;
 constexpr int kIconSize = 18;
-constexpr int kIconTextGap = 8;
-constexpr qreal kStateHover = 0.08;
-constexpr qreal kStateFocus = 0.10;
-constexpr qreal kStatePressed = 0.10;
+constexpr int kIconTextGap = design_tokens::kSpaceSm;
 
 }  // namespace
 
@@ -147,13 +144,13 @@ bool Md3Button::FocusVisible() const {
 
 qreal Md3Button::CurrentStateOpacity() const {
     if (pressed_) {
-        return kStatePressed;
+        return design_tokens::kStateLayerPressed;
     }
     if (FocusVisible()) {
-        return kStateFocus;
+        return design_tokens::kStateLayerFocus;
     }
     if (hovered_) {
-        return kStateHover;
+        return design_tokens::kStateLayerHover;
     }
     return 0.0;
 }
@@ -182,7 +179,7 @@ void Md3Button::paintEvent(QPaintEvent* event) {
     QPainter painter(this);
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
     if (!isEnabled()) {
-        painter.setOpacity(0.38);
+        painter.setOpacity(design_tokens::kDisabledContentOpacity);
     }
 
     const QRectF rect = QRectF(this->rect()).adjusted(0.5, 0.5, -0.5, -0.5);

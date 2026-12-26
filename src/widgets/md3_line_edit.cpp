@@ -1,6 +1,5 @@
 #include "widgets/md3_line_edit.h"
 
-#include "theme/design_tokens.h"
 #include "theme/theme_style.h"
 
 #include <QEvent>
@@ -12,12 +11,9 @@
 
 namespace {
 
-constexpr int kFieldHeight = 40;
+constexpr int kFieldHeight = design_tokens::kControlHeight;
 constexpr int kPaddingLeft = 16;
 constexpr int kPaddingRight = 12;
-constexpr qreal kStateHover = 0.08;
-constexpr qreal kStateFocus = 0.10;
-constexpr qreal kStatePressed = 0.10;
 
 QColor WithAlpha(QColor color, qreal alpha) {
     color.setAlphaF(alpha);
@@ -67,8 +63,8 @@ bool Md3LineEdit::FocusVisible() const {
 void Md3LineEdit::SyncPalette() {
     const theme_style::Md3Palette& md3 = theme_style::CurrentThemePalette().md3;
     QPalette pal = palette();
-    const QColor text = isEnabled() ? md3.on_surface : WithAlpha(md3.on_surface, 0.38);
-    const QColor placeholder = WithAlpha(md3.on_surface_variant, isEnabled() ? 0.78 : 0.38);
+    const QColor text = isEnabled() ? md3.on_surface : WithAlpha(md3.on_surface, design_tokens::kDisabledContentOpacity);
+    const QColor placeholder = WithAlpha(md3.on_surface_variant, isEnabled() ? 0.78 : design_tokens::kDisabledContentOpacity);
     pal.setColor(QPalette::Text, text);
     pal.setColor(QPalette::Highlight, md3.secondary_container);
     pal.setColor(QPalette::HighlightedText, md3.on_secondary_container);
@@ -85,9 +81,9 @@ void Md3LineEdit::UpdateStateLayer() {
     qreal target = 0.0;
     if (isEnabled()) {
         if (hasFocus()) {
-            target = kStateFocus;
+            target = design_tokens::kStateLayerFocus;
         } else if (hovered_) {
-            target = kStateHover;
+            target = design_tokens::kStateLayerHover;
         }
     }
     if (qFuzzyCompare(target + 1.0, state_target_ + 1.0)) {
@@ -125,7 +121,7 @@ void Md3LineEdit::PaintField(QPainter& painter) const {
 
     QColor outline = md3.outline;
     if (!enabled) {
-        outline = WithAlpha(md3.on_surface, 0.12);
+        outline = WithAlpha(md3.on_surface, design_tokens::kDisabledContainerOpacity);
     } else if (error) {
         outline = md3.error;
     } else if (active) {

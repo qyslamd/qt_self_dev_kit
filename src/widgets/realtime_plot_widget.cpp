@@ -1,6 +1,5 @@
 #include "widgets/realtime_plot_widget.h"
 
-#include "theme/design_tokens.h"
 #include "theme/theme_style.h"
 
 #include <QEvent>

@@ -1,6 +1,5 @@
 #include "widgets/md3_slider.h"
 
-#include "theme/design_tokens.h"
 #include "theme/theme_style.h"
 
 #include <QEvent>
@@ -11,13 +10,10 @@
 
 namespace {
 
-constexpr int kWidgetHeight = 40;
+constexpr int kWidgetHeight = design_tokens::kControlHeight;
 constexpr qreal kTrackHeight = 16.0;
 constexpr qreal kHandleRadius = 10.0;
-constexpr qreal kStateRadius = 20.0;
-constexpr qreal kStateHover = 0.08;
-constexpr qreal kStateFocus = 0.10;
-constexpr qreal kStatePressed = 0.10;
+constexpr qreal kStateRadius = design_tokens::kControlHeight / 2.0;
 
 QColor WithAlpha(QColor color, qreal alpha) {
     color.setAlphaF(alpha);
@@ -77,11 +73,11 @@ void Md3Slider::UpdateStateLayer() {
     qreal target = 0.0;
     if (isEnabled()) {
         if (dragging_ || isSliderDown()) {
-            target = kStatePressed;
+            target = design_tokens::kStateLayerPressed;
         } else if (FocusVisible()) {
-            target = kStateFocus;
+            target = design_tokens::kStateLayerFocus;
         } else if (hovered_) {
-            target = kStateHover;
+            target = design_tokens::kStateLayerHover;
         }
     }
     if (qFuzzyCompare(target + 1.0, state_target_ + 1.0)) {
@@ -129,10 +125,10 @@ void Md3Slider::paintEvent(QPaintEvent* event) {
     const qreal center_y = height() / 2.0;
 
     QColor inactive = md3.surface_container_highest;
-    QColor active = enabled ? md3.primary : WithAlpha(md3.on_surface, 0.12);
-    QColor handle = enabled ? md3.primary : WithAlpha(md3.on_surface, 0.38);
+    QColor active = enabled ? md3.primary : WithAlpha(md3.on_surface, design_tokens::kDisabledContainerOpacity);
+    QColor handle = enabled ? md3.primary : WithAlpha(md3.on_surface, design_tokens::kDisabledContentOpacity);
     if (!enabled) {
-        inactive = WithAlpha(md3.on_surface, 0.12);
+        inactive = WithAlpha(md3.on_surface, design_tokens::kDisabledContainerOpacity);
     }
 
     const QRectF track_rect(left, center_y - kTrackHeight / 2.0, right - left, kTrackHeight);

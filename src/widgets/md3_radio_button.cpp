@@ -1,6 +1,5 @@
 #include "widgets/md3_radio_button.h"
 
-#include "theme/design_tokens.h"
 #include "theme/theme_style.h"
 
 #include <QEvent>
@@ -11,16 +10,13 @@
 
 namespace {
 
-constexpr int kControlHeight = 40;
+constexpr int kControlHeight = design_tokens::kControlHeight;
 constexpr int kIndicatorSize = 20;
 constexpr int kIndicatorMargin = 10;  // 让 40px 状态层完整落在控件内
-constexpr int kLabelSpacing = 8;
-constexpr int kTextMarginRight = 4;
-constexpr qreal kStateRadius = 20;
+constexpr int kLabelSpacing = design_tokens::kSpaceSm;
+constexpr int kTextMarginRight = design_tokens::kSpaceXs;
+constexpr qreal kStateRadius = design_tokens::kControlHeight / 2.0;
 constexpr qreal kDotRadius = 5.0;
-constexpr qreal kStateHover = 0.08;
-constexpr qreal kStateFocus = 0.10;
-constexpr qreal kStatePressed = 0.10;
 
 QColor WithAlpha(QColor color, qreal alpha) {
     color.setAlphaF(alpha);
@@ -77,11 +73,11 @@ void Md3RadioButton::UpdateStateLayer() {
     qreal target = 0.0;
     if (isEnabled()) {
         if (isDown()) {
-            target = kStatePressed;
+            target = design_tokens::kStateLayerPressed;
         } else if (FocusVisible()) {
-            target = kStateFocus;
+            target = design_tokens::kStateLayerFocus;
         } else if (hovered_) {
-            target = kStateHover;
+            target = design_tokens::kStateLayerHover;
         }
     }
     if (qFuzzyCompare(target + 1.0, state_target_ + 1.0)) {
@@ -170,8 +166,8 @@ void Md3RadioButton::paintEvent(QPaintEvent* event) {
     QColor ring = selected ? md3.primary : md3.on_surface_variant;
     QColor dot = md3.primary;
     if (!enabled) {
-        ring = WithAlpha(md3.on_surface, 0.38);
-        dot = WithAlpha(md3.on_surface, 0.38);
+        ring = WithAlpha(md3.on_surface, design_tokens::kDisabledContentOpacity);
+        dot = WithAlpha(md3.on_surface, design_tokens::kDisabledContentOpacity);
     }
     painter.setPen(QPen(ring, 2.0));
     painter.setBrush(Qt::NoBrush);
@@ -189,7 +185,7 @@ void Md3RadioButton::paintEvent(QPaintEvent* event) {
     const int text_width = rtl ? width() - text_left - (kIndicatorMargin + kIndicatorSize + kLabelSpacing)
                                : width() - text_left - kTextMarginRight;
     const QRect text_rect(text_left, 0, qMax(0, text_width), height());
-    QColor text_color = enabled ? md3.on_surface : WithAlpha(md3.on_surface, 0.38);
+    QColor text_color = enabled ? md3.on_surface : WithAlpha(md3.on_surface, design_tokens::kDisabledContentOpacity);
     painter.setPen(text_color);
     const QString elided = metrics.elidedText(text(), Qt::ElideRight, text_rect.width());
     painter.drawText(text_rect, (rtl ? Qt::AlignRight : Qt::AlignLeft) | Qt::AlignVCenter, elided);

@@ -16,7 +16,7 @@
 
 namespace {
 
-constexpr int kAnimationMs = 220;
+constexpr int kAnimationMs = design_tokens::kDurationSlow;
 
 // 线稿图标按前景色重染，选中与未选中保持与文字一致的对比度
 QPixmap CachedTintedIcon(const QString& path, const QColor& color, int size, qreal dpr) {
@@ -347,7 +347,7 @@ void Md3SegmentedButton::paintEvent(QPaintEvent* event) {
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing, true);
     if (!isEnabled()) {
-        painter.setOpacity(0.38);
+        painter.setOpacity(design_tokens::kDisabledContentOpacity);
     }
 
     const theme_style::Md3Palette& md3 = theme_style::CurrentThemePalette().md3;
@@ -376,7 +376,7 @@ void Md3SegmentedButton::paintEvent(QPaintEvent* event) {
     // 悬停分段：on-surface 8% 状态层
     if (hovered_ >= 0 && hovered_ != current_) {
         QColor hover = md3.on_surface;
-        hover.setAlphaF(0.08);
+        hover.setAlphaF(design_tokens::kStateLayerHover);
         painter.setPen(Qt::NoPen);
         painter.setBrush(hover);
         painter.drawRoundedRect(SegmentInnerRect(hovered_), inner_radius, inner_radius);

@@ -1,6 +1,5 @@
 #include "widgets/md3_icon_button.h"
 
-#include "theme/design_tokens.h"
 #include "theme/icon_tint.h"
 #include "theme/theme_style.h"
 
@@ -13,12 +12,9 @@
 
 namespace {
 
-constexpr int kDefaultSize = 40;
+constexpr int kDefaultSize = design_tokens::kControlHeight;
 constexpr int kDefaultIconSize = 20;
 constexpr int kMinSize = 24;
-constexpr qreal kStateHover = 0.08;
-constexpr qreal kStateFocus = 0.10;
-constexpr qreal kStatePressed = 0.10;
 
 QColor WithAlpha(QColor color, qreal alpha) {
     color.setAlphaF(alpha);
@@ -84,11 +80,11 @@ void Md3IconButton::UpdateStateLayer() {
     qreal target = 0.0;
     if (isEnabled()) {
         if (isDown()) {
-            target = kStatePressed;
+            target = design_tokens::kStateLayerPressed;
         } else if (FocusVisible()) {
-            target = kStateFocus;
+            target = design_tokens::kStateLayerFocus;
         } else if (hovered_) {
-            target = kStateHover;
+            target = design_tokens::kStateLayerHover;
         }
     }
     if (qFuzzyCompare(target + 1.0, state_target_ + 1.0)) {
@@ -106,7 +102,7 @@ void Md3IconButton::paintEvent(QPaintEvent* event) {
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing, true);
     if (!isEnabled()) {
-        painter.setOpacity(0.38);
+        painter.setOpacity(design_tokens::kDisabledContentOpacity);
     }
 
     const theme_style::Md3Palette& md3 = theme_style::CurrentThemePalette().md3;

@@ -1,5 +1,7 @@
 #include "theme/md3_palette.h"
 
+#include "theme/theme_style.h"
+
 #include "cpp/cam/hct.h"
 #include "cpp/palettes/tones.h"
 #include "cpp/scheme/scheme_fidelity.h"
@@ -16,10 +18,6 @@ using material_color_utilities::SchemeFidelity;
 using material_color_utilities::TonalPalette;
 
 constexpr const char* kDefaultAccent = "#0078D4";
-constexpr double kStateHover = 0.08;
-constexpr double kStatePressed = 0.10;
-constexpr double kDisabledContainer = 0.12;
-constexpr double kDisabledContent = 0.38;
 
 Argb ToOpaqueArgb(const QColor& color) {
     return 0xFF000000u | static_cast<Argb>(color.rgb() & 0x00FFFFFFu);
@@ -52,25 +50,30 @@ void FillExtendedRole(const QColor& source, bool dark, QColor* color, QColor* on
 }
 
 void FillStateRoles(Md3Palette* palette) {
-    palette->primary_hover = Blend(palette->primary, palette->on_primary, kStateHover);
-    palette->primary_pressed = Blend(palette->primary, palette->on_primary, kStatePressed);
-    palette->error_hover = Blend(palette->error, palette->on_error, kStateHover);
-    palette->error_pressed = Blend(palette->error, palette->on_error, kStatePressed);
+    palette->primary_hover = Blend(palette->primary, palette->on_primary, design_tokens::kStateLayerHover);
+    palette->primary_pressed = Blend(palette->primary, palette->on_primary, design_tokens::kStateLayerPressed);
+    palette->error_hover = Blend(palette->error, palette->on_error, design_tokens::kStateLayerHover);
+    palette->error_pressed = Blend(palette->error, palette->on_error, design_tokens::kStateLayerPressed);
     palette->secondary_container_hover =
-        Blend(palette->secondary_container, palette->on_secondary_container, kStateHover);
+        Blend(palette->secondary_container, palette->on_secondary_container, design_tokens::kStateLayerHover);
     palette->secondary_container_pressed =
-        Blend(palette->secondary_container, palette->on_secondary_container, kStatePressed);
-    palette->surface_hover = Blend(palette->surface, palette->on_surface, kStateHover);
-    palette->surface_pressed = Blend(palette->surface, palette->on_surface, kStatePressed);
-    palette->surface_container_hover = Blend(palette->surface_container, palette->on_surface, kStateHover);
-    palette->surface_container_pressed = Blend(palette->surface_container, palette->on_surface, kStatePressed);
-    palette->surface_container_high_hover = Blend(palette->surface_container_high, palette->on_surface, kStateHover);
+        Blend(palette->secondary_container, palette->on_secondary_container, design_tokens::kStateLayerPressed);
+    palette->surface_hover = Blend(palette->surface, palette->on_surface, design_tokens::kStateLayerHover);
+    palette->surface_pressed = Blend(palette->surface, palette->on_surface, design_tokens::kStateLayerPressed);
+    palette->surface_container_hover =
+        Blend(palette->surface_container, palette->on_surface, design_tokens::kStateLayerHover);
+    palette->surface_container_pressed =
+        Blend(palette->surface_container, palette->on_surface, design_tokens::kStateLayerPressed);
+    palette->surface_container_high_hover =
+        Blend(palette->surface_container_high, palette->on_surface, design_tokens::kStateLayerHover);
     palette->surface_container_high_pressed =
-        Blend(palette->surface_container_high, palette->on_surface, kStatePressed);
-    palette->surface_bright_hover = Blend(palette->surface_bright, palette->on_surface, kStateHover);
-    palette->surface_bright_pressed = Blend(palette->surface_bright, palette->on_surface, kStatePressed);
-    palette->disabled_container = Blend(palette->surface, palette->on_surface, kDisabledContainer);
-    palette->disabled_content = Blend(palette->surface, palette->on_surface, kDisabledContent);
+        Blend(palette->surface_container_high, palette->on_surface, design_tokens::kStateLayerPressed);
+    palette->surface_bright_hover = Blend(palette->surface_bright, palette->on_surface, design_tokens::kStateLayerHover);
+    palette->surface_bright_pressed =
+        Blend(palette->surface_bright, palette->on_surface, design_tokens::kStateLayerPressed);
+    palette->disabled_container =
+        Blend(palette->surface, palette->on_surface, design_tokens::kDisabledContainerOpacity);
+    palette->disabled_content = Blend(palette->surface, palette->on_surface, design_tokens::kDisabledContentOpacity);
 }
 
 }  // namespace

@@ -1,6 +1,5 @@
 #include "widgets/calendar_picker.h"
 
-#include "theme/design_tokens.h"
 #include "theme/svg_icon.h"
 #include "theme/theme_style.h"
 #include "widgets/md3_icon_button.h"

@@ -250,7 +250,7 @@ flowchart TB
 - 菜单项文字：14px，行高 24px；
 - 容器圆角：`design_tokens::kRadiusMd`（8px，对应 MD3 `small`，与当前字段/菜单一致）；
 - 菜单项 hover 圆角：`design_tokens::kRadiusXs`（4px，对应 MD3 `extra-small`）；
-- 字段高度/菜单行高/间距先定义在 `md3_combobox.cpp` 内部常量；若其他 MD3 控件也需要，再提升到 `design_tokens.h`，避免提前制造无使用的公共 token。
+- 字段高度/菜单行高/间距先定义在 `md3_combobox.cpp` 内部常量；若其他 MD3 控件也需要，再提升到 `theme_style.h` 的 `design_tokens` 命名空间，避免提前制造无使用的公共 token。
 
 ### 5.5 全局 QSS 兜底
 

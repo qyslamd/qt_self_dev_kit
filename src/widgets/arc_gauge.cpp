@@ -1,7 +1,7 @@
 #include "widgets/arc_gauge.h"
 
-#include "theme/design_tokens.h"
 #include "theme/theme_paint.h"
+#include "theme/theme_style.h"
 
 #include <QFont>
 #include <QPainter>

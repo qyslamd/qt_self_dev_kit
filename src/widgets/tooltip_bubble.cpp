@@ -2,7 +2,6 @@
 
 #include "config/config_defs.h"
 #include "config/config_manager.h"
-#include "theme/design_tokens.h"
 #include "theme/theme_style.h"
 
 #include <QApplication>
@@ -37,10 +36,10 @@ public:
 
 namespace {
 
-constexpr int kPaddingX = 8;
-constexpr int kPaddingY = 4;
+constexpr int kPaddingX = design_tokens::kSpaceSm;
+constexpr int kPaddingY = design_tokens::kSpaceXs;
 constexpr int kRadius = design_tokens::kRadiusXs;
-constexpr int kAnchorGap = 8;
+constexpr int kAnchorGap = design_tokens::kSpaceSm;
 constexpr int kMaxWidth = 280;
 constexpr int kMinBodyWidth = 24;
 

@@ -1,6 +1,5 @@
 #include "pages/grid/tile_card.h"
 
-#include "theme/design_tokens.h"
 #include "theme/icon_tint.h"
 #include "theme/theme_style.h"
 

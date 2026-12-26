@@ -1,6 +1,5 @@
 #include "toast.h"
 
-#include "theme/design_tokens.h"
 #include "theme/theme_style.h"
 
 #include <QEvent>
@@ -16,7 +15,7 @@ constexpr int kBottomMargin = 16;
 constexpr int kPaddingX = 16;
 constexpr int kHeight = 48;
 constexpr int kMaxWidth = 568;
-constexpr int kRadius = 4;
+constexpr int kRadius = design_tokens::kRadiusXs;
 constexpr int kFadeInMs = design_tokens::kDurationFadeIn;
 constexpr int kFadeOutMs = design_tokens::kDurationFadeOut;
 

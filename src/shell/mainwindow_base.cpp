@@ -5,7 +5,6 @@
 #include "shell/tab_scroll_frame.h"
 #include "shell/tabbar_style.h"
 #include "shell/titlebar.h"
-#include "theme/design_tokens.h"
 #include "theme/icon_tint.h"
 #include "theme/theme_manager.h"
 #include "theme/theme_style.h"

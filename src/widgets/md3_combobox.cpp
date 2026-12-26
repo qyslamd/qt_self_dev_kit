@@ -1,6 +1,5 @@
 #include "widgets/md3_combobox.h"
 
-#include "theme/design_tokens.h"
 #include "theme/svg_icon.h"
 #include "theme/theme_style.h"
 
@@ -18,24 +17,21 @@
 
 namespace {
 
-constexpr int kFieldHeight = 40;
+constexpr int kFieldHeight = design_tokens::kControlHeight;
 constexpr int kFieldFontPx = 14;
 constexpr int kPaddingLeft = 16;
 constexpr int kPaddingRight = 12;
 constexpr int kArrowBox = 24;
-constexpr int kArrowGap = 8;
+constexpr int kArrowGap = design_tokens::kSpaceSm;
 constexpr int kLeadingIconSize = 16;
 constexpr int kMenuFontPx = 14;
 constexpr int kMenuItemHeight = 48;
 constexpr int kMenuItemPaddingH = 16;
-constexpr int kMenuItemInset = 4;
+constexpr int kMenuItemInset = design_tokens::kSpaceXs;
 constexpr int kMenuItemIconSize = 18;
 constexpr int kMenuItemCheckSize = 16;
 constexpr int kStateDurationMs = design_tokens::kDurationFast;
-constexpr int kArrowDurationMs = 160;
-constexpr qreal kStateHover = 0.08;
-constexpr qreal kStateFocus = 0.10;
-constexpr qreal kStatePressed = 0.10;
+constexpr int kArrowDurationMs = design_tokens::kDurationNormal;
 
 QFont FieldFont(const QFont& base) {
     QFont font = base;
@@ -90,7 +86,7 @@ public:
 
         if (enabled && (hovered || focused)) {
             QColor layer = md3.on_surface;
-            layer.setAlphaF(focused ? kStateFocus : kStateHover);
+            layer.setAlphaF(focused ? design_tokens::kStateLayerFocus : design_tokens::kStateLayerHover);
             painter->setPen(Qt::NoPen);
             painter->setBrush(layer);
             painter->drawRoundedRect(QRectF(option.rect).adjusted(kMenuItemInset, 2, -kMenuItemInset, -2),
@@ -110,7 +106,7 @@ public:
             const QSizeF logical(pixmap.width() / dpr, pixmap.height() / dpr);
             const QPointF top_left(left, option.rect.center().y() - logical.height() / 2.0);
             if (!enabled) {
-                painter->setOpacity(0.38);
+                painter->setOpacity(design_tokens::kDisabledContentOpacity);
             }
             painter->drawPixmap(top_left, pixmap);
             painter->setOpacity(1.0);
@@ -120,7 +116,7 @@ public:
 
         QColor text_color = selected ? md3.primary : md3.on_surface;
         if (!enabled) {
-            text_color = WithAlpha(md3.on_surface, 0.38);
+            text_color = WithAlpha(md3.on_surface, design_tokens::kDisabledContentOpacity);
         }
         painter->setPen(text_color);
         const QString text = metrics.elidedText(index.data(Qt::DisplayRole).toString(), Qt::ElideRight,
@@ -128,7 +124,7 @@ public:
         painter->drawText(text_rect, Qt::AlignLeft | Qt::AlignVCenter, text);
 
         if (selected) {
-            QColor check_color = enabled ? md3.primary : WithAlpha(md3.on_surface, 0.38);
+            QColor check_color = enabled ? md3.primary : WithAlpha(md3.on_surface, design_tokens::kDisabledContentOpacity);
             const QPixmap check =
                 RenderSvgIcon(QStringLiteral(":/resources/icons/svg/check.svg"),
                               QSize(kMenuItemCheckSize, kMenuItemCheckSize), DevicePixelRatioOf(painter), check_color);
@@ -255,11 +251,11 @@ void Md3ComboBox::UpdateStateLayer() {
     qreal target = 0.0;
     if (isEnabled()) {
         if (pressed_) {
-            target = kStatePressed;
+            target = design_tokens::kStateLayerPressed;
         } else if (FocusVisible() || popup_open_) {
-            target = kStateFocus;
+            target = design_tokens::kStateLayerFocus;
         } else if (hovered_) {
-            target = kStateHover;
+            target = design_tokens::kStateLayerHover;
         }
     }
     if (qFuzzyCompare(target + 1.0, state_target_ + 1.0)) {
@@ -317,7 +313,7 @@ void Md3ComboBox::paintEvent(QPaintEvent* event) {
 
     QColor outline = md3.outline;
     if (!enabled) {
-        outline = WithAlpha(md3.on_surface, 0.12);
+        outline = WithAlpha(md3.on_surface, design_tokens::kDisabledContainerOpacity);
     } else if (active) {
         outline = md3.primary;
     } else if (hovered_) {
@@ -339,14 +335,14 @@ void Md3ComboBox::paintEvent(QPaintEvent* event) {
         const QSizeF logical(pixmap.width() / dpr, pixmap.height() / dpr);
         const QPointF top_left(left, height() / 2.0 - logical.height() / 2.0);
         if (!enabled) {
-            painter.setOpacity(0.38);
+            painter.setOpacity(design_tokens::kDisabledContentOpacity);
         }
         painter.drawPixmap(top_left, pixmap);
         painter.setOpacity(1.0);
         left += kLeadingIconSize + kArrowGap;
     }
 
-    QColor text_color = enabled ? md3.on_surface : WithAlpha(md3.on_surface, 0.38);
+    QColor text_color = enabled ? md3.on_surface : WithAlpha(md3.on_surface, design_tokens::kDisabledContentOpacity);
     painter.setPen(text_color);
     const int text_right = kPaddingRight + kArrowBox + kArrowGap;
     const QRect text_rect(left, 0, qMax(0, width() - left - text_right), height());
@@ -356,7 +352,7 @@ void Md3ComboBox::paintEvent(QPaintEvent* event) {
     // 尾部箭头：MD3 字段内的 trailing icon，打开时旋转 180°
     QColor arrow_color = md3.on_surface_variant;
     if (!enabled) {
-        arrow_color = WithAlpha(md3.on_surface_variant, 0.38);
+        arrow_color = WithAlpha(md3.on_surface_variant, design_tokens::kDisabledContentOpacity);
     } else if (active) {
         arrow_color = md3.primary;
     }

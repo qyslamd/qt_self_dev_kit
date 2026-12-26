@@ -12,7 +12,7 @@ namespace {
 constexpr int kDotSize = 6;
 constexpr int kLabelHeight = 16;
 constexpr int kLabelMinWidth = 16;
-constexpr int kLabelPadding = 4;
+constexpr int kLabelPadding = design_tokens::kSpaceXs;
 constexpr int kLabelPixelSize = 11;
 
 }  // namespace
@@ -136,7 +136,7 @@ void Md3Badge::paintEvent(QPaintEvent* event) {
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing, true);
     if (!isEnabled()) {
-        painter.setOpacity(0.38);
+        painter.setOpacity(design_tokens::kDisabledContentOpacity);
     }
     painter.setPen(Qt::NoPen);
     painter.setBrush(ContainerColor());

@@ -1,6 +1,5 @@
 #include "widgets/picker_column.h"
 
-#include "theme/design_tokens.h"
 #include "theme/theme_style.h"
 
 #include <QEvent>

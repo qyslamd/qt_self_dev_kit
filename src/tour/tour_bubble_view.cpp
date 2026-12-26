@@ -1,6 +1,5 @@
 #include "tour_bubble_view.h"
 
-#include "theme/design_tokens.h"
 #include "theme/theme_style.h"
 #include "widgets/md3_button.h"
 

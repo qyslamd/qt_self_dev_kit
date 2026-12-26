@@ -1,6 +1,5 @@
 #include "widgets/md3_switch.h"
 
-#include "theme/design_tokens.h"
 #include "theme/theme_style.h"
 
 #include <QEvent>
@@ -14,7 +13,7 @@ namespace {
 constexpr int kTrackWidth = 52;
 constexpr int kTrackHeight = 32;
 constexpr int kWidgetWidth = 60;
-constexpr int kWidgetHeight = 40;
+constexpr int kWidgetHeight = design_tokens::kControlHeight;
 constexpr int kTrackInsetX = (kWidgetWidth - kTrackWidth) / 2;
 constexpr int kTrackInsetY = (kWidgetHeight - kTrackHeight) / 2;
 constexpr qreal kTrackRadius = kTrackHeight / 2.0;
@@ -23,10 +22,7 @@ constexpr qreal kHandleOffSize = 16.0;
 constexpr qreal kHandleOnSize = 24.0;
 constexpr qreal kHandleOffCenter = 16.0;  // 相对轨道左缘
 constexpr qreal kHandleOnCenter = 36.0;
-constexpr qreal kStateLayerSize = 40.0;
-constexpr qreal kStateHover = 0.08;
-constexpr qreal kStateFocus = 0.10;
-constexpr qreal kStatePressed = 0.10;
+constexpr qreal kStateLayerSize = static_cast<qreal>(design_tokens::kControlHeight);
 
 QColor MixColor(const QColor& from, const QColor& to, qreal t) {
     const qreal clamped = qBound(0.0, t, 1.0);
@@ -109,11 +105,11 @@ void Md3Switch::UpdateStateLayer() {
     qreal target = 0.0;
     if (isEnabled()) {
         if (isDown()) {
-            target = kStatePressed;
+            target = design_tokens::kStateLayerPressed;
         } else if (FocusVisible()) {
-            target = kStateFocus;
+            target = design_tokens::kStateLayerFocus;
         } else if (hovered_) {
-            target = kStateHover;
+            target = design_tokens::kStateLayerHover;
         }
     }
     if (qFuzzyCompare(target + 1.0, state_target_ + 1.0)) {
@@ -195,10 +191,10 @@ void Md3Switch::paintEvent(QPaintEvent* event) {
     QColor on_handle = md3.on_primary;
     if (!enabled) {
         off_track = md3.surface_container_highest;
-        off_outline = WithAlpha(md3.on_surface, 0.12);
-        off_handle = WithAlpha(md3.on_surface, 0.38);
-        on_track = WithAlpha(md3.on_surface, 0.12);
-        on_outline = WithAlpha(md3.on_surface, 0.12);
+        off_outline = WithAlpha(md3.on_surface, design_tokens::kDisabledContainerOpacity);
+        off_handle = WithAlpha(md3.on_surface, design_tokens::kDisabledContentOpacity);
+        on_track = WithAlpha(md3.on_surface, design_tokens::kDisabledContainerOpacity);
+        on_outline = WithAlpha(md3.on_surface, design_tokens::kDisabledContainerOpacity);
         on_handle = md3.surface;
     }
 
